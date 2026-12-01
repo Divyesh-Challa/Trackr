@@ -14,14 +14,14 @@ test("onboarding saves contact, work authorization and preferences, then opens t
   await page.getByLabel("Full name").fill(`Ada ${stamp}`);
   await page.getByLabel("Phone").fill("780-555-0100");
   await page.getByLabel("LinkedIn").fill("linkedin.com/in/ada");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("City", { exact: true }).fill("Edmonton");
+  await page.getByLabel("City", { exact: true }).press("Enter"); // Enter continues, like every step
 
   await expect(page.getByRole("heading", { name: "Work authorization", level: 1 })).toBeVisible();
-  await page.getByLabel("City", { exact: true }).fill("Edmonton");
   const canada = page.getByRole("group", { name: "Canada" });
   await canada.getByLabel("Legally allowed to work?").selectOption("yes");
   await canada.getByLabel("Need visa sponsorship?").selectOption("no");
-  await page.getByLabel("City", { exact: true }).press("Enter"); // Enter continues, like every step
+  await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page.getByRole("heading", { name: "Logistics", level: 1 })).toBeVisible();
   await page.getByLabel("Earliest start").fill("May 2027");
