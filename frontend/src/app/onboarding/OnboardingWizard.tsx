@@ -139,7 +139,8 @@ export default function OnboardingWizard({ next }: { next: string }) {
           grad_term: /^[WSF]\d{4}$/.test(contact.grad_term) ? contact.grad_term : null,
         });
       }
-      if (name !== "Resume" && name !== "Contact") {
+      if (name !== "Resume") {
+        // Contact holds the address, which lives on the application profile.
         await saveApplicationProfile({ ...app, work_auth: workAuth, ...(finish ? { onboarded_at: new Date().toISOString() } : {}) });
       }
       if (finish) {
@@ -281,17 +282,15 @@ export default function OnboardingWizard({ next }: { next: string }) {
                 ),
               ]}
             />
+            <TextInput id="street" label="Street address" value={app.street ?? ""} maxLength={200} autoComplete="street-address" onChange={(e) => setA("street", e.target.value)} />
+            <TextInput id="city" label="City" value={app.city ?? ""} maxLength={120} autoComplete="address-level2" onChange={(e) => setA("city", e.target.value)} />
+            <TextInput id="region" label="Province / state" value={app.region ?? ""} maxLength={120} autoComplete="address-level1" onChange={(e) => setA("region", e.target.value)} />
+            <TextInput id="postal" label="Postal code" value={app.postal_code ?? ""} maxLength={20} autoComplete="postal-code" onChange={(e) => setA("postal_code", e.target.value)} />
           </div>
         )}
 
         {name === "Work authorization" && (
           <div className="space-y-5">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TextInput id="street" label="Street address" value={app.street ?? ""} maxLength={200} autoComplete="street-address" onChange={(e) => setA("street", e.target.value)} />
-              <TextInput id="city" label="City" value={app.city ?? ""} maxLength={120} autoComplete="address-level2" onChange={(e) => setA("city", e.target.value)} />
-              <TextInput id="region" label="Province / state" value={app.region ?? ""} maxLength={120} autoComplete="address-level1" onChange={(e) => setA("region", e.target.value)} />
-              <TextInput id="postal" label="Postal code" value={app.postal_code ?? ""} maxLength={20} autoComplete="postal-code" onChange={(e) => setA("postal_code", e.target.value)} />
-            </div>
             {COUNTRIES.map((c) => (
               <fieldset key={c} className="grid gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-3">
                 <legend className="px-1 text-sm font-medium text-slate-800">{c}</legend>
