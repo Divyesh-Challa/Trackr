@@ -41,10 +41,10 @@ export default function McpPage() {
 
       <h2>2. Add Trackr to your assistant</h2>
       <p>In Claude Code, run this with your token in place of YOUR_TOKEN:</p>
-      <pre className="overflow-x-auto rounded-xl bg-slate-100 p-3 text-[13px]"><code>{COMMAND}</code></pre>
+      <pre tabIndex={0} className="overflow-x-auto rounded-xl bg-slate-100 p-3 text-[13px]"><code>{COMMAND}</code></pre>
       <CopyButton text={COMMAND} />
       <p>For clients that take a JSON config (Claude Desktop, Cursor and others):</p>
-      <pre className="overflow-x-auto rounded-xl bg-slate-100 p-3 text-[13px]"><code>{CONFIG}</code></pre>
+      <pre tabIndex={0} className="overflow-x-auto rounded-xl bg-slate-100 p-3 text-[13px]"><code>{CONFIG}</code></pre>
       <CopyButton text={CONFIG} />
 
       <h2>3. What it can do</h2>

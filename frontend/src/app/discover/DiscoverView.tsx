@@ -325,12 +325,14 @@ export function JobPage({ job, signedIn, initiallyTracked }: { job: DiscoveredJo
       tracking={track.isPending}
       trackError={track.isError && !track.error.message.includes("duplicate key") ? track.error.message : null}
       onTrack={(status) => track.mutate(status)}
+      TitleTag="h1"
     />
   );
 }
 
 function JobDetail({
   job,
+  TitleTag = "h2",
   signedIn,
   tracked,
   onTrack,
@@ -338,12 +340,17 @@ function JobDetail({
   trackError,
 }: {
   job: DiscoveredJob;
+  /** h1 on the standalone job page, h2 inside the Discover panel. */
+  TitleTag?: "h1" | "h2";
   signedIn: boolean;
   tracked: boolean;
   onTrack: (status: "WISHLIST" | "APPLIED") => void;
   tracking: boolean;
   trackError: string | null;
 }) {
+  // Description headings sit one level under the title, wherever the title level is.
+  const Section = TitleTag === "h1" ? "h2" : "h3";
+  const Sub = TitleTag === "h1" ? "h3" : "h4";
   const pathname = usePathname();
   const [reportOpen, setReportOpen] = useState(false);
   const { data: description, isLoading } = useQuery({
@@ -387,7 +394,7 @@ function JobDetail({
             </p>
           </div>
         </div>
-        <h2 className="text-2xl font-semibold leading-tight text-slate-900">{job.role_title}</h2>
+        <TitleTag className="text-2xl font-semibold leading-tight text-slate-900">{job.role_title}</TitleTag>
 
         {(flags.length > 0 || job.is_repost) && (
           <ul className="flex flex-wrap gap-1.5" aria-label="Eligibility">
@@ -488,10 +495,10 @@ function JobDetail({
         ) : description ? (
           <ReactMarkdown
             components={{
-              h1: (p) => <h3 className="mb-2 mt-5 text-base font-semibold text-slate-900" {...p} />,
-              h2: (p) => <h3 className="mb-2 mt-5 text-base font-semibold text-slate-900" {...p} />,
-              h3: (p) => <h4 className="mb-1.5 mt-4 font-semibold text-slate-900" {...p} />,
-              h4: (p) => <h4 className="mb-1.5 mt-4 font-semibold text-slate-900" {...p} />,
+              h1: (p) => <Section className="mb-2 mt-5 text-base font-semibold text-slate-900" {...p} />,
+              h2: (p) => <Section className="mb-2 mt-5 text-base font-semibold text-slate-900" {...p} />,
+              h3: (p) => <Sub className="mb-1.5 mt-4 font-semibold text-slate-900" {...p} />,
+              h4: (p) => <Sub className="mb-1.5 mt-4 font-semibold text-slate-900" {...p} />,
               p: (p) => <p className="mb-3" {...p} />,
               ul: (p) => <ul className="mb-3 list-disc space-y-1 pl-5" {...p} />,
               ol: (p) => <ol className="mb-3 list-decimal space-y-1 pl-5" {...p} />,
@@ -569,7 +576,7 @@ function JobCard({
             <span className="truncate text-[13px] font-medium text-slate-600">{job.company_name}</span>
             <span className="shrink-0 text-xs text-slate-500">{postedAgo(job.posted_at)}</span>
           </div>
-          <h3 className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900">{job.role_title}</h3>
+          <h2 className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900">{job.role_title}</h2>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-slate-600">
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
