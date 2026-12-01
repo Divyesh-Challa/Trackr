@@ -87,10 +87,10 @@ function Stage({ jobs, current, id }: { jobs: DiscoveredJob[]; current: StageId;
             const count = resting[s.id].length + (here ? 1 : 0);
             return (
               <section key={s.id} aria-label={s.title} className="min-w-0 rounded-lg bg-stage-raised/50 p-1.5 sm:p-2">
-                <h3 className="mb-2 flex items-center justify-between px-1 text-xs font-medium text-stage-muted">
+                <p className="mb-2 flex items-center justify-between px-1 text-xs font-medium text-stage-muted">
                   <span className="truncate">{s.title}</span>
                   <span className="tabular-nums">{count}</span>
-                </h3>
+                </p>
                 <div className="space-y-2">
                   {here && traveller && (
                     <motion.div layoutId="traveller" transition={springs.glide}>

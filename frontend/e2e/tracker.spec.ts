@@ -14,7 +14,7 @@ test.describe("tracker", () => {
     // Save the first job in the feed to the wishlist.
     await page.goto("/discover");
     const firstJob = page.getByRole("list", { name: "Job results" }).getByRole("button").first();
-    const role = (await firstJob.locator("h3").textContent())!.trim();
+    const role = (await firstJob.locator("h2").textContent())!.trim();
     await firstJob.click();
     await page.getByRole("button", { name: "Save to wishlist" }).click();
     await expect(page.getByText("In your tracker")).toBeVisible();
