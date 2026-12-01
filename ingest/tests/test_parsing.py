@@ -269,6 +269,13 @@ def test_known_sizes_override_by_company_name():
     assert sizes[company_key("Bosch Group")] == "large"
 
 
+def test_known_domains_cover_list_found_boards():
+    from ingest.boards import company_key, known_domains
+    domains = known_domains()
+    assert domains[company_key("Tenstorrent")] == "tenstorrent.com"  # boards.yaml
+    assert domains[company_key("Huawei")] == "huawei.com"  # seeds.yaml company_domains
+
+
 @pytest.mark.parametrize("url, domain", [
     ("https://careers.qualcomm.com/careers/job/1", "qualcomm.com"),
     ("https://www.google.com/about/careers/applications/jobs/results/1", "google.com"),

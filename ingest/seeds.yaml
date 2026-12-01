@@ -115,3 +115,20 @@ large_companies:
   - EQ Bank
   - Behaviour Interactive
   - Geotab
+
+# Logo domains for employers found only through the lists (their boards carry no domain).
+# Add only domains you're sure of: a wrong one shows another company's logo.
+company_domains:
+  Huawei: huawei.com
+  Kabam: kabam.com
+  EQ Bank: eqbank.ca
+  Astera Labs: asteralabs.com
+  Zynga: zynga.com
+  Brave: brave.com
+  Rocket Lab USA: rocketlabusa.com
+  Behaviour Interactive: bhvr.com
+  Lyft: lyft.com
+  Red Bull: redbull.com
+  AECOM: aecom.com
+  Bosch Group: bosch.com
+  Veolia Environnement SA: veolia.com
