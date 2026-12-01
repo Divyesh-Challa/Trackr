@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { Download, Loader2, Trash2 } from "lucide-react";
-import { deleteMyAccount, exportMyData } from "@/lib/api";
+import { exportMyData } from "@/lib/api";
+import { deleteAccount } from "@/app/actions/account";
 import { useToast } from "./ui/Toast";
 import Dialog from "./ui/Dialog";
 
@@ -33,7 +34,8 @@ export default function AccountSection() {
   const remove = async () => {
     setDeleting(true);
     try {
-      await deleteMyAccount();
+      const res = await deleteAccount();
+      if (!res.ok) throw new Error(res.error);
       window.location.assign("/?deleted=1");
     } catch (err) {
       toast((err as Error).message, "error");

@@ -367,7 +367,7 @@ export async function exportMyData() {
     data: { user },
   } = await client.auth.getUser();
   if (!user) throw new Error("Not signed in");
-  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports] = await Promise.all([
+  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens] = await Promise.all([
     client.from("profiles").select("*").maybeSingle(),
     client.from("applications").select("*").order("created_at"),
     client.from("application_tasks").select("*").order("created_at"),
@@ -377,8 +377,14 @@ export async function exportMyData() {
     client.from("feedback").select("*").order("created_at"),
     client.from("job_hides").select("*").order("created_at"),
     client.from("job_reports").select("*").order("created_at"),
+    client.from("application_profiles").select("*").maybeSingle(),
+    client.from("application_submissions").select("*").order("submitted_at"),
+    client.from("resume_entries").select("*").order("created_at"),
+    client.from("resume_bullets").select("*").order("created_at"),
+    client.from("subscriptions").select("status, price_lookup_key, current_period_end, cancel_at_period_end").maybeSingle(),
+    client.from("api_tokens").select("name, created_at, last_used_at").order("created_at"),
   ]);
-  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports]) {
+  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens]) {
     if (r.error) throw new Error(`Export failed: ${r.error.message}`);
   }
   return {
@@ -393,15 +399,13 @@ export async function exportMyData() {
     feedback: feedback.data,
     hidden_jobs: hiddenJobs.data,
     job_reports: jobReports.data,
+    application_answers: answers.data,
+    submission_receipts: receipts.data,
+    resume_entries: resumeEntries.data,
+    resume_bullets: resumeBullets.data,
+    subscription: subscription.data,
+    api_tokens: apiTokens.data,
   };
-}
-
-/** Permanently deletes the account and everything attached to it. */
-export async function deleteMyAccount(): Promise<void> {
-  const client = supabase();
-  const { error } = await client.rpc("delete_my_account");
-  if (error) throw new Error(`Couldn't delete your account: ${error.message}`);
-  await client.auth.signOut();
 }
 
 // -----------------------------------------------------------------------------
