@@ -19,6 +19,6 @@ test("export includes every section, then delete removes the account", async ({ 
   await page.getByRole("button", { name: "Delete account" }).click();
   await page.getByLabel("Type DELETE to confirm.").fill("DELETE");
   await page.getByRole("button", { name: "Delete forever" }).click();
-  await expect(page).toHaveURL(/\/\?deleted=1$/);
+  await expect(page.getByText("Your account and all its data were deleted.")).toBeVisible();
   expect(await serviceGet(`profiles?id=eq.${userId}&select=id`)).toEqual([]);
 });
