@@ -1,7 +1,7 @@
 -- Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(14);
 
 -- Start from an empty feed so counts below only see this test's rows.
 delete from public.jobs;
@@ -26,6 +26,8 @@ select is((select description_md from public.jobs where job_url_canonical = 'gre
   'Real description', 'description from an earlier run is kept');
 select is((select terms from public.jobs where job_url_canonical = 'greenhouse:1'),
   array['S2027'], 'terms from an earlier run are kept');
+select ok('greenhouse:1' in (select key from public.ingest_described_keys()),
+  'described postings are listed so the ingest skips re-fetching them');
 
 select throws_ok(
   $$ select public.ingest_upsert_jobs('[{"source":"x","company_name":"A","title":"T","job_url":"u",
@@ -47,6 +49,7 @@ select is(public.ingest_expire(), 1, 'posting whose only term has started is exp
 
 set local role anon;
 select throws_ok($$ select public.ingest_expire() $$, '42501', null, 'anon cannot call ingest functions');
+select throws_ok($$ select public.ingest_described_keys() $$, '42501', null, 'anon cannot list described keys');
 
 select * from finish();
 rollback;

@@ -289,3 +289,64 @@ def test_company_domain_is_shared_across_a_companys_postings():
         _p(title="Data Intern (Summer 2027)", job_url="https://careers.acme.ca/jobs/2"),
     ], TODAY).records
     assert {r["company_domain"] for r in rows} == {"acme.ca"}
+
+
+# --- Description enrichment ----------------------------------------------------
+
+from ingest.enrich import apply_detail, detail_api_url, parse_detail
+
+
+@pytest.mark.parametrize("url, api", [
+    ("https://clio.wd3.myworkdayjobs.com/en-US/ClioCareerSite/job/Toronto/Software-Developer--Co-op_REQ-1577",
+     "https://clio.wd3.myworkdayjobs.com/wday/cxs/clio/ClioCareerSite/job/Toronto/Software-Developer--Co-op_REQ-1577"),
+    ("https://marvell.wd1.myworkdayjobs.com/MarvellCareers/job/Ottawa-Canada/Intern_2604525",
+     "https://marvell.wd1.myworkdayjobs.com/wday/cxs/marvell/MarvellCareers/job/Ottawa-Canada/Intern_2604525"),
+    ("https://qualcomm.eightfold.ai/careers/job/446721829439",
+     "https://qualcomm.eightfold.ai/api/apply/v2/jobs/446721829439?domain=qualcomm.com"),
+    ("https://careers.qualcomm.com/careers/job/446721829439",
+     "https://qualcomm.eightfold.ai/api/apply/v2/jobs/446721829439?domain=qualcomm.com"),
+    ("https://careers.amd.com/jobs/90301", None),
+    ("https://acme.wd3.myworkdayjobs.com/en-US/careers", None),
+])
+def test_detail_api_url(url, api):
+    assert detail_api_url(url) == api
+
+
+def test_eightfold_custom_domain_dedupes():
+    assert canonical_key("https://careers.qualcomm.com/careers/job/446721829439") == \
+        canonical_key("https://qualcomm.eightfold.ai/careers/job/446721829439?utm_source=x") == "eightfold:446721829439"
+
+
+def test_apply_detail_fills_description_and_derived_fields():
+    record = {"title": "Software Developer Intern", "description_md": None, "salary_source": None, "posted_at": None,
+              "job_type": "internship", "citizenship_required": False, "clearance_required": False, "min_gpa": None}
+    html, posted = parse_detail({"jobPostingInfo": {
+        "jobDescription": "<p>This is a 4-month co-op. Pay: $30 - $40 per hour. Must be a Canadian citizen.</p>",
+        "startDate": "2026-11-13"}})
+    assert apply_detail(record, html, posted)
+    assert record["description_md"].startswith("This is a 4-month co-op")
+    assert record["job_type"] == "coop"
+    assert record["salary_source"] == "posted" and record["salary_min"] == 30
+    assert record["posted_at"].startswith("2026-11-13")
+    assert not apply_detail(dict(record, description_md=None), None, None)
+
+
+def test_enrich_budget_defers_slow_sites_and_keeps_finished_ones():
+    import asyncio
+    from ingest.enrich import enrich
+
+    class FakeClient:
+        async def get_json(self, url):
+            if "slow" in url:
+                await asyncio.sleep(5)
+            return {"jobPostingInfo": {"jobDescription": "<p>" + "Build tools for our co-op team. " * 3 + "</p>"}}
+
+    def rec(tenant, key):
+        return {"title": "Software Intern", "description_md": None, "salary_source": None, "posted_at": None,
+                "job_url": f"https://{tenant}.wd3.myworkdayjobs.com/site/job/Toronto/Intern_{key}",
+                "job_url_canonical": key}
+
+    records = [rec("fast", "a"), rec("slow", "b"), rec("fast", "c")]
+    stats = asyncio.run(enrich(FakeClient(), records, described={"c"}, budget_s=0.2))
+    assert stats == {"filled": 1, "empty": 0, "not_found": 0, "failed": 0, "deferred": 1}
+    assert records[0]["description_md"] and not records[1]["description_md"] and not records[2]["description_md"]

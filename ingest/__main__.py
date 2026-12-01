@@ -12,6 +12,7 @@ from datetime import date
 from urllib.parse import urlsplit
 
 from .classify import is_tracked_role
+from .enrich import enrich
 from .locations import parse_locations
 from .boards import boards_from_postings, company_key, known_sizes, load_boards, merge_boards, size_from_openings
 from .http import NotFound, PoliteClient
@@ -99,10 +100,16 @@ async def collect(known_postings: list[dict], max_boards: int | None) -> tuple[l
     return postings, stats
 
 
+async def _enrich(records: list[dict], described: set[str]) -> dict:
+    async with PoliteClient() as client:
+        return await enrich(client, records, described)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m ingest")
     parser.add_argument("--dry-run", action="store_true", help="fetch and normalize, but don't write")
     parser.add_argument("--max-boards", type=int, help="cap the number of boards scanned (for testing)")
+    parser.add_argument("--no-enrich", action="store_true", help="skip fetching missing descriptions")
     parser.add_argument("--dump", help="write normalized records to this JSON file")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -123,6 +130,11 @@ def main(argv: list[str] | None = None) -> int:
         stats["kept"] = len(result.records)
         stats["closed_in_lists"] = len(result.closed_keys)
         log.info("kept %d postings: %s", len(result.records), json.dumps(result.kept_by_source))
+
+        if not args.no_enrich:
+            described = store.described_keys() if store else set()
+            stats["enriched"] = asyncio.run(_enrich(result.records, described))
+            log.info("enriched: %s", json.dumps(stats["enriched"]))
 
         if args.dump:
             with open(args.dump, "w") as f:

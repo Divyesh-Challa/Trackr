@@ -15,7 +15,13 @@ USER_AGENT = "TrackrJobsBot/1.0 (+https://github.com/Divyesh-Challa/trackr; publ
 HOST_PACING = {
     "apply.workable.com": (1, 1.5),
     "api.smartrecruiters.com": (2, 0.3),
+    "qualcomm.eightfold.ai": (1, 1.0),  # 429s quickly
+    "myworkdayjobs.com": (1, 2.0),  # one limit across every tenant
 }
+
+
+def _pace_key(host: str) -> str:
+    return "myworkdayjobs.com" if host.endswith(".myworkdayjobs.com") else host
 
 
 class NotFound(Exception):
@@ -46,7 +52,7 @@ class PoliteClient:
         await self._client.aclose()
 
     async def get(self, url: str, **kwargs) -> httpx.Response:
-        host = urlsplit(url).netloc
+        host = _pace_key(urlsplit(url).netloc)
         spacing = HOST_PACING.get(host, (0, 0.0))[1]
         async with self._limit(host):
             for attempt in range(4):
@@ -73,7 +79,7 @@ class PoliteClient:
 
     async def resolve(self, url: str) -> str:
         """Final URL after redirects (for link shorteners). Returns the input on failure."""
-        host = urlsplit(url).netloc
+        host = _pace_key(urlsplit(url).netloc)
         async with self._limit(host):
             try:
                 resp = await self._client.head(url)
