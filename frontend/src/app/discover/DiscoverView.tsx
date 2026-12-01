@@ -467,9 +467,10 @@ function JobDetail({
         )}
       </header>
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-4">
+      {/* Wrapping row, not a grid: a short last row stretches instead of leaving empty grey cells. */}
+      <dl className="flex flex-wrap gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200">
         {facts.map((f) => (
-          <div key={f.label} className="bg-surface p-3">
+          <div key={f.label} className="grow basis-[40%] bg-surface p-3 sm:basis-[22%]">
             <dt className="text-[13px] text-slate-600">{f.label}</dt>
             <dd className={`mt-0.5 text-sm font-medium ${f.label === "Pay" && job.salary ? "text-emerald-700" : "text-slate-900"}`}>
               {f.value}
@@ -803,9 +804,9 @@ export default function DiscoverView({
 
   return (
     <div className="space-y-4">
-      <header className="relative overflow-hidden rounded-2xl border border-slate-200 bg-surface p-5">
-        <div className="relative space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
+      <header className="pt-1">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
             Internships, co-ops &amp; new grad roles in Canada
           </h1>
           <PulseLine pulse={pulse} />
@@ -816,16 +817,16 @@ export default function DiscoverView({
       <section
         ref={toolbarRef}
         aria-label="Search and filters"
-        className="sticky top-14 z-20 -mx-1 space-y-3 rounded-2xl border border-slate-200 bg-surface p-3"
+        className="z-20 -mx-1 space-y-3 rounded-2xl border border-slate-200 bg-surface p-3 lg:sticky lg:top-14"
       >
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex gap-2">
           <form
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
               apply({ q: query.trim() });
             }}
-            className="relative flex-1"
+            className="relative min-w-0 flex-1"
           >
             <label htmlFor="feed-search" className="sr-only">
               Search jobs
@@ -836,7 +837,7 @@ export default function DiscoverView({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search roles or companies (e.g. firmware, Shopify)"
+              placeholder="Search roles or companies"
               className="w-full rounded-xl border border-slate-300 bg-surface py-2.5 pl-9 pr-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </form>
