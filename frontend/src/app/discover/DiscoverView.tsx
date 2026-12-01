@@ -462,7 +462,14 @@ function JobDetail({
         </div>
         {trackError && (
           <p role="alert" className="text-sm text-red-600">
-            {trackError}
+            {trackError.includes("free_plan_limit") ? (
+              <>
+                The free plan tracks up to 50 active applications. Move finished ones to Rejected or Withdrawn on your{" "}
+                <Link href="/board" className="underline">board</Link>, or <Link href="/pricing" className="underline">see Pro</Link>.
+              </>
+            ) : (
+              trackError
+            )}
           </p>
         )}
       </header>

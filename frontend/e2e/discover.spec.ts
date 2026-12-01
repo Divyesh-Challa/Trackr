@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { serviceGet, signIn } from "./helpers";
+import { serviceGet, servicePost, signIn, userIdFor } from "./helpers";
 
 const results = (page: import("@playwright/test").Page) => page.getByRole("list", { name: "Job results" });
 
@@ -59,4 +59,22 @@ test("hide with undo, restore from Hidden, and report a listing", async ({ page 
   await expect(page.getByText("Thanks, we'll take a look at this listing.")).toBeVisible();
   const rows = await serviceGet("job_reports?select=reason,jobs(company_name)&order=created_at.desc&limit=1");
   expect(rows[0]).toMatchObject({ reason: "expired", jobs: { company_name: label } });
+});
+
+test("a free account at 50 active applications gets a clear message, not a database error", async ({ page }, info) => {
+  const email = `limit-${info.project.name}-${Date.now()}@example.com`;
+  await signIn(page, email);
+  const userId = await userIdFor(email);
+  await servicePost(
+    "applications",
+    Array.from({ length: 50 }, (_, i) => ({ user_id: userId, company_name: `Filler ${i}`, role_title: "Intern", status: "wishlist" }))
+  );
+
+  await page.goto("/discover");
+  await page.getByRole("list", { name: "Job results" }).getByRole("button").first().click();
+  await page.getByRole("button", { name: "Save to wishlist" }).click();
+  const alert = page.getByRole("alert").filter({ hasText: "The free plan tracks up to 50 active applications" });
+  await expect(alert).toBeVisible();
+  await expect(alert).not.toContainText("free_plan_limit");
+  await expect(alert.getByRole("link", { name: "see Pro" })).toHaveAttribute("href", "/pricing");
 });
