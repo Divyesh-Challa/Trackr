@@ -51,22 +51,24 @@ class PoliteClient:
     async def __aexit__(self, *exc) -> None:
         await self._client.aclose()
 
-    async def get(self, url: str, **kwargs) -> httpx.Response:
+    async def get(self, url: str, *, attempts: int = 4, **kwargs) -> httpx.Response:
         host = _pace_key(urlsplit(url).netloc)
         spacing = HOST_PACING.get(host, (0, 0.0))[1]
         async with self._limit(host):
-            for attempt in range(4):
+            for attempt in range(attempts):
                 try:
                     resp = await self._client.get(url, **kwargs)
                 except httpx.TransportError:
-                    if attempt == 3:
+                    if attempt == attempts - 1:
                         raise
                     await asyncio.sleep(2 ** attempt)
                     continue
                 if resp.status_code in (404, 410):
                     raise NotFound(url)
                 if resp.status_code == 429 or resp.status_code >= 500:
-                    if attempt == 3:
+                    if attempt == attempts - 1:
+                        if spacing:  # keep the host's pacing even when giving up
+                            await asyncio.sleep(spacing)
                         resp.raise_for_status()
                     retry_after = resp.headers.get("retry-after", "")
                     await asyncio.sleep(min(float(retry_after), 60) if retry_after.isdigit() else 5 * 2 ** attempt)

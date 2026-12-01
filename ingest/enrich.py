@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import random
 import re
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
@@ -78,11 +79,15 @@ def apply_detail(record: dict, html: str | None, posted: datetime | None) -> boo
 async def enrich(client: PoliteClient, records: list[dict], described: set[str], budget_s: float = 180) -> dict:
     todo = [(r, api) for r in records
             if not r["description_md"] and r["job_url_canonical"] not in described
-            and (api := detail_api_url(r["job_url"]))][:MAX_PER_RUN]
+            and (api := detail_api_url(r["job_url"]))]
+    # Shuffled so a posting that keeps getting rate-limited can't block the same queue every hour.
+    random.shuffle(todo)
+    todo = todo[:MAX_PER_RUN]
 
     async def one(record: dict, api: str) -> str:
         try:
-            data = await client.get_json(api)
+            # One try: a 429 backoff holds the host slot for ~35 s; the next hourly run retries anyway.
+            data = await client.get_json(api, attempts=1)
             return "filled" if apply_detail(record, *parse_detail(data)) else "empty"
         except NotFound:
             return "not_found"

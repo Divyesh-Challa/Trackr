@@ -67,7 +67,7 @@ def to_record(p: RawPosting, today: date) -> dict | None:
         "company_name": p.company_name.strip(),
         "company_domain": p.company_domain or domain_from_url(p.job_url),
         "company_size": p.company_size,
-        "title": p.title.strip(),
+        "title": " ".join(p.title.split()),  # boards often double-space titles
         "locations": list(dict.fromkeys(_format_location(l) for l in locs)),
         "city": primary.city,
         "province": primary.province,
