@@ -39,9 +39,12 @@ async function createCheckout(
   // Reuse the user's Stripe customer so their history and portal stay in one place.
   const { data: existing } = await admin
     .from("subscriptions")
-    .select("stripe_customer_id")
+    .select("stripe_customer_id, status")
     .eq("user_id", user.id)
     .maybeSingle();
+  // Already subscribed (stale tab, back button, double click): never start a second subscription.
+  // /pricing shows Pro users the billing portal instead.
+  if (existing?.status && ["active", "trialing", "past_due"].includes(existing.status)) return `${origin}/pricing`;
   let customerId = existing?.stripe_customer_id ?? null;
   if (!customerId) {
     const customer = await stripe.customers.create({

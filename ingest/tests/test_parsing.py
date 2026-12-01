@@ -343,7 +343,7 @@ def test_enrich_budget_defers_slow_sites_and_keeps_finished_ones():
     from ingest.enrich import enrich
 
     class FakeClient:
-        async def get_json(self, url):
+        async def get_json(self, url, **kw):
             if "slow" in url:
                 await asyncio.sleep(5)
             return {"jobPostingInfo": {"jobDescription": "<p>" + "Build tools for our co-op team. " * 3 + "</p>"}}
@@ -357,3 +357,27 @@ def test_enrich_budget_defers_slow_sites_and_keeps_finished_ones():
     stats = asyncio.run(enrich(FakeClient(), records, described={"c"}, budget_s=0.2))
     assert stats == {"filled": 1, "empty": 0, "not_found": 0, "failed": 0, "deferred": 1}
     assert records[0]["description_md"] and not records[1]["description_md"] and not records[2]["description_md"]
+
+
+def test_get_with_one_attempt_fails_fast_on_429():
+    import asyncio
+
+    import httpx
+
+    from ingest.http import PoliteClient
+
+    calls = []
+
+    def handler(req):
+        calls.append(req.url)
+        return httpx.Response(429)
+
+    async def go():
+        c = PoliteClient()
+        c._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        with pytest.raises(httpx.HTTPStatusError):
+            await c.get("https://example.com/x", attempts=1)
+        await c._client.aclose()
+
+    asyncio.run(go())
+    assert len(calls) == 1
