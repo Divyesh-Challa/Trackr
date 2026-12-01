@@ -42,6 +42,11 @@ class Store:
             cur.execute("select job_url, company_name, company_size from public.ingest_active_ats_postings()")
             return [{"job_url": u, "company_name": c, "company_size": s} for u, c, s in cur.fetchall()]
 
+    def described_keys(self) -> set[str]:
+        with self._conn.cursor() as cur:
+            cur.execute("select key from public.ingest_described_keys()")
+            return {k for (k,) in cur.fetchall()}
+
     def upsert(self, records: list[dict]) -> tuple[int, int]:
         inserted = updated = 0
         for i in range(0, len(records), BATCH):

@@ -17,6 +17,9 @@ TRACKING_PARAMS = re.compile(
 )
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 
+# Employer career sites hosted on Eightfold: custom domain -> (Eightfold host, domain param).
+EIGHTFOLD_DOMAINS = {"careers.qualcomm.com": ("qualcomm.eightfold.ai", "qualcomm.com")}
+
 
 def clean_url(url: str) -> str:
     """The posting URL without tracking parameters (what we link users to)."""
@@ -49,6 +52,10 @@ def canonical_key(url: str) -> str:
         return f"workable:{m.group(1).upper()}"
     if host.endswith("smartrecruiters.com") and (m := re.search(r"/(\d{6,})", path)):
         return f"smartrecruiters:{m.group(1)}"
+    # Eightfold position ids are 12-digit and global, so qualcomm.eightfold.ai and its
+    # custom domain careers.qualcomm.com resolve to the same posting.
+    if (host.endswith("eightfold.ai") or host in EIGHTFOLD_DOMAINS) and (m := re.search(r"/careers/job/(\d{12})$", path)):
+        return f"eightfold:{m.group(1)}"
     if host.endswith("myworkdayjobs.com") and (m := re.search(r"_([A-Za-z0-9-]+)$", path)):
         tenant = host.split(".")[0]
         return f"workday:{tenant}:{m.group(1).lower()}"
