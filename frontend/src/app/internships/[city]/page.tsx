@@ -5,6 +5,10 @@ import { findCity } from "@/lib/collections";
 
 // Jobs refresh hourly; five-minute ISR keeps these pages fresh and off the database.
 export const revalidate = 300;
+// Empty list: no build-time prerender (no DB at build), but each page is cached on first visit.
+export function generateStaticParams() {
+  return [];
+}
 
 type Props = { params: Promise<{ city: string }> };
 
