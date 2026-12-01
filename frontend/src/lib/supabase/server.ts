@@ -26,3 +26,12 @@ export async function createClient() {
     }
   );
 }
+
+/** Anonymous client that reads no cookies, so pages using it can be cached and served to everyone. */
+export function createPublicClient() {
+  return createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { cookies: { getAll: () => [], setAll() {} } }
+  );
+}

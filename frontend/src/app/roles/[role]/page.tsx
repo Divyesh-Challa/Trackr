@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { BrowsePage } from "@/components/BrowsePage";
 import { findRole } from "@/lib/collections";
 
+// Jobs refresh hourly; five-minute ISR keeps these pages fresh and off the database.
+export const revalidate = 300;
+
 type Props = { params: Promise<{ role: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

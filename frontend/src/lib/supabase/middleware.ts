@@ -46,5 +46,12 @@ export async function updateSession(request: NextRequest) {
     return redirect;
   }
 
+  // The landing page is for signed-out visitors; doing this here lets the page itself be cached.
+  if (user && request.nextUrl.pathname === "/") {
+    const redirect = NextResponse.redirect(new URL("/board", request.url));
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
+
   return response;
 }

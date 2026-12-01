@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/server";
 import { feedSearchParams, parseFeedParams, queryFeed } from "@/lib/feed";
 import { CITIES, ROLES, type Collection } from "@/lib/collections";
 import { JobRows } from "@/components/JobRows";
@@ -22,7 +22,7 @@ const faq = (c: Collection, total: number) => [
 
 /** A browse page (/internships/<city> or /roles/<role>): live jobs for one slice of the feed. */
 export async function BrowsePage({ collection }: { collection: Collection }) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const filters = parseFeedParams({ ...collection.params, sort: "recent" });
   const { jobs, total } = await queryFeed(supabase, filters);
   const companies = [...new Set(jobs.map((j) => j.company_name))].slice(0, 16);

@@ -1,18 +1,17 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/server";
 import { feedPulse, queryFeed, parseFeedParams } from "@/lib/feed";
 import Landing from "./Landing";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function HomePage() {
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (auth.user) redirect("/board");
+  // Signed-in visitors are sent to /board by middleware, so this page is the same for everyone.
+  const supabase = createPublicClient();
 
   const [{ jobs }, all, smaller, companies, pulse] = await Promise.all([
     // Lead with tech roles; the full feed is one click away.
-    queryFeed(supabase, parseFeedParams({ discipline: "software,data_ml,hardware", sort: "recent" })),
+    // Falls back to empty so a database blip (or the build's placeholder DB) can't fail the page; ISR retries in 5 min.
+    queryFeed(supabase, parseFeedParams({ discipline: "software,data_ml,hardware", sort: "recent" })).catch(() => ({ jobs: [], total: 0 })),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("is_active", true),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("is_active", true).in("company_size", ["startup", "mid"]),
     supabase.from("jobs").select("company_name, company_domain").eq("is_active", true).limit(5000),
