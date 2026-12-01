@@ -7,7 +7,7 @@ const CONTACT = "divyeshchallavgr@gmail.com";
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="November 18, 2026">
+    <LegalPage title="Privacy policy" updated="November 30, 2026">
       <p>
         Trackr is run by Divyesh Challa, an individual based in Canada. This policy explains what personal
         information Trackr collects, why, and the choices you have. It is written to meet Canada&apos;s
@@ -49,10 +49,9 @@ export default function PrivacyPage() {
         <li><strong>Sentry:</strong> error reports with technical details about what broke and the page you were on. They don&apos;t include your name, email, cookies or what you typed.</li>
         <li><strong>Stripe:</strong> payments, if you subscribe.</li>
         <li>
-          <strong>Google (Gemini API):</strong> the AI tools, only for the text you send them. During early access
-          these run on Gemini&apos;s free tier, where Google may use what is sent to improve its products and human
-          reviewers may read it. Don&apos;t use the AI tools for anything you wouldn&apos;t want shared this way; the
-          rest of Trackr works without them.
+          <strong>Google (Gemini API):</strong> the AI tools, only for the text you send them. Trackr uses Gemini&apos;s
+          paid tier, under which Google does not use what is sent to improve its products. Google keeps it for a
+          limited time to detect abuse. The rest of Trackr works without the AI tools.
         </li>
         <li><strong>Google and GitHub:</strong> only if you choose to sign in with them.</li>
       </ul>
