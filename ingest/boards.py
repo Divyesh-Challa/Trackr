@@ -84,6 +84,16 @@ def known_sizes() -> dict[str, str]:
     return sizes
 
 
+def known_domains() -> dict[str, str]:
+    """Employer domain (for logos) by normalized name, from seeds.yaml and boards.yaml. Boards found
+    through the lists carry no domain, so this fills it for companies we know under any board."""
+    seeds = yaml.safe_load(SEEDS_FILE.read_text()) if SEEDS_FILE.exists() else {}
+    domains = {company_key(c["name"]): c["domain"] for c in seeds.get("companies", []) if c.get("domain")}
+    domains.update({company_key(b.company): b.domain for b in load_boards() if b.domain})
+    domains.update({company_key(n): d for n, d in (seeds.get("company_domains") or {}).items()})
+    return domains
+
+
 def size_from_openings(board: Board, count: int) -> str | None:
     """Rough size from how many roles a company's full ATS board lists, used only for the
     feed's combined "startups & mid-size" filter. None when the board isn't the whole

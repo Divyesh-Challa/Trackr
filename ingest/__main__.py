@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from .classify import is_tracked_role
 from .enrich import enrich
 from .locations import parse_locations
-from .boards import boards_from_postings, company_key, known_sizes, load_boards, merge_boards, size_from_openings
+from .boards import boards_from_postings, company_key, known_domains, known_sizes, load_boards, merge_boards, size_from_openings
 from .http import NotFound, PoliteClient
 from .models import Board, RawPosting
 from .pipeline import normalize, to_record
@@ -91,9 +91,10 @@ async def collect(known_postings: list[dict], max_boards: int | None) -> tuple[l
 
     # A known size (curated, YC headcount, or the large-employer list) beats any estimate,
     # and applies to list-sourced postings for that company too.
-    sizes = known_sizes()
+    sizes, domains = known_sizes(), known_domains()
     for p in postings:
         p.company_size = sizes.get(company_key(p.company_name), p.company_size)
+        p.company_domain = p.company_domain or domains.get(company_key(p.company_name))
 
     stats["ok_sources"] = sorted(ok_sources)
     stats["failed_companies"] = sorted(failed_companies)
