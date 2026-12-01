@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Bell } from "lucide-react";
 import { LayoutGroup, MotionConfig, motion } from "framer-motion";
 import Magnet from "@/components/ui/Magnet";
+import { useToast } from "@/components/ui/Toast";
 import { termLabel, upcomingTerms } from "@/lib/feed";
 import { springs } from "@/lib/motion-tokens";
 import type { DiscoveredJob } from "@/types";
@@ -181,6 +182,14 @@ export default function Landing({
 }) {
   const [current, setCurrent] = useState<StageId>("WISHLIST");
   const column = useRef<HTMLDivElement>(null);
+  const toast = useToast();
+
+  // Account deletion lands here; the page is cached, so read the flag client-side.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("deleted") !== "1") return;
+    toast("Your account and all its data were deleted.");
+    window.history.replaceState(null, "", "/");
+  }, [toast]);
 
   // The section crossing the middle of the screen decides which column the travelling card sits in.
   useEffect(() => {
