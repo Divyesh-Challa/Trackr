@@ -10,7 +10,7 @@ const ENV = new URL("../.env.local", import.meta.url);
 const env = readFileSync(ENV, "utf8");
 const key = env.match(/^STRIPE_SECRET_KEY=(.+)$/m)?.[1]?.trim();
 if (!key) throw new Error("Put STRIPE_SECRET_KEY in frontend/.env.local first.");
-const site = (process.argv[2] ?? "https://trackr-vercel-app.vercel.app").replace(/\/$/, "");
+const site = (process.argv[2] ?? "https://trackr-portal.vercel.app").replace(/\/$/, "");
 const stripe = new Stripe(key);
 
 const PRICES = [

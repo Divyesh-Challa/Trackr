@@ -1,7 +1,7 @@
 # Trackr
 
 > Canadian tech internships and co-ops in one feed, and a tracker for every application.
-> **Live:** [trackr-vercel-app.vercel.app](https://trackr-vercel-app.vercel.app)
+> **Live:** [trackr-portal.vercel.app](https://trackr-portal.vercel.app)
 
 [![CI](https://github.com/Divyesh-Challa/Trackr/actions/workflows/ci.yml/badge.svg)](https://github.com/Divyesh-Challa/Trackr/actions/workflows/ci.yml)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
@@ -30,7 +30,7 @@ and lets you track each application from wishlist to offer.
   feedback. They only rewrite and select from your own bullets. Every line cites its
   source, and invented numbers are caught on the server.
 - **Your data:** row-level security on every table, data export, account deletion, and a
-  PIPEDA-oriented [privacy policy](https://trackr-vercel-app.vercel.app/privacy).
+  PIPEDA-oriented [privacy policy](https://trackr-portal.vercel.app/privacy).
 
 ## Stack
 
