@@ -3,6 +3,7 @@ import { ArrowRight, Clock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { parseFeedParams, queryFeed } from "@/lib/feed";
 import { JobRows } from "@/components/JobRows";
+import { relativeDay } from "@/lib/board";
 
 const DAY = 86_400_000;
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -37,15 +38,15 @@ export default async function Today() {
   const seen = new Set((tracked ?? []).map((a) => a.job_id));
   const matches = jobs.filter((j) => !seen.has(j.id)).slice(0, 5);
   const needYou = [
-    ...(deadlines ?? []).map((a) => ({ id: a.id, title: `${a.role_title} at ${a.company_name}`, why: `Closes ${a.deadline_at}` })),
-    ...(quiet ?? []).map((a) => ({ id: a.id, title: `${a.role_title} at ${a.company_name}`, why: `No reply since ${a.applied_at}; worth a follow-up` })),
+    ...(deadlines ?? []).map((a) => ({ id: a.id, title: `${a.role_title} at ${a.company_name}`, why: `Closes ${relativeDay(a.deadline_at!)}` })),
+    ...(quiet ?? []).map((a) => ({ id: a.id, title: `${a.role_title} at ${a.company_name}`, why: `Applied ${relativeDay(a.applied_at!)}, no reply yet. Worth a follow-up.` })),
   ];
   if (!matches.length && !needYou.length) return null;
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-4 px-4 pt-6 sm:px-6 lg:grid-cols-[2fr_1fr]">
+    <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
       {matches.length > 0 && (
-        <section aria-labelledby="top-matches" className="space-y-2">
+        <section aria-labelledby="top-matches" className="min-w-0 space-y-2">
           <div className="flex items-baseline justify-between">
             <h2 id="top-matches" className="text-base font-semibold text-slate-900">Top matches for you</h2>
             <Link href="/discover" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
@@ -57,7 +58,7 @@ export default async function Today() {
         </section>
       )}
       {needYou.length > 0 && (
-        <section aria-labelledby="needs-you" className="space-y-2">
+        <section aria-labelledby="needs-you" className="min-w-0 space-y-2">
           <h2 id="needs-you" className="text-base font-semibold text-slate-900">Needs you</h2>
           <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-surface">
             {needYou.map((n) => (
