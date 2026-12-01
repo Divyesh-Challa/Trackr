@@ -74,7 +74,7 @@ function Column({
   return (
     <section
       aria-label={`${title} column, ${ids.length} applications`}
-      className={`flex w-[280px] shrink-0 flex-col rounded-2xl border bg-slate-50/80 ${isOver ? "border-accent/50" : "border-slate-200"}`}
+      className={`flex w-[248px] shrink-0 flex-col rounded-2xl border bg-slate-50/80 ${isOver ? "border-accent/50" : "border-slate-200"}`}
     >
       <header className="flex items-center justify-between px-3 py-2.5">
         <h2 className="flex items-center gap-2 text-[13px] font-semibold text-slate-800">
@@ -103,7 +103,10 @@ function Column({
   );
 }
 
-export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?: string | null } = {}) {
+export default function TrackerBoard({
+  initialOpenId = null,
+  today = null,
+}: { initialOpenId?: string | null; today?: React.ReactNode } = {}) {
   const { data: apps = [], isLoading, isError, error, refetch } = useApplications();
   const move = useMoveApplication();
   const toast = useToast();
@@ -346,6 +349,8 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
         </div>
       </header>
 
+      {today}
+
       {view !== "insights" && apps.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-72">
@@ -393,7 +398,7 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
       ) : isLoading ? (
         <div className="flex gap-3 overflow-hidden" aria-busy="true" aria-label="Loading applications">
           {COLUMNS.slice(0, 4).map((c) => (
-            <div key={c.id} className="h-64 w-[280px] shrink-0 animate-pulse rounded-2xl bg-slate-100" />
+            <div key={c.id} className="h-64 w-[248px] shrink-0 animate-pulse rounded-2xl bg-slate-100" />
           ))}
         </div>
       ) : apps.length === 0 ? (

@@ -5,11 +5,12 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { CalendarClock, CheckSquare, FileText, GripVertical, MapPin, Users } from "lucide-react";
 import { CompanyLogo } from "@/components/CompanyLogo";
-import { COLUMNS, nextDue } from "@/lib/board";
+import { COLUMNS, appliedAgo, nextDue } from "@/lib/board";
 import type { Application, ApplicationStatus } from "@/types";
 
 function CardBody({ app, dragHandle }: { app: Application; dragHandle?: React.ReactNode }) {
   const due = nextDue(app);
+  const waiting = due ? null : appliedAgo(app);
   return (
     <>
       <div className="flex items-start gap-2.5">
@@ -36,6 +37,7 @@ function CardBody({ app, dragHandle }: { app: Application; dragHandle?: React.Re
           {due.label}
         </p>
       )}
+      {waiting && <p className="mt-1.5 text-xs text-slate-500">{waiting}</p>}
       {(app.task_count || app.contact_count || app.note_count) ? (
         <div className="mt-2 flex items-center gap-3 text-xs text-slate-500">
           {app.task_count ? (
@@ -108,7 +110,7 @@ export function SortableCard({ app, onOpen }: { app: Application; onOpen: (id: s
 
 export function OverlayCard({ app }: { app: Application }) {
   return (
-    <div className={`${cardClass} w-[264px] rotate-2 cursor-grabbing shadow-xl`}>
+    <div className={`${cardClass} w-[232px] rotate-2 cursor-grabbing shadow-xl`}>
       <CardBody app={app} />
     </div>
   );

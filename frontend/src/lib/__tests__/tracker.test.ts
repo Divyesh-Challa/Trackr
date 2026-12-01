@@ -2,7 +2,7 @@ import { CITIES, ROLES } from "../collections";
 import { describe, expect, it } from "vitest";
 import { parseJobUrl } from "../job-url";
 import { importCsv, parseCsv, toCsv } from "../csv";
-import { nextDue, positionBetween } from "../board";
+import { appliedAgo, nextDue, positionBetween, relativeDay } from "../board";
 import { statusToDb, statusToUi, toApplication } from "../mappers";
 import { feedSearchParams, parseFeedParams, upcomingTerms } from "../feed";
 import type { Application } from "../../types";
@@ -301,5 +301,24 @@ describe("Jake's resume", () => {
     const text = toPlainText(buildResume(contact, entries, bullets));
     expect(text).toContain("EXPERIENCE\nSoftware Intern | R&D Labs, Toronto, ON | May 2026 – Aug 2026\n• Cut p99 latency 40% & saved $2k/mo");
     expect(text).toContain("TECHNICAL SKILLS\nLanguages: TypeScript, Python, C++");
+  });
+});
+
+describe("relative dates on the board", () => {
+  const today = new Date(2026, 10, 30);
+  it("phrases days and weeks", () => {
+    expect(relativeDay("2026-11-30", today)).toBe("today");
+    expect(relativeDay("2026-12-01", today)).toBe("tomorrow");
+    expect(relativeDay("2026-11-29", today)).toBe("yesterday");
+    expect(relativeDay("2026-12-05", today)).toBe("in 5 days");
+    expect(relativeDay("2026-11-20", today)).toBe("10 days ago");
+    expect(relativeDay("2026-11-10", today)).toBe("2 weeks ago");
+    expect(relativeDay("2026-11-01", today)).toBe("4 weeks ago");
+  });
+  it("shows how long an application has waited, only while it's in Applied", () => {
+    expect(appliedAgo(app({ status: "APPLIED", applied_date: "2026-11-24" }), today)).toBe("Applied 6d ago");
+    expect(appliedAgo(app({ status: "APPLIED", applied_date: "2026-11-30" }), today)).toBe("Applied today");
+    expect(appliedAgo(app({ status: "INTERVIEWING", applied_date: "2026-11-24" }), today)).toBeNull();
+    expect(appliedAgo(app({ status: "APPLIED", applied_date: "2026-12-02" }), today)).toBeNull();
   });
 });

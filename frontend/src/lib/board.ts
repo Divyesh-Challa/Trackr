@@ -43,6 +43,25 @@ function daysUntil(isoDate: string, today: Date): number {
   return Math.round((due - now) / 86_400_000);
 }
 
+/** "today", "tomorrow", "in 5 days", "yesterday", "3 days ago", "3 weeks ago". */
+export function relativeDay(isoDate: string, today = new Date()): string {
+  const days = daysUntil(isoDate, today);
+  if (days === 0) return "today";
+  if (days === 1) return "tomorrow";
+  if (days === -1) return "yesterday";
+  const n = Math.abs(days);
+  const span = n >= 14 ? `${Math.floor(n / 7)} weeks` : `${n} days`;
+  return days > 0 ? `in ${span}` : `${span} ago`;
+}
+
+/** "Applied 6d ago" for cards still waiting on the company; null once there's a reply. */
+export function appliedAgo(app: Application, today = new Date()): string | null {
+  if (app.status !== "APPLIED" || !app.applied_date) return null;
+  const days = -daysUntil(app.applied_date, today);
+  if (days < 0) return null;
+  return days === 0 ? "Applied today" : `Applied ${days}d ago`;
+}
+
 /** The most urgent upcoming date on an application, if any is within `withinDays` (or overdue). */
 export function nextDue(app: Application, today = new Date(), withinDays = 7): DueInfo | null {
   const candidates: { date: string; kind: DueInfo["kind"] }[] = [];

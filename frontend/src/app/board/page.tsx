@@ -9,9 +9,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default async function BoardPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const { open } = await searchParams;
   return (
-    <>
-      <Today />
-      <TrackerBoard key={open} initialOpenId={open && UUID.test(open) ? open : null} />
-    </>
+    <TrackerBoard key={open} initialOpenId={open && UUID.test(open) ? open : null} today={<Today />} />
   );
 }
