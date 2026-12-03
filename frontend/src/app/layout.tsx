@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     title: "Trackr | Canadian internships & co-ops, tracked",
     description: "Tech internships, co-ops and new grad roles across Canada, with a tracker for every application.",
   },
-  twitter: { card: "summary" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
