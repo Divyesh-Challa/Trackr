@@ -273,14 +273,14 @@ isOneToOne: false
                   ]
                 },"jobs": {
                   Row: {
-                    "citizenship_required": boolean,"city": string | null,"clearance_required": boolean,"company_domain": string | null,"company_name": string,"company_size": string | null,"created_at": string,"deadline_at": string | null,"description_md": string | null,"disciplines": (string)[],"first_seen_at": string,"id": string,"is_active": boolean,"is_repost": boolean,"job_type": Database["public"]['Enums']["job_type"] | null,"job_url": string,"job_url_canonical": string,"last_seen_at": string,"list_seen_at": string | null,"locations": (string)[],"min_gpa": number | null,"missed_runs": number,"posted_at": string | null,"province": string | null,"salary_currency": string,"salary_max": number | null,"salary_min": number | null,"salary_period": string | null,"salary_source": string | null,"search": unknown,"skills": (string)[],"source": string,"source_id": string | null,"term": string | null,"terms": (string)[],"title": string,"updated_at": string,"work_model": Database["public"]['Enums']["work_model"] | null
+                    "alerted_at": string | null,"citizenship_required": boolean,"city": string | null,"clearance_required": boolean,"company_domain": string | null,"company_name": string,"company_size": string | null,"created_at": string,"deadline_at": string | null,"description_md": string | null,"disciplines": (string)[],"first_seen_at": string,"id": string,"is_active": boolean,"is_repost": boolean,"job_type": Database["public"]['Enums']["job_type"] | null,"job_url": string,"job_url_canonical": string,"last_seen_at": string,"list_seen_at": string | null,"locations": (string)[],"min_gpa": number | null,"missed_runs": number,"posted_at": string | null,"province": string | null,"salary_currency": string,"salary_max": number | null,"salary_min": number | null,"salary_period": string | null,"salary_source": string | null,"search": unknown,"skills": (string)[],"source": string,"source_id": string | null,"term": string | null,"terms": (string)[],"title": string,"updated_at": string,"work_model": Database["public"]['Enums']["work_model"] | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "citizenship_required"?: boolean,"city"?: string | null,"clearance_required"?: boolean,"company_domain"?: string | null,"company_name": string,"company_size"?: string | null,"created_at"?: string,"deadline_at"?: string | null,"description_md"?: string | null,"disciplines"?: (string)[],"first_seen_at"?: string,"id"?: string,"is_active"?: boolean,"is_repost"?: boolean,"job_type"?: Database["public"]['Enums']["job_type"] | null,"job_url": string,"job_url_canonical": string,"last_seen_at"?: string,"list_seen_at"?: string | null,"locations"?: (string)[],"min_gpa"?: number | null,"missed_runs"?: number,"posted_at"?: string | null,"province"?: string | null,"salary_currency"?: string,"salary_max"?: number | null,"salary_min"?: number | null,"salary_period"?: string | null,"salary_source"?: string | null,"search"?: never,"skills"?: (string)[],"source": string,"source_id"?: string | null,"term"?: string | null,"terms"?: (string)[],"title": string,"updated_at"?: string,"work_model"?: Database["public"]['Enums']["work_model"] | null
+                    "alerted_at"?: string | null,"citizenship_required"?: boolean,"city"?: string | null,"clearance_required"?: boolean,"company_domain"?: string | null,"company_name": string,"company_size"?: string | null,"created_at"?: string,"deadline_at"?: string | null,"description_md"?: string | null,"disciplines"?: (string)[],"first_seen_at"?: string,"id"?: string,"is_active"?: boolean,"is_repost"?: boolean,"job_type"?: Database["public"]['Enums']["job_type"] | null,"job_url": string,"job_url_canonical": string,"last_seen_at"?: string,"list_seen_at"?: string | null,"locations"?: (string)[],"min_gpa"?: number | null,"missed_runs"?: number,"posted_at"?: string | null,"province"?: string | null,"salary_currency"?: string,"salary_max"?: number | null,"salary_min"?: number | null,"salary_period"?: string | null,"salary_source"?: string | null,"search"?: never,"skills"?: (string)[],"source": string,"source_id"?: string | null,"term"?: string | null,"terms"?: (string)[],"title": string,"updated_at"?: string,"work_model"?: Database["public"]['Enums']["work_model"] | null
                   }
                   Update: {
-                    "citizenship_required"?: boolean,"city"?: string | null,"clearance_required"?: boolean,"company_domain"?: string | null,"company_name"?: string,"company_size"?: string | null,"created_at"?: string,"deadline_at"?: string | null,"description_md"?: string | null,"disciplines"?: (string)[],"first_seen_at"?: string,"id"?: string,"is_active"?: boolean,"is_repost"?: boolean,"job_type"?: Database["public"]['Enums']["job_type"] | null,"job_url"?: string,"job_url_canonical"?: string,"last_seen_at"?: string,"list_seen_at"?: string | null,"locations"?: (string)[],"min_gpa"?: number | null,"missed_runs"?: number,"posted_at"?: string | null,"province"?: string | null,"salary_currency"?: string,"salary_max"?: number | null,"salary_min"?: number | null,"salary_period"?: string | null,"salary_source"?: string | null,"search"?: never,"skills"?: (string)[],"source"?: string,"source_id"?: string | null,"term"?: string | null,"terms"?: (string)[],"title"?: string,"updated_at"?: string,"work_model"?: Database["public"]['Enums']["work_model"] | null
+                    "alerted_at"?: string | null,"citizenship_required"?: boolean,"city"?: string | null,"clearance_required"?: boolean,"company_domain"?: string | null,"company_name"?: string,"company_size"?: string | null,"created_at"?: string,"deadline_at"?: string | null,"description_md"?: string | null,"disciplines"?: (string)[],"first_seen_at"?: string,"id"?: string,"is_active"?: boolean,"is_repost"?: boolean,"job_type"?: Database["public"]['Enums']["job_type"] | null,"job_url"?: string,"job_url_canonical"?: string,"last_seen_at"?: string,"list_seen_at"?: string | null,"locations"?: (string)[],"min_gpa"?: number | null,"missed_runs"?: number,"posted_at"?: string | null,"province"?: string | null,"salary_currency"?: string,"salary_max"?: number | null,"salary_min"?: number | null,"salary_period"?: string | null,"salary_source"?: string | null,"search"?: never,"skills"?: (string)[],"source"?: string,"source_id"?: string | null,"term"?: string | null,"terms"?: (string)[],"title"?: string,"updated_at"?: string,"work_model"?: Database["public"]['Enums']["work_model"] | null
                   }
                   Relationships: [
                     
@@ -295,6 +295,20 @@ isOneToOne: false
                   }
                   Update: {
                     "created_at"?: string,"email"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"id"?: string,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"p256dh": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -467,6 +481,11 @@ isOneToOne: false
               "company_name": string,"company_size": string,"job_url": string
             }[]
                            },
+"ingest_claim_alerts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "auth": string,"company_name": string,"endpoint": string,"job_id": string,"p256dh": string,"place": string,"title": string
+            }[]
+                           },
 "ingest_deactivate":
 { Args: { "p_canonical": (string)[] }; Returns: number
                            },
@@ -474,6 +493,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "key": string
             }[]
+                           },
+"ingest_drop_push":
+{ Args: { "p_endpoint": string }; Returns: undefined
                            },
 "ingest_expire":
 { Args: { "p_max_age_days"?: number }; Returns: number
