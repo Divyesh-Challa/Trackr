@@ -11,9 +11,9 @@ insert into auth.users (id, email, created_at) values
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated"}', true);
-select public.record_signup_source('reddit', 'social', 'launch', 'www.reddit.com', '/');
+select public.record_signup_source('pgtap-src', 'social', 'launch', 'www.reddit.com', '/');
 select public.record_signup_source('discord', null, null, null, '/');
-select is((select source from public.signup_sources), 'reddit', 'the first source sticks');
+select is((select source from public.signup_sources), 'pgtap-src', 'the first source sticks');
 select public.touch_activity();
 select public.touch_activity();
 select is((select count(*)::int from public.user_activity), 1, 'one activity row per day');
@@ -30,14 +30,14 @@ reset role;
 
 -- f3 came back in week 2, f4 did not.
 insert into public.signup_sources (user_id, source) values
-  ('00000000-0000-0000-0000-0000000000f3', 'reddit'), ('00000000-0000-0000-0000-0000000000f4', 'reddit');
+  ('00000000-0000-0000-0000-0000000000f3', 'pgtap-src'), ('00000000-0000-0000-0000-0000000000f4', 'pgtap-src');
 insert into public.user_activity values
   ('00000000-0000-0000-0000-0000000000f3', ((now() - interval '20 days') at time zone 'America/Toronto')::date + 9),
   ('00000000-0000-0000-0000-0000000000f4', ((now() - interval '20 days') at time zone 'America/Toronto')::date + 2);
 create temp table m as select * from public.launch_metrics();
-select is((select sum(signups)::int from m where source = 'reddit'), 3, 'reddit sign-ups are counted');
-select is((select sum(eligible)::int from m where source = 'reddit'), 2, 'only accounts 14+ days old are eligible');
-select is((select sum(retained_w2)::int from m where source = 'reddit'), 1, 'only activity on days 7-13 counts as retained');
+select is((select sum(signups)::int from m where source = 'pgtap-src'), 3, 'tagged sign-ups are counted');
+select is((select sum(eligible)::int from m where source = 'pgtap-src'), 2, 'only accounts 14+ days old are eligible');
+select is((select sum(retained_w2)::int from m where source = 'pgtap-src'), 1, 'only activity on days 7-13 counts as retained');
 select ok((select sum(signups) from m where source = 'direct') >= 1, 'sign-ups without a source count as direct');
 
 select * from finish();

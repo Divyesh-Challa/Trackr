@@ -55,6 +55,7 @@ export default function PrivacyPage() {
           limited time to detect abuse. The rest of Trackr works without the AI tools.
         </li>
         <li><strong>Google and GitHub:</strong> only if you choose to sign in with them.</li>
+        <li><strong>Resend:</strong> sends the daily digest email to your address, with the postings in it. Turn the digest off in your profile or with the link in any digest.</li>
         <li><strong>Your browser&apos;s push service</strong> (for example Google, Apple or Mozilla): only if you turn on instant alerts. Each alert carries a posting&apos;s company, title and city, encrypted so the push service can&apos;t read it.</li>
       </ul>
       <p>
