@@ -21,6 +21,7 @@ const TOOLS: [string, string][] = [
   ["log_application", "Add a job you found somewhere else."],
   ["list_applications", "See your tracker, optionally by status."],
   ["update_status", "Move an application, e.g. to Interviewing."],
+  ["remember", "Save a fact you ask it to remember, for Scout and your apply kits."],
 ];
 
 export default function McpPage() {

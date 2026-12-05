@@ -3,15 +3,19 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { runStructured, type AiResult } from "@/lib/ai";
+import { memoryBlock } from "@/lib/memory";
 import { DISCIPLINES, feedSearchParams, JOB_TYPES, parseFeedParams, PROVINCES, queryFeed, termLabel, upcomingTerms, WORK_MODELS } from "@/lib/feed";
 import type { DiscoveredJob } from "@/types";
 
 export type ChatMessage = { role: "user" | "assistant"; text: string };
-export type AssistantReply = { text: string; jobs: DiscoveredJob[] };
+export type AssistantReply = { text: string; jobs: DiscoveredJob[]; remember: string };
 
 const ReplySchema = z.object({
   reply: z.string().describe("The answer in at most 160 words of plain text. Short lines starting with '- ' are fine for lists."),
   job_ids: z.array(z.string()).describe("Up to 5 ids from <jobs> worth showing as cards, best first; empty if none fit"),
+  remember: z
+    .string()
+    .describe("A lasting fact or preference the student stated about themselves in their latest message, worth keeping for future chats (like 'Prefers backend roles' or 'Can't relocate before May 2027'), under 120 characters in the third person. Empty if there is none or it's already in <memory>."),
 });
 
 const SYSTEM = `You are Scout, Trackr's assistant, helping a Canadian student find and keep track of internships, co-ops and new grad roles.
@@ -47,12 +51,13 @@ export async function askAssistant(history: ChatMessage[]): Promise<AiResult<Ass
   if (!auth.user) return { ok: false, error: "Sign in to use the assistant." };
 
   // shortcut: the model sees a ranked sample (~50 jobs), not the whole feed; add a search tool if answers miss obvious roles.
-  const [recommended, recent, apps, profile, bullets] = await Promise.all([
+  const [recommended, recent, apps, profile, bullets, memory] = await Promise.all([
     queryFeed(supabase, parseFeedParams({ sort: "recommended" })),
     queryFeed(supabase, parseFeedParams({ sort: "recent" })),
     supabase.from("applications").select("company_name, role_title, status, applied_at, deadline_at, follow_up_at, updated_at").order("updated_at", { ascending: false }).limit(60),
     supabase.from("profiles").select("school, grad_term, target_roles, target_provinces, location").eq("id", auth.user.id).maybeSingle(),
     supabase.from("resume_bullets").select("heading, content").limit(200),
+    memoryBlock(supabase),
   ]);
   const jobs = [...new Map([...recommended.jobs, ...recent.jobs.slice(0, 20)].map((j) => [j.id, j])).values()];
   const skillsText = (bullets.data ?? []).map((b) => `${b.heading}: ${b.content}`).join("\n");
@@ -67,6 +72,7 @@ export async function askAssistant(history: ChatMessage[]): Promise<AiResult<Ass
     system: SYSTEM.replace("{TODAY}", new Date().toISOString().slice(0, 10)),
     prompt: [
       `<profile>\nSchool: ${p?.school || "not set"} | Graduates: ${p?.grad_term || "not set"} | Target roles: ${p?.target_roles?.join(", ") || "not set"} | Target provinces: ${p?.target_provinces?.join(", ") || "not set"}\nResume skills: ${skills?.join(", ") || "none listed"}\n</profile>`,
+      memory,
       `<applications>\n${(apps.data ?? []).map((a) => [a.company_name, a.role_title, a.status, a.applied_at && `applied ${a.applied_at}`, a.deadline_at && `deadline ${a.deadline_at.slice(0, 10)}`, a.follow_up_at && `follow up ${a.follow_up_at.slice(0, 10)}`].filter(Boolean).join(" | ")).join("\n") || "none yet"}\n</applications>`,
       `<jobs>\n${jobs.map(line).join("\n")}\n</jobs>`,
       `<conversation>\n${messages.map((m) => `${m.role === "user" ? "Student" : "Assistant"}: ${m.text}`).join("\n")}\n</conversation>`,
@@ -76,7 +82,11 @@ export async function askAssistant(history: ChatMessage[]): Promise<AiResult<Ass
   const byId = new Map(jobs.map((j) => [j.id, j]));
   return {
     ok: true,
-    data: { text: result.data.reply.trim(), jobs: result.data.job_ids.flatMap((id) => byId.get(id) ?? []).slice(0, 5) },
+    data: {
+      text: result.data.reply.trim(),
+      jobs: result.data.job_ids.flatMap((id) => byId.get(id) ?? []).slice(0, 5),
+      remember: result.data.remember.trim().slice(0, 300),
+    },
   };
 }
 
