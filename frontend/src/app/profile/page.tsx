@@ -280,7 +280,7 @@ export default function ProfilePage() {
       <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
     </Link>
     <Link
-      href="/onboarding?next=/profile"
+      href="/onboarding?answers=1&next=/profile"
       className="group mx-auto flex max-w-xl items-center gap-4 rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm transition hover:border-blue-200 hover:shadow-md"
     >
       <span className="flex shrink-0 items-center text-slate-600">
@@ -292,10 +292,10 @@ export default function ProfilePage() {
       </span>
       <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
     </Link>
-    <MemorySection />
-    <DigestSection />
     <AlertsSection />
+    <DigestSection />
     <ReferralSection />
+    <MemorySection />
     <ApiTokensSection />
     <AccountSection />
     </div>

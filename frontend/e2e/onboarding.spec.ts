@@ -1,14 +1,33 @@
 import { expect, test } from "@playwright/test";
 import { serviceGet, signIn } from "./helpers";
 
-test("onboarding saves contact, work authorization and preferences, then opens the board", async ({ page }, info) => {
+test("first-run setup is resume then alerts, and saves what to match", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one pass is enough");
   const stamp = Date.now();
-  const email = `onboard-${stamp}@test.local`;
-  await signIn(page, email, { stayOnOnboarding: true });
+  await signIn(page, `onboard-start-${stamp}@test.local`, { stayOnOnboarding: true });
 
+  await expect(page.getByText("Step 1 of 2")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Resume", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
+
+  await expect(page.getByRole("heading", { name: "Alerts", level: 1 })).toBeVisible();
+  await page.getByLabel("Roles you want").fill(`Backend${stamp}, Data`);
+  await page.getByText("British Columbia").click();
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
+
+  const [profile] = await serviceGet(`profiles?select=id,target_provinces&target_roles=cs.{Backend${stamp}}`);
+  expect(profile.target_provinces).toEqual(["BC"]);
+  const [app] = await serviceGet(`application_profiles?select=onboarded_at&user_id=eq.${profile.id}`);
+  expect(app.onboarded_at).not.toBeNull();
+});
+
+test("application answers save contact, work authorization and preferences", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  const stamp = Date.now();
+  await signIn(page, `onboard-${stamp}@test.local`);
+  await page.goto("/profile");
+  await page.getByRole("link", { name: /Application answers/ }).click();
 
   await expect(page.getByRole("heading", { name: "Contact", level: 1 })).toBeVisible();
   await page.getByLabel("Full name").fill(`Ada ${stamp}`);
@@ -33,7 +52,7 @@ test("onboarding saves contact, work authorization and preferences, then opens t
   await expect(page.getByRole("heading", { name: "How we help", level: 1 })).toBeVisible();
   await expect(page.getByLabel(/Honest/)).toBeChecked();
   await page.getByRole("button", { name: "Finish" }).click();
-  await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
+  await expect(page).toHaveURL(/\/profile$/);
 
   const [profile] = await serviceGet(`profiles?select=id,linkedin_url&full_name=eq.Ada%20${stamp}`);
   expect(profile.linkedin_url).toBe("https://linkedin.com/in/ada");

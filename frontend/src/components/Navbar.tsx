@@ -36,20 +36,20 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  const navItems = [
-    ...(user
-      ? [
-          { href: "/board", label: "Applications", icon: Layers },
-          { href: "/resume", label: "Resume", icon: FileText },
-        ]
-      : []),
-    { href: "/discover", label: "Discover", icon: Compass },
+  // Signed in, the nav is just the four places people work; Guide and Pricing stay in the palette and footer.
+  const feed = { href: "/discover", label: "Feed", icon: Compass };
+  const extras = [
     { href: "/guide", label: "Guide", icon: BookOpen },
     { href: "/pricing", label: "Pricing", icon: Sparkles },
-    ...(user ? [{ href: "/profile", label: "Profile", icon: User }] : []),
   ];
-
-  const tabItems = navItems.filter((i) => ["/board", "/resume", "/discover", "/profile"].includes(i.href));
+  const navItems = user
+    ? [
+        feed,
+        { href: "/board", label: "Tracker", icon: Layers },
+        { href: "/resume", label: "Resume", icon: FileText },
+        { href: "/profile", label: "Profile", icon: User },
+      ]
+    : [feed, ...extras];
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -191,7 +191,7 @@ export default function Navbar() {
           className="fixed inset-x-3 bottom-3 z-40 rounded-2xl bg-surface/90 p-1.5 shadow-xl backdrop-blur-xl md:hidden"
         >
           <ul className="grid grid-cols-4">
-            {tabItems.map(({ href, label, icon: Icon }) => {
+            {navItems.map(({ href, label, icon: Icon }) => {
               const active = isActive(href);
               return (
                 <li key={href}>
@@ -218,7 +218,7 @@ export default function Navbar() {
           </ul>
         </nav>
       )}
-      <CommandPalette links={navItems} signedIn={!!user} />
+      <CommandPalette links={user ? [...navItems, ...extras] : navItems} signedIn={!!user} />
     </>
   );
 }
