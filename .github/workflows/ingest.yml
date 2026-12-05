@@ -4,18 +4,23 @@ on:
   schedule:
     - cron: "47 11 * * *"   # daily fallback; Supabase pg_cron (ingest-jobs) starts the hourly runs
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "full (hourly) or fast (every 5 minutes: company boards only, new postings only)"
+        default: full
 
 permissions:
   contents: read
 
 concurrency:
-  group: ingest
+  # Separate groups: a queued fast run must never cancel a pending hourly run.
+  group: ingest-${{ inputs.mode || 'full' }}
   cancel-in-progress: false
 
 jobs:
   ingest:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: ${{ inputs.mode == 'fast' && 5 || 20 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -28,9 +33,10 @@ jobs:
       - run: pip install -r ingest/requirements.txt
 
       - name: Unit tests
+        if: inputs.mode != 'fast'
         run: python -m pytest ingest/tests -q
 
       - name: Ingest
         env:
           INGEST_DATABASE_URL: ${{ secrets.INGEST_DATABASE_URL }}
-        run: python -m ingest
+        run: python -m ingest ${{ inputs.mode == 'fast' && '--fast' || '' }}

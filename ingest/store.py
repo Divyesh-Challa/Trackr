@@ -47,6 +47,12 @@ class Store:
             cur.execute("select key from public.ingest_described_keys()")
             return {k for (k,) in cur.fetchall()}
 
+    def known_postings(self) -> list[dict]:
+        cols = ("key", "job_url", "company_name", "title", "city", "province", "is_active")
+        with self._conn.cursor() as cur:
+            cur.execute(f"select {', '.join(cols)} from public.ingest_known_postings()")
+            return [dict(zip(cols, row)) for row in cur.fetchall()]
+
     def upsert(self, records: list[dict]) -> tuple[int, int]:
         inserted = updated = 0
         for i in range(0, len(records), BATCH):
