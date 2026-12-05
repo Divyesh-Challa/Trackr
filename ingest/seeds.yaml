@@ -91,6 +91,50 @@ companies:
   - {name: Vena Solutions, domain: venasolutions.com, size: mid}
   - {name: Shopify, domain: shopify.com, size: large}
   - {name: Electronic Arts, domain: ea.com, size: large}
+  # Added 2026-12-05 for the 5-minute lane: Canadian employers that hire tech interns and co-ops.
+  - {name: Super.com, domain: super.com, size: mid}
+  - {name: Loopio, domain: loopio.com, size: mid}
+  - {name: Nulogy, domain: nulogy.com, size: mid}
+  - {name: Achievers, domain: achievers.com, size: mid}
+  - {name: Validere, domain: validere.com, size: startup}
+  - {name: BenchSci, domain: benchsci.com, size: mid}
+  - {name: Deep Genomics, domain: deepgenomics.com, size: startup}
+  - {name: StackAdapt, domain: stackadapt.com, size: mid}
+  - {name: Uberflip, domain: uberflip.com, size: startup}
+  - {name: Properly, domain: properly.ca, size: startup}
+  - {name: TouchBistro, domain: touchbistro.com, size: mid}
+  - {name: PointClickCare, domain: pointclickcare.com, size: mid}
+  - {name: Mappedin, domain: mappedin.com, size: startup}
+  - {name: Article, domain: article.com, size: mid}
+  - {name: AbCellera, domain: abcellera.com, size: mid}
+  - {name: Jane App, domain: jane.app, size: mid}
+  - {name: Assent, domain: assent.com, size: mid}
+  - {name: Field Effect, domain: fieldeffect.com, size: startup}
+  - {name: Nuvei, domain: nuvei.com, size: mid}
+  - {name: SSENSE, domain: ssense.com, size: mid}
+  - {name: Busbud, domain: busbud.com, size: startup}
+  - {name: Workleap, domain: workleap.com, size: mid}
+  - {name: Plusgrade, domain: plusgrade.com, size: mid}
+  - {name: Flinks, domain: flinks.com, size: startup}
+  - {name: Mila, domain: mila.quebec, size: mid}
+  - {name: Axonify, domain: axonify.com, size: mid}
+  - {name: Clearpath Robotics, domain: clearpathrobotics.com, size: mid}
+  - {name: Avidbots, domain: avidbots.com, size: startup}
+  - {name: Showpass, domain: showpass.com, size: startup}
+  - {name: Symend, domain: symend.com, size: startup}
+  - {name: Helcim, domain: helcim.com, size: startup}
+  - {name: SkipTheDishes, domain: skipthedishes.com, size: mid}
+  - {name: Proposify, domain: proposify.com, size: startup}
+  - {name: Absolute Software, domain: absolute.com, size: mid}
+  - {name: Mojio, domain: moj.io, size: startup}
+  - {name: Coinsquare, domain: coinsquare.com, size: startup}
+  - {name: Wishpond, domain: wishpond.com, size: startup}
+  - {name: ThinkData Works, domain: thinkdataworks.com, size: startup}
+  - {name: Amii, domain: amii.ca, size: startup}
+  - {name: Vector Institute, domain: vectorinstitute.ai, size: startup}
+  - {name: Ecopia AI, domain: ecopiatech.com, size: startup}
+  - {name: Lumerate, domain: lumerate.com, size: startup}
+  - {name: Dayforce, domain: dayforce.com, size: mid}
 
 # Large employers that show up on small, intern-only or Canada-only boards, so their
 # board size would make them look like startups. Matched by company name.

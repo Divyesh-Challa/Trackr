@@ -7,11 +7,21 @@ boards:
   slug: 1password
   size: mid
   domain: 1password.com
+- company: AbCellera
+  ats: greenhouse
+  slug: abcellera
+  size: mid
+  domain: abcellera.com
 - company: Absorb Software
   ats: ashby
   slug: absorblms
   size: mid
   domain: absorblms.com
+- company: Achievers
+  ats: lever
+  slug: achievers
+  size: mid
+  domain: achievers.com
 - company: AON3D
   ats: greenhouse
   slug: aon3d
@@ -102,6 +112,11 @@ boards:
   slug: hopper
   size: mid
   domain: hopper.com
+- company: Jane App
+  ats: ashby
+  slug: jane
+  size: mid
+  domain: jane.app
 - company: Jobber
   ats: ashby
   slug: jobber
@@ -132,6 +147,11 @@ boards:
   slug: lightspeedhq
   size: mid
   domain: lightspeedhq.com
+- company: Loopio
+  ats: ashby
+  slug: loopio
+  size: mid
+  domain: loopio.com
 - company: Maple
   ats: lever
   slug: getmaple
@@ -182,6 +202,11 @@ boards:
   slug: plooto
   size: startup
   domain: plooto.com
+- company: PointClickCare
+  ats: lever
+  slug: pointclickcare
+  size: mid
+  domain: pointclickcare.com
 - company: PolicyMe
   ats: lever
   slug: policyme
@@ -231,6 +256,11 @@ boards:
   ats: greenhouse
   slug: spaceium
   domain: spaceium.com
+- company: StackAdapt
+  ats: greenhouse
+  slug: stackadapt
+  size: mid
+  domain: stackadapt.com
 - company: Tailscale
   ats: greenhouse
   slug: tailscale
@@ -301,3 +331,8 @@ boards:
   slug: wealthsimple
   size: mid
   domain: wealthsimple.com
+- company: Workleap
+  ats: greenhouse
+  slug: workleap
+  size: mid
+  domain: workleap.com
