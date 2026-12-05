@@ -4,7 +4,7 @@ import Stripe from "stripe";
 // Prices are found by lookup key, so no price IDs need to live in env vars.
 export const PLANS = {
   monthly: { lookupKey: "trackr_pro_monthly", label: "$8 CAD / month" },
-  term: { lookupKey: "trackr_pro_term", label: "$25 CAD / 4 months" },
+  term: { lookupKey: "trackr_pro_term", label: "$29 CAD / 4 months" },
 } as const;
 /** Days of free Pro before the first charge; once per account (a card is collected up front). */
 export const TRIAL_DAYS = 7;

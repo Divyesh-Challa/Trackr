@@ -37,7 +37,7 @@ export default function TermsPage() {
 
       <h2>Pro subscription</h2>
       <ul>
-        <li>Pro costs $8 CAD per month or $25 CAD per 4-month term, plus applicable taxes, billed in advance through Stripe.</li>
+        <li>Pro costs $8 CAD per month or $29 CAD per 4-month term, plus applicable taxes, billed in advance through Stripe.</li>
         <li>New subscribers get a 7-day free trial, once per account. You enter a card to start it; unless you cancel before the trial ends, it is charged automatically for your chosen plan. We email you before the trial ends.</li>
         <li>Subscriptions renew automatically until cancelled. You can cancel any time from your account. You keep Pro until the end of the period you&apos;ve paid for.</li>
         <li>Within 14 days of your first payment, email us for a full refund. After that, payments aren&apos;t refunded except where the law requires.</li>

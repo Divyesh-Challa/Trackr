@@ -27,6 +27,6 @@ test("pricing offers the trial, and the board warns before the trial charges", a
     body: JSON.stringify({ current_period_end: new Date(Date.now() + 86_400_000).toISOString() }),
   });
   await page.reload();
-  await expect(page.getByRole("status").filter({ hasText: "Your free trial ends" })).toContainText("$25 CAD / 4 months");
+  await expect(page.getByRole("status").filter({ hasText: "Your free trial ends" })).toContainText("$29 CAD / 4 months");
   await expect(page.getByRole("button", { name: "Manage billing" })).toBeVisible();
 });
