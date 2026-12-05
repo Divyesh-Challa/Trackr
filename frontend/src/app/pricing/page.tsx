@@ -18,7 +18,7 @@ const PRO = [
   "Everything in Free",
   "Unlimited applications",
   "AI resume tailoring, cover letters, screener answers, job match and interview practice",
-  "Instant alerts the moment a matching posting goes live (coming soon)",
+  "Instant alerts the moment a matching posting goes live",
 ];
 
 export default async function PricingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
