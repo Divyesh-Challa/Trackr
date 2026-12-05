@@ -53,6 +53,15 @@ class Store:
             cur.execute(f"select {', '.join(cols)} from public.ingest_known_postings()")
             return [dict(zip(cols, row)) for row in cur.fetchall()]
 
+    def claim_alerts(self) -> list[dict]:
+        cols = ("endpoint", "p256dh", "auth", "job_id", "title", "company_name", "place")
+        with self._conn.cursor() as cur:
+            cur.execute(f"select {', '.join(cols)} from public.ingest_claim_alerts()")
+            return [dict(zip(cols, row)) for row in cur.fetchall()]
+
+    def drop_push(self, endpoint: str) -> None:
+        self._one("select public.ingest_drop_push(%s)", (endpoint,))
+
     def upsert(self, records: list[dict]) -> tuple[int, int]:
         inserted = updated = 0
         for i in range(0, len(records), BATCH):
