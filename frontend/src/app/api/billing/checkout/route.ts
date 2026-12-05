@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PLANS, getStripe, type Plan } from "@/lib/stripe";
+import { PLANS, TRIAL_DAYS, getStripe, type Plan } from "@/lib/stripe";
 
 export async function POST(request: NextRequest) {
   const origin = request.nextUrl.origin;
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   if (!auth.user) return NextResponse.redirect(`${origin}/login?next=/pricing`, 303);
 
   const form = await request.formData();
-  const plan = (form.get("plan") === "yearly" ? "yearly" : "monthly") as Plan;
+  const plan: Plan = form.get("plan") === "term" ? "term" : "monthly";
   try {
     return NextResponse.redirect(await createCheckout(stripe, admin, auth.user, plan, origin), 303);
   } catch (err) {
@@ -39,7 +39,7 @@ async function createCheckout(
   // Reuse the user's Stripe customer so their history and portal stay in one place.
   const { data: existing } = await admin
     .from("subscriptions")
-    .select("stripe_customer_id, status")
+    .select("stripe_customer_id, stripe_subscription_id, status")
     .eq("user_id", user.id)
     .maybeSingle();
   // Already subscribed (stale tab, back button, double click): never start a second subscription.
@@ -60,7 +60,13 @@ async function createCheckout(
     customer: customerId,
     client_reference_id: user.id,
     line_items: [{ price: price.id, quantity: 1 }],
-    subscription_data: { metadata: { user_id: user.id } },
+    // The trial is once per account: anyone who has ever had a subscription pays from day one.
+    // Stripe charges the card when the trial ends unless the user cancels first.
+    payment_method_collection: "always",
+    subscription_data: {
+      metadata: { user_id: user.id },
+      ...(existing?.stripe_subscription_id ? {} : { trial_period_days: TRIAL_DAYS }),
+    },
     allow_promotion_codes: true,
     success_url: `${origin}/board?upgraded=1`,
     cancel_url: `${origin}/pricing`,
