@@ -273,14 +273,14 @@ isOneToOne: false
                   ]
                 },"jobs": {
                   Row: {
-                    "citizenship_required": boolean,"city": string | null,"clearance_required": boolean,"company_domain": string | null,"company_name": string,"company_size": string | null,"created_at": string,"deadline_at": string | null,"description_md": string | null,"disciplines": (string)[],"first_seen_at": string,"id": string,"is_active": boolean,"is_repost": boolean,"job_type": Database["public"]['Enums']["job_type"] | null,"job_url": string,"job_url_canonical": string,"last_seen_at": string,"locations": (string)[],"min_gpa": number | null,"missed_runs": number,"posted_at": string | null,"province": string | null,"salary_currency": string,"salary_max": number | null,"salary_min": number | null,"salary_period": string | null,"salary_source": string | null,"search": unknown,"skills": (string)[],"source": string,"source_id": string | null,"term": string | null,"terms": (string)[],"title": string,"updated_at": string,"work_model": Database["public"]['Enums']["work_model"] | null
+                    "citizenship_required": boolean,"city": string | null,"clearance_required": boolean,"company_domain": string | null,"company_name": string,"company_size": string | null,"created_at": string,"deadline_at": string | null,"description_md": string | null,"disciplines": (string)[],"first_seen_at": string,"id": string,"is_active": boolean,"is_repost": boolean,"job_type": Database["public"]['Enums']["job_type"] | null,"job_url": string,"job_url_canonical": string,"last_seen_at": string,"list_seen_at": string | null,"locations": (string)[],"min_gpa": number | null,"missed_runs": number,"posted_at": string | null,"province": string | null,"salary_currency": string,"salary_max": number | null,"salary_min": number | null,"salary_period": string | null,"salary_source": string | null,"search": unknown,"skills": (string)[],"source": string,"source_id": string | null,"term": string | null,"terms": (string)[],"title": string,"updated_at": string,"work_model": Database["public"]['Enums']["work_model"] | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "citizenship_required"?: boolean,"city"?: string | null,"clearance_required"?: boolean,"company_domain"?: string | null,"company_name": string,"company_size"?: string | null,"created_at"?: string,"deadline_at"?: string | null,"description_md"?: string | null,"disciplines"?: (string)[],"first_seen_at"?: string,"id"?: string,"is_active"?: boolean,"is_repost"?: boolean,"job_type"?: Database["public"]['Enums']["job_type"] | null,"job_url": string,"job_url_canonical": string,"last_seen_at"?: string,"locations"?: (string)[],"min_gpa"?: number | null,"missed_runs"?: number,"posted_at"?: string | null,"province"?: string | null,"salary_currency"?: string,"salary_max"?: number | null,"salary_min"?: number | null,"salary_period"?: string | null,"salary_source"?: string | null,"search"?: never,"skills"?: (string)[],"source": string,"source_id"?: string | null,"term"?: string | null,"terms"?: (string)[],"title": string,"updated_at"?: string,"work_model"?: Database["public"]['Enums']["work_model"] | null
+                    "citizenship_required"?: boolean,"city"?: string | null,"clearance_required"?: boolean,"company_domain"?: string | null,"company_name": string,"company_size"?: string | null,"created_at"?: string,"deadline_at"?: string | null,"description_md"?: string | null,"disciplines"?: (string)[],"first_seen_at"?: string,"id"?: string,"is_active"?: boolean,"is_repost"?: boolean,"job_type"?: Database["public"]['Enums']["job_type"] | null,"job_url": string,"job_url_canonical": string,"last_seen_at"?: string,"list_seen_at"?: string | null,"locations"?: (string)[],"min_gpa"?: number | null,"missed_runs"?: number,"posted_at"?: string | null,"province"?: string | null,"salary_currency"?: string,"salary_max"?: number | null,"salary_min"?: number | null,"salary_period"?: string | null,"salary_source"?: string | null,"search"?: never,"skills"?: (string)[],"source": string,"source_id"?: string | null,"term"?: string | null,"terms"?: (string)[],"title": string,"updated_at"?: string,"work_model"?: Database["public"]['Enums']["work_model"] | null
                   }
                   Update: {
-                    "citizenship_required"?: boolean,"city"?: string | null,"clearance_required"?: boolean,"company_domain"?: string | null,"company_name"?: string,"company_size"?: string | null,"created_at"?: string,"deadline_at"?: string | null,"description_md"?: string | null,"disciplines"?: (string)[],"first_seen_at"?: string,"id"?: string,"is_active"?: boolean,"is_repost"?: boolean,"job_type"?: Database["public"]['Enums']["job_type"] | null,"job_url"?: string,"job_url_canonical"?: string,"last_seen_at"?: string,"locations"?: (string)[],"min_gpa"?: number | null,"missed_runs"?: number,"posted_at"?: string | null,"province"?: string | null,"salary_currency"?: string,"salary_max"?: number | null,"salary_min"?: number | null,"salary_period"?: string | null,"salary_source"?: string | null,"search"?: never,"skills"?: (string)[],"source"?: string,"source_id"?: string | null,"term"?: string | null,"terms"?: (string)[],"title"?: string,"updated_at"?: string,"work_model"?: Database["public"]['Enums']["work_model"] | null
+                    "citizenship_required"?: boolean,"city"?: string | null,"clearance_required"?: boolean,"company_domain"?: string | null,"company_name"?: string,"company_size"?: string | null,"created_at"?: string,"deadline_at"?: string | null,"description_md"?: string | null,"disciplines"?: (string)[],"first_seen_at"?: string,"id"?: string,"is_active"?: boolean,"is_repost"?: boolean,"job_type"?: Database["public"]['Enums']["job_type"] | null,"job_url"?: string,"job_url_canonical"?: string,"last_seen_at"?: string,"list_seen_at"?: string | null,"locations"?: (string)[],"min_gpa"?: number | null,"missed_runs"?: number,"posted_at"?: string | null,"province"?: string | null,"salary_currency"?: string,"salary_max"?: number | null,"salary_min"?: number | null,"salary_period"?: string | null,"salary_source"?: string | null,"search"?: never,"skills"?: (string)[],"source"?: string,"source_id"?: string | null,"term"?: string | null,"terms"?: (string)[],"title"?: string,"updated_at"?: string,"work_model"?: Database["public"]['Enums']["work_model"] | null
                   }
                   Relationships: [
                     
@@ -309,6 +309,34 @@ isOneToOne: false
                   }
                   Update: {
                     "bucket"?: string,"count"?: number,"user_id"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"referral_accounts": {
+                  Row: {
+                    "bonus_until": string | null,"code": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bonus_until"?: string | null,"code": string,"user_id": string
+                  }
+                  Update: {
+                    "bonus_until"?: string | null,"code"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"referrals": {
+                  Row: {
+                    "created_at": string,"referee_id": string,"referrer_id": string,"rewarded_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"referee_id": string,"referrer_id": string,"rewarded_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"referee_id"?: string,"referrer_id"?: string,"rewarded_at"?: string | null
                   }
                   Relationships: [
                     
@@ -408,11 +436,20 @@ isOneToOne: false
               "allowed": boolean,"uid": string
             }[]
                            },
+"claim_referral":
+{ Args: { "p_code": string }; Returns: boolean
+                           },
 "consume_rate_limit":
 { Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
                            },
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"ensure_referral_account":
+{ Args: { "p_user": string }; Returns: string
+                           },
+"extend_bonus":
+{ Args: { "p_user": string }; Returns: undefined
                            },
 "extract_skills":
 { Args: { "p_text": string }; Returns: (string)[]
@@ -433,11 +470,21 @@ isOneToOne: false
 "ingest_deactivate":
 { Args: { "p_canonical": (string)[] }; Returns: number
                            },
+"ingest_described_keys":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "key": string
+            }[]
+                           },
 "ingest_expire":
 { Args: { "p_max_age_days"?: number }; Returns: number
                            },
 "ingest_finish_run":
 { Args: { "p_deactivated"?: number,"p_id": string,"p_inserted"?: number,"p_stats"?: Json,"p_status": string,"p_updated"?: number }; Returns: undefined
+                           },
+"ingest_known_postings":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "city": string,"company_name": string,"is_active": boolean,"job_url": string,"key": string,"province": string,"title": string
+            }[]
                            },
 "ingest_mark_missing":
 { Args: { "p_run_started": string,"p_skip_companies"?: (string)[],"p_sources": (string)[] }; Returns: number
@@ -457,6 +504,14 @@ isOneToOne: false
                            },
 "job_trackers_week":
 { Args: { "p_job_id": string }; Returns: number
+                           },
+"my_referral":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "bonus_until": string,"code": string,"invited": number,"rewarded": number
+            }[]
+                           },
+"reward_referral":
+{ Args: { "p_referee": string }; Returns: undefined
                            },
 "term_start":
 { Args: { "p_term": string }; Returns: string
