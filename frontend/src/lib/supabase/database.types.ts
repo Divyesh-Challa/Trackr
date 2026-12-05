@@ -327,6 +327,34 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"referral_accounts": {
+                  Row: {
+                    "bonus_until": string | null,"code": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bonus_until"?: string | null,"code": string,"user_id": string
+                  }
+                  Update: {
+                    "bonus_until"?: string | null,"code"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"referrals": {
+                  Row: {
+                    "created_at": string,"referee_id": string,"referrer_id": string,"rewarded_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"referee_id": string,"referrer_id": string,"rewarded_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"referee_id"?: string,"referrer_id"?: string,"rewarded_at"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"resume_bullets": {
                   Row: {
                     "content": string,"created_at": string,"entry_id": string | null,"heading": string,"id": string,"position": number,"section": string,"updated_at": string,"user_id": string
@@ -422,11 +450,20 @@ isOneToOne: false
               "allowed": boolean,"uid": string
             }[]
                            },
+"claim_referral":
+{ Args: { "p_code": string }; Returns: boolean
+                           },
 "consume_rate_limit":
 { Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
                            },
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"ensure_referral_account":
+{ Args: { "p_user": string }; Returns: string
+                           },
+"extend_bonus":
+{ Args: { "p_user": string }; Returns: undefined
                            },
 "extract_skills":
 { Args: { "p_text": string }; Returns: (string)[]
@@ -489,6 +526,14 @@ isOneToOne: false
                            },
 "job_trackers_week":
 { Args: { "p_job_id": string }; Returns: number
+                           },
+"my_referral":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "bonus_until": string,"code": string,"invited": number,"rewarded": number
+            }[]
+                           },
+"reward_referral":
+{ Args: { "p_referee": string }; Returns: undefined
                            },
 "term_start":
 { Args: { "p_term": string }; Returns: string

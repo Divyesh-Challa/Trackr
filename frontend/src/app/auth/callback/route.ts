@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/safe-redirect";
+import { REF_COOKIE } from "@/lib/referral";
 
 // Handles both the OAuth (?code=) and magic-link PKCE redirects.
 export async function GET(request: NextRequest) {
@@ -12,12 +13,18 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      // Signed up through an invite link: record it (the database ignores accounts older than a day).
+      const ref = request.cookies.get(REF_COOKIE)?.value;
+      if (ref) await supabase.rpc("claim_referral", { p_code: ref });
       // First sign-in: set up the application profile before anything else.
       const { data: setup } = await supabase.from("application_profiles").select("onboarded_at").maybeSingle();
-      if (!setup?.onboarded_at && !next.startsWith("/onboarding")) {
-        return NextResponse.redirect(`${origin}/onboarding?next=${encodeURIComponent(next)}`);
-      }
-      return NextResponse.redirect(`${origin}${next}`);
+      const response = NextResponse.redirect(
+        !setup?.onboarded_at && !next.startsWith("/onboarding")
+          ? `${origin}/onboarding?next=${encodeURIComponent(next)}`
+          : `${origin}${next}`
+      );
+      if (ref) response.cookies.delete(REF_COOKIE);
+      return response;
     }
   }
 

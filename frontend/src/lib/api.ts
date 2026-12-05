@@ -367,7 +367,7 @@ export async function exportMyData() {
     data: { user },
   } = await client.auth.getUser();
   if (!user) throw new Error("Not signed in");
-  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices] = await Promise.all([
+  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals] = await Promise.all([
     client.from("profiles").select("*").maybeSingle(),
     client.from("applications").select("*").order("created_at"),
     client.from("application_tasks").select("*").order("created_at"),
@@ -384,8 +384,10 @@ export async function exportMyData() {
     client.from("subscriptions").select("status, price_lookup_key, current_period_end, cancel_at_period_end").maybeSingle(),
     client.from("api_tokens").select("name, created_at, last_used_at").order("created_at"),
     client.from("push_subscriptions").select("endpoint, created_at").order("created_at"),
+    client.from("referral_accounts").select("code, bonus_until").maybeSingle(),
+    client.from("referrals").select("created_at, rewarded_at").order("created_at"),
   ]);
-  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices]) {
+  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals]) {
     if (r.error) throw new Error(`Export failed: ${r.error.message}`);
   }
   return {
@@ -407,6 +409,8 @@ export async function exportMyData() {
     subscription: subscription.data,
     api_tokens: apiTokens.data,
     alert_devices: pushDevices.data,
+    referral: referralAccount.data,
+    friends_referred: referrals.data,
   };
 }
 
