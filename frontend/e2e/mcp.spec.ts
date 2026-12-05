@@ -35,7 +35,7 @@ test("an assistant searches, builds a kit and moves the application with a token
   expect((await rpc(request, null, "tools/list")).status).toBe(401);
   const tools = await rpc(request, token, "tools/list");
   expect(tools.json.result.tools.map((t: { name: string }) => t.name).sort()).toEqual(
-    ["build_apply_kit", "get_job", "list_applications", "log_application", "search_jobs", "update_status"]
+    ["build_apply_kit", "get_job", "list_applications", "log_application", "remember", "search_jobs", "update_status"]
   );
 
   const found = toolText(await rpc(request, token, "tools/call", { name: "search_jobs", arguments: { query: "Data Analyst" } }));
