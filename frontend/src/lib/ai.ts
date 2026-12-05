@@ -20,9 +20,6 @@ export type AiFeature =
   | "tailor" | "cover_letter" | "interview_question" | "interview_feedback" | "job_match" | "job_question" | "assistant"
   | "resume_parse" | "screener_answers";
 
-/** Features every signed-in user gets even when AI is Pro-only: onboarding can't depend on a plan. */
-const ALWAYS_FREE = new Set<AiFeature>(["resume_parse"]);
-
 /** Monthly calls included with Pro, per feature. */
 export const MONTHLY_LIMITS: Record<AiFeature, number> = {
   tailor: 30,
@@ -36,23 +33,25 @@ export const MONTHLY_LIMITS: Record<AiFeature, number> = {
   screener_answers: 30,
 };
 
-/** Monthly calls for free accounts while AI_FREE_TIER is on. Kept low: every user shares one free API quota. */
-const FREE_MONTHLY_LIMITS: Record<AiFeature, number> = {
-  tailor: 5,
-  cover_letter: 5,
-  interview_question: 20,
-  interview_feedback: 20,
-  job_match: 30,
-  job_question: 30,
-  assistant: 40,
+/**
+ * Monthly calls for free accounts: a taste of Pro (one full apply kit and a few Scout messages).
+ * A 0 makes the tool Pro-only. resume_parse is free because onboarding can't depend on a plan.
+ */
+export const FREE_MONTHLY_LIMITS: Record<AiFeature, number> = {
+  tailor: 1,
+  cover_letter: 1,
+  interview_question: 0,
+  interview_feedback: 0,
+  job_match: 0,
+  job_question: 0,
+  assistant: 5,
   resume_parse: 5,
-  screener_answers: 5,
+  screener_answers: 1,
 };
 
 /**
- * AI_FREE_TIER=1 means the model runs on a provider's free tier: every signed-in user may
- * use the AI tools (with lower limits), and the UI says the provider may use what's sent.
- * Turn it off when moving to a paid model to make AI a Pro feature again.
+ * AI_FREE_TIER=1 means the model runs on a provider's free tier, so the UI says the provider
+ * may use what's sent. It no longer changes who may use AI; FREE_MONTHLY_LIMITS does that.
  */
 export function aiFreeTier(): boolean {
   return process.env.AI_FREE_TIER === "1";
@@ -213,13 +212,12 @@ export async function runStructured<S extends z.ZodType>(opts: {
   const admin = createAdminClient()!;
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { ok: false, code: "not_pro", error: "Sign in first." };
-  const free = aiFreeTier();
-  const pro = free ? Boolean((await supabase.rpc("am_i_pro")).data) : true;
+  const pro = Boolean((await supabase.rpc("am_i_pro")).data);
   const { data: status, error: checkError } = await supabase.rpc("ai_check", {
     p_feature: opts.feature,
     p_monthly_limit: monthlyLimits(pro)[opts.feature],
     p_daily_budget_usd: DAILY_BUDGET_USD,
-    p_require_pro: !free && !ALWAYS_FREE.has(opts.feature),
+    p_require_pro: FREE_MONTHLY_LIMITS[opts.feature] === 0,
   });
   if (checkError) return { ok: false, error: "Couldn't check your AI allowance. Try again." };
   if (status === "not_pro") return { ok: false, code: "not_pro", error: "AI tools are part of Pro." };

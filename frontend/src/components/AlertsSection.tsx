@@ -15,7 +15,7 @@ function keyBytes(base64url: string) {
 
 type State = "loading" | "unsupported" | "off" | "on" | "blocked";
 
-/** Pro: a push the moment a new posting matches the user's target roles and provinces. */
+/** A push the moment a new posting matches the user's target roles and provinces: 3 a day on Free, all on Pro. */
 export default function AlertsSection() {
   const toast = useToast();
   const [pro, setPro] = useState<boolean | null>(null);
@@ -72,11 +72,13 @@ export default function AlertsSection() {
         A notification within minutes of a new posting that matches your target roles and provinces above. Leave
         them empty to hear about every new posting.
       </p>
-      {pro === false ? (
+      {pro === false && (
         <p className="text-sm text-slate-700">
-          Instant alerts are part of Pro. <Link href="/pricing" className="font-medium text-accent underline">Try Pro free for 7 days</Link>.
+          Free accounts get the first 3 matching alerts each day.{" "}
+          <Link href="/pricing" className="font-medium text-accent underline">Pro gets every one</Link>.
         </p>
-      ) : state === "unsupported" ? (
+      )}
+      {state === "unsupported" ? (
         <p className="text-sm text-slate-700">
           This browser can&apos;t receive alerts. On iPhone, tap Share → Add to Home Screen, then open Trackr from there.
         </p>

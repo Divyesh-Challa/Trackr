@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { TRIAL_DAYS, billingConfigured } from "@/lib/stripe";
-import { aiFreeTier } from "@/lib/ai";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Pricing | Trackr" };
@@ -13,12 +12,14 @@ const FREE = [
   "Up to 50 active applications",
   "Deadlines, follow-ups, contacts and notes",
   "CSV import and export",
+  "Instant alerts for your first 3 matching postings each day",
+  "One AI apply kit and 5 Scout messages a month",
 ];
 const PRO = [
   "Everything in Free",
   "Unlimited applications",
   "AI resume tailoring, cover letters, screener answers, job match and interview practice",
-  "Instant alerts the moment a matching posting goes live",
+  "Instant alerts for every matching posting, the moment it goes live",
 ];
 
 export default async function PricingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
@@ -66,7 +67,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           <h2 id="free-plan" className="text-lg font-semibold text-slate-900">Free</h2>
           <p className="mt-1 text-3xl font-semibold text-slate-900">$0</p>
           <ul className="mt-5 space-y-2 text-sm text-slate-700">
-            {[...FREE, ...(aiFreeTier() ? ["AI tools during early access, with monthly limits"] : [])].map((f) => (
+            {FREE.map((f) => (
               <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />{f}</li>
             ))}
           </ul>
