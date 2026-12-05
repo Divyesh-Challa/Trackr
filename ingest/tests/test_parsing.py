@@ -223,6 +223,9 @@ def test_same_posting_from_list_and_ats_merges_into_one_row():
     assert row["terms"] == ["S2027"]  # term known only to the list survives the merge
     assert "Real description" in row["description_md"]
     assert row["job_url_canonical"] == "greenhouse:111"
+    assert row["list_seen"]  # a list carried it, so the lead-time stamp is set
+    [solo] = normalize([ats], TODAY).records
+    assert not solo["list_seen"]
 
 
 def test_filters_and_closed_postings():

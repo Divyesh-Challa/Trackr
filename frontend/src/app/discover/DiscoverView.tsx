@@ -83,7 +83,7 @@ const REPORT_REASONS: { code: ReportReason; label: string }[] = [
 function postedAgo(iso: string | null) {
   if (!iso) return null;
   const ms = Date.now() - new Date(iso).getTime();
-  // The feed refreshes hourly, so same-day postings get hour-level precision.
+  // New postings arrive within minutes, so the first hour gets minute-level precision.
   if (ms < 3_600_000) return `${Math.max(1, Math.floor(ms / 60_000))}m ago`;
   if (ms < 86_400_000) return `${Math.floor(ms / 3_600_000)}h ago`;
   const days = Math.floor(ms / 86_400_000);

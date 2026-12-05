@@ -11,7 +11,7 @@ from .classify import (
     disciplines, extract_terms, is_tracked_role, job_type, requirements, term_sort_key, upcoming_terms,
 )
 from .locations import Location, parse_locations, work_model
-from .models import SOURCE_PRIORITY, RawPosting
+from .models import ATS_SOURCES, SOURCE_PRIORITY, RawPosting
 from .normalize import (
     canonical_key, clean_url, domain_from_url, fill_company_domains, html_to_markdown, parse_stated_pay,
 )
@@ -112,12 +112,18 @@ def merge(records: list[dict]) -> dict:
     dates = [r["posted_at"] for r in records if r["posted_at"]]
     best["posted_at"] = min(dates) if dates else None
     best["disciplines"] = list(dict.fromkeys(d for r in records for d in r["disciplines"] if d != "other")) or ["other"]
+    best["list_seen"] = any(r["source"] not in ATS_SOURCES for r in records)
     return best
 
 
-def _listing_key(r: dict) -> tuple:
+def listing_identity(r: dict) -> tuple:
+    """One role at one place, whatever requisition id it was posted under."""
     title = re.sub(r"[^a-z0-9]+", " ", r["title"].lower()).strip()
-    return (r["company_name"].lower(), title, r["city"], r["province"], tuple(r["terms"]))
+    return (r["company_name"].lower(), title, r["city"], r["province"])
+
+
+def _listing_key(r: dict) -> tuple:
+    return (*listing_identity(r), tuple(r["terms"]))
 
 
 def collapse_reposts(records: list[dict]) -> list[dict]:

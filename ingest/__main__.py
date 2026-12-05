@@ -17,7 +17,8 @@ from .locations import parse_locations
 from .boards import boards_from_postings, company_key, known_domains, known_sizes, load_boards, merge_boards, size_from_openings
 from .http import NotFound, PoliteClient
 from .models import Board, RawPosting
-from .pipeline import normalize, to_record
+from .normalize import canonical_key
+from .pipeline import listing_identity, normalize, to_record
 from .sources.ats import FETCHERS, smartrecruiters_detail
 from .sources.lists import LISTS, fetch_list
 
@@ -26,15 +27,19 @@ log = logging.getLogger("ingest")
 SHORTENERS = {"go.vansh.nyc", "bit.ly", "tinyurl.com", "t.co", "lnkd.in", "rb.gy"}
 
 
-async def collect(known_postings: list[dict], max_boards: int | None) -> tuple[list[RawPosting], dict]:
+async def collect(known_postings: list[dict], max_boards: int | None, *, fast: bool = False,
+                  skip_keys: set[str] = frozenset()) -> tuple[list[RawPosting], dict]:
+    """Fetch every source. `fast` skips the aggregator lists and only scans the boards of curated
+    companies and of `known_postings`; `skip_keys` are postings already stored (no detail fetch)."""
     stats: dict = {"lists": {}, "boards": {"ok": 0, "failed": 0, "not_found": 0}, "errors": []}
     postings: list[RawPosting] = []
     failed_companies: set[str] = set()
     ok_sources: set[str] = set()
 
     async with PoliteClient() as client:
-        results = await asyncio.gather(*(fetch_list(client, src) for src in LISTS), return_exceptions=True)
-        for src, result in zip(LISTS, results):
+        lists = [] if fast else LISTS
+        results = await asyncio.gather(*(fetch_list(client, src) for src in lists), return_exceptions=True)
+        for src, result in zip(lists, results):
             if isinstance(result, Exception):
                 stats["lists"][src.name] = {"error": repr(result)[:300]}
                 stats["errors"].append(f"{src.name}: {result!r}"[:300])
@@ -86,7 +91,8 @@ async def collect(known_postings: list[dict], max_boards: int | None) -> tuple[l
         stats["boards"]["postings_by_ats"] = dict(by_ats)
 
         # SmartRecruiters lists omit descriptions; fetch them only for postings we'd keep.
-        needs_detail = [p for p in postings if p.detail_ref and to_record(p, date.today())]
+        needs_detail = [p for p in postings if p.detail_ref and canonical_key(p.job_url) not in skip_keys
+                        and to_record(p, date.today())]
         await asyncio.gather(*(smartrecruiters_detail(client, p) for p in needs_detail), return_exceptions=True)
 
     # A known size (curated, YC headcount, or the large-employer list) beats any estimate,
@@ -112,27 +118,39 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-boards", type=int, help="cap the number of boards scanned (for testing)")
     parser.add_argument("--no-enrich", action="store_true", help="skip fetching missing descriptions")
     parser.add_argument("--dump", help="write normalized records to this JSON file")
+    parser.add_argument("--fast", action="store_true",
+                        help="scan company boards only and insert new postings (the 5-minute run)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
     store = None
     known: list[dict] = []
+    stored: list[dict] = []
     if not args.dry_run:
         from .store import Store
         store = Store()
         run_id, run_started = store.start_run()
-        known = store.active_ats_postings()
+        # Fast runs watch every company that has ever had a posting here, list-sourced ones included.
+        known = (stored := store.known_postings()) if args.fast else store.active_ats_postings()
 
     try:
-        postings, stats = asyncio.run(collect(known, args.max_boards))
+        known_keys = {r["key"] for r in stored}
+        postings, stats = asyncio.run(collect(known, args.max_boards, fast=args.fast, skip_keys=known_keys))
+        stats["mode"] = "fast" if args.fast else "full"
         result = normalize(postings)
+        if args.fast:
+            # Updates, closures and list data stay with the hourly full run. A role already shown under
+            # another requisition id is a repost the full run would collapse, so it isn't new either.
+            shown = {listing_identity(r) for r in stored if r["is_active"]}
+            result.records = [r for r in result.records
+                              if r["job_url_canonical"] not in known_keys and listing_identity(r) not in shown]
         stats["kept_by_source"] = result.kept_by_source
         stats["kept"] = len(result.records)
         stats["closed_in_lists"] = len(result.closed_keys)
         log.info("kept %d postings: %s", len(result.records), json.dumps(result.kept_by_source))
 
-        if not args.no_enrich:
+        if not args.no_enrich and not args.fast:
             described = store.described_keys() if store else set()
             stats["enriched"] = asyncio.run(_enrich(result.records, described))
             log.info("enriched: %s", json.dumps(stats["enriched"]))
@@ -146,9 +164,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         inserted, updated = store.upsert(result.records)
-        deactivated = store.deactivate(sorted(result.closed_keys))
-        deactivated += store.mark_missing(run_started, stats["ok_sources"], stats["failed_companies"])
-        deactivated += store.expire()
+        deactivated = 0
+        if not args.fast:
+            deactivated += store.deactivate(sorted(result.closed_keys))
+            deactivated += store.mark_missing(run_started, stats["ok_sources"], stats["failed_companies"])
+            deactivated += store.expire()
         status = "succeeded" if not stats["errors"] else "partial"
         store.finish_run(run_id, status=status, inserted=inserted, updated=updated,
                          deactivated=deactivated, stats=stats)
