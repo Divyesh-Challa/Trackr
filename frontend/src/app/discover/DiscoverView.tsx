@@ -32,6 +32,7 @@ import {
   DISCIPLINES,
   JOB_TYPES,
   PAGE_SIZE,
+  MIN_PAY,
   POSTED_WITHIN,
   PROVINCES,
   SEEN_COOKIE,
@@ -780,7 +781,8 @@ export default function DiscoverView({
 
   const otherFilterCount =
     filters.provinces.length + Number(filters.cities.length > 0) + Number(filters.skills.length > 0) + filters.terms.length + filters.disciplines.length +
-    filters.workModels.length + filters.jobTypes.length + Number(filters.smallCompanies) + Number(filters.bigTech) + Number(Boolean(filters.postedWithin));
+    filters.workModels.length + filters.jobTypes.length + Number(filters.smallCompanies) + Number(filters.bigTech) + Number(Boolean(filters.postedWithin)) +
+    Number(Boolean(filters.minPay)) + Number(filters.eligibleOnly);
   const hasFilters = Boolean(filters.q) || otherFilterCount > 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const sort = SORTS.find((s) => s.code === filters.sort)!;
@@ -823,6 +825,8 @@ export default function DiscoverView({
           remove: () => apply({ postedWithin: null }),
         }]
       : []),
+    ...(filters.minPay ? [{ key: "pay", label: `$${filters.minPay}+/hr`, remove: () => apply({ minPay: null }) }] : []),
+    ...(filters.eligibleOnly ? [{ key: "eligible", label: "No citizen/PR-only", remove: () => apply({ eligibleOnly: false }) }] : []),
     ...(filters.q ? [{ key: "q", label: `“${filters.q}”`, remove: () => { setQuery(""); apply({ q: "" }); } }] : []),
   ];
 
@@ -955,6 +959,23 @@ export default function DiscoverView({
               </div>
             )}
           </Menu>
+          <Menu label="Pay & eligibility" count={Number(Boolean(filters.minPay)) + Number(filters.eligibleOnly)}>
+            {() => (
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  {MIN_PAY.map((p) => (
+                    <Chip key={p} active={filters.minPay === p} onClick={() => apply({ minPay: filters.minPay === p ? null : p })}>
+                      ${p}+/hr
+                    </Chip>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-500">Only postings that state their pay. Yearly pay counts as 2,080 hours.</p>
+                <Chip active={filters.eligibleOnly} onClick={() => apply({ eligibleOnly: !filters.eligibleOnly })}>
+                  Hide citizen/PR-only &amp; clearance roles
+                </Chip>
+              </div>
+            )}
+          </Menu>
           <Menu label="Posted" count={Number(Boolean(filters.postedWithin))}>
             {(close) => (
               <div className="flex flex-col gap-1">
@@ -1036,7 +1057,7 @@ export default function DiscoverView({
                 type="button"
                 onClick={() => {
                   setQuery("");
-                  apply({ q: "", provinces: [], cities: [], skills: [], terms: [], disciplines: [], workModels: [], jobTypes: [], smallCompanies: false, bigTech: false, postedWithin: null });
+                  apply({ q: "", provinces: [], cities: [], skills: [], terms: [], disciplines: [], workModels: [], jobTypes: [], smallCompanies: false, bigTech: false, postedWithin: null, minPay: null, eligibleOnly: false });
                 }}
                 className="ml-1 text-xs font-medium text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline"
               >
