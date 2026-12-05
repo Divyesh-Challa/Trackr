@@ -288,7 +288,7 @@ export default function TrackerBoard({
       role="tab"
       aria-selected={view === id}
       onClick={() => setView(id)}
-      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium ${
+      className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium ${
         view === id ? "bg-surface text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
       }`}
     >
@@ -342,7 +342,7 @@ export default function TrackerBoard({
           <button
             type="button"
             onClick={() => setAddStatus("APPLIED")}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[13px] font-medium text-accent-ink hover:bg-accent-hover"
+            className="inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[13px] font-medium text-accent-ink hover:bg-accent-hover"
           >
             <Plus className="h-4 w-4" aria-hidden /> Add application
           </button>

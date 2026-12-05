@@ -189,7 +189,7 @@ function TailoringPanel({ tailoring, on, shown, reworded, onToggle, onDiscard }:
           )}
         </p>
         <span className="flex gap-1.5">
-          <button type="button" onClick={onToggle} className="rounded-full bg-slate-100 px-3 py-1.5 text-[13px] font-medium text-slate-800 transition hover:bg-slate-200">
+          <button type="button" onClick={onToggle} className="rounded-full min-h-10 md:min-h-0 bg-slate-100 px-3 py-1.5 text-[13px] font-medium text-slate-800 transition hover:bg-slate-200">
             {on ? "Show full resume" : "Show tailored"}
           </button>
           <button type="button" aria-label="Discard tailored version" onClick={onDiscard} className="rounded-full p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">

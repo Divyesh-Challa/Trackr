@@ -36,7 +36,7 @@ const iconBtn =
 // Row tools show on hover or focus on a desktop and always on touch screens.
 const hoverTool = "md:opacity-0 md:group-hover/row:opacity-100 md:focus-visible:opacity-100";
 const addBtn =
-  "inline-flex shrink-0 items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-[13px] font-medium text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:opacity-50";
+  "inline-flex min-h-10 md:min-h-0 shrink-0 items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-[13px] font-medium text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:opacity-50";
 
 function Card({ id, anchor, title, hint, action, children }: { id: string; anchor?: string; title: string; hint?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (

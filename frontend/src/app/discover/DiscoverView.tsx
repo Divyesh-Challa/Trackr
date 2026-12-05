@@ -188,7 +188,7 @@ function Menu({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition ${
+        className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition ${
           count > 0 || open
             ? "border-accent/60 bg-blue-50 text-accent"
             : "border-slate-200 bg-surface text-slate-700 hover:border-slate-300 hover:bg-slate-50"
@@ -866,7 +866,7 @@ export default function DiscoverView({
                   type="button"
                   aria-pressed={filters.hidden === v.hidden}
                   onClick={() => apply({ hidden: v.hidden })}
-                  className={`flex-1 rounded-lg px-3 py-1.5 transition ${
+                  className={`flex-1 min-h-10 md:min-h-0 rounded-lg px-3 py-1.5 transition ${
                     filters.hidden === v.hidden ? "bg-surface text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
                   }`}
                 >

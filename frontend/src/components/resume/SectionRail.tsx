@@ -69,7 +69,7 @@ export default function SectionRail({ items, variant }: { items: RailItem[]; var
       type="button"
       onClick={() => go(it.anchor)}
       aria-current={active === it.anchor ? "true" : undefined}
-      className={`relative isolate flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors ${
+      className={`relative isolate flex min-h-10 md:min-h-0 shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors ${
         wide ? "w-full" : ""
       } ${active === it.anchor ? "text-slate-900" : "text-slate-600 hover:text-slate-900"}`}
     >
