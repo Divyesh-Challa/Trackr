@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./database.types";
+import { SEEN_COOKIE } from "@/lib/referral";
 
 // Routes that require a signed-in user. The landing page and /discover stay public.
 const PROTECTED_PREFIXES = ["/board", "/profile", "/resume", "/feedback", "/onboarding"];
@@ -35,6 +36,15 @@ export async function updateSession(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // Retention metric: record one active day per user, at most one database write per browser per day.
+  if (user) {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+    if (request.cookies.get(SEEN_COOKIE)?.value !== today) {
+      await supabase.rpc("touch_activity");
+      response.cookies.set(SEEN_COOKIE, today, { maxAge: 86_400, httpOnly: true, sameSite: "lax", secure: true, path: "/" });
+    }
+  }
 
   if (!user && isProtected(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone();

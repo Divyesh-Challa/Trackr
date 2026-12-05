@@ -389,6 +389,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"signup_sources": {
+                  Row: {
+                    "campaign": string | null,"created_at": string,"landing": string | null,"medium": string | null,"referrer": string | null,"source": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign"?: string | null,"created_at"?: string,"landing"?: string | null,"medium"?: string | null,"referrer"?: string | null,"source"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "campaign"?: string | null,"created_at"?: string,"landing"?: string | null,"medium"?: string | null,"referrer"?: string | null,"source"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"skill_terms": {
                   Row: {
                     "pattern": string,"skill": string
@@ -413,6 +427,20 @@ isOneToOne: false
                   }
                   Update: {
                     "cancel_at_period_end"?: boolean,"current_period_end"?: string | null,"price_lookup_key"?: string | null,"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"user_activity": {
+                  Row: {
+                    "day": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"user_id": string
+                  }
+                  Update: {
+                    "day"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -527,16 +555,27 @@ isOneToOne: false
 "job_trackers_week":
 { Args: { "p_job_id": string }; Returns: number
                            },
+"launch_metrics":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "cohort_week": string,"eligible": number,"retained_w2": number,"signups": number,"source": string
+            }[]
+                           },
 "my_referral":
 { Args: Record<PropertyKey, never>; Returns: {
               "bonus_until": string,"code": string,"invited": number,"rewarded": number
             }[]
+                           },
+"record_signup_source":
+{ Args: { "p_campaign": string,"p_landing": string,"p_medium": string,"p_referrer": string,"p_source": string }; Returns: undefined
                            },
 "reward_referral":
 { Args: { "p_referee": string }; Returns: undefined
                            },
 "term_start":
 { Args: { "p_term": string }; Returns: string
+                           },
+"touch_activity":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            }
           }
           Enums: {

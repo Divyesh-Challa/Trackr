@@ -22,6 +22,7 @@ export default function PrivacyPage() {
         <li><strong>Text you send to the AI tools</strong>, such as a job description, your resume bullets and questions you ask about a job. The Scout assistant also sends the skills from your resume, your target roles and provinces, a summary of your tracked applications (company, role, stage and dates) and a list of open jobs along with each message. Scout&apos;s search on the job board sends only what you type there. The AI tools are optional.</li>
         <li><strong>Feedback</strong> you choose to send us.</li>
         <li><strong>Technical data:</strong> anonymous page-view and performance statistics, and error reports when something breaks.</li>
+        <li><strong>How you found Trackr and when you use it:</strong> when you sign up, the campaign tag or website of the link that first brought you here (for example &ldquo;reddit&rdquo;), and the dates you used Trackr while signed in. We use these only to see which channels work and whether Trackr stays useful, and they&apos;re in your data export.</li>
       </ul>
       <p>
         Contacts you add to an application (a recruiter&apos;s name or email, for example) are personal information
@@ -83,8 +84,9 @@ export default function PrivacyPage() {
 
       <h2>Cookies</h2>
       <p>
-        Trackr uses only the cookies needed to keep you signed in. Analytics are cookieless, so there&apos;s no
-        cookie banner.
+        Trackr sets only its own cookies, never advertising or third-party ones: to keep you signed in, to remember
+        an invite code or the link that brought you here until you sign up, and to record at most one active day per
+        day. Page-view analytics are cookieless.
       </p>
 
       <h2>Security</h2>
