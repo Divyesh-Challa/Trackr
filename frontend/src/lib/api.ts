@@ -367,7 +367,7 @@ export async function exportMyData() {
     data: { user },
   } = await client.auth.getUser();
   if (!user) throw new Error("Not signed in");
-  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals] = await Promise.all([
+  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity] = await Promise.all([
     client.from("profiles").select("*").maybeSingle(),
     client.from("applications").select("*").order("created_at"),
     client.from("application_tasks").select("*").order("created_at"),
@@ -386,8 +386,10 @@ export async function exportMyData() {
     client.from("push_subscriptions").select("endpoint, created_at").order("created_at"),
     client.from("referral_accounts").select("code, bonus_until").maybeSingle(),
     client.from("referrals").select("created_at, rewarded_at").order("created_at"),
+    client.from("signup_sources").select("source, medium, campaign, referrer, landing, created_at").maybeSingle(),
+    client.from("user_activity").select("day").order("day"),
   ]);
-  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals]) {
+  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity]) {
     if (r.error) throw new Error(`Export failed: ${r.error.message}`);
   }
   return {
@@ -411,6 +413,8 @@ export async function exportMyData() {
     alert_devices: pushDevices.data,
     referral: referralAccount.data,
     friends_referred: referrals.data,
+    signup_source: signupSource.data,
+    active_days: activity.data?.map((a) => a.day),
   };
 }
 
