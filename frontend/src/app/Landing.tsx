@@ -26,7 +26,7 @@ const FAQ = [
   },
   {
     q: "Is Trackr free?",
-    a: "The feed, skill match and a tracker board for up to 50 active applications are free. Pro removes the application limit and raises the limits on AI tools like resume tailoring and cover letters.",
+    a: "The feed, skill match and a tracker board for up to 50 active applications are free. Pro ($8 a month, with a 7-day free trial) adds the AI tools, like resume tailoring and cover letters, and removes the application limit.",
   },
   {
     q: "How does the match score work?",
@@ -357,12 +357,12 @@ export default function Landing({
           <div className="flex min-h-[70svh] flex-col bg-accent p-6 pt-16 text-accent-ink sm:p-10">
             <h3 className="rise text-5xl font-semibold">Pro</h3>
             <p className="rise rise-2 mt-4 max-w-[34ch] text-lg leading-relaxed">
-              Unlimited applications, plus AI resume tailoring, cover letters, job match and interview practice at the
-              highest limits.
+              AI resume tailoring, cover letters, screener answers, job match and interview practice, plus unlimited
+              applications. Try it free for 7 days.
             </p>
             <div className="mt-auto flex flex-wrap items-end justify-between gap-6 pt-16">
               <p className="text-[clamp(4.5rem,9vw,8rem)] font-semibold leading-none">
-                $15<span className="ml-2 text-xl font-normal">CAD a month</span>
+                $8<span className="ml-2 text-xl font-normal">CAD a month</span>
               </p>
               <Link href="/pricing" className="rounded-md bg-accent-ink px-6 py-3 font-medium text-accent transition hover:opacity-90">
                 See Pro
