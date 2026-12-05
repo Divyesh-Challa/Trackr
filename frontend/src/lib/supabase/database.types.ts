@@ -445,6 +445,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"user_memory": {
+                  Row: {
+                    "created_at": string,"fact": string,"id": string,"source": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"fact": string,"id"?: string,"source"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"fact"?: string,"id"?: string,"source"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {

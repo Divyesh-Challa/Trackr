@@ -2,16 +2,17 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { Loader2, Send, Sparkles, X } from "lucide-react";
+import { Brain, Loader2, Send, Sparkles, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { getAiStatus } from "@/app/actions/ai";
 import { askAssistant, type ChatMessage } from "@/app/actions/assistant";
+import { rememberFact } from "@/app/actions/memory";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { AiFreeTierNotice } from "@/components/AiFreeTierNotice";
 import type { DiscoveredJob } from "@/types";
 
-type Turn = ChatMessage & { jobs?: DiscoveredJob[]; error?: boolean };
+type Turn = ChatMessage & { jobs?: DiscoveredJob[]; error?: boolean; remember?: { fact: string; state: "ask" | "saved" | "dismissed" | "failed" } };
 
 const STARTERS = ["Which open roles fit my skills best?", "What should I follow up on this week?", "Any new grad roles posted recently?", "How do I stand out for a summer co-op?"];
 
@@ -71,12 +72,20 @@ export function Assistant() {
         ok: false as const,
         error: "Couldn't reach Scout. Try again.",
       }));
-      setTurns((t) => [...t, r.ok ? { role: "assistant", text: r.data.text, jobs: r.data.jobs } : { role: "assistant", text: r.error, error: true }]);
+      setTurns((t) => [...t, r.ok ? { role: "assistant", text: r.data.text, jobs: r.data.jobs, remember: r.data.remember ? { fact: r.data.remember, state: "ask" } : undefined } : { role: "assistant", text: r.error, error: true }]);
       refetch();
     });
   };
 
   const left = status.remaining.assistant;
+
+  const setRemember = (i: number, state: NonNullable<Turn["remember"]>["state"]) =>
+    setTurns((ts) => ts.map((t, n) => (n === i && t.remember ? { ...t, remember: { ...t.remember, state } } : t)));
+  const saveMemory = async (i: number, fact: string) => {
+    setRemember(i, "saved");
+    const r = await rememberFact(fact).catch(() => ({ ok: false as const }));
+    if (!r.ok) setRemember(i, "failed");
+  };
 
   return (
     <>
@@ -140,6 +149,30 @@ export function Assistant() {
                     {job.match_percent != null && <span className="text-xs font-semibold text-emerald-700">{job.match_percent}%</span>}
                   </Link>
                 ))}
+                {t.remember && t.remember.state !== "dismissed" && (
+                  <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm text-slate-700">
+                    <Brain className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden />
+                    <div className="min-w-0 flex-1">
+                      <p>Remember: {t.remember.fact}</p>
+                      {t.remember.state === "ask" && (
+                        <div className="mt-1.5 flex gap-2">
+                          <button type="button" onClick={() => saveMemory(i, t.remember!.fact)} className="rounded-lg bg-accent px-2.5 py-1 text-xs font-medium text-accent-ink hover:bg-accent-hover">
+                            Remember this
+                          </button>
+                          <button type="button" onClick={() => setRemember(i, "dismissed")} className="rounded-lg px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-200">
+                            No thanks
+                          </button>
+                        </div>
+                      )}
+                      {t.remember.state === "saved" && (
+                        <p className="mt-1 text-xs text-slate-500">
+                          Saved. Edit it in <Link href="/profile#memory-heading" onClick={() => setOpen(false)} className="underline">your profile</Link>.
+                        </p>
+                      )}
+                      {t.remember.state === "failed" && <p className="mt-1 text-xs text-red-700" role="alert">Couldn&apos;t save that.</p>}
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
             {busy && (

@@ -183,4 +183,19 @@ export function registerTools(server: McpServer, ctx: () => Promise<ToolContext 
       return error ? fail("Couldn't update it.") : text(data);
     })
   );
+
+  server.registerTool(
+    "remember",
+    {
+      title: "Remember a fact",
+      description:
+        "Saves a short fact or preference about the user (e.g. 'Prefers backend roles') that Trackr's assistant and apply kit will use. Only save what the user asked you to remember; they can edit or delete it on their Trackr profile.",
+      inputSchema: z.object({ fact: z.string().min(2).max(300) }),
+    },
+    withCtx(async ({ db }, { fact }) => {
+      const { error } = await db.from("user_memory").insert({ fact: fact.trim(), source: "assistant" });
+      if (error) return fail(error.code === "23514" ? error.message : "Couldn't save it.");
+      return text(`Saved. The user can review it at ${SITE_URL}/profile#memory-heading.`);
+    })
+  );
 }
