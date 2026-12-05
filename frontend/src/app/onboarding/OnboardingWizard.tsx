@@ -9,11 +9,17 @@ import { getAiStatus } from "@/app/actions/ai";
 import { fetchApplicationProfile, fetchProfile, saveApplicationProfile, updateProfile, type ApplicationProfilePatch } from "@/lib/api";
 import { AiFreeTierNotice } from "@/components/AiFreeTierNotice";
 import { inputClass, normalizeUrl } from "@/components/resume/fields";
+import AlertsSection from "@/components/AlertsSection";
+import { PROVINCES } from "@/lib/feed";
 
-const STEPS = ["Resume", "Contact", "Work authorization", "Logistics", "Self-identification", "How we help"] as const;
+// First run asks only for what powers the feed; the application answers are optional, from Profile.
+const START_STEPS = ["Resume", "Alerts"] as const;
+const ANSWER_STEPS = ["Contact", "Work authorization", "Logistics", "Self-identification", "How we help"] as const;
+type StepName = (typeof START_STEPS)[number] | (typeof ANSWER_STEPS)[number];
 
-const WHY: Record<(typeof STEPS)[number], string> = {
+const WHY: Record<StepName, string> = {
   Resume: "Your resume drives job matches, tailoring and the apply kit. We read it once and you can edit everything after.",
+  Alerts: "New roles that match these reach you first: ranked higher in your feed, in your daily digest and as instant alerts.",
   Contact: "Every application asks for these. Answer once and the apply kit fills them in for you.",
   "Work authorization": "Almost every form asks whether you can work in the country and whether you'll need sponsorship. We answer from what you say here, never from a guess.",
   Logistics: "Common screener questions. Your notes are used when a form asks something open-ended.",
@@ -61,7 +67,8 @@ function Select({ id, label, value, onChange, options }: { id: string; label: st
   );
 }
 
-export default function OnboardingWizard({ next }: { next: string }) {
+export default function OnboardingWizard({ next, answers }: { next: string; answers: boolean }) {
+  const STEPS: readonly StepName[] = answers ? ANSWER_STEPS : START_STEPS;
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -74,6 +81,7 @@ export default function OnboardingWizard({ next }: { next: string }) {
   const [contact, setContact] = useState({ full_name: "", email: "", phone: "", linkedin_url: "", github_url: "", school: "", grad_term: "" });
   const [app, setApp] = useState<ApplicationProfilePatch>({});
   const [workAuth, setWorkAuth] = useState<WorkAuth>({});
+  const [targets, setTargets] = useState({ roles: "", provinces: [] as string[] });
 
   useEffect(() => {
     if (profile)
@@ -86,6 +94,7 @@ export default function OnboardingWizard({ next }: { next: string }) {
         school: profile.school ?? "",
         grad_term: profile.grad_term ?? "",
       });
+    if (profile) setTargets({ roles: profile.target_roles.join(", "), provinces: profile.target_provinces });
   }, [profile]);
   useEffect(() => {
     if (existing) {
@@ -139,10 +148,16 @@ export default function OnboardingWizard({ next }: { next: string }) {
           grad_term: /^[WSF]\d{4}$/.test(contact.grad_term) ? contact.grad_term : null,
         });
       }
-      if (name !== "Resume") {
-        // Contact holds the address, which lives on the application profile.
-        await saveApplicationProfile({ ...app, work_auth: workAuth, ...(finish ? { onboarded_at: new Date().toISOString() } : {}) });
+      if (name === "Alerts") {
+        await updateProfile({
+          target_roles: targets.roles.split(",").map((r) => r.trim()).filter(Boolean),
+          target_provinces: targets.provinces,
+        });
       }
+      const done = finish ? { onboarded_at: new Date().toISOString() } : {};
+      // Contact holds the address, which lives on the application profile.
+      if (answers) await saveApplicationProfile({ ...app, work_auth: workAuth, ...done });
+      else if (finish) await saveApplicationProfile(done);
       if (finish) {
         router.push(next);
         router.refresh();
@@ -262,6 +277,35 @@ export default function OnboardingWizard({ next }: { next: string }) {
           </div>
         )}
 
+        {name === "Alerts" && (
+          <div className="space-y-5">
+            <TextInput id="target_roles" label="Roles you want" value={targets.roles} maxLength={300} placeholder="Software engineering, Data, Hardware" onChange={(e) => setTargets({ ...targets, roles: e.target.value })} />
+            <fieldset className="space-y-2">
+              <legend className="text-[13px] font-medium text-slate-700">Where</legend>
+              <div className="flex flex-wrap gap-2">
+                {PROVINCES.map((p) => {
+                  const on = targets.provinces.includes(p.code);
+                  return (
+                    <label key={p.code} className={`cursor-pointer rounded-xl border px-3 py-1.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${on ? "border-accent bg-blue-50 text-accent" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
+                      <input
+                        type="checkbox"
+                        className="sr-only"
+                        checked={on}
+                        onChange={() => setTargets({ ...targets, provinces: on ? targets.provinces.filter((c) => c !== p.code) : [...targets.provinces, p.code] })}
+                      />
+                      {p.label}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <AlertsSection />
+            <p className="text-[13px] text-slate-600">
+              Application answers (address, work authorization and so on) are optional. Add them any time from Profile so the apply kit can fill forms for you.
+            </p>
+          </div>
+        )}
+
         {name === "Contact" && (
           <div className="grid gap-4 sm:grid-cols-2">
             <TextInput id="full_name" label="Full name" value={contact.full_name} maxLength={120} autoComplete="name" onChange={(e) => setContact({ ...contact, full_name: e.target.value })} />
@@ -355,7 +399,7 @@ export default function OnboardingWizard({ next }: { next: string }) {
             <ArrowLeft className="h-4 w-4" aria-hidden /> Back
           </button>
           <div className="flex items-center gap-3">
-            {step === 0 && (
+            {step === 0 && !answers && (
               <button type="button" onClick={skipAll} disabled={saving} className="whitespace-nowrap px-2 py-2.5 text-sm text-slate-500 underline-offset-2 hover:underline">
                 Skip setup for now
               </button>

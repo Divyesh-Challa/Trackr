@@ -28,7 +28,7 @@ test("phone layout: menu works and nothing scrolls sideways", async ({ page }, i
   await page.goto("/");
   await page.getByRole("button", { name: "Open menu" }).click();
   const menu = page.locator("#mobile-menu");
-  await expect(menu.getByRole("link", { name: "Discover" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Feed" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
 });
