@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import type { FeedPulse } from "@/lib/feed";
+import { formatSeenAfter } from "@/lib/speed";
 
 function minutesAgo(iso: string, now: number) {
   const mins = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
@@ -24,6 +25,9 @@ export function PulseLine({ pulse }: { pulse: FeedPulse }) {
     pulse.newToday > 0 && `${pulse.newToday.toLocaleString()} new today`,
     // A handful of students reads as an empty room, so only show it once it's a crowd.
     pulse.trackersWeek >= 5 && `${pulse.trackersWeek.toLocaleString()} students tracked roles this week`,
+    // A median of a few postings isn't a claim we can stand behind.
+    pulse.speedMedianMin != null && pulse.speedSamples >= 20 &&
+      `New roles reach Trackr a median ${formatSeenAfter(pulse.speedMedianMin)} after they go live`,
   ].filter(Boolean);
 
   return (

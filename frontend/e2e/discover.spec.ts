@@ -78,3 +78,17 @@ test("a free account at 50 active applications gets a clear message, not a datab
   await expect(alert).not.toContainText("free_plan_limit");
   await expect(alert.getByRole("link", { name: "see Pro" })).toHaveAttribute("href", "/pricing");
 });
+
+test("job page says how fast Trackr found a company-board posting", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  const stamp = Date.now();
+  // Inactive so it never shows up in other tests' feeds; the job page still renders closed postings.
+  const [job] = await servicePost("jobs", {
+    source: "greenhouse", source_id: `speed-${stamp}`, company_name: "Fixture Speed", title: `Speed Intern ${stamp}`,
+    job_url: `https://boards.greenhouse.io/fixturespeed/jobs/${stamp}`, job_url_canonical: `greenhouse:speed-${stamp}`,
+    posted_at: new Date(Date.now() - 12 * 60_000 - 30_000).toISOString(), is_active: false,
+  });
+  await page.goto(`/discover/${job.id}`);
+  await expect(page.getByText("Found by Trackr")).toBeVisible();
+  await expect(page.getByText("12 min after it went live")).toBeVisible();
+});

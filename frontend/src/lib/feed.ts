@@ -212,7 +212,15 @@ export async function queryFeed(
 /** When the viewer last opened Discover, so the next visit can say what's new. */
 export const SEEN_COOKIE = "discover_seen_at";
 
-export type FeedPulse = { lastRefresh: string | null; newToday: number; trackersWeek: number; newSinceVisit: number | null };
+export type FeedPulse = {
+  lastRefresh: string | null;
+  newToday: number;
+  trackersWeek: number;
+  newSinceVisit: number | null;
+  /** Median minutes from a posting going live on a company's board to Trackr seeing it (last 14 days). */
+  speedMedianMin: number | null;
+  speedSamples: number;
+};
 
 /** The live line above the feed. `since` is the viewer's previous visit, if we know it. */
 export async function feedPulse(supabase: SupabaseClient<Database>, since: string | null): Promise<FeedPulse> {
@@ -229,6 +237,8 @@ export async function feedPulse(supabase: SupabaseClient<Database>, since: strin
     newToday: pulse.data?.new_today ?? 0,
     trackersWeek: pulse.data?.trackers_week ?? 0,
     newSinceVisit: fresh?.count ?? null,
+    speedMedianMin: pulse.data?.speed_median_min ?? null,
+    speedSamples: pulse.data?.speed_samples ?? 0,
   };
 }
 
