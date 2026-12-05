@@ -157,6 +157,12 @@ def test_html_to_markdown_handles_escaped_greenhouse_html():
     ("Salary: CA$52,000 – CA$68,000 per year", (52000, 68000, "CAD", "year")),
     ("$90k-$110k/yr USD", (90000, 110000, "USD", "year")),
     ("$3,600 - $4,500 per month", (3600, 4500, "CAD", "month")),
+    ("**Pay range:**\n\n$54,600.00 - $103,350.00\n\nThe above pay scale", (54600, 103350, "CAD", "year")),
+    ("**Salary:** $61,000 - $67,000 USD\n\nWant to start", (61000, 67000, "USD", "year")),
+    ("A reasonable estimate of the pay range for this position is $26 - $28.5.", (26, 28, "CAD", "hour")),
+    ("**Pay Details:** $23-$30 CAD hourly", (23, 30, "CAD", "hour")),
+    ("pay range for this position is $26 - $28.5 CAD per/hr.", (26, 28, "CAD", "hour")),
+    ("compensation range is between $4,000 to $5,000 CAD monthly.", (4000, 5000, "CAD", "month")),
 ])
 def test_stated_pay(text, expected):
     s = parse_stated_pay(text)
@@ -165,6 +171,9 @@ def test_stated_pay(text, expected):
 
 @pytest.mark.parametrize("text", [
     "We raised $20 - $30 million in 2025.", "401k matching", "Founded 2019 - 2020 per year", None,
+    "Our customers save $40 - $60 on every order.",  # no pay word before it
+    "The pay range is $4,000 - $5,000.",  # monthly or not? never inferred
+
 ])
 def test_no_pay_when_not_stated(text):
     assert parse_stated_pay(text) is None

@@ -61,6 +61,17 @@ export const POSTED_WITHIN = [
   { days: 30, label: "Last month" },
 ] as const;
 
+/** Minimum pay filter, in CAD per hour. */
+export const MIN_PAY = [20, 25, 30, 40] as const;
+
+/**
+ * PostgREST `or` filter for postings whose stated minimum pay is at least `hourly`, converting yearly
+ * (2,080 hours) and monthly (173 hours) ranges. Postings that don't state pay never match.
+ */
+export function minPayFilter(hourly: number): string {
+  return `and(salary_period.eq.hour,salary_min.gte.${hourly}),and(salary_period.eq.year,salary_min.gte.${hourly * 2080}),and(salary_period.eq.month,salary_min.gte.${hourly * 173})`;
+}
+
 export const SORTS = [
   { code: "recommended", label: "Recommended", hint: "Fresh postings first, nudged up by your target roles and provinces, your resume skills, company size, stated pay and what students track." },
   { code: "match", label: "Best match", hint: "Jobs asking for the most skills on your resume first." },
@@ -101,6 +112,10 @@ export type FeedFilters = {
   smallCompanies: boolean;
   bigTech: boolean;
   postedWithin: number | null;
+  /** Stated minimum pay, CAD per hour. */
+  minPay: number | null;
+  /** Leave out postings that need citizenship/PR or a security clearance. */
+  eligibleOnly: boolean;
   sort: Sort;
   /** Show the listings the viewer hid instead of the feed. */
   hidden: boolean;
@@ -121,6 +136,7 @@ export function parseFeedParams(params: Params): FeedFilters {
   const workModels = WORK_MODELS.map((m) => m.code).filter((m) => list(params.mode).includes(m));
   const jobTypes = JOB_TYPES.map((t) => t.code).filter((t) => list(params.type).includes(t));
   const days = Number(params.posted);
+  const pay = Number(params.pay);
   const page = Number(params.page);
   return {
     q: (typeof params.q === "string" ? params.q : "").slice(0, 120),
@@ -135,6 +151,8 @@ export function parseFeedParams(params: Params): FeedFilters {
     smallCompanies: params.size === "small",
     bigTech: params.top === "1",
     postedWithin: POSTED_WITHIN.some((p) => p.days === days) ? days : null,
+    minPay: MIN_PAY.some((p) => p === pay) ? pay : null,
+    eligibleOnly: params.eligible === "1",
     sort: SORTS.find((s) => s.code === params.sort)?.code ?? "recommended",
     hidden: params.view === "hidden",
     page: Number.isInteger(page) && page > 1 ? Math.min(page, 50) : 1,
@@ -154,6 +172,8 @@ export function feedSearchParams(f: FeedFilters): URLSearchParams {
   if (f.smallCompanies) p.set("size", "small");
   if (f.bigTech) p.set("top", "1");
   if (f.postedWithin) p.set("posted", String(f.postedWithin));
+  if (f.minPay) p.set("pay", String(f.minPay));
+  if (f.eligibleOnly) p.set("eligible", "1");
   if (f.sort !== "recommended") p.set("sort", f.sort);
   if (f.hidden) p.set("view", "hidden");
   if (f.page > 1) p.set("page", String(f.page));
@@ -186,6 +206,8 @@ export async function queryFeed(
   if (f.disciplines.length) query = query.overlaps("disciplines", f.disciplines);
   if (f.smallCompanies) query = query.in("company_size", ["startup", "mid"]);
   if (f.bigTech) query = query.in("company_name", BIG_TECH);
+  if (f.minPay) query = query.or(minPayFilter(f.minPay));
+  if (f.eligibleOnly) query = query.eq("citizenship_required", false).eq("clearance_required", false);
   if (f.postedWithin) {
     const since = new Date(Date.now() - f.postedWithin * 86_400_000).toISOString();
     query = query.or(`posted_at.gte.${since},and(posted_at.is.null,first_seen_at.gte.${since})`);

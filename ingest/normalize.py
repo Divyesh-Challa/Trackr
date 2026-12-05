@@ -118,16 +118,19 @@ def html_to_markdown(raw: str | None, max_len: int = 30_000) -> str | None:
     return md[:max_len]
 
 
-AMOUNT = r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?)\s*(k|K)?"
+AMOUNT = r"(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s*(k|K)?"
 PAY_RANGE = re.compile(
     rf"(?P<cur1>CA\$|C\$|US\$|\$)\s?{AMOUNT}\s*(?P<code1>CAD|USD)?\s*(?:-|–|—|to)\s*"
-    rf"(?:CA\$|C\$|US\$|\$)?\s?(?P<max>\d{{1,3}}(?:,\d{{3}})+|\d+(?:\.\d{{1,2}})?)\s*(?P<k2>k|K)?\s*"
-    r"(?P<code2>CAD|USD)?\s*(?:/|per|an|a)?\s*(?P<period>hour|hr|year|yr|annum|annually|month|mo)\b",
+    rf"(?:CA\$|C\$|US\$|\$)?\s?(?P<max>\d{{1,3}}(?:,\d{{3}})+(?:\.\d{{1,2}})?|\d+(?:\.\d{{1,2}})?)\s*(?P<k2>k|K)?\s*"
+    r"(?P<code2>CAD|USD)?\s*(?:per\s*/?|/|an|a)?\s*"
+    r"(?:(?P<period>hourly|hour|hr|yearly|year|yr|annum|annually|monthly|month|mo)\b)?",
     re.I,
 )
-PERIODS = {"hour": "hour", "hr": "hour", "year": "year", "yr": "year", "annum": "year",
-           "annually": "year", "month": "month", "mo": "month"}
+PERIODS = {"hour": "hour", "hourly": "hour", "hr": "hour", "year": "year", "yearly": "year", "yr": "year",
+           "annum": "year", "annually": "year", "month": "month", "monthly": "month", "mo": "month"}
 SANE = {"hour": (14, 200), "month": (2_000, 25_000), "year": (25_000, 400_000)}
+# With no period written, a range counts only right after words like these ("Pay range: $54,600 - $103,350").
+PAY_HINT = re.compile(r"\b(pay|salary|compensation|wage|rate|remuneration|stipend)", re.I)
 
 
 def _num(value: str, k: str | None) -> float:
@@ -140,9 +143,17 @@ def parse_stated_pay(text: str | None) -> Salary | None:
     if not text:
         return None
     for m in PAY_RANGE.finditer(text):
-        period = PERIODS[m.group("period").lower()]
         lo = _num(m.group(2), m.group(3))
         hi = _num(m.group("max"), m.group("k2") or m.group(3))
+        if m.group("period"):
+            period = PERIODS[m.group("period").lower()]
+        elif PAY_HINT.search(text, max(0, m.start() - 120), m.start()):
+            # Hourly and yearly ranges don't overlap, so the size says which; monthly is never inferred.
+            period = next((p for p in ("hour", "year") if SANE[p][0] <= lo <= hi <= SANE[p][1]), None)
+            if not period:
+                continue
+        else:
+            continue
         bounds = SANE[period]
         if not (bounds[0] <= lo <= hi <= bounds[1]):
             continue

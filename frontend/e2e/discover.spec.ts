@@ -92,3 +92,17 @@ test("job page says how fast Trackr found a company-board posting", async ({ pag
   await expect(page.getByText("Found by Trackr")).toBeVisible();
   await expect(page.getByText("12 min after it went live")).toBeVisible();
 });
+
+test("filter by stated pay and hide citizen-only roles", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  await page.goto("/discover");
+  await page.getByRole("button", { name: "Pay & eligibility" }).click();
+  await page.getByRole("button", { name: "$25+/hr" }).click();
+  await expect(page).toHaveURL(/pay=25/);
+  await expect(results(page)).toContainText("Fixture Robotics"); // states $28–34/hr
+  await expect(results(page)).not.toContainText("Fixture Labs"); // states no pay
+
+  await page.goto("/discover?eligible=1");
+  await expect(results(page)).toContainText("Fixture Cloud");
+  await expect(results(page)).not.toContainText("Fixture Defence"); // citizens / PR only
+});
