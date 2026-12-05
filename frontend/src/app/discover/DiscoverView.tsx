@@ -1166,7 +1166,7 @@ export default function DiscoverView({
         <a className="underline" href="https://github.com/Bobwillrule/Canadian-Internship-List" target="_blank" rel="noopener noreferrer">
           Bobwillrule/Canadian-Internship-List
         </a>
-        . Every listing links to the original posting. Listings refresh every hour.
+        . Every listing links to the original posting. Hiring companies&apos; boards are checked every 5 minutes, the rest every hour.
       </footer>
     </div>
   );

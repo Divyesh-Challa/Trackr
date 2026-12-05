@@ -27,7 +27,7 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 72, lineHeight: 1.1, letterSpacing: -2 }}>
             Canadian tech internships, co‑ops and new grad roles.
           </div>
-          <div style={{ fontSize: 34, color: "#55534e" }}>Refreshed every hour, with a tracker for every application.</div>
+          <div style={{ fontSize: 34, color: "#55534e" }}>New roles within minutes, with a tracker for every application.</div>
         </div>
         <div style={{ fontSize: 28, color: "#55534e" }}>trackr-portal.vercel.app</div>
       </div>
