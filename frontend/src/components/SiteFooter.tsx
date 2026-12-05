@@ -28,26 +28,26 @@ export default function SiteFooter() {
           <p className="max-w-[32ch] text-xl leading-snug text-slate-900">
             Every Canadian tech internship and co-op, with a tracker for each application.
           </p>
-          <nav aria-label="Jobs by city" className="space-y-2">
+          <nav aria-label="Jobs by city" className="sm:space-y-2">
             <h2 className="text-slate-600">By city</h2>
             {CITIES.map((c) => (
-              <Link key={c.slug} href={`/internships/${c.slug}`} className={`block ${linkClass}`}>{c.name}</Link>
+              <Link key={c.slug} href={`/internships/${c.slug}`} className={`block py-2 sm:py-0 ${linkClass}`}>{c.name}</Link>
             ))}
           </nav>
-          <nav aria-label="Jobs by role" className="space-y-2">
+          <nav aria-label="Jobs by role" className="sm:space-y-2">
             <h2 className="text-slate-600">By role</h2>
             {ROLES.map((r) => (
-              <Link key={r.slug} href={`/roles/${r.slug}`} className={`block ${linkClass}`}>{r.name}</Link>
+              <Link key={r.slug} href={`/roles/${r.slug}`} className={`block py-2 sm:py-0 ${linkClass}`}>{r.name}</Link>
             ))}
           </nav>
-          <nav aria-label="Trackr" className="space-y-2">
+          <nav aria-label="Trackr" className="sm:space-y-2">
             <h2 className="text-slate-600">Trackr</h2>
-            <Link href="/discover" className={`block ${linkClass}`}>All jobs</Link>
-            <Link href="/guide" className={`block ${linkClass}`}>Internship guide</Link>
-            <Link href="/mcp" className={`block ${linkClass}`}>Use with AI assistants</Link>
-            <Link href="/pricing" className={`block ${linkClass}`}>Pricing</Link>
-            <Link href="/feedback" className={`block ${linkClass}`}>Feedback</Link>
-            <a href="mailto:divyeshchallavgr@gmail.com" className={`block ${linkClass}`}>Contact</a>
+            <Link href="/discover" className={`block py-2 sm:py-0 ${linkClass}`}>All jobs</Link>
+            <Link href="/guide" className={`block py-2 sm:py-0 ${linkClass}`}>Internship guide</Link>
+            <Link href="/mcp" className={`block py-2 sm:py-0 ${linkClass}`}>Use with AI assistants</Link>
+            <Link href="/pricing" className={`block py-2 sm:py-0 ${linkClass}`}>Pricing</Link>
+            <Link href="/feedback" className={`block py-2 sm:py-0 ${linkClass}`}>Feedback</Link>
+            <a href="mailto:divyeshchallavgr@gmail.com" className={`block py-2 sm:py-0 ${linkClass}`}>Contact</a>
           </nav>
         </div>
         <div className="mt-14 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
