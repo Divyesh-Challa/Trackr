@@ -356,7 +356,7 @@ export default function OnboardingWizard({ next }: { next: string }) {
           </button>
           <div className="flex items-center gap-3">
             {step === 0 && (
-              <button type="button" onClick={skipAll} disabled={saving} className="text-sm text-slate-500 underline-offset-2 hover:underline">
+              <button type="button" onClick={skipAll} disabled={saving} className="whitespace-nowrap px-2 py-2.5 text-sm text-slate-500 underline-offset-2 hover:underline">
                 Skip setup for now
               </button>
             )}
