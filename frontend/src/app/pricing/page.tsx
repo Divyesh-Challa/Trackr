@@ -80,10 +80,11 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
 
         <section aria-labelledby="pro-plan" className="rounded-2xl border-2 border-accent bg-surface p-6">
           <h2 id="pro-plan" className="text-lg font-semibold text-slate-900">Pro</h2>
+          {/* The term plan leads: it matches a co-op term and is the lower monthly price. */}
           <p className="mt-1 text-3xl font-semibold text-slate-900">
-            $8 <span className="text-base font-normal text-slate-500">CAD / month</span>
+            $7.25 <span className="text-base font-normal text-slate-500">CAD / mo · one co-op term</span>
           </p>
-          <p className="text-sm text-slate-600">or $25 CAD per 4-month term (one co-op term, about $6 a month)</p>
+          <p className="text-sm text-slate-600">$29 CAD every 4 months, or $8 CAD month to month</p>
           <ul className="mt-5 space-y-2 text-sm text-slate-700">
             {PRO.map((f) => (
               <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />{f}</li>
@@ -106,8 +107,8 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
               </>
             ) : (
               <>
-                {cta("monthly", `Start ${TRIAL_DAYS}-day free trial · monthly`, true)}
-                {cta("term", `Start ${TRIAL_DAYS}-day free trial · 4-month term`, false)}
+                {cta("term", `Start ${TRIAL_DAYS}-day free trial · 4-month term`, true)}
+                {cta("monthly", `Start ${TRIAL_DAYS}-day free trial · monthly`, false)}
               </>
             )}
           </div>
