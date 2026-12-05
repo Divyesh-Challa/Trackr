@@ -384,3 +384,17 @@ def test_get_with_one_attempt_fails_fast_on_429():
 
     asyncio.run(go())
     assert len(calls) == 1
+
+
+# --- alerts ----------------------------------------------------------------
+
+def test_alerts_group_per_device():
+    from ingest.alerts import notifications
+    row = lambda ep, i: {"endpoint": ep, "p256dh": "k", "auth": "a", "job_id": i, "title": f"Intern {i}",
+                         "company_name": f"Co{i}", "place": "Toronto"}
+    out = notifications([row("e1", 1), row("e1", 2), row("e2", 3), row("e2", 4), row("e2", 5)])
+    e1 = [p for s, p in out if s["endpoint"] == "e1"]
+    e2 = [p for s, p in out if s["endpoint"] == "e2"]
+    assert [p["url"].rsplit("/", 1)[1] for p in e1] == ["1", "2"]  # few matches: one push each
+    assert len(e2) == 1 and e2[0]["title"] == "3 new postings match you"  # many: one summary
+    assert e2[0]["body"] == "Co3, Co4, Co5"

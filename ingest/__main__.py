@@ -12,6 +12,7 @@ from datetime import date
 from urllib.parse import urlsplit
 
 from .classify import is_tracked_role
+from .alerts import send_alerts
 from .enrich import enrich
 from .locations import parse_locations
 from .boards import boards_from_postings, company_key, known_domains, known_sizes, load_boards, merge_boards, size_from_openings
@@ -164,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         inserted, updated = store.upsert(result.records)
+        stats["alerts"] = send_alerts(store)
         deactivated = 0
         if not args.fast:
             deactivated += store.deactivate(sorted(result.closed_keys))
