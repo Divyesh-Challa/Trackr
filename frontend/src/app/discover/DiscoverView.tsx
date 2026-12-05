@@ -21,9 +21,11 @@ import {
   Search,
   ShieldAlert,
   X,
+  Zap,
 } from "lucide-react";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { PulseLine } from "@/components/PulseLine";
+import { formatSeenAfter } from "@/lib/speed";
 import { createApplication, hideJob, reportJob, unhideJob, type ReportReason } from "@/lib/api";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -374,6 +376,9 @@ function JobDetail({
     { label: "Program", value: job.job_type ? PROGRAM_LABELS[job.job_type] : "Internship / Co-op" },
     { label: "Term", value: job.terms.length ? job.terms.map(termLabel).join(", ") : "Not stated" },
     { label: "Posted", value: postedAgo(job.posted_at) ?? "Unknown" },
+    ...(job.seen_after_min != null
+      ? [{ label: "Found by Trackr", value: `${formatSeenAfter(job.seen_after_min)} after it went live` }]
+      : []),
     ...(job.last_seen_at ? [{ label: "Still open", value: `Checked ${postedAgo(job.last_seen_at)}` }] : []),
   ];
   const flags = eligibilityFlags(job);
@@ -595,6 +600,11 @@ function JobCard({
           </p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {job.match_percent != null && <MatchBadge percent={job.match_percent} />}
+            {job.seen_after_min != null && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">
+                <Zap className="h-3 w-3" aria-hidden /> Seen {formatSeenAfter(job.seen_after_min)} after posting
+              </span>
+            )}
             {isNew(job.posted_at) && (
               <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">New</span>
             )}

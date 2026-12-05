@@ -520,7 +520,7 @@ isOneToOne: false
                            },
 "feed_pulse":
 { Args: Record<PropertyKey, never>; Returns: {
-              "last_refresh": string,"new_today": number,"trackers_week": number
+              "last_refresh": string,"new_today": number,"speed_median_min": number,"speed_samples": number,"trackers_week": number
             }[]
                            },
 "import_resume":

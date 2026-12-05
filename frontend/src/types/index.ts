@@ -148,6 +148,8 @@ export interface DiscoveredJob {
   job_url: string;
   description: string;
   posted_at: string | null;
+  /** Minutes from going live on the company's board to Trackr seeing it; only when we can measure it. */
+  seen_after_min?: number | null;
   /** When the ingest last saw the posting live; only set on the job page for open postings. */
   last_seen_at?: string;
   deadline_at?: string;

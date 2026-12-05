@@ -1,4 +1,5 @@
 // Converts Supabase rows into the shapes the existing UI components expect.
+import { seenAfterMinutes } from "./speed";
 import type { Database } from "./supabase/database.types";
 import type {
   Application,
@@ -153,6 +154,7 @@ export function toDiscoveredJob(row: FeedJobRow): DiscoveredJob {
     job_url: row.job_url,
     description: row.description_md ?? "",
     posted_at: row.posted_at ?? row.first_seen_at,
+    seen_after_min: seenAfterMinutes(row.source, row.posted_at, row.first_seen_at),
     deadline_at: row.deadline_at ?? undefined,
     created_at: row.created_at,
     is_repost: row.is_repost,

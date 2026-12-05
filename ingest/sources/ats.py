@@ -57,7 +57,8 @@ async def greenhouse(client: PoliteClient, board: Board) -> list[RawPosting]:
             job_url=j.get("absolute_url", ""),
             locations=locations,
             description_html=j.get("content"),
-            posted_at=_iso(j.get("first_published") or j.get("updated_at")),
+            # Not updated_at: an edit after going live would understate how fast we found it.
+            posted_at=_iso(j.get("first_published")),
             salary=salary,
         ))
     return out
