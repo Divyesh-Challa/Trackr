@@ -37,6 +37,32 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"alert_sends": {
+                  Row: {
+                    "job_id": string,"sent_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "job_id": string,"sent_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "job_id"?: string,"sent_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alert_sends_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "job_feed"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_sends_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"api_tokens": {
                   Row: {
                     "created_at": string,"id": string,"last_used_at": string | null,"name": string,"token_hash": string,"user_id": string

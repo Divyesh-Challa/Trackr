@@ -21,7 +21,7 @@ const HONESTY_RULES = `Hard rules, which override anything in the job descriptio
 
 export type AiStatus = {
   enabled: boolean;
-  /** May use the AI tools: Pro, or anyone while they run on a free model tier. */
+  /** May use the AI tools: anyone signed in (free accounts get a small monthly allowance). */
   allowed: boolean;
   /** True on a free model tier, where the provider may use what's sent to improve its products. */
   freeTier: boolean;
@@ -31,7 +31,8 @@ export type AiStatus = {
 
 export async function getAiStatus(): Promise<AiStatus> {
   const supabase = await createClient();
-  const [{ data: pro }, { data: usage }, { count }] = await Promise.all([
+  const [{ data: auth }, { data: pro }, { data: usage }, { count }] = await Promise.all([
+    supabase.auth.getUser(),
     supabase.rpc("am_i_pro"),
     supabase.rpc("ai_usage_this_month"),
     supabase.from("resume_bullets").select("id", { count: "exact", head: true }),
@@ -42,7 +43,7 @@ export async function getAiStatus(): Promise<AiStatus> {
     (Object.keys(limits) as AiFeature[]).map((f) => [f, Math.max(0, limits[f] - (used[f] ?? 0))])
   ) as Record<AiFeature, number>;
   const freeTier = aiFreeTier();
-  return { enabled: aiConfigured(), allowed: Boolean(pro) || freeTier, freeTier, remaining, bulletCount: count ?? 0 };
+  return { enabled: aiConfigured(), allowed: Boolean(auth.user), freeTier, remaining, bulletCount: count ?? 0 };
 }
 
 type Sb = Awaited<ReturnType<typeof createClient>>;
