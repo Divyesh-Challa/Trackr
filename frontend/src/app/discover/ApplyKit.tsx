@@ -13,9 +13,9 @@ import { keys } from "@/lib/tracker-hooks";
 import { useToast } from "@/components/ui/Toast";
 
 const btn =
-  "inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60";
+  "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60";
 const primary =
-  "inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60";
+  "inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60";
 const field =
   "w-full rounded-lg border border-slate-300 bg-surface px-2.5 py-1.5 text-sm text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
@@ -136,7 +136,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
 
   if (!stages) {
     return (
-      <section aria-label="Apply kit" className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section aria-label="Apply kit" className="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-5">
         <button type="button" className={primary} onClick={build}>
           <Package className="h-4 w-4" aria-hidden /> Build my apply kit
         </button>
@@ -154,7 +154,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
   const needYou = answers.filter((a) => a.required && !a.value.trim()).length;
 
   return (
-    <section aria-label="Apply kit" className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+    <section aria-label="Apply kit" className="space-y-4 border-t border-slate-200 pt-5">
       <ol aria-label="Progress" className="grid gap-1.5 text-sm sm:grid-cols-2">
         {stages.map((s) => (
           <li key={s.label} className="flex items-start gap-2">
