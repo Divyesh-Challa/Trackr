@@ -582,18 +582,19 @@ function JobCard({
             </span>
           </div>
           <h2 className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900">{job.role_title}</h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+          {/* Flex-wrap so the line breaks between facts, never inside one. */}
+          <p className="mt-1 flex flex-wrap text-[13px] leading-relaxed text-slate-600">
             {cardFacts(job).map((fact, i) => (
-              <React.Fragment key={fact}>
+              <span key={fact} className="whitespace-nowrap">
                 {i > 0 && <span aria-hidden className="mx-1.5 text-slate-300">·</span>}
-                <span className="whitespace-nowrap">{fact}</span>
-              </React.Fragment>
+                {fact}
+              </span>
             ))}
             {job.salary && (
-              <>
-                <span aria-hidden className="mx-1.5 text-slate-300">·</span>
-                <span className="whitespace-nowrap font-medium text-slate-900">{job.salary}</span>
-              </>
+              <span className="whitespace-nowrap font-medium text-slate-900">
+                <span aria-hidden className="mx-1.5 font-normal text-slate-300">·</span>
+                {job.salary}
+              </span>
             )}
           </p>
           {(tracked || flags.length > 0 || job.seen_after_min != null || (job.trackers_week ?? 0) >= 2 || job.is_repost) && (
