@@ -2,9 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { Loader2, MessageCircle, Sparkles } from "lucide-react";
-import { getAiStatus } from "@/app/actions/ai";
+import { useAiStatus } from "@/lib/use-ai-status";
 import { scoutSearch } from "@/app/actions/assistant";
 import { AiFreeTierNotice } from "@/components/AiFreeTierNotice";
 
@@ -16,7 +15,7 @@ export function ScoutBar() {
   const [text, setText] = useState("");
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const [busy, start] = useTransition();
-  const { data: status, refetch } = useQuery({ queryKey: ["ai-status"], queryFn: () => getAiStatus() });
+  const { data: status, refetch } = useAiStatus();
 
   // Hidden until AI is switched on for this deployment and the user may use it.
   if (!status?.enabled || !status.allowed) return null;

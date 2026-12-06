@@ -4,9 +4,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
 import { LogIn, Search, Sparkles } from "lucide-react";
-import { getAiStatus } from "@/app/actions/ai";
+import { useAiStatus } from "@/lib/use-ai-status";
 import { useUser } from "@/lib/use-user";
 import { springs } from "@/lib/motion-tokens";
 import Navbar from "../Navbar";
@@ -29,7 +28,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [scoutOpen, setScoutOpen] = useState(false);
   const app = isAppRoute(pathname);
 
-  const { data: ai } = useQuery({ queryKey: ["ai-status"], queryFn: () => getAiStatus(), enabled: Boolean(user) });
+  const { data: ai } = useAiStatus(Boolean(user));
   const scout = Boolean(user && ai?.enabled && ai.allowed);
   const toggleScout = useCallback(() => setScoutOpen((o) => !o), []);
 

@@ -101,6 +101,11 @@ function Column({
       </header>
       <SortableContext id={id} items={ids} strategy={verticalListSortingStrategy}>
         <ul ref={setNodeRef} className="flex min-h-24 flex-1 flex-col gap-2 px-2 pb-3">
+          {ids.length === 0 && (
+            <li className="rounded-xl border border-dashed border-slate-200 px-3 py-6 text-center text-xs text-slate-500">
+              Drop a card here
+            </li>
+          )}
           {ids.map((appId) => {
             const app = byId.get(appId);
             return app ? <SortableCard key={appId} app={app} onOpen={onOpen} /> : null;
@@ -387,6 +392,28 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
         </div>
       )}
 
+      {!isLoading && !isError && apps.length === 0 && (
+        <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900">Nothing tracked yet</h2>
+            <p className="mt-0.5 text-[13px] text-slate-600">
+              Save roles from the jobs feed, paste a posting link, or import the spreadsheet you&apos;ve been using.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Link href="/discover" className="rounded-xl bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-ink hover:bg-accent-hover">
+              Browse jobs
+            </Link>
+            <button type="button" onClick={() => setAddStatus("APPLIED")} className="rounded-xl border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
+              Add one
+            </button>
+            <button type="button" onClick={() => fileRef.current?.click()} className="rounded-xl border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
+              Import CSV
+            </button>
+          </div>
+        </div>
+      )}
+
       {isError ? (
         <div role="alert" className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-surface p-5 text-sm">
           <AlertCircle className="mt-0.5 h-5 w-5 text-rose-600" aria-hidden />
@@ -404,27 +431,9 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
             <div key={c.id} className="h-64 w-[248px] shrink-0 animate-pulse rounded-2xl bg-slate-100" />
           ))}
         </div>
-      ) : apps.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-surface p-10 text-center">
-          <h2 className="text-lg font-semibold text-slate-900">Nothing tracked yet</h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
-            Save roles from the jobs feed, paste a posting link, or import the spreadsheet you&apos;ve been using.
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            <Link href="/discover" className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover">
-              Browse jobs
-            </Link>
-            <button type="button" onClick={() => setAddStatus("APPLIED")} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">
-              Add one
-            </button>
-            <button type="button" onClick={() => fileRef.current?.click()} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">
-              Import CSV
-            </button>
-          </div>
-        </div>
       ) : view === "insights" ? (
         <InsightsView apps={apps} />
-      ) : !visible.length ? (
+      ) : apps.length > 0 && !visible.length ? (
         <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-600">
           No applications match your search.{" "}
           <button
@@ -459,7 +468,7 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
             },
           }}
         >
-          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
+          <div className="-mx-4 flex min-h-[calc(100dvh-18rem)] gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
             {COLUMNS.map((c) => (
               <Column key={c.id} {...c} ids={columns[c.id]} byId={byId} onOpen={open} onAdd={setAddStatus} />
             ))}

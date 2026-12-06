@@ -10,6 +10,8 @@ test.describe("tracker", () => {
     const email = `e2e-${Date.now()}@test.local`;
     await signIn(page, email);
     await expect(page.getByText("Nothing tracked yet")).toBeVisible();
+    // The empty board still shows the pipeline.
+    await expect(column(page, "Applied")).toContainText("Drop a card here");
 
     // Save the first job in the feed to the wishlist.
     await page.goto("/discover");

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, FileUp, Loader2 } from "lucide-react";
 import { parseResumePdf, saveParsedResume, type ParsedResume } from "@/app/actions/resume-import";
-import { getAiStatus } from "@/app/actions/ai";
+import { useAiStatus } from "@/lib/use-ai-status";
 import { fetchApplicationProfile, fetchProfile, saveApplicationProfile, updateProfile, type ApplicationProfilePatch } from "@/lib/api";
 import { AiFreeTierNotice } from "@/components/AiFreeTierNotice";
 import { inputClass, normalizeUrl } from "@/components/resume/fields";
@@ -76,7 +76,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
 
   const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: fetchProfile });
   const { data: existing, isLoading } = useQuery({ queryKey: ["application-profile"], queryFn: fetchApplicationProfile });
-  const { data: ai } = useQuery({ queryKey: ["ai-status"], queryFn: () => getAiStatus() });
+  const { data: ai } = useAiStatus();
 
   const [contact, setContact] = useState({ full_name: "", email: "", phone: "", linkedin_url: "", github_url: "", school: "", grad_term: "" });
   const [app, setApp] = useState<ApplicationProfilePatch>({});

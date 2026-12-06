@@ -2,9 +2,10 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, ExternalLink, FileText, Loader2, Package, Send } from "lucide-react";
-import { getAiStatus, tailorResume, writeCoverLetter, type LetterResult, type TailorResult } from "@/app/actions/ai";
+import { tailorResume, writeCoverLetter, type LetterResult, type TailorResult } from "@/app/actions/ai";
+import { useAiStatus } from "@/lib/use-ai-status";
 import { buildKitForm, recordSubmission, saveKit, startApplyKit, type KitForm, type KitStart } from "@/app/actions/apply-kit";
 import type { KitAnswer } from "@/lib/apply-kit";
 import { TAILORING_KEY, type StoredTailoring } from "@/lib/resume";
@@ -48,7 +49,7 @@ function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) 
 export default function ApplyKit({ jobId }: { jobId: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: status, refetch: refetchStatus } = useQuery({ queryKey: ["ai-status"], queryFn: () => getAiStatus() });
+  const { data: status, refetch: refetchStatus } = useAiStatus();
   const [stages, setStages] = useState<Stage[] | null>(null);
   const [start, setStart] = useState<KitStart | null>(null);
   const [tailor, setTailor] = useState<TailorResult | null>(null);
