@@ -58,8 +58,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <div className="flex min-h-screen w-full">
           <Sidebar user={user} known={known} pro={Boolean(ai?.pro)} scout={scout} scoutOpen={scoutOpen} onScout={toggleScout} />
           {/* Tablets up: the page sits in one white working panel on the grey ground (the sidebar stays on the ground). */}
-          <div className="flex min-w-0 flex-1 flex-col md:my-2 md:mr-2 md:rounded-xl md:bg-surface md:shadow-sm">
-            <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-slate-200 bg-background/80 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6 md:rounded-t-xl md:bg-surface/85">
+          <div className="flex min-w-0 flex-1 flex-col bg-surface md:my-2 md:mr-2 md:rounded-xl md:shadow-sm">
+            <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-slate-200 bg-surface/85 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6 md:rounded-t-xl">
               <Link href={user ? "/home" : "/"} aria-label="Trackr home" className="font-wordmark text-xl font-semibold text-slate-900 md:hidden">
                 trackr
               </Link>

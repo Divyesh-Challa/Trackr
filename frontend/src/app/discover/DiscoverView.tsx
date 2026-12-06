@@ -140,10 +140,10 @@ function Chip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-xl border px-3 py-1.5 text-[13px] font-medium transition ${
+      className={`rounded-full border px-3 py-1.5 text-[13px] font-medium transition ${
         active
-          ? "border-accent bg-blue-50 text-accent"
-          : "border-slate-200 bg-surface text-slate-700 hover:bg-slate-50"
+          ? "border-slate-950 bg-slate-950 text-slate-50"
+          : "border-slate-200 bg-surface text-slate-700 hover:border-slate-300 hover:bg-slate-50"
       }`}
     >
       {children}
@@ -190,15 +190,17 @@ function Menu({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition ${
-          count > 0 || open
-            ? "border-accent/60 bg-blue-50 text-accent"
-            : "border-slate-200 bg-surface text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+          count > 0
+            ? "border-slate-950 bg-slate-950 text-slate-50"
+            : open
+              ? "border-slate-400 bg-slate-50 text-slate-950"
+              : "border-slate-200 bg-surface text-slate-700 hover:border-slate-300 hover:bg-slate-50"
         }`}
       >
         {icon}
         {label}
         {count > 0 && (
-          <span className="rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-4 text-accent-ink">{count}</span>
+          <span className="rounded-full bg-slate-50/20 px-1.5 text-[11px] font-semibold leading-4">{count}</span>
         )}
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
@@ -286,7 +288,7 @@ function ReportDialog({ job, open, onClose }: { job: DiscoveredJob; open: boolea
           <button
             type="submit"
             disabled={!reason || report.isPending}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50"
           >
             {report.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             Send report
@@ -385,7 +387,7 @@ function JobDetail({
 
   return (
     <article className="space-y-5">
-      <header className="space-y-3 border-b border-slate-100 pb-5">
+      <header className="space-y-3 border-b border-slate-200 pb-5">
         <div className="flex items-center gap-3">
           <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-11 w-11" />
           <div className="min-w-0">
@@ -425,7 +427,7 @@ function JobDetail({
 
         <div className="flex flex-wrap items-center gap-2">
           {tracked ? (
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 py-2 text-sm font-medium text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3.5 py-2 text-sm font-medium text-emerald-700">
               <Check className="h-4 w-4" aria-hidden /> In your tracker
             </span>
           ) : signedIn ? (
@@ -434,7 +436,7 @@ function JobDetail({
                 type="button"
                 disabled={tracking}
                 onClick={() => onTrack("WISHLIST")}
-                className="rounded-xl border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+                className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
               >
                 Save to wishlist
               </button>
@@ -442,7 +444,7 @@ function JobDetail({
                 type="button"
                 disabled={tracking}
                 onClick={() => onTrack("APPLIED")}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60"
               >
                 {tracking ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
                 I applied
@@ -451,7 +453,7 @@ function JobDetail({
           ) : (
             <Link
               href={`/login?next=${encodeURIComponent(pathname)}`}
-              className="rounded-xl border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
             >
               Sign in to track this
             </Link>
@@ -460,7 +462,7 @@ function JobDetail({
             href={job.job_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
           >
             Apply on {job.company_name}&apos;s site <ExternalLink className="h-4 w-4" aria-hidden />
           </a>
@@ -480,10 +482,10 @@ function JobDetail({
       </header>
 
       {/* Wrapping row, not a grid: a short last row stretches instead of leaving empty grey cells. */}
-      <dl className="flex flex-wrap gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
         {facts.map((f) => (
-          <div key={f.label} className="grow basis-[40%] bg-surface p-3 sm:basis-[22%]">
-            <dt className="text-[13px] text-slate-600">{f.label}</dt>
+          <div key={f.label} className="min-w-0">
+            <dt className="text-xs text-slate-500">{f.label}</dt>
             <dd className={`mt-0.5 text-sm font-medium ${f.label === "Pay" && job.salary ? "text-emerald-700" : "text-slate-900"}`}>
               {f.value}
             </dd>
@@ -833,7 +835,7 @@ export default function DiscoverView({
       <section
         ref={toolbarRef}
         aria-label="Search and filters"
-        className="z-20 -mx-1 space-y-3 rounded-2xl border border-slate-200 bg-surface p-3 lg:sticky lg:top-14"
+        className="z-20 space-y-3 border-b border-slate-200 bg-surface/95 py-3 backdrop-blur lg:sticky lg:top-14"
       >
         <div className="flex gap-2">
           <form
@@ -1143,7 +1145,7 @@ export default function DiscoverView({
             style={{ "--sticky-top": `${toolbarHeight + 72}px` } as React.CSSProperties}
             className={`lg:col-span-7 lg:sticky lg:top-[var(--sticky-top)] lg:block ${
               mobileDetailOpen ? "fixed inset-0 z-50 overflow-y-auto bg-surface p-4" : "hidden"
-            } lg:inset-auto lg:z-auto lg:max-h-[calc(100vh-var(--sticky-top)-1rem)] lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-slate-200 lg:p-6`}
+            } lg:inset-auto lg:z-auto lg:max-h-[calc(100vh-var(--sticky-top)-1rem)] lg:overflow-y-auto lg:rounded-xl lg:shadow-sm lg:p-6`}
           >
             <button
               ref={backRef}
