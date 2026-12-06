@@ -37,7 +37,7 @@ export function ScoutBar() {
     <section aria-labelledby="scout-heading" className="space-y-2 border-t border-slate-200 pt-4">
       <h2 id="scout-heading" className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
         <Sparkles className="h-4 w-4 text-accent" aria-hidden /> Scout
-        <span className="font-normal text-slate-600">· say what you want, Scout sets the filters</span>
+        <span className="hidden font-normal text-slate-600 sm:inline">· say what you want, Scout sets the filters</span>
       </h2>
       <form
         onSubmit={(e) => {
@@ -75,7 +75,7 @@ export function ScoutBar() {
             {note.text}
           </p>
         ) : (
-          <p className="flex flex-wrap gap-x-3 gap-y-1 text-slate-600">
+          <p className="hidden flex-wrap gap-x-3 gap-y-1 text-slate-600 sm:flex">
             Try:
             {EXAMPLES.map((ex) => (
               <button key={ex} type="button" onClick={() => run(ex)} className="text-slate-800 underline decoration-slate-300 underline-offset-2 hover:decoration-accent">

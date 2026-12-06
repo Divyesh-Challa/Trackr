@@ -16,22 +16,14 @@ export function MatchBadge({ percent }: { percent: number }) {
   );
 }
 
-/** The same score as a compact ring with the number inside, for the corner of a job card. */
-export function MatchRing({ percent }: { percent: number }) {
-  const r = 16;
-  const c = 2 * Math.PI * r;
+/** The same score as a compact pill, top-right on a feed row. */
+export function MatchPill({ percent }: { percent: number }) {
   return (
     <span
-      role="img"
-      aria-label={`${percent}% skill match`}
       title="Share of this job's skills that appear on your resume"
-      className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-full ${tone(percent)}`}
+      className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${tone(percent)}`}
     >
-      <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
-        <circle cx="20" cy="20" r={r} fill="none" stroke="currentColor" strokeOpacity=".18" strokeWidth="3" />
-        <circle cx="20" cy="20" r={r} fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray={c} strokeDashoffset={c * (1 - percent / 100)} strokeLinecap="round" />
-      </svg>
-      <span className="text-[11px] font-semibold tabular-nums">{percent}%</span>
+      {percent}% match
     </span>
   );
 }

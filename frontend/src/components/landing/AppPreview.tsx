@@ -1,7 +1,7 @@
 import { Search, Sparkles, Package } from "lucide-react";
 import type { DiscoveredJob } from "@/types";
 import { CompanyLogo } from "@/components/CompanyLogo";
-import { MatchBadge } from "@/components/MatchBadge";
+import { MatchPill } from "@/components/MatchBadge";
 import { WORK } from "@/components/shell/nav";
 import { termLabel } from "@/lib/feed";
 
@@ -64,7 +64,7 @@ export function AppPreview({ jobs }: { jobs: DiscoveredJob[] }) {
                       <p className="truncate text-[11px] text-slate-500">{job.company_name}</p>
                       <p className="truncate text-[13px] font-medium text-slate-900">{job.role_title}</p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
-                        <MatchBadge percent={SAMPLE_MATCH[i]} />
+                        <MatchPill percent={SAMPLE_MATCH[i]} />
                         <span className="truncate">{where(job)}</span>
                         {job.salary && <span className="font-medium text-emerald-700">{job.salary}</span>}
                       </div>
