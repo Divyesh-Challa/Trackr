@@ -9,6 +9,8 @@ import {
   PointerSensor,
   TouchSensor,
   closestCorners,
+  pointerWithin,
+  type CollisionDetection,
   useDroppable,
   useSensor,
   useSensors,
@@ -34,6 +36,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { Application, ApplicationStatus } from "@/types";
 
 type Columns = Record<ApplicationStatus, string[]>;
+
+// Drop where the pointer is; closestCorners alone picked the neighbouring column once the board sat beside the sidebar.
+const pointerFirst: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return hits.length ? hits : closestCorners(args);
+};
 
 function groupIds(apps: Application[]): Columns {
   const cols = Object.fromEntries(COLUMNS.map((c) => [c.id, [] as string[]])) as unknown as Columns;
@@ -440,7 +448,7 @@ export default function TrackerBoard({
       ) : desktop ? (
         <DndContext
           sensors={sensors}
-          collisionDetection={closestCorners}
+          collisionDetection={pointerFirst}
           onDragStart={onDragStart}
           onDragOver={onDragOver}
           onDragEnd={onDragEnd}
