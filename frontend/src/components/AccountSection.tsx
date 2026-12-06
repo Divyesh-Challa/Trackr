@@ -44,7 +44,7 @@ export default function AccountSection() {
   };
 
   return (
-    <section aria-labelledby="your-data" className="mx-auto max-w-xl space-y-4 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
+    <section aria-labelledby="your-data" className="space-y-4 border-t border-slate-200 pt-8">
       <div>
         <h2 id="your-data" className="text-lg font-semibold text-slate-900">Your data</h2>
         <p className="mt-1 text-sm text-slate-600">
@@ -65,7 +65,7 @@ export default function AccountSection() {
         <button
           type="button"
           onClick={() => setConfirmOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-surface px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-surface px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50"
         >
           <Trash2 className="h-4 w-4" aria-hidden /> Delete account
         </button>
@@ -104,13 +104,13 @@ export default function AccountSection() {
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setConfirmOpen(false)} className="rounded-xl px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+            <button type="button" onClick={() => setConfirmOpen(false)} className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
               Cancel
             </button>
             <button
               type="submit"
               disabled={typed !== "DELETE" || deleting}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
             >
               {deleting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
               Delete forever

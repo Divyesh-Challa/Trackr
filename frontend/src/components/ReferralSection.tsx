@@ -22,7 +22,7 @@ export default function ReferralSection() {
   const bonus = ref?.bonus_until && new Date(ref.bonus_until) > new Date() ? new Date(ref.bonus_until) : null;
 
   return (
-    <section aria-labelledby="referral-heading" className="mx-auto max-w-xl space-y-3 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
+    <section aria-labelledby="referral-heading" className="space-y-3 border-t border-slate-200 pt-8">
       <h2 id="referral-heading" className="flex items-center gap-2 text-base font-semibold text-slate-900">
         <Gift className="h-4 w-4" aria-hidden /> Invite friends, get Pro
       </h2>

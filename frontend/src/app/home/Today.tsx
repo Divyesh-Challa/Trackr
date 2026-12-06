@@ -60,7 +60,7 @@ export default async function Today() {
       {needYou.length > 0 && (
         <section aria-labelledby="needs-you" className="min-w-0 space-y-2">
           <h2 id="needs-you" className="text-base font-semibold text-slate-900">Needs you</h2>
-          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-surface">
+          <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl bg-surface shadow-sm">
             {needYou.map((n) => (
               <li key={n.id}>
                 <Link href={`/board?open=${n.id}`} className="flex items-start gap-3 px-4 py-3 transition hover:bg-slate-50">

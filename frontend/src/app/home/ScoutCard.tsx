@@ -15,7 +15,7 @@ export default function ScoutCard() {
   if (!status?.enabled || !status.allowed) return null;
 
   return (
-    <section aria-labelledby="scout-card" className="rounded-2xl bg-surface p-5 shadow-sm lg:flex-[2]">
+    <section aria-labelledby="scout-card" className="rounded-xl bg-surface p-5 shadow-sm lg:flex-[2]">
       <h2 id="scout-card" className="flex items-center gap-2 text-sm font-semibold text-slate-900">
         <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-accent-ink">
           <Sparkles className="h-4 w-4" aria-hidden />
@@ -40,7 +40,7 @@ export default function ScoutCard() {
           placeholder="e.g. Which of my applications should I chase?"
           className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
         />
-        <button type="submit" aria-label="Open in Scout" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink transition hover:bg-accent-hover active:scale-[0.97]">
+        <button type="submit" aria-label="Open in Scout" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-ink transition hover:bg-accent-hover active:scale-[0.97]">
           <ArrowUp className="h-4 w-4" aria-hidden />
         </button>
       </form>

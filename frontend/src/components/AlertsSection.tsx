@@ -64,7 +64,7 @@ export default function AlertsSection() {
 
   const button = "rounded-xl px-4 py-2 text-sm font-medium disabled:opacity-50";
   return (
-    <section aria-labelledby="alerts-heading" className="mx-auto max-w-xl space-y-3 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
+    <section aria-labelledby="alerts-heading" className="space-y-3 border-t border-slate-200 pt-8">
       <h2 id="alerts-heading" className="flex items-center gap-2 text-base font-semibold text-slate-900">
         <BellRing className="h-4 w-4" aria-hidden /> Instant alerts
       </h2>

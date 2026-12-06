@@ -109,13 +109,13 @@ export default function ProfilePage() {
     "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-2xl space-y-8">
     <form
       onSubmit={(e) => {
         e.preventDefault();
         saveMutation.mutate(form);
       }}
-      className="mx-auto max-w-xl space-y-6 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm"
+      className="space-y-6"
     >
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-slate-950">Profile</h1>
@@ -268,7 +268,7 @@ export default function ProfilePage() {
     </form>
     <Link
       href="/resume"
-      className="group mx-auto flex max-w-xl items-center gap-4 rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm transition hover:border-blue-200 hover:shadow-md"
+      className="group flex items-center gap-4 rounded-xl bg-surface p-4 shadow-sm transition hover:shadow-md"
     >
       <span className="flex shrink-0 items-center text-slate-600">
         <FileText className="h-5 w-5" aria-hidden />
@@ -281,7 +281,7 @@ export default function ProfilePage() {
     </Link>
     <Link
       href="/onboarding?answers=1&next=/profile"
-      className="group mx-auto flex max-w-xl items-center gap-4 rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm transition hover:border-blue-200 hover:shadow-md"
+      className="group flex items-center gap-4 rounded-xl bg-surface p-4 shadow-sm transition hover:shadow-md"
     >
       <span className="flex shrink-0 items-center text-slate-600">
         <ClipboardList className="h-5 w-5" aria-hidden />
