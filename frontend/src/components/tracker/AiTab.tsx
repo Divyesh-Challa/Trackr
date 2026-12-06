@@ -3,10 +3,8 @@
 import React, { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { Copy, FileText, Loader2, Sparkles } from "lucide-react";
 import {
-  getAiStatus,
   interviewFeedback,
   interviewQuestion,
   tailorResume,
@@ -15,6 +13,7 @@ import {
   type LetterResult,
   type TailorResult,
 } from "@/app/actions/ai";
+import { useAiStatus } from "@/lib/use-ai-status";
 import { useToast } from "../ui/Toast";
 import { TAILORING_KEY, type StoredTailoring } from "@/lib/resume";
 
@@ -51,7 +50,7 @@ export { AiFreeTierNotice };
 
 export default function AiTab({ appId, label }: { appId: string; label: string }) {
   const router = useRouter();
-  const { data: status, refetch } = useQuery({ queryKey: ["ai-status"], queryFn: () => getAiStatus() });
+  const { data: status, refetch } = useAiStatus();
   const [tool, setTool] = useState<Tool>("tailor");
   const [busy, start] = useTransition();
   const [error, setError] = useState<string | null>(null);

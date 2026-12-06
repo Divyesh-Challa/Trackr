@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowUp, Sparkles } from "lucide-react";
-import { getAiStatus } from "@/app/actions/ai";
+import { useAiStatus } from "@/lib/use-ai-status";
 
 const PROMPTS = ["What should I follow up on this week?", "Which open roles fit my skills best?", "Any new grad roles posted recently?"];
 
@@ -11,7 +10,7 @@ const ask = (text: string) => window.dispatchEvent(new CustomEvent("scout:open",
 
 /** Home's way into Scout: type or pick a question and it opens in the Scout rail. */
 export default function ScoutCard() {
-  const { data: status } = useQuery({ queryKey: ["ai-status"], queryFn: () => getAiStatus() });
+  const { data: status } = useAiStatus();
   const [text, setText] = useState("");
   if (!status?.enabled || !status.allowed) return null;
 

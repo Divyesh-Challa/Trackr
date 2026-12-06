@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Loader2, Sparkles } from "lucide-react";
-import { askAboutJob, getAiStatus, matchJob } from "@/app/actions/ai";
+import { askAboutJob, matchJob } from "@/app/actions/ai";
+import { useAiStatus } from "@/lib/use-ai-status";
 import { AiFreeTierNotice } from "@/components/tracker/AiTab";
 
 const btn =
@@ -11,7 +12,7 @@ const btn =
 
 /** AI help for one job in the feed: a resume match score and questions about the posting. */
 export default function JobAi({ jobId }: { jobId: string }) {
-  const { data: status, refetch: refetchStatus } = useQuery({ queryKey: ["ai-status"], queryFn: () => getAiStatus() });
+  const { data: status, refetch: refetchStatus } = useAiStatus();
   // Runs only on click; the result stays cached, so coming back to a job doesn't spend another call.
   const match = useQuery({
     queryKey: ["job-match", jobId],

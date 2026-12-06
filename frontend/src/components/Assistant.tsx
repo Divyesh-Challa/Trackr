@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Brain, Loader2, Send, Sparkles, X } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { useUser } from "@/lib/use-user";
-import { getAiStatus } from "@/app/actions/ai";
+import { useAiStatus } from "@/lib/use-ai-status";
 import { askAssistant, type ChatMessage } from "@/app/actions/assistant";
 import { rememberFact } from "@/app/actions/memory";
 import { CompanyLogo } from "@/components/CompanyLogo";
@@ -29,7 +28,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const { data: status, refetch } = useQuery({ queryKey: ["ai-status"], queryFn: () => getAiStatus(), enabled: signedIn });
+  const { data: status, refetch } = useAiStatus(signedIn);
 
   useEffect(() => {
     if (!open) return;
