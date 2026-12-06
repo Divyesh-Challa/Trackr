@@ -43,6 +43,7 @@ Controls 8px (`rounded-md`), inputs and small cards 10px (`rounded-lg`), cards 1
 - ⌘K / Ctrl+K command palette (`components/CommandPalette.tsx`): jump to a page, search jobs, or ask Scout. Open it from anywhere with `openPalette()`.
 - Phones: no sidebar; a floating bottom tab bar (Home, Feed, Tracker, Resume, Profile) for signed-in users, and sign out on the profile's "Your data" card.
 - Home (`app/home/`) is the signed-in landing: greeting and pulse line, four stat tiles, Top matches and Needs you (`Today.tsx`), the Scout card (opens the rail with a drafted question) and Next steps.
+- Landing (`app/Landing.tsx`) is product-first: the headline and CTAs, then `landing/AppPreview.tsx` (a still, `inert` mock of the app shell filled with today's real roles; match scores there are illustrative), a pill row linking to the five pillars, then one `Pillar` per pillar (copy on one side, the thing itself on the other): Speed, Feed, Scout AI, Tracker (the pinned stage board whose card travels as you scroll) and Autofill (a filled form where the visitor presses Submit). The resume demo, pricing, FAQ and closing search follow.
 
 ## Motion (src/lib/motion-tokens.ts)
 - Hover and colour changes: CSS `150ms`, default ease. Things arriving in CSS: `ease-out` (`cubic-bezier(.23,1,.32,1)`).
