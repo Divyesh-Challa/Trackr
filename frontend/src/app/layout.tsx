@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { Zilla_Slab, Geist } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
-import Navbar from "../components/Navbar";
-import SiteFooter from "../components/SiteFooter";
-import { Assistant } from "../components/Assistant";
-import PageTransition from "../components/PageTransition";
+import Shell from "../components/shell/Shell";
 import SmoothScroll from "../components/providers/SmoothScroll";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -24,7 +21,7 @@ const geist = Geist({
   display: "swap",
 });
 
-const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");if(localStorage.getItem("sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -48,18 +45,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${zilla.variable} ${geist.variable}`} suppressHydrationWarning>
       <head>
-        {/* Applies the saved or system theme before first paint, so dark mode never flashes white. */}
+        {/* Applies the saved theme and sidebar state before first paint, so neither flashes. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-background text-slate-900 antialiased flex flex-col selection:bg-accent selection:text-accent-ink font-sans overflow-x-clip">
         <SmoothScroll>
           <Providers>
-            <Navbar />
-            <main className="flex-1 max-w-[1720px] w-full mx-auto px-4 sm:px-6 py-6 overflow-x-clip">
-              <PageTransition>{children}</PageTransition>
-            </main>
-            <SiteFooter />
-            <Assistant />
+            <Shell>{children}</Shell>
           </Providers>
         </SmoothScroll>
         <Analytics />

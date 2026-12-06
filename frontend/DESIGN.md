@@ -36,9 +36,12 @@ Controls 8px (`rounded-md`), inputs and small cards 10px (`rounded-lg`), cards 1
 - Labels are sentence case. Tracked uppercase only for tiny table headers.
 
 ## Shell
-- Sticky frosted header: the wordmark, pill nav with a raised white pill on the active item (a `layoutId` spring), a ⌘K search field, the theme toggle and a ghost "Sign out".
+- `components/shell/Shell.tsx` picks the frame by path (`APP_PREFIXES` in `shell/nav.ts`), so it never flips after auth loads. Marketing pages get the frosted header (`Navbar`) and footer; app pages (/discover, /board, /resume, /profile) get the app shell.
+- App shell: a left sidebar (`shell/Sidebar.tsx`: wordmark, "Your search" = Feed · Tracker · Resume · Scout, "Account" = Profile · Guide · Pricing, a Pro trial card for free users, the account row with sign out). The active item sits on a raised white pill (`layoutId` spring). It collapses to icons; the state lives on `<html data-sidebar="collapsed">`, set before paint from localStorage.
+- A sticky h-14 top bar: the ⌘K search pill, the theme toggle and an accent "Ask Scout" pill (⌘J).
+- Scout is a right-hand rail (`components/Assistant.tsx`, 400px, full width on phones). It stays mounted and `inert` while closed, so the conversation survives. ⌘J toggles it; `window.dispatchEvent(new Event("scout:open"))` opens it from anywhere. Shown only when AI is configured and allowed.
 - ⌘K / Ctrl+K command palette (`components/CommandPalette.tsx`): jump to a page, search jobs, or ask Scout. Open it from anywhere with `openPalette()`.
-- Phones: a floating bottom tab bar (Applications, Resume, Discover, Profile) for signed-in users; the hamburger menu holds the rest. `main` gets bottom padding when the bar is present.
+- Phones: no sidebar; a floating bottom tab bar (Feed, Tracker, Resume, Profile) for signed-in users, and sign out on the profile's "Your data" card.
 
 ## Motion (src/lib/motion-tokens.ts)
 - Hover and colour changes: CSS `150ms`, default ease. Things arriving in CSS: `ease-out` (`cubic-bezier(.23,1,.32,1)`).

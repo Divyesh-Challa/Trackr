@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Download, Loader2, Trash2 } from "lucide-react";
+import { Download, Loader2, LogOut, Trash2 } from "lucide-react";
 import { exportMyData } from "@/lib/api";
 import { deleteAccount } from "@/app/actions/account";
 import { useToast } from "./ui/Toast";
@@ -69,6 +69,12 @@ export default function AccountSection() {
         >
           <Trash2 className="h-4 w-4" aria-hidden /> Delete account
         </button>
+        {/* Phones have no sidebar, so sign out lives here too. */}
+        <form action="/auth/signout" method="post" className="md:hidden">
+          <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-surface px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">
+            <LogOut className="h-4 w-4" aria-hidden /> Sign out
+          </button>
+        </form>
       </div>
 
       <Dialog
