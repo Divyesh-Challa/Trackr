@@ -161,9 +161,13 @@ export interface DiscoveredJob {
   min_gpa: number | null;
   /** People who tracked this job in the last 7 days; only on feed rows. */
   trackers_week?: number;
-  /** Share of the job's skills found on the viewer's resume; null when either side lists none. */
+  /** Weighted share of the job's skills on the viewer's resume (required count double); null when either side lists none. */
   match_percent?: number | null;
   skills?: string[];
+  /** The job's skills named only as nice-to-haves; the rest of `skills` are required. */
+  skills_preferred?: string[];
+  /** Which of the job's skills the viewer's resume shows; null when signed out or the resume lists no skills. */
+  match_have?: string[] | null;
 }
 
 /** Row of the `profiles` table (one per signed-in user). */

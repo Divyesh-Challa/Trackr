@@ -51,7 +51,8 @@ import { useGSAPStagger } from "@/lib/useGSAPStagger";
 import { ScoutBar } from "./ScoutBar";
 import JobAi from "./JobAi";
 import ApplyKit from "./ApplyKit";
-import { MatchBadge, MatchRing } from "@/components/MatchBadge";
+import { SkillMatch } from "./SkillMatch";
+import { MatchRing } from "@/components/MatchBadge";
 
 const PROGRAM_LABELS: Record<NonNullable<DiscoveredJob["job_type"]>, string> = {
   internship: "Internship",
@@ -417,19 +418,7 @@ function JobDetail({
           </ul>
         )}
 
-        {(job.skills?.length ?? 0) > 0 && (
-          <div className="space-y-1.5">
-            <p className="flex items-center gap-2 text-[13px] text-slate-600">
-              Skills mentioned
-              {job.match_percent != null && <MatchBadge percent={job.match_percent} />}
-            </p>
-            <ul className="flex flex-wrap gap-1.5" aria-label="Skills mentioned">
-              {job.skills!.map((sk) => (
-                <li key={sk} className="rounded-md border border-slate-200 px-2 py-0.5 text-xs text-slate-700">{sk}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <SkillMatch job={job} signedIn={signedIn} />
 
         <div className="flex flex-wrap items-center gap-2">
           {tracked ? (
@@ -593,18 +582,19 @@ function JobCard({
             </span>
           </div>
           <h2 className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900">{job.role_title}</h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+          {/* Flex-wrap so the line breaks between facts, never inside one. */}
+          <p className="mt-1 flex flex-wrap text-[13px] leading-relaxed text-slate-600">
             {cardFacts(job).map((fact, i) => (
-              <React.Fragment key={fact}>
+              <span key={fact} className="whitespace-nowrap">
                 {i > 0 && <span aria-hidden className="mx-1.5 text-slate-300">·</span>}
                 {fact}
-              </React.Fragment>
+              </span>
             ))}
             {job.salary && (
-              <>
-                <span aria-hidden className="mx-1.5 text-slate-300">·</span>
-                <span className="whitespace-nowrap font-medium text-slate-900">{job.salary}</span>
-              </>
+              <span className="whitespace-nowrap font-medium text-slate-900">
+                <span aria-hidden className="mx-1.5 font-normal text-slate-300">·</span>
+                {job.salary}
+              </span>
             )}
           </p>
           {(tracked || flags.length > 0 || job.seen_after_min != null || (job.trackers_week ?? 0) >= 2 || job.is_repost) && (

@@ -28,7 +28,7 @@ export function registerTools(server: McpServer, ctx: () => Promise<ToolContext 
     {
       title: "Search jobs",
       description:
-        "Search Trackr's feed of open Canadian tech internships, co-ops and new-grad roles. Results are personalized: match_percent is how many of the job's skills are on the user's resume.",
+        "Search Trackr's feed of open Canadian tech internships, co-ops and new-grad roles. Results are personalized: match_percent is the share of the job's skills on the user's resume, with required skills counting double nice-to-haves.",
       inputSchema: z.object({
         query: z.string().max(120).optional().describe("Keywords, e.g. 'backend python'"),
         provinces: z.array(z.string()).optional().describe("Province codes, e.g. ['ON', 'BC']"),

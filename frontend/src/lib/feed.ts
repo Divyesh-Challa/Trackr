@@ -181,7 +181,7 @@ export function feedSearchParams(f: FeedFilters): URLSearchParams {
 }
 
 const JOB_COLUMNS =
-  "id, source, company_name, company_domain, company_size, title, locations, city, province, work_model, job_type, term, terms, disciplines, job_url, salary_min, salary_max, salary_currency, salary_period, salary_source, posted_at, deadline_at, first_seen_at, created_at, is_repost, citizenship_required, clearance_required, min_gpa, skills";
+  "id, source, company_name, company_domain, company_size, title, locations, city, province, work_model, job_type, term, terms, disciplines, job_url, salary_min, salary_max, salary_currency, salary_period, salary_source, posted_at, deadline_at, first_seen_at, created_at, is_repost, citizenship_required, clearance_required, min_gpa, skills, skills_preferred";
 
 export async function queryFeed(
   supabase: SupabaseClient<Database>,
@@ -189,7 +189,7 @@ export async function queryFeed(
 ): Promise<{ jobs: DiscoveredJob[]; total: number }> {
   let query = supabase
     .from("job_feed")
-    .select(`${JOB_COLUMNS}, trackers_week, match_percent`, { count: "exact" })
+    .select(`${JOB_COLUMNS}, trackers_week, match_percent, match_have`, { count: "exact" })
     .eq("is_active", true)
     .eq("hidden", f.hidden);
 
@@ -273,7 +273,7 @@ export async function getJob(
   // job_feed, not jobs, so the page gets the viewer's match_percent too.
   const { data, error } = await supabase
     .from("job_feed")
-    .select(`${JOB_COLUMNS}, description_md, is_active, last_seen_at, match_percent`)
+    .select(`${JOB_COLUMNS}, description_md, is_active, last_seen_at, match_percent, match_have`)
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(`Failed to load job: ${error.message}`);
