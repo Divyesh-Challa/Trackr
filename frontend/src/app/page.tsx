@@ -5,7 +5,7 @@ import Landing from "./Landing";
 export const revalidate = 300;
 
 export default async function HomePage() {
-  // Signed-in visitors are sent to /board by middleware, so this page is the same for everyone.
+  // Signed-in visitors are sent to /home by middleware, so this page is the same for everyone.
   const supabase = createPublicClient();
 
   const [{ jobs }, all, smaller, companies, pulse] = await Promise.all([
