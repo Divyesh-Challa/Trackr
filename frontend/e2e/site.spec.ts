@@ -10,12 +10,12 @@ test("signed-out visitors get the landing page with live numbers", async ({ page
   await expect(page).toHaveURL(/\/discover$/);
 });
 
-test("signed-in visitors go straight to their board, and /board needs sign-in", async ({ page }) => {
+test("signed-in visitors go straight to Home, and /board needs sign-in", async ({ page }) => {
   await page.goto("/board");
   await expect(page).toHaveURL(/\/login\?next=%2Fboard/);
   await signIn(page, `e2e-site-${Date.now()}@test.local`);
   await page.goto("/");
-  await expect(page).toHaveURL(/\/board$/);
+  await expect(page).toHaveURL(/\/home$/);
 });
 
 test("phone layout: menu works and nothing scrolls sideways", async ({ page }, info) => {

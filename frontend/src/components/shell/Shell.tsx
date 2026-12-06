@@ -60,7 +60,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <Sidebar user={user} known={known} pro={Boolean(ai?.pro)} scout={scout} scoutOpen={scoutOpen} onScout={toggleScout} />
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-slate-900/[0.06] bg-background/75 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6">
-              <Link href={user ? "/board" : "/"} aria-label="Trackr home" className="font-wordmark text-xl font-semibold text-slate-900 md:hidden">
+              <Link href={user ? "/home" : "/"} aria-label="Trackr home" className="font-wordmark text-xl font-semibold text-slate-900 md:hidden">
                 trackr
               </Link>
               <button
@@ -107,7 +107,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           {/* Phones: the places people work live in a floating tab bar. */}
           {user && (
             <nav id="tab-bar" aria-label="Sections" className="fixed inset-x-3 bottom-3 z-40 rounded-2xl bg-surface/90 p-1.5 shadow-xl backdrop-blur-xl md:hidden">
-              <ul className="grid grid-cols-4">
+              <ul className="grid grid-cols-5">
                 {tabs.map(({ href, label, icon: Icon }) => {
                   const active = isActive(pathname, href);
                   return (

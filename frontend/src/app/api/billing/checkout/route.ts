@@ -68,7 +68,7 @@ async function createCheckout(
       ...(existing?.stripe_subscription_id ? {} : { trial_period_days: TRIAL_DAYS }),
     },
     allow_promotion_codes: true,
-    success_url: `${origin}/board?upgraded=1`,
+    success_url: `${origin}/home?upgraded=1`,
     cancel_url: `${origin}/pricing`,
   });
   return session.url!;

@@ -55,7 +55,7 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
         <div className="mx-auto flex h-14 max-w-[1720px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-8">
             <Link
-              href={user ? "/board" : "/"}
+              href={user ? "/home" : "/"}
               aria-label="Trackr home"
               className="font-wordmark text-2xl font-semibold leading-none text-slate-900 transition-colors hover:text-accent"
             >

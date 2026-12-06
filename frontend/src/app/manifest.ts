@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Trackr: Canadian internships & co-ops",
     short_name: "Trackr",
     description: "Tech internships, co-ops and new grad roles across Canada, with a tracker for every application.",
-    start_url: "/board",
+    start_url: "/home",
     display: "standalone",
     background_color: "#f6f5f1",
     theme_color: "#0066FF",

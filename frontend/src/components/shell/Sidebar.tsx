@@ -58,7 +58,7 @@ export default function Sidebar({
   return (
     <aside className="app-sidebar sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-900/[0.06] bg-background px-3 pb-3 transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex">
       <div className="flex h-14 items-center justify-between gap-2 px-1">
-        <Link href={user ? "/board" : "/"} aria-label="Trackr home" className="sb-label font-wordmark text-2xl font-semibold leading-none text-slate-900 transition-colors hover:text-accent">
+        <Link href={user ? "/home" : "/"} aria-label="Trackr home" className="sb-label font-wordmark text-2xl font-semibold leading-none text-slate-900 transition-colors hover:text-accent">
           trackr
         </Link>
         <button type="button" onClick={toggleCollapsed} aria-label="Collapse or expand the sidebar" title="Collapse sidebar" className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-900/[0.04] hover:text-slate-900">

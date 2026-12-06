@@ -4,7 +4,7 @@ import type { Database } from "./database.types";
 import { SEEN_COOKIE } from "@/lib/referral";
 
 // Routes that require a signed-in user. The landing page and /discover stay public.
-const PROTECTED_PREFIXES = ["/board", "/profile", "/resume", "/feedback", "/onboarding"];
+const PROTECTED_PREFIXES = ["/home", "/board", "/profile", "/resume", "/feedback", "/onboarding"];
 
 function isProtected(pathname: string) {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -58,7 +58,7 @@ export async function updateSession(request: NextRequest) {
 
   // The landing page is for signed-out visitors; doing this here lets the page itself be cached.
   if (user && request.nextUrl.pathname === "/") {
-    const redirect = NextResponse.redirect(new URL("/board", request.url));
+    const redirect = NextResponse.redirect(new URL("/home", request.url));
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;
   }

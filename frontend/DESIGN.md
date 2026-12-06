@@ -36,12 +36,13 @@ Controls 8px (`rounded-md`), inputs and small cards 10px (`rounded-lg`), cards 1
 - Labels are sentence case. Tracked uppercase only for tiny table headers.
 
 ## Shell
-- `components/shell/Shell.tsx` picks the frame by path (`APP_PREFIXES` in `shell/nav.ts`), so it never flips after auth loads. Marketing pages get the frosted header (`Navbar`) and footer; app pages (/discover, /board, /resume, /profile) get the app shell.
-- App shell: a left sidebar (`shell/Sidebar.tsx`: wordmark, "Your search" = Feed · Tracker · Resume · Scout, "Account" = Profile · Guide · Pricing, a Pro trial card for free users, the account row with sign out). The active item sits on a raised white pill (`layoutId` spring). It collapses to icons; the state lives on `<html data-sidebar="collapsed">`, set before paint from localStorage.
+- `components/shell/Shell.tsx` picks the frame by path (`APP_PREFIXES` in `shell/nav.ts`), so it never flips after auth loads. Marketing pages get the frosted header (`Navbar`) and footer; app pages (/home, /discover, /board, /resume, /profile) get the app shell.
+- App shell: a left sidebar (`shell/Sidebar.tsx`: wordmark, "Your search" = Home · Feed · Tracker · Resume · Scout, "Account" = Profile · Guide · Pricing, a Pro trial card for free users, the account row with sign out). The active item sits on a raised white pill (`layoutId` spring). It collapses to icons; the state lives on `<html data-sidebar="collapsed">`, set before paint from localStorage.
 - A sticky h-14 top bar: the ⌘K search pill, the theme toggle and an accent "Ask Scout" pill (⌘J).
 - Scout is a right-hand rail (`components/Assistant.tsx`, 400px, full width on phones). It stays mounted and `inert` while closed, so the conversation survives. ⌘J toggles it; `window.dispatchEvent(new Event("scout:open"))` opens it from anywhere. Shown only when AI is configured and allowed.
 - ⌘K / Ctrl+K command palette (`components/CommandPalette.tsx`): jump to a page, search jobs, or ask Scout. Open it from anywhere with `openPalette()`.
-- Phones: no sidebar; a floating bottom tab bar (Feed, Tracker, Resume, Profile) for signed-in users, and sign out on the profile's "Your data" card.
+- Phones: no sidebar; a floating bottom tab bar (Home, Feed, Tracker, Resume, Profile) for signed-in users, and sign out on the profile's "Your data" card.
+- Home (`app/home/`) is the signed-in landing: greeting and pulse line, four stat tiles, Top matches and Needs you (`Today.tsx`), the Scout card (opens the rail with a drafted question) and Next steps.
 
 ## Motion (src/lib/motion-tokens.ts)
 - Hover and colour changes: CSS `150ms`, default ease. Things arriving in CSS: `ease-out` (`cubic-bezier(.23,1,.32,1)`).
