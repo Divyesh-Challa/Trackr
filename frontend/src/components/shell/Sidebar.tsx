@@ -14,9 +14,9 @@ const itemClass =
 
 function Item({ href, label, icon: Icon, active }: { href: string; label: string; icon: LucideIcon; active: boolean }) {
   return (
-    <Link href={href} title={label} aria-current={active ? "page" : undefined} className={`${itemClass} ${active ? "text-slate-900" : "text-slate-600 hover:bg-slate-900/[0.04] hover:text-slate-900"}`}>
+    <Link href={href} title={label} aria-current={active ? "page" : undefined} className={`${itemClass} ${active ? "text-slate-950" : "text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-950"}`}>
       {active && <motion.span layoutId="sidebar-pill" transition={springs.glide} className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-sm" />}
-      <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-accent" : ""}`} aria-hidden />
+      <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-slate-950" : "text-slate-500"}`} aria-hidden />
       <span className="sb-label truncate">{label}</span>
     </Link>
   );
@@ -56,7 +56,7 @@ export default function Sidebar({
   const pathname = usePathname();
 
   return (
-    <aside className="app-sidebar sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-900/[0.06] bg-background px-3 pb-3 transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex">
+    <aside className="app-sidebar sticky top-0 hidden h-screen shrink-0 flex-col bg-background px-3 pb-3 transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex">
       <div className="flex h-14 items-center justify-between gap-2 px-1">
         <Link href={user ? "/home" : "/"} aria-label="Trackr home" className="sb-label font-wordmark text-2xl font-semibold leading-none text-slate-900 transition-colors hover:text-accent">
           trackr

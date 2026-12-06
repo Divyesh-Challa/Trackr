@@ -57,15 +57,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {app ? (
         <div className="flex min-h-screen w-full">
           <Sidebar user={user} known={known} pro={Boolean(ai?.pro)} scout={scout} scoutOpen={scoutOpen} onScout={toggleScout} />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-slate-900/[0.06] bg-background/75 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6">
+          {/* Tablets up: the page sits in one white working panel on the grey ground (the sidebar stays on the ground). */}
+          <div className="flex min-w-0 flex-1 flex-col md:my-2 md:mr-2 md:rounded-xl md:bg-surface md:shadow-sm">
+            <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-slate-200 bg-background/80 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6 md:rounded-t-xl md:bg-surface/85">
               <Link href={user ? "/home" : "/"} aria-label="Trackr home" className="font-wordmark text-xl font-semibold text-slate-900 md:hidden">
                 trackr
               </Link>
               <button
                 type="button"
                 onClick={openPalette}
-                className="ml-auto inline-flex h-9 items-center gap-2 rounded-full bg-surface px-3 text-sm text-slate-500 shadow-sm transition hover:text-slate-700 md:ml-0 md:w-80 md:px-3.5"
+                className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg bg-surface px-3 text-sm text-slate-500 shadow-sm transition hover:text-slate-800 md:ml-0 md:w-80 md:bg-slate-50 md:px-3"
               >
                 <Search className="h-4 w-4" aria-hidden />
                 <span className="hidden flex-1 text-left md:inline">Search roles, companies or pages…</span>
@@ -79,11 +80,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                     type="button"
                     onClick={toggleScout}
                     aria-pressed={scoutOpen}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink shadow-sm transition hover:bg-accent-hover active:scale-[0.97]"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950 px-3 py-1.5 text-sm font-medium text-slate-50 transition hover:bg-slate-800 active:scale-[0.97]"
                   >
                     <Sparkles className="h-4 w-4" aria-hidden />
                     <span className="max-sm:sr-only">Ask Scout</span>
-                    <kbd className="hidden rounded bg-white/20 px-1 text-[10px] font-medium lg:inline">⌘J</kbd>
+                    <kbd className="hidden rounded bg-slate-50/20 px-1 text-[10px] font-medium lg:inline">⌘J</kbd>
                   </button>
                 )}
                 {known && !user && (
