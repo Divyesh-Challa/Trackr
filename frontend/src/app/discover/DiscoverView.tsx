@@ -51,7 +51,7 @@ import { useGSAPStagger } from "@/lib/useGSAPStagger";
 import { ScoutBar } from "./ScoutBar";
 import JobAi from "./JobAi";
 import ApplyKit from "./ApplyKit";
-import { MatchBadge } from "@/components/MatchBadge";
+import { MatchBadge, MatchRing } from "@/components/MatchBadge";
 
 const PROGRAM_LABELS: Record<NonNullable<DiscoveredJob["job_type"]>, string> = {
   internship: "Internship",
@@ -102,6 +102,19 @@ const isNew = (iso: string | null) => Boolean(iso) && Date.now() - new Date(iso!
 function placeLabel(job: DiscoveredJob) {
   if (job.locations.length > 1) return `${job.locations[0]} +${job.locations.length - 1}`;
   return job.locations[0] ?? ([job.city, job.province].filter(Boolean).join(", ") || "Canada");
+}
+
+const COMPANY_SIZE: Partial<Record<NonNullable<DiscoveredJob["company_size"]>, string>> = { startup: "Startup", mid: "Mid-size" };
+
+/** The card's quiet line of facts: place, work mode, term, program and company size. Pay is added after, in bold. */
+function cardFacts(job: DiscoveredJob): string[] {
+  return [
+    placeLabel(job),
+    job.work_model && job.work_model[0] + job.work_model.slice(1).toLowerCase(),
+    ...job.terms.map(termLabel),
+    (job.job_type === "coop" || job.job_type === "new_grad") && PROGRAM_LABELS[job.job_type],
+    job.company_size && COMPANY_SIZE[job.company_size],
+  ].filter((f): f is string => Boolean(f));
 }
 
 /** Eligibility limits worth seeing before clicking in. */
@@ -367,6 +380,7 @@ function JobDetail({
       ? [{ label: "Found by Trackr", value: `${formatSeenAfter(job.seen_after_min)} after it went live` }]
       : []),
     ...(job.last_seen_at ? [{ label: "Still open", value: `Checked ${postedAgo(job.last_seen_at)}` }] : []),
+    ...(AUTOFILL_SOURCES.has(job.source) ? [{ label: "Autofill", value: "Supported by the extension" }] : []),
   ];
   const flags = eligibilityFlags(job);
 
@@ -389,14 +403,14 @@ function JobDetail({
         <TitleTag className="text-2xl font-semibold leading-tight text-slate-900">{job.role_title}</TitleTag>
 
         {(flags.length > 0 || job.is_repost) && (
-          <ul className="flex flex-wrap gap-1.5" aria-label="Eligibility">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Eligibility">
             {flags.map((f) => (
-              <li key={f} className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700">
+              <li key={f} className="inline-flex items-center gap-1 text-[13px] font-medium text-rose-700">
                 <ShieldAlert className="h-3.5 w-3.5" aria-hidden /> {f}
               </li>
             ))}
             {job.is_repost && (
-              <li className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+              <li className="inline-flex items-center gap-1 text-[13px] font-medium text-slate-500">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reposted
               </li>
             )}
@@ -573,64 +587,61 @@ function JobCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2 pr-7">
             <span className="truncate text-[13px] font-medium text-slate-600">{job.company_name}</span>
-            <span className="shrink-0 text-xs text-slate-500">{postedAgo(job.posted_at)}</span>
+            <span className={`shrink-0 text-xs ${isNew(job.posted_at) ? "font-medium text-emerald-700" : "text-slate-500"}`}>
+              {isNew(job.posted_at) && "New · "}
+              {postedAgo(job.posted_at)}
+            </span>
           </div>
           <h2 className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900">{job.role_title}</h2>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-slate-600">
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
-              {placeLabel(job)}
-            </span>
+          <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+            {cardFacts(job).map((fact, i) => (
+              <React.Fragment key={fact}>
+                {i > 0 && <span aria-hidden className="mx-1.5 text-slate-300">·</span>}
+                {fact}
+              </React.Fragment>
+            ))}
             {job.salary && (
-              <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">{job.salary}</span>
+              <>
+                <span aria-hidden className="mx-1.5 text-slate-300">·</span>
+                <span className="whitespace-nowrap font-medium text-slate-900">{job.salary}</span>
+              </>
             )}
           </p>
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {job.match_percent != null && <MatchBadge percent={job.match_percent} />}
-            {job.seen_after_min != null && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">
-                <Zap className="h-3 w-3" aria-hidden /> Seen {formatSeenAfter(job.seen_after_min)} after posting
-              </span>
-            )}
-            {isNew(job.posted_at) && (
-              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">New</span>
-            )}
-            {(job.trackers_week ?? 0) >= 2 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
-                <Flame className="h-3 w-3" aria-hidden /> {job.trackers_week} tracking
-              </span>
-            )}
-            {job.terms.map((t) => (
-              <span key={t} className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
-                {termLabel(t)}
-              </span>
-            ))}
-            {(job.job_type === "coop" || job.job_type === "new_grad") && (
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
-                {PROGRAM_LABELS[job.job_type]}
-              </span>
-            )}
-            {job.company_size && job.company_size !== "large" && (
-              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">Startup / mid-size</span>
-            )}
-            {flags.map((f) => (
-              <span key={f} className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700">
-                {f}
-              </span>
-            ))}
-            {job.is_repost && (
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Reposted</span>
-            )}
-            {AUTOFILL_SOURCES.has(job.source) && (
-              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-accent">Autofill supported</span>
-            )}
-            {tracked && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
-                <Check className="h-3 w-3" aria-hidden /> Tracked
-              </span>
-            )}
-          </div>
+          {(tracked || flags.length > 0 || job.seen_after_min != null || (job.trackers_week ?? 0) >= 2 || job.is_repost) && (
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium">
+              {tracked && (
+                <span className="inline-flex items-center gap-1 text-emerald-700">
+                  <Check className="h-3.5 w-3.5" aria-hidden /> Tracked
+                </span>
+              )}
+              {flags.map((f) => (
+                <span key={f} className="inline-flex items-center gap-1 text-rose-700">
+                  <ShieldAlert className="h-3.5 w-3.5" aria-hidden /> {f}
+                </span>
+              ))}
+              {job.seen_after_min != null && (
+                <span className="inline-flex items-center gap-1 text-accent">
+                  <Zap className="h-3.5 w-3.5" aria-hidden /> Seen {formatSeenAfter(job.seen_after_min)} after posting
+                </span>
+              )}
+              {(job.trackers_week ?? 0) >= 2 && (
+                <span className="inline-flex items-center gap-1 text-amber-700">
+                  <Flame className="h-3.5 w-3.5" aria-hidden /> {job.trackers_week} tracking
+                </span>
+              )}
+              {job.is_repost && (
+                <span className="inline-flex items-center gap-1 text-slate-500">
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reposted
+                </span>
+              )}
+            </p>
+          )}
         </div>
+        {job.match_percent != null && (
+          <div className="self-center pt-5">
+            <MatchRing percent={job.match_percent} />
+          </div>
+        )}
       </div>
     </button>
   );
