@@ -51,7 +51,8 @@ import { useGSAPStagger } from "@/lib/useGSAPStagger";
 import { ScoutBar } from "./ScoutBar";
 import JobAi from "./JobAi";
 import ApplyKit from "./ApplyKit";
-import { MatchBadge, MatchRing } from "@/components/MatchBadge";
+import { SkillMatch } from "./SkillMatch";
+import { MatchRing } from "@/components/MatchBadge";
 
 const PROGRAM_LABELS: Record<NonNullable<DiscoveredJob["job_type"]>, string> = {
   internship: "Internship",
@@ -417,19 +418,7 @@ function JobDetail({
           </ul>
         )}
 
-        {(job.skills?.length ?? 0) > 0 && (
-          <div className="space-y-1.5">
-            <p className="flex items-center gap-2 text-[13px] text-slate-600">
-              Skills mentioned
-              {job.match_percent != null && <MatchBadge percent={job.match_percent} />}
-            </p>
-            <ul className="flex flex-wrap gap-1.5" aria-label="Skills mentioned">
-              {job.skills!.map((sk) => (
-                <li key={sk} className="rounded-md border border-slate-200 px-2 py-0.5 text-xs text-slate-700">{sk}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <SkillMatch job={job} signedIn={signedIn} />
 
         <div className="flex flex-wrap items-center gap-2">
           {tracked ? (
@@ -597,7 +586,7 @@ function JobCard({
             {cardFacts(job).map((fact, i) => (
               <React.Fragment key={fact}>
                 {i > 0 && <span aria-hidden className="mx-1.5 text-slate-300">·</span>}
-                {fact}
+                <span className="whitespace-nowrap">{fact}</span>
               </React.Fragment>
             ))}
             {job.salary && (
