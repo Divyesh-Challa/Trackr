@@ -174,7 +174,7 @@ function TailoringPanel({ tailoring, on, shown, reworded, onToggle, onDiscard }:
   if (matched.length + gaps.length) steps.push(`${matched.length} of ${matched.length + gaps.length} of the posting's requirements shown`);
 
   return (
-    <div data-print-hidden="true" role="status" className="mb-5 rounded-2xl bg-surface p-4 shadow-sm">
+    <div data-print-hidden="true" role="status" className="mb-5 rounded-xl bg-surface p-4 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="flex items-center gap-2 text-sm text-slate-800">
           <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">

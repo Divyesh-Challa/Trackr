@@ -15,7 +15,7 @@ const WEEK = 7 * 86_400_000;
 
 function Stat({ label, value, hint }: { label: string; value: number; hint?: string }) {
   return (
-    <Link href="/board" className="rounded-2xl bg-surface p-4 shadow-sm transition hover:shadow-md">
+    <Link href="/board" className="rounded-xl bg-surface p-4 shadow-sm transition hover:shadow-md">
       <p className="text-[13px] text-slate-600">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
@@ -74,7 +74,7 @@ export default async function HomePage() {
       {/* Flex, not grid: when Scout is off, Next steps takes the whole row. */}
       <div className="flex flex-col gap-4 lg:flex-row">
         <ScoutCard />
-        <section aria-labelledby="next-steps" className="rounded-2xl bg-surface p-2 shadow-sm lg:flex-1">
+        <section aria-labelledby="next-steps" className="rounded-xl bg-surface p-2 shadow-sm lg:flex-1">
           <h2 id="next-steps" className="px-3 pb-1 pt-2 text-sm font-semibold text-slate-900">Next steps</h2>
           <Action href="/discover" icon={Compass} title="Browse new roles" body="Fresh postings, checked every few minutes." />
           <Action href="/board" icon={ListChecks} title="Update your tracker" body="Move cards as you hear back." />

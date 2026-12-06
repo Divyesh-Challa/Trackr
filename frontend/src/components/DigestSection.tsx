@@ -25,7 +25,7 @@ export default function DigestSection() {
   }
 
   return (
-    <section aria-labelledby="digest-heading" className="mx-auto max-w-xl space-y-3 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
+    <section aria-labelledby="digest-heading" className="space-y-3 border-t border-slate-200 pt-8">
       <h2 id="digest-heading" className="flex items-center gap-2 text-base font-semibold text-slate-900">
         <Mail className="h-4 w-4" aria-hidden /> Daily digest
       </h2>

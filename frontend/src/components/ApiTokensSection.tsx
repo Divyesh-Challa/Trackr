@@ -29,7 +29,7 @@ export default function ApiTokensSection() {
   const revoke = useMutation({ mutationFn: (id: string) => revokeApiToken(id), onSuccess: refresh });
 
   return (
-    <section aria-labelledby="api-tokens-heading" className="mx-auto max-w-xl space-y-4 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
+    <section aria-labelledby="api-tokens-heading" className="space-y-4 border-t border-slate-200 pt-8">
       <div>
         <h2 id="api-tokens-heading" className="flex items-center gap-2 text-base font-semibold text-slate-900">
           <KeyRound className="h-4 w-4" aria-hidden /> Extension &amp; API tokens

@@ -47,7 +47,7 @@ export default function MemorySection() {
   }
 
   return (
-    <section aria-labelledby="memory-heading" className="mx-auto max-w-xl scroll-mt-24 space-y-4 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
+    <section aria-labelledby="memory-heading" className="scroll-mt-24 space-y-4 border-t border-slate-200 pt-8">
       <div>
         <h2 id="memory-heading" className="flex items-center gap-2 text-base font-semibold text-slate-900">
           <Brain className="h-4 w-4" aria-hidden /> What Trackr remembers

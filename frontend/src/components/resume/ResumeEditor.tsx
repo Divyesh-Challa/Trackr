@@ -40,7 +40,7 @@ const addBtn =
 
 function Card({ id, anchor, title, hint, action, children }: { id: string; anchor?: string; title: string; hint?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section id={anchor} aria-labelledby={id} className="scroll-mt-32 rounded-2xl bg-surface p-5 shadow-sm">
+    <section id={anchor} aria-labelledby={id} className="scroll-mt-32 rounded-xl bg-surface p-5 shadow-sm">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h2 id={id} className="text-[15px] font-semibold text-slate-900">{title}</h2>
