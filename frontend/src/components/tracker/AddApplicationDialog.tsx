@@ -31,7 +31,7 @@ const empty = (status: ApplicationStatus): Form => ({
 });
 
 export const inputClass =
-  "w-full rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
+  "w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
 export function Field({ label, htmlFor, children, hint }: { label: string; htmlFor: string; children: React.ReactNode; hint?: string }) {
   return (
@@ -152,7 +152,7 @@ export default function AddApplicationDialog({
               type="button"
               onClick={lookup}
               disabled={!link.trim() || looking}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
             >
               {looking ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}
               Fill in
@@ -210,7 +210,7 @@ export default function AddApplicationDialog({
             <button
               type="submit"
               disabled={create.isPending}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60"
             >
               {create.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
               Add

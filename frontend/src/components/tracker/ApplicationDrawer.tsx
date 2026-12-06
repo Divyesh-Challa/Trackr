@@ -103,7 +103,7 @@ function DetailsTab({ app, onDeleted }: { app: Application; onDeleted: () => voi
             href={app.job_description_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
           >
             Open posting <ExternalLink className="h-4 w-4" aria-hidden />
           </a>
@@ -178,7 +178,7 @@ function DetailsTab({ app, onDeleted }: { app: Application; onDeleted: () => voi
           <button
             type="submit"
             disabled={update.isPending}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60"
           >
             {update.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             Save changes
@@ -207,7 +207,7 @@ function TasksTab({ appId }: { appId: string }) {
         <input id="task-title" required maxLength={300} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Finish the OA" className={`${inputClass} min-w-0 flex-1`} />
         <label htmlFor="task-due" className="sr-only">Due date</label>
         <input id="task-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} className={`${inputClass} w-40`} />
-        <button type="submit" disabled={m.add.isPending} className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60">Add</button>
+        <button type="submit" disabled={m.add.isPending} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60">Add</button>
       </form>
       <ListState loading={isLoading} error={error} empty={!tasks.length} emptyText="No tasks yet." />
       <ul className="divide-y divide-slate-100">
@@ -280,7 +280,7 @@ function ContactsTab({ appId }: { appId: string }) {
         </div>
         <Field label="Notes" htmlFor="c-notes"><textarea id="c-notes" rows={2} maxLength={10000} value={c.notes} onChange={(e) => setC({ ...c, notes: e.target.value })} className={inputClass} /></Field>
         <div className="flex justify-end">
-          <button type="submit" disabled={m.add.isPending} className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60">Add contact</button>
+          <button type="submit" disabled={m.add.isPending} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60">Add contact</button>
         </div>
       </form>
     </div>
@@ -306,7 +306,7 @@ function NotesTab({ appId }: { appId: string }) {
         <label htmlFor="note-body" className="sr-only">Note</label>
         <textarea id="note-body" required rows={4} maxLength={50000} value={content} onChange={(e) => setContent(e.target.value)} placeholder="Interview questions, what you talked about, salary notes…" className={inputClass} />
         <div className="flex justify-end">
-          <button type="submit" disabled={m.add.isPending} className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60">Add note</button>
+          <button type="submit" disabled={m.add.isPending} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60">Add note</button>
         </div>
       </form>
       <ListState loading={isLoading} error={error} empty={!notes.length} emptyText="No notes yet." />

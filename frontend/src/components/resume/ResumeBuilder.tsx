@@ -337,7 +337,7 @@ export default function ResumeBuilder() {
       {safeActive && <style>{`@media screen { #resume-sheet [data-ref="${safeActive}"] { background: rgb(36 86 214 / 0.08); box-shadow: 0 0 0 3pt rgb(36 86 214 / 0.08); } }`}</style>}
       <div data-print-hidden="true" className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-slate-900">Resume</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-950">Resume</h1>
           <p className="mt-1 max-w-xl text-sm text-slate-600">
             Built on Jake&apos;s Resume, the one-page LaTeX template recruiters know. Changes save as you go. The AI tools only work from what you write here.
           </p>

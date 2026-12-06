@@ -298,8 +298,8 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
       role="tab"
       aria-selected={view === id}
       onClick={() => setView(id)}
-      className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium ${
-        view === id ? "bg-surface text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+      className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium ${
+        view === id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"
       }`}
     >
       <Icon className="h-4 w-4" aria-hidden /> {label}
@@ -310,13 +310,13 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
     <div className="space-y-4">
       <header className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Applications</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-950">Applications</h1>
           <p className="text-sm text-slate-600">
             {apps.length} tracked · {apps.filter((a) => a.status !== "WISHLIST").length} applied
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div role="tablist" aria-label="View" className="flex rounded-xl bg-slate-100 p-1">
+          <div role="tablist" aria-label="View" className="flex rounded-lg bg-slate-100 p-1">
             {tabButton("board", "Board", LayoutGrid)}
             {tabButton("list", "List", List)}
             {tabButton("insights", "Insights", BarChart3)}
@@ -336,7 +336,7 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={importing}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-surface px-3 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950 disabled:opacity-60"
           >
             {importing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />}
             Import CSV
@@ -345,14 +345,14 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
             type="button"
             onClick={exportCsv}
             disabled={!apps.length}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-surface px-3 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950 disabled:opacity-60"
           >
             <Download className="h-4 w-4" aria-hidden /> Export CSV
           </button>
           <button
             type="button"
             onClick={() => setAddStatus("APPLIED")}
-            className="inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[13px] font-medium text-accent-ink hover:bg-accent-hover"
+            className="inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-[13px] font-medium text-accent-ink hover:bg-accent-hover"
           >
             <Plus className="h-4 w-4" aria-hidden /> Add application
           </button>
@@ -372,7 +372,7 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search company, role, city"
-              className="w-full rounded-xl border border-slate-300 bg-surface py-2 pl-9 pr-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              className="w-full rounded-lg border border-slate-300 bg-surface py-2 pl-9 pr-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </div>
           <label className="sr-only" htmlFor="work-model">
@@ -382,7 +382,7 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
             id="work-model"
             value={workModel}
             onChange={(e) => setWorkModel(e.target.value as typeof workModel)}
-            className="rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-700"
+            className="rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-700"
           >
             <option value="ALL">Any work model</option>
             <option value="REMOTE">Remote</option>
@@ -401,13 +401,13 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Link href="/discover" className="rounded-xl bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-ink hover:bg-accent-hover">
+            <Link href="/discover" className="rounded-lg bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-ink hover:bg-accent-hover">
               Browse jobs
             </Link>
-            <button type="button" onClick={() => setAddStatus("APPLIED")} className="rounded-xl border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
+            <button type="button" onClick={() => setAddStatus("APPLIED")} className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
               Add one
             </button>
-            <button type="button" onClick={() => fileRef.current?.click()} className="rounded-xl border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
+            <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
               Import CSV
             </button>
           </div>
