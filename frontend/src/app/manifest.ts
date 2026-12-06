@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Tech internships, co-ops and new grad roles across Canada, with a tracker for every application.",
     start_url: "/home",
     display: "standalone",
-    background_color: "#f6f5f1",
+    background_color: "#f4f4f5",
     theme_color: "#0066FF",
     icons: [
       { src: "/icon.svg", type: "image/svg+xml", sizes: "any" },
