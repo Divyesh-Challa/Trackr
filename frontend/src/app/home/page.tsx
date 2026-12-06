@@ -56,7 +56,7 @@ export default async function HomePage() {
     <div className="space-y-6">
       <TrialNotice />
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-950">
           {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
         </h1>
         <PulseLine pulse={pulse} />

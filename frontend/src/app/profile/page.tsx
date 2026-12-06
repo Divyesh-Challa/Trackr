@@ -106,7 +106,7 @@ export default function ProfilePage() {
 
   const currentYear = new Date().getFullYear();
   const inputClass =
-    "w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
+    "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
   return (
     <div className="space-y-6">
@@ -118,7 +118,7 @@ export default function ProfilePage() {
       className="mx-auto max-w-xl space-y-6 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm"
     >
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Profile</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-950">Profile</h1>
         <p className="mt-1 text-sm text-slate-600">
           Used to set your default filters on the jobs feed.
         </p>
@@ -249,7 +249,7 @@ export default function ProfilePage() {
         <button
           type="submit"
           disabled={saveMutation.isPending}
-          className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60"
+          className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60"
         >
           {saveMutation.isPending ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

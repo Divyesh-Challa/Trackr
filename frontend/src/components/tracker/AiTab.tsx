@@ -20,7 +20,7 @@ import { TAILORING_KEY, type StoredTailoring } from "@/lib/resume";
 type Tool = "tailor" | "letter" | "interview";
 
 const btn =
-  "inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60";
+  "inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60";
 
 function Busy({ busy, children }: { busy: boolean; children: React.ReactNode }) {
   return (
@@ -172,7 +172,7 @@ export default function AiTab({ appId, label }: { appId: string; label: string }
       {tool === "letter" && (
         <div className="space-y-4">
           <label htmlFor="letter-notes" className="block text-[13px] font-medium text-slate-700">Why this role? (optional, in your own words)</label>
-          <textarea id="letter-notes" rows={2} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm" />
+          <textarea id="letter-notes" rows={2} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm" />
           <button type="button" disabled={busy} onClick={() => run(() => writeCoverLetter(appId, notes), setLetter)} className={btn}>
             <Busy busy={busy}>{letter ? "Write another draft" : "Draft a cover letter"}</Busy>
           </button>
@@ -223,7 +223,7 @@ export default function AiTab({ appId, label }: { appId: string; label: string }
               <p className="text-sm font-medium text-slate-900">{question.question}</p>
               <p className="text-xs text-slate-500">Tests: {question.competency}</p>
               <label htmlFor="answer" className="sr-only">Your answer</label>
-              <textarea id="answer" rows={6} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Answer as you would out loud. Try Situation, Task, Action, Result." className="w-full rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm" />
+              <textarea id="answer" rows={6} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Answer as you would out loud. Try Situation, Task, Action, Result." className="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm" />
               <button type="submit" disabled={busy || answer.trim().length < 40} className={btn}>
                 <Busy busy={busy}>Get feedback</Busy>
               </button>

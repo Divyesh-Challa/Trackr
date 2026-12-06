@@ -38,7 +38,7 @@ export default function ScoutCard() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="e.g. Which of my applications should I chase?"
-          className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
         />
         <button type="submit" aria-label="Open in Scout" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink transition hover:bg-accent-hover active:scale-[0.97]">
           <ArrowUp className="h-4 w-4" aria-hidden />

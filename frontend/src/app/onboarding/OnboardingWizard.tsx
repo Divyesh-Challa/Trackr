@@ -404,7 +404,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
                 Skip setup for now
               </button>
             )}
-            <button type="submit" disabled={saving || parsing} className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-ink disabled:opacity-60">
+            <button type="submit" disabled={saving || parsing} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink disabled:opacity-60">
               {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
               {last ? "Finish" : name === "Resume" && parsed && imported == null ? "Save and continue" : "Continue"}
               {!last && <ArrowRight className="h-4 w-4" aria-hidden />}

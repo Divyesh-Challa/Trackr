@@ -77,7 +77,7 @@ export default function FeedbackPage() {
           rows={6}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="mt-2 w-full rounded-xl border border-slate-300 bg-surface p-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+          className="mt-2 w-full rounded-lg border border-slate-300 bg-surface p-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
         />
       </div>
       <label className="flex items-center gap-2 text-sm text-slate-700">
@@ -88,7 +88,7 @@ export default function FeedbackPage() {
       <button
         type="submit"
         disabled={send.isPending || message.trim().length < 5}
-        className="rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60"
+        className="rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60"
       >
         {send.isPending ? "Sending…" : "Send feedback"}
       </button>

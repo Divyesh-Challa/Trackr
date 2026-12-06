@@ -192,7 +192,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
                 }}
                 placeholder={left === 0 ? "You've used this month's messages" : "Ask anything about your search"}
                 disabled={left === 0}
-                className="max-h-32 min-h-[40px] flex-1 resize-none rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="max-h-32 min-h-[40px] flex-1 resize-none rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100"
               />
               <button type="submit" disabled={busy || !draft.trim() || left === 0} aria-label="Send" className="rounded-xl bg-accent p-2.5 text-accent-ink transition hover:bg-accent-hover disabled:opacity-50">
                 <Send className="h-4 w-4" aria-hidden />

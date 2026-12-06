@@ -34,8 +34,8 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
 
   const cta = (plan: "monthly" | "term", label: string, primary: boolean) => {
     const cls = primary
-      ? "w-full rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50"
-      : "w-full rounded-xl border border-slate-300 bg-surface px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50";
+      ? "w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50"
+      : "w-full rounded-lg border border-slate-300 bg-surface px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50";
     if (!auth.user) return <Link href="/login?next=/pricing" className={`${cls} block text-center`}>{label}</Link>;
     return (
       <form action="/api/billing/checkout" method="post">
@@ -72,7 +72,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
             ))}
           </ul>
           {!auth.user && (
-            <Link href="/login?next=/board" className="mt-6 block rounded-xl border border-slate-300 px-4 py-2.5 text-center text-sm font-medium text-slate-800 hover:bg-slate-50">
+            <Link href="/login?next=/board" className="mt-6 block rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-medium text-slate-800 hover:bg-slate-50">
               Start free
             </Link>
           )}
@@ -100,7 +100,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
                     : ""}
                 </p>
                 <form action="/api/billing/portal" method="post">
-                  <button type="submit" className="w-full rounded-xl border border-slate-300 bg-surface px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
+                  <button type="submit" className="w-full rounded-lg border border-slate-300 bg-surface px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
                     Manage billing
                   </button>
                 </form>

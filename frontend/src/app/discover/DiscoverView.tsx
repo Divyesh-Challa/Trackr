@@ -273,7 +273,7 @@ function ReportDialog({ job, open, onClose }: { job: DiscoveredJob; open: boolea
             onChange={(e) => setNote(e.target.value)}
             maxLength={500}
             rows={3}
-            className="mt-1 w-full rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
           />
         </label>
         {report.isError && (
@@ -824,7 +824,7 @@ export default function DiscoverView({
     <div className="space-y-4">
       <header className="pt-1">
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-950">
             Internships, co-ops &amp; new grad roles in Canada
           </h1>
           <PulseLine pulse={pulse} />
@@ -856,7 +856,7 @@ export default function DiscoverView({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Role or company"
-              className="w-full rounded-xl border border-slate-300 bg-surface py-2.5 pl-9 pr-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              className="w-full rounded-lg border border-slate-300 bg-surface py-2.5 pl-9 pr-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </form>
           {signedIn && (
@@ -1117,7 +1117,7 @@ export default function DiscoverView({
                 type="button"
                 disabled={filters.page <= 1}
                 onClick={() => apply({ page: filters.page - 1 })}
-                className="rounded-xl border border-slate-300 bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
+                className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
               >
                 Previous
               </button>
@@ -1128,7 +1128,7 @@ export default function DiscoverView({
                 type="button"
                 disabled={filters.page >= pages}
                 onClick={() => apply({ page: filters.page + 1 })}
-                className="rounded-xl border border-slate-300 bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
+                className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
               >
                 Next
               </button>
