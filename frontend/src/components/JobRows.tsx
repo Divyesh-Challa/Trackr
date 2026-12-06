@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { CompanyLogo } from "@/components/CompanyLogo";
+import { MatchBadge } from "@/components/MatchBadge";
 import { termLabel } from "@/lib/feed";
 import type { DiscoveredJob } from "@/types";
 
@@ -29,6 +30,7 @@ export function JobRows({ jobs }: { jobs: DiscoveredJob[] }) {
               </p>
             </div>
             <div className="hidden shrink-0 text-right text-[13px] sm:block">
+              {job.match_percent != null && <MatchBadge percent={job.match_percent} />}
               {job.salary && <p className="font-medium text-emerald-700">{job.salary}</p>}
               <p className="text-slate-500">{postedAgo(job)}</p>
             </div>

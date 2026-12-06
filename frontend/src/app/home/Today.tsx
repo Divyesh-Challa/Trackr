@@ -44,7 +44,7 @@ export default async function Today() {
   if (!matches.length && !needYou.length) return null;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+    <div className={`grid gap-4 ${matches.length && needYou.length ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
       {matches.length > 0 && (
         <section aria-labelledby="top-matches" className="min-w-0 space-y-2">
           <div className="flex items-baseline justify-between">

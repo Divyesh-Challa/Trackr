@@ -111,10 +111,7 @@ function Column({
   );
 }
 
-export default function TrackerBoard({
-  initialOpenId = null,
-  today = null,
-}: { initialOpenId?: string | null; today?: React.ReactNode } = {}) {
+export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?: string | null } = {}) {
   const { data: apps = [], isLoading, isError, error, refetch } = useApplications();
   const move = useMoveApplication();
   const toast = useToast();
@@ -356,8 +353,6 @@ export default function TrackerBoard({
           </button>
         </div>
       </header>
-
-      {today}
 
       {view !== "insights" && apps.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
