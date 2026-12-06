@@ -16,7 +16,7 @@ test("sort, filter menus and eligibility flags", async ({ page }, info) => {
   await page.getByRole("button", { name: "Ontario", exact: true }).click();
   await expect(page).toHaveURL(/province=ON/);
   await expect(results(page)).not.toContainText("Fixture Cloud");
-  const flagged = results(page).getByRole("button", { name: /^Fixture Defence/ });
+  const flagged = results(page).getByRole("button", { name: /Fixture Defence/ });
   await expect(flagged.getByText("Citizens / PR only")).toBeVisible();
   await expect(flagged.getByText("GPA 3.0+")).toBeVisible();
 

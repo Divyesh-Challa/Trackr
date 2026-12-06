@@ -16,8 +16,8 @@ function CardBody({ app, dragHandle }: { app: Application; dragHandle?: React.Re
       <div className="flex items-start gap-2.5">
         <CompanyLogo name={app.company_name} domain={app.company_domain} className="h-8 w-8" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-medium text-slate-600">{app.company_name}</p>
-          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900">{app.role_title}</h3>
+          <p className="truncate text-[13px] font-medium text-slate-700">{app.company_name}</p>
+          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-950">{app.role_title}</h3>
         </div>
         {dragHandle}
       </div>
@@ -68,7 +68,7 @@ function CardBody({ app, dragHandle }: { app: Application; dragHandle?: React.Re
 }
 
 const cardClass =
-  "rounded-xl border border-slate-200 bg-surface p-3 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-slate-300";
+  "rounded-xl bg-surface p-3 text-left shadow-sm transition-shadow hover:shadow-md";
 
 /** A board card. The whole card is draggable (mouse/touch/keyboard); clicking opens it. */
 export function SortableCard({ app, onOpen }: { app: Application; onOpen: (id: string) => void }) {
@@ -97,11 +97,11 @@ export function SortableCard({ app, onOpen }: { app: Application; onOpen: (id: s
           }
           listeners?.onKeyDown?.(e);
         }}
-        className={`${cardClass} cursor-grab touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing`}
+        className={`${cardClass} group cursor-grab touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing`}
       >
         <CardBody
           app={app}
-          dragHandle={<GripVertical className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" aria-hidden />}
+          dragHandle={<GripVertical className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden />}
         />
       </div>
     </li>

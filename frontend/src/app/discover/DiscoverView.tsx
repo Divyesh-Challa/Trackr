@@ -52,7 +52,7 @@ import { ScoutBar } from "./ScoutBar";
 import JobAi from "./JobAi";
 import ApplyKit from "./ApplyKit";
 import { SkillMatch } from "./SkillMatch";
-import { MatchRing } from "@/components/MatchBadge";
+import { MatchPill } from "@/components/MatchBadge";
 
 const PROGRAM_LABELS: Record<NonNullable<DiscoveredJob["job_type"]>, string> = {
   internship: "Internship",
@@ -107,14 +107,12 @@ function placeLabel(job: DiscoveredJob) {
 
 const COMPANY_SIZE: Partial<Record<NonNullable<DiscoveredJob["company_size"]>, string>> = { startup: "Startup", mid: "Mid-size" };
 
-/** The card's quiet line of facts: place, work mode, term, program and company size. Pay is added after, in bold. */
+/** The row's one line of facts: place, work mode and term. Pay is added after, in ink. Program and company size live in the detail panel. */
 function cardFacts(job: DiscoveredJob): string[] {
   return [
     placeLabel(job),
     job.work_model && job.work_model[0] + job.work_model.slice(1).toLowerCase(),
     ...job.terms.map(termLabel),
-    (job.job_type === "coop" || job.job_type === "new_grad") && PROGRAM_LABELS[job.job_type],
-    job.company_size && COMPANY_SIZE[job.company_size],
   ].filter((f): f is string => Boolean(f));
 }
 
@@ -391,7 +389,12 @@ function JobDetail({
         <div className="flex items-center gap-3">
           <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-11 w-11" />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-900">{job.company_name}</p>
+            <p className="text-sm font-semibold text-slate-900">
+              {job.company_name}
+              {job.company_size && COMPANY_SIZE[job.company_size] && (
+                <span className="font-normal text-slate-600"> · {COMPANY_SIZE[job.company_size]}</span>
+              )}
+            </p>
             <p className="flex items-center gap-1 text-[13px] text-slate-600">
               <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
               <span>
@@ -562,76 +565,74 @@ function JobCard({
   onSelect: () => void;
 }) {
   const flags = eligibilityFlags(job);
+  const fresh = isNew(job.posted_at);
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-current={selected ? "true" : undefined}
-      className={`w-full rounded-2xl border bg-surface p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md motion-reduce:hover:translate-y-0 ${
-        selected ? "border-accent shadow-md ring-2 ring-accent/15" : "border-slate-200"
+      className={`w-full px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
+        selected ? "bg-blue-50" : "hover:bg-slate-50"
       }`}
     >
       <div className="flex items-start gap-3">
-        <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-11 w-11" />
+        <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-10 w-10" />
         <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-2 pr-7">
-            <span className="truncate text-[13px] font-medium text-slate-600">{job.company_name}</span>
-            <span className={`shrink-0 text-xs ${isNew(job.posted_at) ? "font-medium text-emerald-700" : "text-slate-500"}`}>
-              {isNew(job.posted_at) && "New · "}
-              {postedAgo(job.posted_at)}
-            </span>
+          <div className="flex items-start justify-between gap-3">
+            <h2 className={`line-clamp-2 text-[15px] font-semibold leading-snug ${selected ? "text-accent" : "text-slate-950"}`}>{job.role_title}</h2>
+            {job.match_percent != null && <MatchPill percent={job.match_percent} />}
           </div>
-          <h2 className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900">{job.role_title}</h2>
+          <p className="mt-0.5 truncate text-[13px] font-medium text-slate-700">{job.company_name}</p>
           {/* Flex-wrap so the line breaks between facts, never inside one. */}
           <p className="mt-1 flex flex-wrap text-[13px] leading-relaxed text-slate-600">
             {cardFacts(job).map((fact, i) => (
               <span key={fact} className="whitespace-nowrap">
-                {i > 0 && <span aria-hidden className="mx-1.5 text-slate-300">·</span>}
+                {i > 0 && <span aria-hidden className="mx-1.5 text-slate-400">·</span>}
                 {fact}
               </span>
             ))}
             {job.salary && (
               <span className="whitespace-nowrap font-medium text-slate-900">
-                <span aria-hidden className="mx-1.5 font-normal text-slate-300">·</span>
+                <span aria-hidden className="mx-1.5 font-normal text-slate-400">·</span>
                 {job.salary}
               </span>
             )}
           </p>
-          {(tracked || flags.length > 0 || job.seen_after_min != null || (job.trackers_week ?? 0) >= 2 || job.is_repost) && (
-            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium">
-              {tracked && (
-                <span className="inline-flex items-center gap-1 text-emerald-700">
-                  <Check className="h-3.5 w-3.5" aria-hidden /> Tracked
-                </span>
-              )}
-              {flags.map((f) => (
-                <span key={f} className="inline-flex items-center gap-1 text-rose-700">
-                  <ShieldAlert className="h-3.5 w-3.5" aria-hidden /> {f}
-                </span>
-              ))}
-              {job.seen_after_min != null && (
-                <span className="inline-flex items-center gap-1 text-accent">
-                  <Zap className="h-3.5 w-3.5" aria-hidden /> Seen {formatSeenAfter(job.seen_after_min)} after posting
-                </span>
-              )}
-              {(job.trackers_week ?? 0) >= 2 && (
-                <span className="inline-flex items-center gap-1 text-amber-700">
-                  <Flame className="h-3.5 w-3.5" aria-hidden /> {job.trackers_week} tracking
-                </span>
-              )}
-              {job.is_repost && (
-                <span className="inline-flex items-center gap-1 text-slate-500">
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reposted
-                </span>
-              )}
-            </p>
-          )}
+          {/* Time first, then signals; right padding keeps clear of the hide button. */}
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 pr-8 text-xs">
+            {job.posted_at && (
+              <span className={fresh ? "font-medium text-emerald-700" : "text-slate-500"}>
+                {fresh && "New · "}
+                {postedAgo(job.posted_at)}
+              </span>
+            )}
+            {tracked && (
+              <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                <Check className="h-3.5 w-3.5" aria-hidden /> Tracked
+              </span>
+            )}
+            {flags.map((f) => (
+              <span key={f} className="inline-flex items-center gap-1 font-medium text-rose-700">
+                <ShieldAlert className="h-3.5 w-3.5" aria-hidden /> {f}
+              </span>
+            ))}
+            {job.seen_after_min != null && (
+              <span className="inline-flex items-center gap-1 font-medium text-accent">
+                <Zap className="h-3.5 w-3.5" aria-hidden /> Seen {formatSeenAfter(job.seen_after_min)} after posting
+              </span>
+            )}
+            {(job.trackers_week ?? 0) >= 2 && (
+              <span className="inline-flex items-center gap-1 font-medium text-amber-700">
+                <Flame className="h-3.5 w-3.5" aria-hidden /> {job.trackers_week} tracking
+              </span>
+            )}
+            {job.is_repost && (
+              <span className="inline-flex items-center gap-1 text-slate-500">
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reposted
+              </span>
+            )}
+          </p>
         </div>
-        {job.match_percent != null && (
-          <div className="self-center pt-5">
-            <MatchRing percent={job.match_percent} />
-          </div>
-        )}
       </div>
     </button>
   );
@@ -1069,9 +1070,9 @@ export default function DiscoverView({
       )}
 
       <div className={`grid grid-cols-1 items-start gap-4 transition-opacity lg:grid-cols-12 ${isPending ? "opacity-60" : ""}`}>
-        <ul ref={resultsRef} className="space-y-2.5 lg:col-span-5" aria-label="Job results">
+        <ul ref={resultsRef} className="divide-y divide-slate-200 overflow-hidden rounded-2xl bg-surface shadow-sm lg:col-span-5" aria-label="Job results">
           {visible.length === 0 && (
-            <li className="rounded-2xl border border-slate-200 bg-surface p-8 text-center text-sm text-slate-600">
+            <li className="p-8 text-center text-sm text-slate-600">
               {filters.hidden ? "You haven't hidden any listings." : "No open roles match these filters."}
             </li>
           )}
@@ -1099,7 +1100,7 @@ export default function DiscoverView({
                     onClick={() => hideMutation.mutate({ job, restore: filters.hidden })}
                     aria-label={filters.hidden ? `Restore ${job.role_title} at ${job.company_name}` : `Hide ${job.role_title} at ${job.company_name}`}
                     title={filters.hidden ? "Restore to feed" : "Hide this job"}
-                    className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 opacity-100 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                    className="absolute bottom-2.5 right-3 rounded-lg p-1.5 text-slate-500 opacity-100 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                   >
                     {filters.hidden ? <RotateCcw className="h-4 w-4" aria-hidden /> : <EyeOff className="h-4 w-4" aria-hidden />}
                   </button>
