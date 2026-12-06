@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Brain, Loader2, Send, Sparkles, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
+import { useUser } from "@/lib/use-user";
 import { getAiStatus } from "@/app/actions/ai";
 import { askAssistant, type ChatMessage } from "@/app/actions/assistant";
 import { rememberFact } from "@/app/actions/memory";
@@ -16,37 +16,30 @@ type Turn = ChatMessage & { jobs?: DiscoveredJob[]; error?: boolean; remember?: 
 
 const STARTERS = ["Which open roles fit my skills best?", "What should I follow up on this week?", "Any new grad roles posted recently?", "How do I stand out for a summer co-op?"];
 
-/** Scout, the floating chat for signed-in users: finds roles in the feed and answers questions about their applications. */
-export function Assistant() {
-  const [signedIn, setSignedIn] = useState(false);
-  const [open, setOpen] = useState(false);
+/**
+ * Scout's side panel, a rail that slides in over the right edge of the app shell. It stays mounted while
+ * closed (inert, off-screen) so the conversation survives closing it. The shell owns `open`.
+ */
+export function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { user } = useUser();
+  const signedIn = Boolean(user);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, start] = useTransition();
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => setSignedIn(Boolean(data.user)));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session?.user)));
-    return () => data.subscription.unsubscribe();
-  }, []);
-
   const { data: status, refetch } = useQuery({ queryKey: ["ai-status"], queryFn: () => getAiStatus(), enabled: signedIn });
 
   useEffect(() => {
     if (!open) return;
-    inputRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const t = setTimeout(() => inputRef.current?.focus(), 60);
+    return () => clearTimeout(t);
   }, [open]);
 
-  // The job board's Scout bar opens this chat, optionally with its text as the draft.
+  // The feed's Scout bar and the palette open the rail (the shell listens too) with their text as the draft.
   useEffect(() => {
     const onOpen = (e: Event) => {
-      setOpen(true);
       const text = (e as CustomEvent<string>).detail;
       if (text) setDraft(text);
     };
@@ -88,29 +81,23 @@ export function Assistant() {
   };
 
   return (
-    <>
-      {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open Scout, the Trackr assistant"
-          className="fixed bottom-5 right-5 z-40 max-md:bottom-24 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-medium text-accent-ink shadow-lg transition hover:bg-accent-hover"
-        >
-          <Sparkles className="h-4 w-4" aria-hidden /> Ask Scout
-        </button>
-      )}
-      {open && (
-        <section
-          role="dialog"
-          aria-label="Scout, the Trackr assistant"
-          className="fixed inset-x-3 bottom-3 z-50 flex max-h-[min(640px,calc(100vh-1.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[400px]"
-        >
-          <header className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <div>
-              <h2 className="font-semibold text-slate-900">Scout</h2>
-              <p className="text-xs text-slate-500">Finds roles and keeps you on top of your applications</p>
+    <aside
+      aria-label="Scout, the Trackr assistant"
+      inert={!open}
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+      className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-surface shadow-2xl transition-[transform,visibility] duration-300 ease-[cubic-bezier(.23,1,.32,1)] motion-reduce:transition-none sm:w-[400px] sm:border-l sm:border-slate-200 ${
+        open ? "visible translate-x-0" : "invisible translate-x-full"
+      }`}
+    >
+          <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-100 px-4">
+            <div className="flex items-center gap-2.5">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-accent-ink"><Sparkles className="h-3.5 w-3.5" aria-hidden /></span>
+              <div>
+                <h2 className="text-sm font-semibold leading-tight text-slate-900">Scout</h2>
+                <p className="text-[11px] leading-tight text-slate-500">Finds roles and keeps your search on track</p>
+              </div>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close Scout" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100">
+            <button type="button" onClick={onClose} aria-label="Close Scout" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100">
               <X className="h-4 w-4" aria-hidden />
             </button>
           </header>
@@ -140,7 +127,7 @@ export function Assistant() {
                   {t.text}
                 </p>
                 {t.jobs?.map((job) => (
-                  <Link key={job.id} href={`/discover/${job.id}`} onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-xl border border-slate-200 p-2.5 transition hover:border-blue-300">
+                  <Link key={job.id} href={`/discover/${job.id}`} onClick={onClose} className="flex items-center gap-2.5 rounded-xl border border-slate-200 p-2.5 transition hover:border-blue-300">
                     <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-8 w-8" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-slate-900">{job.role_title}</p>
@@ -166,7 +153,7 @@ export function Assistant() {
                       )}
                       {t.remember.state === "saved" && (
                         <p className="mt-1 text-xs text-slate-500">
-                          Saved. Edit it in <Link href="/profile#memory-heading" onClick={() => setOpen(false)} className="underline">your profile</Link>.
+                          Saved. Edit it in <Link href="/profile#memory-heading" onClick={onClose} className="underline">your profile</Link>.
                         </p>
                       )}
                       {t.remember.state === "failed" && <p className="mt-1 text-xs text-red-700" role="alert">Couldn&apos;t save that.</p>}
@@ -214,8 +201,6 @@ export function Assistant() {
             </div>
             <p className="mt-1.5 text-xs text-slate-600">{left} messages left this month · Answers can be wrong, so check the posting</p>
           </form>
-        </section>
-      )}
-    </>
+    </aside>
   );
 }

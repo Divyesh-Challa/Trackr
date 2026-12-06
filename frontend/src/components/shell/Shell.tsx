@@ -1,0 +1,146 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { LogIn, Search, Sparkles } from "lucide-react";
+import { getAiStatus } from "@/app/actions/ai";
+import { useUser } from "@/lib/use-user";
+import { springs } from "@/lib/motion-tokens";
+import Navbar from "../Navbar";
+import SiteFooter from "../SiteFooter";
+import PageTransition from "../PageTransition";
+import ThemeToggle from "../ThemeToggle";
+import CommandPalette, { openPalette } from "../CommandPalette";
+import { Assistant } from "../Assistant";
+import Sidebar from "./Sidebar";
+import { EXTRAS, FEED, PROFILE, WORK, isActive, isAppRoute } from "./nav";
+
+/**
+ * Picks the frame for a page by its path, so the layout never flips after auth loads: marketing pages get the
+ * header and footer, app pages a sidebar, a slim top bar and the Scout rail.
+ */
+export default function Shell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const reduce = useReducedMotion();
+  const { user, known } = useUser();
+  const [scoutOpen, setScoutOpen] = useState(false);
+  const app = isAppRoute(pathname);
+
+  const { data: ai } = useQuery({ queryKey: ["ai-status"], queryFn: () => getAiStatus(), enabled: Boolean(user) });
+  const scout = Boolean(user && ai?.enabled && ai.allowed);
+  const toggleScout = useCallback(() => setScoutOpen((o) => !o), []);
+
+  // Anything can open Scout (the feed's Scout bar, the palette); ⌘J toggles it.
+  useEffect(() => {
+    const onOpen = () => setScoutOpen(true);
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        setScoutOpen((o) => !o);
+      }
+    };
+    window.addEventListener("scout:open", onOpen);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("scout:open", onOpen);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  const links = user ? [...WORK, PROFILE, ...EXTRAS] : [FEED, ...EXTRAS];
+  const tabs = [...WORK, PROFILE];
+
+  return (
+    <>
+      {app ? (
+        <div className="flex min-h-screen w-full">
+          <Sidebar user={user} known={known} pro={Boolean(ai?.pro)} scout={scout} scoutOpen={scoutOpen} onScout={toggleScout} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-slate-900/[0.06] bg-background/75 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6">
+              <Link href={user ? "/board" : "/"} aria-label="Trackr home" className="font-wordmark text-xl font-semibold text-slate-900 md:hidden">
+                trackr
+              </Link>
+              <button
+                type="button"
+                onClick={openPalette}
+                className="ml-auto inline-flex h-9 items-center gap-2 rounded-full bg-surface px-3 text-sm text-slate-500 shadow-sm transition hover:text-slate-700 md:ml-0 md:w-80 md:px-3.5"
+              >
+                <Search className="h-4 w-4" aria-hidden />
+                <span className="hidden flex-1 text-left md:inline">Search roles, companies or pages…</span>
+                <span className="sr-only md:hidden">Search or jump to</span>
+                <kbd className="hidden rounded-md bg-slate-100 px-1.5 text-[11px] font-medium text-slate-600 md:inline">⌘K</kbd>
+              </button>
+              <div className="flex items-center gap-1 md:ml-auto">
+                <ThemeToggle />
+                {scout && (
+                  <button
+                    type="button"
+                    onClick={toggleScout}
+                    aria-pressed={scoutOpen}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink shadow-sm transition hover:bg-accent-hover active:scale-[0.97]"
+                  >
+                    <Sparkles className="h-4 w-4" aria-hidden />
+                    <span className="max-sm:sr-only">Ask Scout</span>
+                    <kbd className="hidden rounded bg-white/20 px-1 text-[10px] font-medium lg:inline">⌘J</kbd>
+                  </button>
+                )}
+                {known && !user && (
+                  <Link
+                    href={`/login?next=${encodeURIComponent(pathname)}`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-ink shadow-sm transition hover:bg-accent-hover md:hidden"
+                  >
+                    <LogIn className="h-4 w-4" aria-hidden /> Sign in
+                  </Link>
+                )}
+              </div>
+            </header>
+            <main className="w-full min-w-0 flex-1 px-4 py-6 sm:px-6">
+              <div className="mx-auto w-full max-w-[1480px]">
+                <PageTransition>{children}</PageTransition>
+              </div>
+            </main>
+          </div>
+
+          {/* Phones: the places people work live in a floating tab bar. */}
+          {user && (
+            <nav id="tab-bar" aria-label="Sections" className="fixed inset-x-3 bottom-3 z-40 rounded-2xl bg-surface/90 p-1.5 shadow-xl backdrop-blur-xl md:hidden">
+              <ul className="grid grid-cols-4">
+                {tabs.map(({ href, label, icon: Icon }) => {
+                  const active = isActive(pathname, href);
+                  return (
+                    <li key={href}>
+                      <motion.div whileTap={reduce ? undefined : { scale: 0.92 }} transition={springs.tap}>
+                        <Link
+                          href={href}
+                          aria-current={active ? "page" : undefined}
+                          className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium ${active ? "text-accent" : "text-slate-600"}`}
+                        >
+                          {active && <motion.span layoutId="tab-pill" transition={springs.glide} className="absolute inset-0 -z-10 rounded-xl bg-slate-100" />}
+                          <Icon className="h-5 w-5" aria-hidden />
+                          {label}
+                        </Link>
+                      </motion.div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
+        </div>
+      ) : (
+        <>
+          <Navbar user={user} known={known} />
+          <main className="mx-auto w-full max-w-[1720px] flex-1 overflow-x-clip px-4 py-6 sm:px-6">
+            <PageTransition>{children}</PageTransition>
+          </main>
+          <SiteFooter />
+        </>
+      )}
+      {scout && <Assistant open={scoutOpen} onClose={() => setScoutOpen(false)} />}
+      <CommandPalette links={links} signedIn={Boolean(user)} />
+    </>
+  );
+}

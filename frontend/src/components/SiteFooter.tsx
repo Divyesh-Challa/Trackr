@@ -1,26 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { CITIES, ROLES } from "@/lib/collections";
 
 const linkClass = "text-slate-800 hover:text-accent";
 
-// Screens people work in get one quiet line instead of the full site footer.
-const APP_ROUTES = ["/board", "/profile", "/resume"];
-
 export default function SiteFooter() {
-  const pathname = usePathname();
-  if (APP_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`))) {
-    return (
-      <footer className="mx-auto mt-12 flex w-full max-w-[1720px] flex-wrap gap-x-6 gap-y-2 px-4 py-6 text-sm text-slate-600 sm:px-6">
-        <span>© {new Date().getFullYear()} Trackr</span>
-        <Link href="/feedback" className={linkClass}>Feedback</Link>
-        <Link href="/privacy" className={linkClass}>Privacy</Link>
-        <Link href="/terms" className={linkClass}>Terms</Link>
-      </footer>
-    );
-  }
   return (
     <footer className="mt-24 overflow-hidden bg-surface">
       <div className="mx-auto max-w-[1720px] px-4 pt-14 text-sm text-slate-600 sm:px-6">

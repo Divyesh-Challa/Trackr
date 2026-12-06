@@ -4,29 +4,18 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { BookOpen, Compass, FileText, Layers, LogIn, LogOut, Menu, Search, Sparkles, User, X } from "lucide-react";
+import { LogIn, LogOut, Menu, Search, X } from "lucide-react";
 import type { User as AuthUser } from "@supabase/supabase-js";
-import { createClient } from "../lib/supabase/client";
 import { springs } from "../lib/motion-tokens";
 import ThemeToggle from "./ThemeToggle";
-import CommandPalette, { openPalette } from "./CommandPalette";
+import { openPalette } from "./CommandPalette";
+import { EXTRAS, FEED, PROFILE, WORK } from "./shell/nav";
 
-export default function Navbar() {
+/** The marketing header (landing, guide, pricing…); app pages use the sidebar in shell/Shell.tsx instead. */
+export default function Navbar({ user, known: authKnown }: { user: AuthUser | null; known: boolean }) {
   const pathname = usePathname();
   const reduce = useReducedMotion();
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [authKnown, setAuthKnown] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user);
-      setAuthKnown(true);
-    });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
-    return () => data.subscription.unsubscribe();
-  }, []);
 
   useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
@@ -36,20 +25,8 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  // Signed in, the nav is just the four places people work; Guide and Pricing stay in the palette and footer.
-  const feed = { href: "/discover", label: "Feed", icon: Compass };
-  const extras = [
-    { href: "/guide", label: "Guide", icon: BookOpen },
-    { href: "/pricing", label: "Pricing", icon: Sparkles },
-  ];
-  const navItems = user
-    ? [
-        feed,
-        { href: "/board", label: "Tracker", icon: Layers },
-        { href: "/resume", label: "Resume", icon: FileText },
-        { href: "/profile", label: "Profile", icon: User },
-      ]
-    : [feed, ...extras];
+  // Signed in, the nav is the places people work; Guide and Pricing stay in the palette and footer.
+  const navItems = user ? [...WORK, PROFILE] : [FEED, ...EXTRAS];
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -183,42 +160,6 @@ export default function Navbar() {
         </AnimatePresence>
       </header>
 
-      {/* Phones: the four places people work live in a floating tab bar, the rest stays in the menu. */}
-      {user && (
-        <nav
-          id="tab-bar"
-          aria-label="Sections"
-          className="fixed inset-x-3 bottom-3 z-40 rounded-2xl bg-surface/90 p-1.5 shadow-xl backdrop-blur-xl md:hidden"
-        >
-          <ul className="grid grid-cols-4">
-            {navItems.map(({ href, label, icon: Icon }) => {
-              const active = isActive(href);
-              return (
-                <li key={href}>
-                  <motion.div whileTap={reduce ? undefined : { scale: 0.92 }} transition={springs.tap}>
-                    <Link
-                      href={href}
-                      aria-current={active ? "page" : undefined}
-                      className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium ${active ? "text-accent" : "text-slate-600"}`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="tab-pill"
-                          transition={springs.glide}
-                          className="absolute inset-0 -z-10 rounded-xl bg-slate-100"
-                        />
-                      )}
-                      <Icon className="h-5 w-5" aria-hidden />
-                      {label}
-                    </Link>
-                  </motion.div>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
-      <CommandPalette links={user ? [...navItems, ...extras] : navItems} signedIn={!!user} />
     </>
   );
 }

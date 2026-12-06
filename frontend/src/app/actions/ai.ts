@@ -27,6 +27,8 @@ export type AiStatus = {
   freeTier: boolean;
   remaining: Record<AiFeature, number>;
   bulletCount: number;
+  /** On Pro (paid, trialing or a referral bonus): the shell shows the plan instead of an upgrade prompt. */
+  pro: boolean;
 };
 
 export async function getAiStatus(): Promise<AiStatus> {
@@ -43,7 +45,7 @@ export async function getAiStatus(): Promise<AiStatus> {
     (Object.keys(limits) as AiFeature[]).map((f) => [f, Math.max(0, limits[f] - (used[f] ?? 0))])
   ) as Record<AiFeature, number>;
   const freeTier = aiFreeTier();
-  return { enabled: aiConfigured(), allowed: Boolean(auth.user), freeTier, remaining, bulletCount: count ?? 0 };
+  return { enabled: aiConfigured(), allowed: Boolean(auth.user), freeTier, remaining, bulletCount: count ?? 0, pro: Boolean(pro) };
 }
 
 type Sb = Awaited<ReturnType<typeof createClient>>;
