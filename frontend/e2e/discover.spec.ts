@@ -25,6 +25,21 @@ test("sort, filter menus and eligibility flags", async ({ page }, info) => {
   await expect(results(page)).toContainText("Fixture Cloud");
 });
 
+test("phones get one Filters sheet instead of rows of menus", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "phone layout only");
+  await page.goto("/discover");
+  await expect(page.getByRole("button", { name: "Location" })).toBeHidden();
+
+  await page.getByRole("button", { name: "Filters" }).click();
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+  await sheet.getByRole("button", { name: "Ontario", exact: true }).click();
+  await expect(page).toHaveURL(/province=ON/);
+  await sheet.getByRole("button", { name: /^Show \d/ }).click();
+  await expect(sheet).toBeHidden();
+  await expect(results(page)).not.toContainText("Fixture Cloud");
+  await expect(page.getByRole("button", { name: /^Filters/ })).toContainText("1");
+});
+
 test("hide with undo, restore from Hidden, and report a listing", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one pass is enough");
   await signIn(page, `e2e-discover-${Date.now()}@test.local`);

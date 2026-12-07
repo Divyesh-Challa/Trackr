@@ -54,7 +54,7 @@ const PILLARS: { id: string; label: string; icon: LucideIcon }[] = [
 
 function Kicker({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return (
-    <p className="rise inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+    <p className="rise inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500">
       <Icon className="h-4 w-4" aria-hidden /> {children}
     </p>
   );

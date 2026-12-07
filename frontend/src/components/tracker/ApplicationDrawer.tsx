@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { ExternalLink, Loader2, Trash2 } from "lucide-react";
 import Dialog from "../ui/Dialog";
+import { CompanyLogo } from "../CompanyLogo";
 import { Field, inputClass } from "./AddApplicationDialog";
 import AiTab from "./AiTab";
 import { useQuery } from "@tanstack/react-query";
@@ -98,57 +99,58 @@ function DetailsTab({ app, onDeleted }: { app: Application; onDeleted: () => voi
             ))}
           </select>
         </Field>
-        {app.job_description_url && (
-          <a
-            href={app.job_description_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
-          >
-            Open posting <ExternalLink className="h-4 w-4" aria-hidden />
-          </a>
-        )}
       </div>
 
-      <form onSubmit={save} className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Company" htmlFor="d-company">
-            <input id="d-company" required maxLength={200} value={form.company_name} onChange={(e) => set("company_name", e.target.value)} className={inputClass} />
+      <form onSubmit={save} className="space-y-5">
+        <section className="space-y-3 border-t border-slate-200 pt-5">
+          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Role</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Company" htmlFor="d-company">
+              <input id="d-company" required maxLength={200} value={form.company_name} onChange={(e) => set("company_name", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Role" htmlFor="d-role">
+              <input id="d-role" required maxLength={200} value={form.role_title} onChange={(e) => set("role_title", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Location" htmlFor="d-location">
+              <input id="d-location" maxLength={200} value={form.location} onChange={(e) => set("location", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Work model" htmlFor="d-model">
+              <select id="d-model" value={form.work_model} onChange={(e) => set("work_model", e.target.value)} className={inputClass}>
+                <option value="">Not sure</option>
+                <option value="ONSITE">On-site</option>
+                <option value="HYBRID">Hybrid</option>
+                <option value="REMOTE">Remote</option>
+              </select>
+            </Field>
+            <Field label="Pay" htmlFor="d-pay">
+              <input id="d-pay" maxLength={120} value={form.salary_text} onChange={(e) => set("salary_text", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Posting link" htmlFor="d-url">
+              <input id="d-url" type="url" maxLength={2048} value={form.job_url} onChange={(e) => set("job_url", e.target.value)} className={inputClass} />
+            </Field>
+          </div>
+        </section>
+        <section className="space-y-3 border-t border-slate-200 pt-5">
+          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Dates</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Applied on" htmlFor="d-applied">
+              <input id="d-applied" type="date" value={form.applied_at} onChange={(e) => set("applied_at", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Application deadline" htmlFor="d-deadline">
+              <input id="d-deadline" type="date" value={form.deadline_at} onChange={(e) => set("deadline_at", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Follow up on" htmlFor="d-follow" hint="Shows on the card a week ahead.">
+              <input id="d-follow" type="date" value={form.follow_up_at} onChange={(e) => set("follow_up_at", e.target.value)} className={inputClass} />
+            </Field>
+          </div>
+        </section>
+        <section className="space-y-3 border-t border-slate-200 pt-5">
+          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Posting</h3>
+          <Field label="Job description" htmlFor="d-desc" hint="Keep a copy here; postings often disappear after they close.">
+            <textarea id="d-desc" rows={6} maxLength={100000} value={form.description} onChange={(e) => set("description", e.target.value)} className={inputClass} />
           </Field>
-          <Field label="Role" htmlFor="d-role">
-            <input id="d-role" required maxLength={200} value={form.role_title} onChange={(e) => set("role_title", e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Location" htmlFor="d-location">
-            <input id="d-location" maxLength={200} value={form.location} onChange={(e) => set("location", e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Work model" htmlFor="d-model">
-            <select id="d-model" value={form.work_model} onChange={(e) => set("work_model", e.target.value)} className={inputClass}>
-              <option value="">Not sure</option>
-              <option value="ONSITE">On-site</option>
-              <option value="HYBRID">Hybrid</option>
-              <option value="REMOTE">Remote</option>
-            </select>
-          </Field>
-          <Field label="Pay" htmlFor="d-pay">
-            <input id="d-pay" maxLength={120} value={form.salary_text} onChange={(e) => set("salary_text", e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Posting link" htmlFor="d-url">
-            <input id="d-url" type="url" maxLength={2048} value={form.job_url} onChange={(e) => set("job_url", e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Applied on" htmlFor="d-applied">
-            <input id="d-applied" type="date" value={form.applied_at} onChange={(e) => set("applied_at", e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Application deadline" htmlFor="d-deadline">
-            <input id="d-deadline" type="date" value={form.deadline_at} onChange={(e) => set("deadline_at", e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Follow up on" htmlFor="d-follow" hint="Shows on the card a week ahead.">
-            <input id="d-follow" type="date" value={form.follow_up_at} onChange={(e) => set("follow_up_at", e.target.value)} className={inputClass} />
-          </Field>
-        </div>
-        <Field label="Job description" htmlFor="d-desc" hint="Keep a copy here; postings often disappear after they close.">
-          <textarea id="d-desc" rows={6} maxLength={100000} value={form.description} onChange={(e) => set("description", e.target.value)} className={inputClass} />
-        </Field>
-        <div className="flex items-center justify-between pt-1">
+        </section>
+        <div className="flex items-center justify-between border-t border-slate-200 pt-4">
           {confirmDelete ? (
             <div className="flex items-center gap-2 text-sm">
               <span className="text-slate-700">Delete this application and its tasks, contacts and notes?</span>
@@ -335,7 +337,7 @@ function HistoryTab({ appId }: { appId: string }) {
       <ol className="space-y-3 border-l border-slate-200 pl-4">
         {[...history].reverse().map((h) => (
           <li key={h.id} className="relative text-sm">
-            <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-accent" aria-hidden />
+            <span className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-surface ${COLUMNS.find((c) => c.id === h.to_status)?.accent ?? "bg-slate-400"}`} aria-hidden />
             <p className="text-slate-900">
               {h.from_status
                 ? <>Moved from {STATUS_LABEL[h.from_status as ApplicationStatus]} to <strong>{STATUS_LABEL[h.to_status as ApplicationStatus]}</strong></>
@@ -405,11 +407,28 @@ export default function ApplicationDrawer({ id, onClose }: { id: string | null; 
       onClose={onClose}
       variant="drawer"
       title={app ? app.role_title : ""}
-      description={app ? `${app.company_name} · ${STATUS_LABEL[app.status]}` : undefined}
+      description={app?.company_name}
     >
       {app && (
         <div key={app.id} className="space-y-4">
-          <div role="tablist" aria-label="Application sections" className="-mx-1 flex gap-1 overflow-x-auto border-b border-slate-100 pb-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <CompanyLogo name={app.company_name} domain={app.company_domain} className="h-8 w-8" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-800">
+              <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${COLUMNS.find((c) => c.id === app.status)?.accent}`} />
+              {STATUS_LABEL[app.status]}
+            </span>
+            {app.job_description_url && (
+              <a
+                href={app.job_description_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              >
+                Open posting <ExternalLink className="h-4 w-4" aria-hidden />
+              </a>
+            )}
+          </div>
+          <div role="tablist" aria-label="Application sections" className="-mx-5 flex gap-5 overflow-x-auto border-b border-slate-200 px-5">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -417,12 +436,12 @@ export default function ApplicationDrawer({ id, onClose }: { id: string | null; 
                 role="tab"
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-[13px] font-medium ${
-                  tab === t.id ? "bg-blue-50 text-accent" : "text-slate-600 hover:bg-slate-50"
+                className={`-mb-px shrink-0 border-b-2 py-2.5 text-[13px] font-medium transition ${
+                  tab === t.id ? "border-slate-950 text-slate-950" : "border-transparent text-slate-500 hover:text-slate-900"
                 }`}
               >
                 {t.label}
-                {t.count ? <span className="ml-1 text-slate-500">{t.count}</span> : null}
+                {t.count ? <span className="ml-1 tabular-nums text-slate-400">{t.count}</span> : null}
               </button>
             ))}
           </div>
