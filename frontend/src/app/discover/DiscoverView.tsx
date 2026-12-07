@@ -22,6 +22,7 @@ import {
   ShieldAlert,
   X,
   Zap,
+  SlidersHorizontal,
 } from "lucide-react";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { PulseLine } from "@/components/PulseLine";
@@ -660,6 +661,7 @@ export default function DiscoverView({
   const reduceMotion = useReducedMotion();
   const [isPending, startTransition] = useTransition();
   const [query, setQuery] = useState(filters.q);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const backRef = useRef<HTMLButtonElement>(null);
@@ -775,6 +777,136 @@ export default function DiscoverView({
     Number(Boolean(filters.minPay)) + Number(filters.eligibleOnly);
   const hasFilters = Boolean(filters.q) || otherFilterCount > 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  // One definition for both the desktop menus and the phone sheet.
+  const filterGroups: { label: string; count: number; body: (close: () => void) => React.ReactNode }[] = [
+    {
+      label: "Term",
+      count: filters.terms.length,
+      body: () => (
+        <div className="flex flex-wrap gap-2">
+          {terms.map((t) => (
+            <Chip key={t} active={filters.terms.includes(t)} onClick={() => toggle("terms", t)}>
+              {termLabel(t)}
+            </Chip>
+          ))}
+        </div>
+      ),
+    },
+    {
+      label: "Location",
+      count: filters.provinces.length,
+      body: () => (
+        <div className="grid grid-cols-2 gap-2">
+          {PROVINCES.map((p) => (
+            <Chip key={p.code} active={filters.provinces.includes(p.code)} onClick={() => toggle("provinces", p.code)}>
+              {p.label}
+            </Chip>
+          ))}
+        </div>
+      ),
+    },
+    {
+      label: "Work mode",
+      count: filters.workModels.length,
+      body: () => (
+        <div className="flex flex-wrap gap-2">
+          {WORK_MODELS.map((m) => (
+            <Chip key={m.code} active={filters.workModels.includes(m.code)} onClick={() => toggle("workModels", m.code)}>
+              {m.label}
+            </Chip>
+          ))}
+        </div>
+      ),
+    },
+    {
+      label: "Program",
+      count: filters.jobTypes.length,
+      body: () => (
+        <div className="flex flex-wrap gap-2">
+          {JOB_TYPES.map((t) => (
+            <Chip key={t.code} active={filters.jobTypes.includes(t.code)} onClick={() => toggle("jobTypes", t.code)}>
+              {t.label}
+            </Chip>
+          ))}
+        </div>
+      ),
+    },
+    {
+      label: "Field",
+      count: filters.disciplines.length,
+      body: () => (
+        <div className="grid grid-cols-2 gap-2">
+          {DISCIPLINES.map((d) => (
+            <Chip key={d.code} active={filters.disciplines.includes(d.code)} onClick={() => toggle("disciplines", d.code)}>
+              {d.label}
+            </Chip>
+          ))}
+        </div>
+      ),
+    },
+    {
+      label: "Company",
+      count: Number(filters.bigTech) + Number(filters.smallCompanies),
+      body: () => (
+        <div className="flex flex-wrap gap-2">
+          <Chip active={filters.bigTech} onClick={() => apply({ bigTech: !filters.bigTech })}>
+            Big tech
+          </Chip>
+          <Chip active={filters.smallCompanies} onClick={() => apply({ smallCompanies: !filters.smallCompanies })}>
+            Startups &amp; mid-size
+          </Chip>
+        </div>
+      ),
+    },
+    {
+      label: "Pay & eligibility",
+      count: Number(Boolean(filters.minPay)) + Number(filters.eligibleOnly),
+      body: () => (
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {MIN_PAY.map((p) => (
+              <Chip key={p} active={filters.minPay === p} onClick={() => apply({ minPay: filters.minPay === p ? null : p })}>
+                ${p}+/hr
+              </Chip>
+            ))}
+          </div>
+          <p className="text-xs text-slate-500">Only postings that state their pay. Yearly pay counts as 2,080 hours.</p>
+          <Chip active={filters.eligibleOnly} onClick={() => apply({ eligibleOnly: !filters.eligibleOnly })}>
+            Hide citizen/PR-only &amp; clearance roles
+          </Chip>
+        </div>
+      ),
+    },
+    {
+      label: "Posted",
+      count: Number(Boolean(filters.postedWithin)),
+      body: (close) => (
+        <div className="flex flex-col gap-1">
+          {[{ days: null, label: "Any time" }, ...POSTED_WITHIN].map((p) => (
+            <button
+              key={p.label}
+              type="button"
+              aria-pressed={filters.postedWithin === p.days}
+              onClick={() => {
+                apply({ postedWithin: p.days });
+                close();
+              }}
+              className={`flex items-center justify-between gap-6 rounded-lg px-2.5 py-1.5 text-left text-sm ${
+                filters.postedWithin === p.days ? "bg-blue-50 font-medium text-accent" : "text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              {p.label}
+              {filters.postedWithin === p.days && <Check className="h-4 w-4" aria-hidden />}
+            </button>
+          ))}
+        </div>
+      ),
+    },
+  ];
+
+  const clearFilters = () =>
+    apply({ q: "", provinces: [], cities: [], skills: [], terms: [], disciplines: [], workModels: [], jobTypes: [], smallCompanies: false, bigTech: false, postedWithin: null, minPay: null, eligibleOnly: false });
+
   const sort = SORTS.find((s) => s.code === filters.sort)!;
 
   const activeChips: { key: string; label: string; remove: () => void }[] = [
@@ -882,113 +1014,24 @@ export default function DiscoverView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Menu label="Term" count={filters.terms.length}>
-            {() => (
-              <div className="flex flex-wrap gap-2">
-                {terms.map((t) => (
-                  <Chip key={t} active={filters.terms.includes(t)} onClick={() => toggle("terms", t)}>
-                    {termLabel(t)}
-                  </Chip>
-                ))}
-              </div>
-            )}
-          </Menu>
-          <Menu label="Location" count={filters.provinces.length}>
-            {() => (
-              <div className="grid grid-cols-2 gap-2">
-                {PROVINCES.map((p) => (
-                  <Chip key={p.code} active={filters.provinces.includes(p.code)} onClick={() => toggle("provinces", p.code)}>
-                    {p.label}
-                  </Chip>
-                ))}
-              </div>
-            )}
-          </Menu>
-          <Menu label="Work mode" count={filters.workModels.length}>
-            {() => (
-              <div className="flex flex-wrap gap-2">
-                {WORK_MODELS.map((m) => (
-                  <Chip key={m.code} active={filters.workModels.includes(m.code)} onClick={() => toggle("workModels", m.code)}>
-                    {m.label}
-                  </Chip>
-                ))}
-              </div>
-            )}
-          </Menu>
-          <Menu label="Program" count={filters.jobTypes.length}>
-            {() => (
-              <div className="flex flex-wrap gap-2">
-                {JOB_TYPES.map((t) => (
-                  <Chip key={t.code} active={filters.jobTypes.includes(t.code)} onClick={() => toggle("jobTypes", t.code)}>
-                    {t.label}
-                  </Chip>
-                ))}
-              </div>
-            )}
-          </Menu>
-          <Menu label="Field" count={filters.disciplines.length}>
-            {() => (
-              <div className="grid grid-cols-2 gap-2">
-                {DISCIPLINES.map((d) => (
-                  <Chip key={d.code} active={filters.disciplines.includes(d.code)} onClick={() => toggle("disciplines", d.code)}>
-                    {d.label}
-                  </Chip>
-                ))}
-              </div>
-            )}
-          </Menu>
-          <Menu label="Company" count={Number(filters.bigTech) + Number(filters.smallCompanies)}>
-            {() => (
-              <div className="flex flex-wrap gap-2">
-                <Chip active={filters.bigTech} onClick={() => apply({ bigTech: !filters.bigTech })}>
-                  Big tech
-                </Chip>
-                <Chip active={filters.smallCompanies} onClick={() => apply({ smallCompanies: !filters.smallCompanies })}>
-                  Startups &amp; mid-size
-                </Chip>
-              </div>
-            )}
-          </Menu>
-          <Menu label="Pay & eligibility" count={Number(Boolean(filters.minPay)) + Number(filters.eligibleOnly)}>
-            {() => (
-              <div className="space-y-3">
-                <div className="flex flex-wrap gap-2">
-                  {MIN_PAY.map((p) => (
-                    <Chip key={p} active={filters.minPay === p} onClick={() => apply({ minPay: filters.minPay === p ? null : p })}>
-                      ${p}+/hr
-                    </Chip>
-                  ))}
-                </div>
-                <p className="text-xs text-slate-500">Only postings that state their pay. Yearly pay counts as 2,080 hours.</p>
-                <Chip active={filters.eligibleOnly} onClick={() => apply({ eligibleOnly: !filters.eligibleOnly })}>
-                  Hide citizen/PR-only &amp; clearance roles
-                </Chip>
-              </div>
-            )}
-          </Menu>
-          <Menu label="Posted" count={Number(Boolean(filters.postedWithin))}>
-            {(close) => (
-              <div className="flex flex-col gap-1">
-                {[{ days: null, label: "Any time" }, ...POSTED_WITHIN].map((p) => (
-                  <button
-                    key={p.label}
-                    type="button"
-                    aria-pressed={filters.postedWithin === p.days}
-                    onClick={() => {
-                      apply({ postedWithin: p.days });
-                      close();
-                    }}
-                    className={`flex items-center justify-between gap-6 rounded-lg px-2.5 py-1.5 text-left text-sm ${
-                      filters.postedWithin === p.days ? "bg-blue-50 font-medium text-accent" : "text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {p.label}
-                    {filters.postedWithin === p.days && <Check className="h-4 w-4" aria-hidden />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </Menu>
+          <div className="hidden md:contents">
+            {filterGroups.map((g) => (
+              <Menu key={g.label} label={g.label} count={g.count}>
+                {g.body}
+              </Menu>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium md:hidden ${
+              otherFilterCount > 0 ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-200 bg-surface text-slate-700"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
+            Filters
+            {otherFilterCount > 0 && <span className="rounded-full bg-slate-50/20 px-1.5 text-[11px] font-semibold leading-4">{otherFilterCount}</span>}
+          </button>
 
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-[13px] text-slate-600 sm:inline" aria-live="polite">
@@ -1047,7 +1090,7 @@ export default function DiscoverView({
                 type="button"
                 onClick={() => {
                   setQuery("");
-                  apply({ q: "", provinces: [], cities: [], skills: [], terms: [], disciplines: [], workModels: [], jobTypes: [], smallCompanies: false, bigTech: false, postedWithin: null, minPay: null, eligibleOnly: false });
+                  clearFilters();
                 }}
                 className="ml-1 text-xs font-medium text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline"
               >
@@ -1057,6 +1100,37 @@ export default function DiscoverView({
           </div>
         )}
       </section>
+
+      <Dialog open={sheetOpen} onClose={() => setSheetOpen(false)} title="Filters">
+        <div className="divide-y divide-slate-100">
+          {filterGroups.map((g) => (
+            <section key={g.label} aria-label={g.label} className="py-4 first:pt-0">
+              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{g.label}</h3>
+              {g.body(() => {})}
+            </section>
+          ))}
+        </div>
+        <div className="sticky -bottom-4 -mx-5 -mb-4 mt-2 flex items-center justify-between gap-3 border-t border-slate-200 bg-surface px-5 py-3">
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              clearFilters();
+            }}
+            disabled={!hasFilters}
+            className="text-sm font-medium text-slate-600 disabled:opacity-40"
+          >
+            Clear all
+          </button>
+          <button
+            type="button"
+            onClick={() => setSheetOpen(false)}
+            className="min-h-10 rounded-lg bg-slate-950 px-4 text-sm font-medium text-slate-50"
+          >
+            {isPending ? "Updating…" : `Show ${total.toLocaleString()} role${total === 1 ? "" : "s"}`}
+          </button>
+        </div>
+      </Dialog>
 
       <p className="text-[13px] text-slate-600 sm:hidden" aria-live="polite">
         {isPending ? "Updating…" : `${total.toLocaleString()} ${filters.hidden ? "hidden" : "open"} role${total === 1 ? "" : "s"}`}
