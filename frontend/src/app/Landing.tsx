@@ -3,19 +3,18 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
-import { MotionConfig } from "framer-motion";
-import Magnet from "@/components/ui/Magnet";
+import { ArrowRight, Check, Menu, Plus, X } from "lucide-react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useToast } from "@/components/ui/Toast";
-import { termLabel, upcomingTerms } from "@/lib/feed";
-import type { DiscoveredJob } from "@/types";
+import { DISCIPLINES, termLabel, upcomingTerms } from "@/lib/feed";
 import type { FeedPulse } from "@/lib/feed";
-import { PulseLine } from "@/components/PulseLine";
-import { CompanyLogo } from "@/components/CompanyLogo";
-import { ResumeMatchDemo } from "@/components/landing/ResumeMatchDemo";
-import { AppPreview } from "@/components/landing/AppPreview";
-import { Stepper } from "@/components/landing/Stepper";
+import { CITIES, ROLES } from "@/lib/collections";
+import { FREE, PRO } from "@/lib/plans";
 import { formatSeenAfter } from "@/lib/speed";
+import { CompanyLogo } from "@/components/CompanyLogo";
+import { HeroDemo } from "@/components/landing/HeroDemo";
+import { Walkthrough } from "@/components/landing/Walkthrough";
+import { EASE } from "@/components/landing/demo";
 
 const FAQ = [
   {
@@ -27,103 +26,238 @@ const FAQ = [
     a: "A role drops off once it disappears from the employer's board. Reposts of the same role are labelled, and pay is only shown when the posting states it.",
   },
   {
-    q: "Is Trackr free?",
-    a: "The feed, skill match and a tracker board for up to 50 active applications are free. Pro ($8 a month, with a 7-day free trial) adds instant alerts for new matching roles, the AI tools, like resume tailoring and cover letters, and removes the application limit.",
+    q: "How does the match score work?",
+    a: "Trackr splits each posting into required skills and nice-to-haves and compares them with the skills on your resume, with required skills counted twice. It's a quick guide, not a verdict: a 40% match can still be worth applying to.",
   },
   {
-    q: "How does the match score work?",
-    a: "Trackr tags each posting with the skills it asks for and compares them with the skills on your resume. It's a quick guide, not a verdict: a 40% match can still be worth applying to.",
+    q: "What does honest tailoring mean?",
+    a: "The tailor rewrites bullets you already have in the words the job uses. It won't add a tool, number or title that isn't on your resume, and you review every change before it goes anywhere. You always press Submit yourself.",
+  },
+  {
+    q: "What does Pro cost?",
+    a: "$7.99 CAD a month, or $29 CAD for a four-month co-op term (about $7.25 a month). Both start with a 7-day free trial; a card is needed and you can cancel before it ends.",
   },
   {
     q: "Can I bring my existing spreadsheet?",
     a: "Yes. Import a CSV into your board and every application keeps its stage, dates and notes. You can export everything again at any time.",
   },
-  {
-    q: "Which roles are listed?",
-    a: "Internships, co-ops and new grad roles in Canada across software, data and ML, hardware, IT and security, product, quant and more, including remote roles open to Canadians.",
-  },
 ];
 
-const where = (job: DiscoveredJob) => job.city || job.locations[0] || "Canada";
+const NAV = [
+  { href: "/discover", label: "Feed" },
+  { href: "/guide", label: "Guide" },
+  { href: "/pricing", label: "Pricing" },
+];
 
-function ago(iso: string | null, now: number) {
-  if (!iso) return "";
-  const mins = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
-  if (mins < 60) return `${mins} min ago`;
-  const hrs = Math.floor(mins / 60);
-  return hrs < 24 ? `${hrs}h ago` : `${Math.floor(hrs / 24)}d ago`;
+const btnPrimary =
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-slate-950 font-medium text-background transition hover:bg-white active:scale-[0.98]";
+const btnGhost =
+  "inline-flex items-center justify-center gap-2 rounded-lg font-medium text-slate-950 ring-1 ring-inset ring-white/[0.12] transition hover:bg-white/[0.04] hover:ring-white/[0.2] active:scale-[0.98]";
+
+function Header() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  return (
+    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-background/75 backdrop-blur-xl">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-8 px-4 sm:px-6">
+        <Link href="/" aria-label="Trackr home" className="font-wordmark text-[22px] font-semibold leading-none text-slate-950">
+          trackr
+        </Link>
+        <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} className="text-[14px] text-slate-600 transition-colors hover:text-slate-950">
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-5">
+          <Link href="/login" className="hidden text-[14px] text-slate-600 transition-colors hover:text-slate-950 sm:inline">
+            Sign in
+          </Link>
+          <Link href="/login?next=/home" className={`${btnPrimary} h-9 px-3.5 text-[14px]`}>
+            Get started free
+          </Link>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="-mr-2 rounded-lg p-2 text-slate-700 hover:bg-white/[0.05] md:hidden"
+          >
+            {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+          </button>
+        </div>
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Main"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: EASE }}
+            className="border-t border-white/[0.08] px-4 pb-4 pt-2 md:hidden"
+          >
+            {[...NAV, { href: "/login", label: "Sign in" }].map((n) => (
+              <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-3 text-[15px] text-slate-800 hover:bg-white/[0.04]">
+                {n.label}
+              </Link>
+            ))}
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
+  );
 }
 
-/** The closing dialog: a real search that opens the feed with the visitor's words and term. */
-function SearchDialog({ totalRoles }: { totalRoles: number }) {
+/** The quick filter: pick a discipline and a term, land in the feed with both applied. */
+function QuickFilter() {
   const router = useRouter();
-  const terms = upcomingTerms(new Date(), 2);
-  const [q, setQ] = useState("firmware");
-  const [term, setTerm] = useState(terms[0]);
+  const terms = upcomingTerms(new Date(), 3);
+  const roles = DISCIPLINES.slice(0, 4);
+  const [role, setRole] = useState<string>(roles[0].code);
+  const [term, setTerm] = useState<string>(terms[0]);
+  const pill = (on: boolean) =>
+    `cursor-pointer rounded-full px-3.5 py-1.5 text-[13.5px] transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
+      on ? "bg-slate-950 text-background" : "text-slate-700 ring-1 ring-inset ring-white/[0.1] hover:bg-white/[0.04]"
+    }`;
+  const group = (legend: string, name: string, options: { v: string; l: string }[], value: string, set: (v: string) => void) => (
+    <fieldset className="flex flex-wrap items-center gap-2">
+      <legend className="sr-only">{legend}</legend>
+      <span aria-hidden className="mr-1 w-11 font-mono text-[11px] uppercase tracking-[0.08em] text-slate-500">{legend}</span>
+      {options.map((o) => (
+        <label key={o.v} className={pill(value === o.v)}>
+          <input type="radio" name={name} value={o.v} checked={value === o.v} onChange={() => set(o.v)} className="sr-only" />
+          {o.l}
+        </label>
+      ))}
+    </fieldset>
+  );
   return (
     <form
-      data-ui
       onSubmit={(e) => {
         e.preventDefault();
-        const p = new URLSearchParams({ term });
-        if (q.trim()) p.set("q", q.trim());
+        const p = new URLSearchParams();
+        if (role) p.set("discipline", role);
+        if (term) p.set("term", term);
         router.push(`/discover?${p}`);
       }}
-      className="w-full max-w-[440px] rounded-xl bg-surface p-6 text-slate-900 shadow-2xl"
+      className="mt-10 flex flex-col gap-5 rounded-xl bg-surface p-5 shadow-sm sm:p-6 lg:flex-row lg:items-end lg:justify-between"
     >
-      <h3 className="text-lg font-medium">Search {totalRoles.toLocaleString()} roles</h3>
-      <label htmlFor="cta-q" className="mt-5 block text-sm text-slate-600">Role, skill or company</label>
-      <input
-        id="cta-q"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3 py-2.5 text-base focus:border-accent focus:outline-none"
-      />
-      <fieldset className="mt-4">
-        <legend className="text-sm text-slate-600">Term</legend>
-        <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-md bg-slate-100 p-1">
-          {terms.map((t) => (
-            <label
-              key={t}
-              className={`cursor-pointer rounded px-3 py-2 text-center text-sm font-medium transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
-                term === t ? "bg-surface text-slate-900" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <input type="radio" name="term" value={t} checked={term === t} onChange={() => setTerm(t)} className="sr-only" />
-              {termLabel(t)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <button
-        type="submit"
-        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-slate-950 font-medium text-background transition hover:bg-slate-800 active:scale-[0.98]"
-      >
+      <div className="space-y-3">
+        {group("Role", "role", [...roles.map((d) => ({ v: d.code, l: d.label })), { v: "", l: "Any" }], role, setRole)}
+        {group("Term", "term", [...terms.map((t) => ({ v: t, l: termLabel(t) })), { v: "", l: "Any" }], term, setTerm)}
+      </div>
+      <button type="submit" className={`${btnPrimary} h-11 shrink-0 px-5 text-[15px]`}>
         Show roles <ArrowRight className="h-4 w-4" aria-hidden />
       </button>
     </form>
   );
 }
 
+function Faq() {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+      {FAQ.map(({ q, a }, i) => (
+        <li key={q}>
+          <h3>
+            <button
+              type="button"
+              id={`faq-q${i}`}
+              aria-expanded={open === i}
+              aria-controls={`faq-a${i}`}
+              onClick={() => setOpen(open === i ? null : i)}
+              className="flex w-full items-center justify-between gap-6 py-4 text-left text-[15.5px] font-medium text-slate-950 outline-none focus-visible:text-accent"
+            >
+              {q}
+              <Plus className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-300 ${open === i ? "rotate-45" : ""}`} aria-hidden />
+            </button>
+          </h3>
+          <AnimatePresence initial={false}>
+            {open === i && (
+              <motion.div
+                id={`faq-a${i}`}
+                role="region"
+                aria-labelledby={`faq-q${i}`}
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.3, ease: EASE }}
+                className="overflow-hidden"
+              >
+                <p className="max-w-[62ch] pb-5 text-[15px] leading-relaxed text-slate-600">{a}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Footer() {
+  const link = "block py-1 text-slate-600 transition-colors hover:text-slate-950";
+  return (
+    <footer className="border-t border-white/[0.08]">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 text-[14px] sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div>
+          <p className="font-wordmark text-[22px] font-semibold leading-none text-slate-950">trackr</p>
+          <p className="mt-4 max-w-[34ch] leading-relaxed text-slate-600">
+            Canadian tech internships, co-ops and new grad roles, straight from company job boards. Listings link to the original postings.
+          </p>
+        </div>
+        <nav aria-label="Jobs by city">
+          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-slate-500">By city</h2>
+          {CITIES.map((c) => (
+            <Link key={c.slug} href={`/internships/${c.slug}`} className={link}>{c.name}</Link>
+          ))}
+        </nav>
+        <nav aria-label="Jobs by role">
+          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-slate-500">By role</h2>
+          {ROLES.map((r) => (
+            <Link key={r.slug} href={`/roles/${r.slug}`} className={link}>{r.name}</Link>
+          ))}
+        </nav>
+        <nav aria-label="Trackr">
+          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-slate-500">Trackr</h2>
+          <Link href="/discover" className={link}>All jobs</Link>
+          <Link href="/guide" className={link}>Internship guide</Link>
+          <Link href="/mcp" className={link}>Use with AI assistants</Link>
+          <Link href="/pricing" className={link}>Pricing</Link>
+          <Link href="/feedback" className={link}>Feedback</Link>
+        </nav>
+      </div>
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] px-4 py-6 text-[13px] text-slate-500 sm:px-6">
+        <p>© {new Date().getFullYear()} Trackr. Made in Canada.</p>
+        <nav aria-label="Legal" className="flex gap-6">
+          <Link href="/privacy" className="hover:text-slate-950">Privacy</Link>
+          <Link href="/terms" className="hover:text-slate-950">Terms</Link>
+        </nav>
+      </div>
+    </footer>
+  );
+}
+
 export default function Landing({
   totalRoles,
-  smallerCompanyRoles,
   companyCount,
-  latest,
   topCompanies,
   pulse,
 }: {
   totalRoles: number;
-  smallerCompanyRoles: number;
   companyCount: number;
-  latest: DiscoveredJob[];
   topCompanies: { name: string; domain: string | null; roles: number }[];
   pulse: FeedPulse;
 }) {
   const toast = useToast();
-  // Relative times render after mount so the cached page never disagrees with the browser's clock.
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => setNow(Date.now()), []);
 
   // Account deletion lands here; the page is cached, so read the flag client-side.
   useEffect(() => {
@@ -132,189 +266,172 @@ export default function Landing({
     window.history.replaceState(null, "", "/");
   }, [toast]);
 
-  const justPosted = [...latest]
-    .sort((a, b) => (b.posted_at ?? b.created_at).localeCompare(a.posted_at ?? a.created_at))
-    .slice(0, 5);
   const speedClaim = pulse.speedMedianMin != null && pulse.speedSamples >= 20;
+  // Only numbers we can stand behind; a quiet database shows the check interval instead of a zero.
+  const metrics = [
+    totalRoles > 0 && { n: totalRoles.toLocaleString(), l: "open roles right now" },
+    companyCount > 0 && { n: companyCount.toLocaleString(), l: "companies hiring" },
+    speedClaim
+      ? { n: formatSeenAfter(pulse.speedMedianMin!), l: "median from going live to Trackr" }
+      : { n: "5 min", l: "between checks of a hiring company's board" },
+  ].filter(Boolean) as { n: string; l: string }[];
+
+  const section = "mx-auto max-w-[1200px] px-4 sm:px-6";
+  const eyebrow = "font-mono text-[12px] uppercase tracking-[0.08em] text-slate-500";
+  const h2 = "text-[clamp(2rem,4vw,3rem)] font-medium leading-[1.05] tracking-[-0.03em] text-slate-950";
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="-mx-4 -mb-[7.5rem] -mt-6 sm:-mx-6">
-        <div className="mx-auto max-w-[1200px] sm:border-x sm:border-slate-200">
-          {/* Hero: the promise, the two actions, then the product moving. */}
-          <section className="px-5 pb-16 pt-14 sm:px-10 lg:pt-24">
-            <div className="enter">
-              <PulseLine pulse={pulse} />
-            </div>
-            <h1 className="enter mt-6 max-w-[17ch] text-[clamp(2.6rem,5.6vw,4.75rem)] font-normal leading-[1.02] tracking-[-0.035em] text-slate-950 [--d:60ms]">
-              Every Canadian co&#8209;op, the minute it goes live.
-            </h1>
-            <p className="enter mt-7 max-w-[54ch] text-lg leading-relaxed text-slate-600 [--d:120ms]">
-              Tech internships, co-ops and new grad roles straight from {companyCount.toLocaleString()} company job boards.
-              Scout helps you apply honestly, and your tracker follows every role to the offer.
-            </p>
-            <div className="enter mt-9 flex flex-wrap items-center gap-3 [--d:180ms]">
-              <Magnet>
-                <Link
-                  href="/discover"
-                  className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-[15px] font-medium text-background transition hover:bg-slate-800 active:scale-[0.98]"
-                >
-                  Browse {totalRoles.toLocaleString()} roles <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-              </Magnet>
-              <Link
-                href="/login?next=/home"
-                className="inline-flex items-center rounded-full px-6 py-3 text-[15px] font-medium text-slate-950 ring-1 ring-slate-300 transition hover:bg-surface hover:ring-slate-400 active:scale-[0.98]"
-              >
-                Start free
-              </Link>
-            </div>
-            <div className="mt-14">
-              <AppPreview jobs={latest} />
-            </div>
-          </section>
+      <div className="dark lp min-h-screen font-sans antialiased">
+        <Header />
+        <main>
 
-          {/* Who is hiring today: real companies from the feed, quiet until hovered. */}
+        {/* B. Hero: the promise, two actions, then the product you can click. */}
+        <section className={`${section} pb-20 pt-14 sm:pt-20`}>
+          <div className="mx-auto max-w-[980px] text-center">
+            <p className="enter inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12.5px] text-slate-600 ring-1 ring-inset ring-white/[0.08]">
+              <span className="relative flex h-1.5 w-1.5" aria-hidden>
+                <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
+                <span className="relative h-1.5 w-1.5 rounded-full bg-accent" />
+              </span>
+              Live
+              {pulse.newToday > 0 && (
+                <>
+                  <span aria-hidden className="text-slate-400">·</span>
+                  <span className="tabular-nums">{pulse.newToday.toLocaleString()} new roles today</span>
+                </>
+              )}
+            </p>
+            <h1 className="enter mt-6 text-balance text-[clamp(2.4rem,5.2vw,4.25rem)] font-medium leading-[1.04] tracking-[-0.03em] text-slate-950 [--d:60ms]">
+              Every Canadian tech co&#8209;op, minutes after it drops.
+            </h1>
+            <p className="enter mx-auto mt-6 max-w-[56ch] text-pretty text-[17px] leading-relaxed text-slate-600 [--d:120ms] sm:text-lg">
+              Internships, co-ops and new grad roles read straight from {companyCount > 0 ? `${companyCount.toLocaleString()} ` : ""}company job
+              boards, matched against your resume, tailored honestly and tracked to the offer.
+            </p>
+            <div className="enter mt-9 flex flex-wrap items-center justify-center gap-3 [--d:180ms]">
+              <Link href="/discover" className={`${btnPrimary} h-11 px-5 text-[15px]`}>
+                Browse live roles <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <a href="#how" className={`${btnGhost} h-11 px-5 text-[15px]`}>
+                Watch how it works
+              </a>
+            </div>
+          </div>
+          <div className="enter mx-auto mt-14 max-w-[1080px] [--d:280ms]">
+            <HeroDemo />
+          </div>
+        </section>
+
+        {/* C. Proof: who's hiring, then the three numbers. */}
+        <section aria-label="Hiring on Trackr" className="border-y border-white/[0.08] py-10">
           {topCompanies.length > 0 && (
-            <section aria-labelledby="hiring-title" className="frame-rule px-5 py-10 sm:px-10">
-              <h2 id="hiring-title" className="text-[15px] font-normal text-slate-600">
-                Hiring on Trackr today. {smallerCompanyRoles.toLocaleString()} of the open roles are at startups and mid-size companies.
-              </h2>
-              <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
-                {topCompanies.map((c) => (
-                  <li key={c.name} className="flex items-center gap-2 text-[15px] text-slate-700 grayscale transition hover:text-slate-950 hover:grayscale-0">
-                    <CompanyLogo name={c.name} domain={c.domain} className="h-6 w-6" />
+            <div className="marquee-wrap relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+              <ul className="marquee flex w-max items-center gap-12 pr-12" aria-label="Companies with open roles">
+                {[...topCompanies, ...topCompanies].map((c, i) => (
+                  <li
+                    key={`${c.name}-${i}`}
+                    aria-hidden={i >= topCompanies.length || undefined}
+                    className="flex shrink-0 items-center gap-2.5 text-[15px] text-slate-600 opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0"
+                  >
+                    <CompanyLogo name={c.name} domain={c.domain} className="h-7 w-7" />
                     {c.name}
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
-
-          {/* Speed: the one number we can prove, then the roles that just arrived. */}
-          <section id="speed" aria-labelledby="speed-title" className="frame-rule grid scroll-mt-16 gap-12 px-5 py-20 sm:px-10 lg:grid-cols-2 lg:gap-16 lg:py-28">
-            <div>
-              <h2 id="speed-title" className="rise text-4xl font-normal leading-[1.08] text-slate-950 sm:text-5xl">Minutes, not days</h2>
-              <p className="rise rise-2 mt-6 max-w-[46ch] text-[17px] leading-relaxed text-slate-700">
-                Trackr checks the boards of companies hiring in Canada every 5 minutes and every other board every hour,
-                so a role often shows up here before it reaches the internship lists, and drops off when the company takes it down.
-              </p>
-              <p data-ui className="rise rise-3 mt-12 flex items-baseline gap-4">
-                <span className="whitespace-nowrap font-mono text-[clamp(3.5rem,8vw,6.5rem)] leading-none tracking-[-0.04em] text-slate-950">
-                  {speedClaim ? formatSeenAfter(pulse.speedMedianMin!) : "5 min"}
-                </span>
-                <span className="max-w-[20ch] text-[15px] text-slate-600">
-                  {speedClaim ? "median from going live to showing up here" : "between checks of a hiring company's board"}
-                </span>
-              </p>
             </div>
-            <div className="min-w-0">
-              <ul data-ui className="rise divide-y divide-slate-200 overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-slate-200">
-                {justPosted.map((job) => (
-                  <li key={job.id}>
-                    <Link href={`/discover/${job.id}`} className="group flex items-center gap-3 px-4 py-3.5 transition hover:bg-slate-50">
-                      <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-8 w-8" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-medium text-slate-950 group-hover:text-accent">{job.role_title}</span>
-                        <span className="block truncate font-mono text-[11.5px] text-slate-500">
-                          {job.company_name} · {where(job)}
-                          {job.terms.length > 0 && ` · ${job.terms.map(termLabel).join(", ")}`}
-                        </span>
-                      </span>
-                      <span className="shrink-0 font-mono text-[11.5px] text-slate-500">
-                        {job.seen_after_min != null ? (
-                          <span className="text-accent">seen +{formatSeenAfter(job.seen_after_min)}</span>
-                        ) : (
-                          now != null && ago(job.posted_at ?? job.created_at, now)
-                        )}
-                      </span>
-                    </Link>
+          )}
+          <dl className={`${section} ${topCompanies.length > 0 ? "mt-10" : ""} grid gap-8 sm:grid-cols-3`}>
+            {metrics.map((m) => (
+              <div key={m.l} className="sm:border-l sm:border-white/[0.08] sm:pl-6 sm:first:border-l-0 sm:first:pl-0">
+                <dt className="sr-only">{m.l}</dt>
+                <dd className="font-mono text-[34px] leading-none tracking-[-0.02em] tabular-nums text-slate-950">{m.n}</dd>
+                <dd className="mt-2 text-[14px] text-slate-600">{m.l}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* D. Walkthrough: four chapters, one stage. */}
+        <section id="how" aria-labelledby="how-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
+          <p className={eyebrow}>How it works</p>
+          <h2 id="how-title" className={`${h2} mt-4 max-w-[20ch]`}>From the minute it posts to the offer.</h2>
+          <p className="mt-5 max-w-[52ch] text-[16px] leading-relaxed text-slate-600">
+            Find, prep, apply, track. You press Submit yourself, every time. Shown here with a sample resume.
+          </p>
+          <div className="mt-6 lg:mt-0">
+            <Walkthrough />
+          </div>
+        </section>
+
+        {/* E. Pricing and FAQ. */}
+        <section id="pricing" aria-labelledby="pricing-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
+          <p className={eyebrow}>Pricing</p>
+          <h2 id="pricing-title" className={`${h2} mt-4`}>Free for the feed. Pro for the edge.</h2>
+          <div className="mt-12 grid gap-4 md:grid-cols-2">
+            <div className="flex flex-col rounded-xl bg-surface p-6 shadow-sm sm:p-8">
+              <h3 className="text-[15px] font-medium text-slate-950">Free</h3>
+              <p className="mt-4 flex items-baseline gap-2">
+                <span className="text-[44px] font-medium leading-none tracking-[-0.03em] tabular-nums text-slate-950">$0</span>
+                <span className="text-[14px] text-slate-600">forever</span>
+              </p>
+              <p className="mt-3 text-[14px] text-slate-600">The whole feed and a tracker, no card.</p>
+              <ul className="mt-6 flex-1 space-y-2.5 border-t border-white/[0.08] pt-6 text-[14px] text-slate-700">
+                {FREE.map((f) => (
+                  <li key={f} className="flex gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden /> {f}
                   </li>
                 ))}
               </ul>
-              <Link href="/discover?sort=recent" className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-medium text-slate-950 underline-offset-4 hover:underline">
-                Everything posted today <ArrowRight className="h-4 w-4" aria-hidden />
+              <Link href="/login?next=/home" className={`${btnGhost} mt-8 h-11 px-5 text-[15px]`}>
+                Start free
               </Link>
             </div>
-          </section>
-
-          {/* How it works: one stepper, four live mocks. */}
-          <section id="how" aria-labelledby="how-title" className="frame-rule scroll-mt-16 pt-20 lg:pt-28">
-            <div className="grid gap-6 px-5 pb-12 sm:px-10 lg:grid-cols-2 lg:items-end lg:gap-16">
-              <h2 id="how-title" className="rise text-4xl font-normal leading-[1.08] text-slate-950 sm:text-5xl">From posting to offer, in one place</h2>
-              <p className="rise rise-2 max-w-[46ch] text-[17px] leading-relaxed text-slate-700">
-                Find the role, prepare an honest application, fill the form, and keep track until you hear back. You stay in
-                charge of every step.
+            <div className="flex flex-col rounded-xl bg-surface p-6 ring-1 ring-inset ring-accent/40 sm:p-8">
+              <h3 className="flex items-center justify-between text-[15px] font-medium text-slate-950">
+                Pro
+                <span className="rounded-full bg-accent/[0.12] px-2.5 py-0.5 text-[12px] font-medium text-accent">7-day free trial</span>
+              </h3>
+              <p className="mt-4 flex items-baseline gap-2">
+                <span className="text-[44px] font-medium leading-none tracking-[-0.03em] tabular-nums text-slate-950">$7.99</span>
+                <span className="text-[14px] text-slate-600">CAD / month</span>
               </p>
+              <p className="mt-3 text-[14px] text-slate-600">
+                Or <span className="tabular-nums">$29</span> per four-month co-op term, about <span className="tabular-nums">$7.25</span> a month.
+              </p>
+              <ul className="mt-6 flex-1 space-y-2.5 border-t border-white/[0.08] pt-6 text-[14px] text-slate-700">
+                {PRO.map((f) => (
+                  <li key={f} className="flex gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden /> {f}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/pricing" className={`${btnPrimary} mt-8 h-11 px-5 text-[15px]`}>
+                Start the free trial <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <p className="mt-3 text-center text-[12.5px] text-slate-500">Card required. Cancel any time before day 7.</p>
             </div>
-            <Stepper jobs={latest} />
-          </section>
-
-          <div className="frame-rule">
-            <ResumeMatchDemo jobs={latest} />
           </div>
 
-          {/* Pricing: two plans as two fields; the wider one is the one that matters more. */}
-          <section aria-labelledby="pricing-title" className="frame-rule grid lg:grid-cols-[5fr_7fr]">
-            <h2 id="pricing-title" className="sr-only">Pricing</h2>
-            <div className="flex min-h-[56svh] flex-col bg-surface p-6 sm:p-10">
-              <h3 className="rise text-5xl font-normal text-slate-950">Free</h3>
-              <p className="rise rise-2 mt-4 max-w-[30ch] text-[17px] leading-relaxed text-slate-700">
-                The whole feed, skill match on every role, and a board for up to 50 active applications.
-              </p>
-              <div className="mt-auto flex flex-wrap items-end justify-between gap-6 pt-16">
-                <p className="font-mono text-[clamp(4rem,8vw,7rem)] leading-none tracking-[-0.04em] text-slate-950">$0</p>
-                <Link
-                  href="/login?next=/board"
-                  className="rounded-full px-6 py-3 font-medium text-slate-950 ring-1 ring-slate-300 transition hover:bg-slate-950 hover:text-background hover:ring-slate-950"
-                >
-                  Start free
-                </Link>
-              </div>
-            </div>
-            <div className="flex min-h-[56svh] flex-col bg-accent p-6 pt-16 text-accent-ink sm:p-10">
-              <h3 className="rise text-5xl font-normal">Pro</h3>
-              <p className="rise rise-2 mt-4 max-w-[36ch] text-[17px] leading-relaxed opacity-90">
-                Instant alerts when a matching role goes live, AI resume tailoring, cover letters, screener answers, job
-                match and interview practice, plus unlimited applications. Try it free for 7 days.
-              </p>
-              <div className="mt-auto flex flex-wrap items-end justify-between gap-6 pt-16">
-                <p className="font-mono text-[clamp(4rem,8vw,7rem)] leading-none tracking-[-0.04em]">
-                  $8<span className="ml-3 font-sans text-lg tracking-normal opacity-90">CAD a month, or $29 a term</span>
-                </p>
-                <Link href="/pricing" className="rounded-full bg-accent-ink px-6 py-3 font-medium text-accent transition hover:opacity-90">
-                  See Pro
-                </Link>
-              </div>
-            </div>
-          </section>
+          <div className="mt-24 grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+            <h2 className="text-[28px] font-medium leading-tight tracking-[-0.02em] text-slate-950">Good to know</h2>
+            <Faq />
+          </div>
+        </section>
 
-          <section aria-labelledby="faq-title" className="frame-rule grid gap-10 px-5 py-24 sm:px-10 lg:grid-cols-12">
-            <h2 id="faq-title" className="rise text-4xl font-normal leading-tight text-slate-950 lg:col-span-4">Good to know</h2>
-            <dl className="text-[16px] leading-[1.6] text-slate-700 lg:col-span-8 lg:columns-2 lg:gap-12">
-              {FAQ.map(({ q, a }) => (
-                <div key={q} className="rise mb-7 break-inside-avoid">
-                  <dt className="font-medium text-slate-950">{q}</dt>
-                  <dd className="mt-1.5">{a}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+        {/* F. Closing CTA. */}
+        <section aria-labelledby="cta-title" className={`${section} pb-24 pt-24 sm:pb-32 sm:pt-32`}>
+          <h2 id="cta-title" className="max-w-[16ch] text-[clamp(2.25rem,5vw,3.75rem)] font-medium leading-[1.02] tracking-[-0.03em] text-slate-950">
+            Stop refreshing 40 career pages.
+          </h2>
+          <p className="mt-5 max-w-[48ch] text-[16px] leading-relaxed text-slate-600">
+            Pick what you&apos;re after and the feed opens with it applied. Save any role to your board in one click.
+          </p>
+          <QuickFilter />
+        </section>
 
-          <section aria-labelledby="cta-title" className="grid min-h-[70svh] items-center gap-12 bg-stage px-5 py-20 sm:px-10 lg:grid-cols-12">
-            <div className="lg:col-span-6 lg:self-end">
-              <h2 id="cta-title" className="rise text-[clamp(3rem,6vw,5.5rem)] font-normal leading-[0.98] tracking-[-0.035em] text-stage-ink">
-                Find your co&#8209;op.
-              </h2>
-              <p className="rise rise-2 mt-6 max-w-[40ch] text-lg text-stage-muted">
-                Pick a term and a few words. The feed opens on the roles that match, and you can save any of them to your board.
-              </p>
-            </div>
-            <div className="rise flex lg:col-span-5 lg:col-start-8">
-              <SearchDialog totalRoles={totalRoles} />
-            </div>
-          </section>
-        </div>
+        </main>
+        <Footer />
       </div>
     </MotionConfig>
   );

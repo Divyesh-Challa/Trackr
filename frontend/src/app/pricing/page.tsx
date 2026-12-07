@@ -3,24 +3,10 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { TRIAL_DAYS, billingConfigured } from "@/lib/stripe";
+import { FREE, PRO } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Pricing | Trackr" };
-
-const FREE = [
-  "The full Canadian internship, co-op & new grad feed",
-  "Up to 50 active applications",
-  "Deadlines, follow-ups, contacts and notes",
-  "CSV import and export",
-  "Instant alerts for your first 3 matching postings each day",
-  "One AI apply kit and 5 Scout messages a month",
-];
-const PRO = [
-  "Everything in Free",
-  "Unlimited applications",
-  "AI resume tailoring, cover letters, screener answers, job match and interview practice",
-  "Instant alerts for every matching posting, the moment it goes live",
-];
 
 export default async function PricingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
   const params = await searchParams;
@@ -84,7 +70,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           <p className="mt-1 text-3xl font-semibold text-slate-900">
             $7.25 <span className="text-base font-normal text-slate-500">CAD / mo · one co-op term</span>
           </p>
-          <p className="text-sm text-slate-600">$29 CAD every 4 months, or $8 CAD month to month</p>
+          <p className="text-sm text-slate-600">$29 CAD every 4 months, or $7.99 CAD month to month</p>
           <ul className="mt-5 space-y-2 text-sm text-slate-700">
             {PRO.map((f) => (
               <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />{f}</li>
