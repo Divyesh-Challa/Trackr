@@ -15,7 +15,7 @@ const WEEK = 7 * 86_400_000;
 
 function Stat({ label, value, hint }: { label: string; value: number; hint?: string }) {
   return (
-    <Link href="/board" className="rounded-xl bg-surface p-4 shadow-sm transition hover:shadow-md">
+    <Link href="/board" className="lift rounded-xl bg-surface p-4 shadow-sm">
       <p className="text-[13px] text-slate-600">{label}</p>
       <p className="mt-1 text-2xl font-medium tabular-nums text-slate-900">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
