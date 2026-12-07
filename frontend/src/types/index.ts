@@ -178,6 +178,7 @@ export interface Profile {
   grad_term: string | null;
   target_roles: string[];
   target_provinces: string[];
+  feed_defaults?: string | null;
   email?: string | null;
   phone?: string | null;
   linkedin_url?: string | null;

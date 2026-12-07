@@ -27,7 +27,7 @@ import {
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { PulseLine } from "@/components/PulseLine";
 import { formatSeenAfter } from "@/lib/speed";
-import { createApplication, hideJob, reportJob, unhideJob, type ReportReason } from "@/lib/api";
+import { createApplication, hideJob, reportJob, unhideJob, updateProfile, type ReportReason } from "@/lib/api";
 import { createClient } from "@/lib/supabase/client";
 import {
   DISCIPLINES,
@@ -721,7 +721,7 @@ export default function DiscoverView({
 
   const apply = (change: Partial<FeedFilters>) => {
     const next = feedSearchParams({ ...filters, page: 1, ...change }).toString();
-    startTransition(() => router.push(next ? `/discover?${next}` : "/discover", { scroll: false }));
+    startTransition(() => router.push(`/discover?${next || "all=1"}`, { scroll: false }));
     setSelectedId(null);
   };
   const toggle = (key: "provinces" | "terms" | "disciplines" | "workModels" | "jobTypes", value: string) => {
@@ -1095,6 +1095,22 @@ export default function DiscoverView({
                 className="ml-1 text-xs font-medium text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline"
               >
                 Clear all
+              </button>
+            )}
+            {hasFilters && signedIn && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await updateProfile({ feed_defaults: feedSearchParams({ ...filters, page: 1, hidden: false }).toString() || null });
+                    toast("Saved. Feed now opens with these filters.", "success");
+                  } catch {
+                    toast("Couldn't save your default feed. Try again.", "error");
+                  }
+                }}
+                className="ml-1 text-xs font-medium text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline"
+              >
+                Make this my default
               </button>
             )}
           </div>

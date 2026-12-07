@@ -10,7 +10,7 @@ import { fetchApplicationProfile, fetchProfile, saveApplicationProfile, updatePr
 import { AiFreeTierNotice } from "@/components/AiFreeTierNotice";
 import { inputClass, normalizeUrl } from "@/components/resume/fields";
 import AlertsSection from "@/components/AlertsSection";
-import { PROVINCES } from "@/lib/feed";
+import { DISCIPLINES, PROVINCES, feedSearchParams, parseFeedParams, termLabel, upcomingTerms } from "@/lib/feed";
 
 // First run asks only for what powers the feed; the application answers are optional, from Profile.
 const START_STEPS = ["Resume", "Alerts"] as const;
@@ -82,6 +82,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
   const [app, setApp] = useState<ApplicationProfilePatch>({});
   const [workAuth, setWorkAuth] = useState<WorkAuth>({});
   const [targets, setTargets] = useState({ roles: "", provinces: [] as string[] });
+  const [feed, setFeed] = useState({ disciplines: [] as string[], terms: [] as string[] });
 
   useEffect(() => {
     if (profile)
@@ -95,6 +96,10 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
         grad_term: profile.grad_term ?? "",
       });
     if (profile) setTargets({ roles: profile.target_roles.join(", "), provinces: profile.target_provinces });
+    if (profile?.feed_defaults) {
+      const f = parseFeedParams(Object.fromEntries(new URLSearchParams(profile.feed_defaults)));
+      setFeed({ disciplines: f.disciplines, terms: f.terms });
+    }
   }, [profile]);
   useEffect(() => {
     if (existing) {
@@ -152,6 +157,9 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
         await updateProfile({
           target_roles: targets.roles.split(",").map((r) => r.trim()).filter(Boolean),
           target_provinces: targets.provinces,
+          // The feed opens on these; the alerts above keep using roles and provinces.
+          feed_defaults:
+            feedSearchParams(parseFeedParams({ province: targets.provinces.join(","), discipline: feed.disciplines.join(","), term: feed.terms.join(",") })).toString() || null,
         });
       }
       const done = finish ? { onboarded_at: new Date().toISOString() } : {};
@@ -299,6 +307,33 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
                 })}
               </div>
             </fieldset>
+            {(
+              [
+                { key: "disciplines", legend: "Fields", options: DISCIPLINES.map((d) => ({ v: d.code, label: d.label })) },
+                { key: "terms", legend: "Terms", options: upcomingTerms().map((t) => ({ v: t, label: termLabel(t) })) },
+              ] as const
+            ).map((g) => (
+              <fieldset key={g.key} className="space-y-2">
+                <legend className="text-[13px] font-medium text-slate-700">{g.legend}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {g.options.map((o) => {
+                    const on = feed[g.key].includes(o.v);
+                    return (
+                      <label key={o.v} className={`cursor-pointer rounded-xl border px-3 py-1.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${on ? "border-accent bg-blue-50 text-accent" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
+                        <input
+                          type="checkbox"
+                          className="sr-only"
+                          checked={on}
+                          onChange={() => setFeed({ ...feed, [g.key]: on ? feed[g.key].filter((v) => v !== o.v) : [...feed[g.key], o.v] })}
+                        />
+                        {o.label}
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ))}
+            <p className="text-[13px] text-slate-600">Your feed opens with these. Change them any time with &ldquo;Make this my default&rdquo; on the feed.</p>
             <AlertsSection />
             <p className="text-[13px] text-slate-600">
               Application answers (address, work authorization and so on) are optional. Add them any time from Profile so the apply kit can fill forms for you.
