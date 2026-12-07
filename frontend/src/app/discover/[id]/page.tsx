@@ -4,9 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { getJob, relatedJobs } from "@/lib/feed";
+import { companySlug, getJob, relatedJobs } from "@/lib/feed";
 import { JobRows } from "@/components/JobRows";
 import { JobPage } from "../DiscoverView";
+import { CompanySnapshot } from "../CompanySnapshot";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -74,35 +75,43 @@ export default async function JobDetailPage({ params }: Props) {
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
-  const [{ data: tracked }, related] = await Promise.all([
+  const [{ data: tracked }, related, { data: company }] = await Promise.all([
     auth.user ? supabase.from("applications").select("id").eq("job_id", job.id).limit(1) : { data: null },
     relatedJobs(supabase, job),
+    supabase.rpc("company_profile", { p_slug: companySlug(job.company_name) }),
   ]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <Link href="/discover" className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900">
-        <ArrowLeft className="h-4 w-4" aria-hidden /> All jobs
-      </Link>
-      {!job.is_active && (
-        <p role="status" className="rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-800">
-          This posting has closed or been filled. It&apos;s kept here for reference.
-        </p>
-      )}
-      <div className="rounded-2xl border border-slate-200 bg-surface p-6">
-        <JobPage job={job} signedIn={Boolean(auth.user)} initiallyTracked={Boolean(tracked?.length)} />
+    <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="min-w-0 space-y-4">
+        <Link href="/discover" className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900">
+          <ArrowLeft className="h-4 w-4" aria-hidden /> All jobs
+        </Link>
+        {!job.is_active && (
+          <p role="status" className="rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-800">
+            This posting has closed or been filled. It&apos;s kept here for reference.
+          </p>
+        )}
+        <div className="rounded-2xl border border-slate-200 bg-surface p-6">
+          <JobPage job={job} signedIn={Boolean(auth.user)} initiallyTracked={Boolean(tracked?.length)} />
+        </div>
+        {related.sameCompany.length > 0 && (
+          <section aria-labelledby="same-company" className="space-y-2 pt-4">
+            <h2 id="same-company" className="text-lg font-semibold text-slate-900">More at {job.company_name}</h2>
+            <JobRows jobs={related.sameCompany} />
+          </section>
+        )}
+        {related.similar.length > 0 && (
+          <section aria-labelledby="similar" className="space-y-2 pt-4">
+            <h2 id="similar" className="text-lg font-semibold text-slate-900">Similar roles</h2>
+            <JobRows jobs={related.similar} />
+          </section>
+        )}
       </div>
-      {related.sameCompany.length > 0 && (
-        <section aria-labelledby="same-company" className="space-y-2 pt-4">
-          <h2 id="same-company" className="text-lg font-semibold text-slate-900">More at {job.company_name}</h2>
-          <JobRows jobs={related.sameCompany} />
-        </section>
-      )}
-      {related.similar.length > 0 && (
-        <section aria-labelledby="similar" className="space-y-2 pt-4">
-          <h2 id="similar" className="text-lg font-semibold text-slate-900">Similar roles</h2>
-          <JobRows jobs={related.similar} />
-        </section>
+      {company?.[0] && (
+        <aside className="lg:sticky lg:top-20 lg:self-start lg:pt-9">
+          <CompanySnapshot company={company[0]} />
+        </aside>
       )}
       {job.is_active && job.description && (
         // "<" is escaped so a description can't close the script tag.

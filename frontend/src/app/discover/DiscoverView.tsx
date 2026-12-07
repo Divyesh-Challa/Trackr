@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { springs } from "@/lib/motion-tokens";
 import ReactMarkdown from "react-markdown";
 import {
   ArrowUpDown,
@@ -39,6 +40,7 @@ import {
   SEEN_COOKIE,
   SORTS,
   WORK_MODELS,
+  companySlug,
   feedSearchParams,
   termLabel,
   upcomingTerms,
@@ -385,6 +387,17 @@ function JobDetail({
     ...(AUTOFILL_SOURCES.has(job.source) ? [{ label: "Autofill", value: "Supported by the extension" }] : []),
   ];
   const flags = eligibilityFlags(job);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  // null until observed, so a page restored mid-scroll still gets the bar and a fresh one never flashes it.
+  const [actionsVisible, setActionsVisible] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (TitleTag !== "h1" || !actionsRef.current) return;
+    const io = new IntersectionObserver(([e]) => setActionsVisible(e.isIntersecting));
+    io.observe(actionsRef.current);
+    return () => io.disconnect();
+  }, [TitleTag]);
+  const reduce = useReducedMotion();
+  const sticky = TitleTag === "h1" && actionsVisible === false;
 
   return (
     <article className="space-y-5">
@@ -393,7 +406,13 @@ function JobDetail({
           <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-11 w-11" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-slate-900">
-              {job.company_name}
+              {companySlug(job.company_name) ? (
+                <Link href={`/companies/${companySlug(job.company_name)}`} className="hover:underline">
+                  {job.company_name}
+                </Link>
+              ) : (
+                job.company_name
+              )}
               {job.company_size && COMPANY_SIZE[job.company_size] && (
                 <span className="font-normal text-slate-600"> · {COMPANY_SIZE[job.company_size]}</span>
               )}
@@ -426,7 +445,7 @@ function JobDetail({
 
         <SkillMatch job={job} signedIn={signedIn} />
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div ref={actionsRef} className="flex flex-wrap items-center gap-2">
           {tracked ? (
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3.5 py-2 text-sm font-medium text-emerald-700">
               <Check className="h-4 w-4" aria-hidden /> In your tracker
@@ -552,6 +571,41 @@ function JobDetail({
         )}
       </div>
       {signedIn && <ReportDialog job={job} open={reportOpen} onClose={() => setReportOpen(false)} />}
+
+      {/* Standalone page: once the header's buttons scroll away, a slim bar keeps Apply and Track in reach. */}
+      <AnimatePresence>
+        {sticky && (
+          <motion.div
+            role="region"
+            aria-label="Quick actions"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
+            transition={springs.snappy}
+            className={`glass fixed inset-x-3 z-30 mx-auto flex max-w-xl items-center gap-2 rounded-2xl bg-surface/85 p-2 pl-4 shadow-xl ring-1 ring-slate-900/5 backdrop-blur-xl ${signedIn ? "bottom-24 md:bottom-6" : "bottom-4 md:bottom-6"}`}
+          >
+            <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">{job.role_title}</p>
+            {signedIn && !tracked && (
+              <button
+                type="button"
+                disabled={tracking}
+                onClick={() => onTrack("WISHLIST")}
+                className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+              >
+                Save
+              </button>
+            )}
+            <a
+              href={job.job_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 py-2 text-sm font-medium text-slate-50 hover:bg-slate-800"
+            >
+              Apply <ExternalLink className="h-4 w-4" aria-hidden />
+            </a>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </article>
   );
 }
