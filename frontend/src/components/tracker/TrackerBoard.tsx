@@ -116,14 +116,17 @@ function Column({
   );
 }
 
-export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?: string | null } = {}) {
+export default function TrackerBoard({
+  initialOpenId = null,
+  initialView = "board",
+}: { initialOpenId?: string | null; initialView?: "board" | "insights" } = {}) {
   const { data: apps = [], isLoading, isError, error, refetch } = useApplications();
   const move = useMoveApplication();
   const toast = useToast();
   const qc = useQueryClient();
   const desktop = useIsDesktop();
 
-  const [view, setView] = useState<"board" | "list" | "insights">("board");
+  const [view, setView] = useState<"board" | "list" | "insights">(initialView);
   const [search, setSearch] = useState("");
   const [workModel, setWorkModel] = useState<"ALL" | "REMOTE" | "HYBRID" | "ONSITE">("ALL");
   const [openId, setOpenId] = useState<string | null>(initialOpenId);

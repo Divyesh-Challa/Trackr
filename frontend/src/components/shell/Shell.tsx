@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
-import { LogIn, Search, Sparkles } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Flame, LogIn, Search, Sparkles } from "lucide-react";
 import { useAiStatus } from "@/lib/use-ai-status";
 import { useUser } from "@/lib/use-user";
 import { springs } from "@/lib/motion-tokens";
@@ -14,12 +15,16 @@ import PageTransition from "../PageTransition";
 import ThemeToggle from "../ThemeToggle";
 import CommandPalette, { openPalette } from "../CommandPalette";
 import { Assistant } from "../Assistant";
-import Sidebar from "./Sidebar";
-import { EXTRAS, FEED, PRACTICE, PROFILE, WORK, isActive, isAppRoute } from "./nav";
+import { loopCounts } from "@/app/actions/loop";
+import AccountMenu from "./AccountMenu";
+import ScoutComposer from "./ScoutComposer";
+import { StageTabs, ToolRow } from "./StageNav";
+import { HOME, STAGES, isAppRoute, isActive, paletteLinks, stageFor } from "./nav";
 
 /**
  * Picks the frame for a page by its path, so the layout never flips after auth loads: marketing pages get the
- * header and footer, app pages a sidebar, a slim top bar and the Scout rail.
+ * header and footer; app pages get one working panel whose top tabs are the loop (Find → Prep → Apply → Track),
+ * the current stage's tools under them, Scout docked at the foot, and the Scout rail.
  */
 export default function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -61,62 +66,81 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const links = user ? [...WORK, PRACTICE, PROFILE, ...EXTRAS] : [FEED, ...EXTRAS];
-  const tabs = [...WORK, PROFILE];
+  // Real counts for the stage tabs; refreshed when the window regains focus (React Query's default).
+  const { data: counts } = useQuery({ queryKey: ["loop-counts", user?.id], queryFn: () => loopCounts(), enabled: Boolean(user), staleTime: 60_000 });
+  const tabs = [HOME, ...STAGES.map((st) => ({ href: st.tools[0].href, label: st.label, icon: st.icon, id: st.id }))];
+  const stage = stageFor(pathname);
 
   return (
     <>
       {app ? (
-        <div className="flex min-h-screen w-full">
-          <Sidebar user={user} known={known} pro={Boolean(ai?.pro)} scout={scout} scoutOpen={scoutOpen} onScout={toggleScout} />
-          {/* Tablets up: the page sits in one white working panel on the grey ground (the sidebar stays on the ground). */}
-          <div className="flex min-w-0 flex-1 flex-col bg-surface md:my-2 md:mr-2 md:rounded-xl md:shadow-sm">
-            <header className="glass sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-slate-200 bg-surface/85 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6 md:rounded-t-xl">
-              <Link href={user ? "/home" : "/"} aria-label="Trackr home" className="font-wordmark text-xl font-semibold text-slate-900 md:hidden">
-                trackr
-              </Link>
-              <button
-                type="button"
-                onClick={openPalette}
-                className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg bg-surface px-3 text-sm text-slate-500 shadow-sm transition hover:text-slate-800 md:ml-0 md:w-80 md:bg-slate-50 md:px-3"
-              >
-                <Search className="h-4 w-4" aria-hidden />
-                <span className="hidden flex-1 text-left md:inline">Search roles, companies or pages…</span>
-                <span className="sr-only md:hidden">Search or jump to</span>
-                <kbd className="hidden rounded-md bg-slate-100 px-1.5 text-[11px] font-medium text-slate-600 md:inline">⌘K</kbd>
-              </button>
-              <div className="flex items-center gap-1 md:ml-auto">
-                <ThemeToggle />
-                {scout && (
+        <div className="flex min-h-screen w-full flex-col bg-surface md:bg-background md:p-2">
+          {/* Tablets up: the page sits in one white working panel on the grey ground. */}
+          <div className="flex min-w-0 flex-1 flex-col bg-surface md:rounded-xl md:shadow-sm">
+            <header className="glass sticky top-0 z-40 border-b border-slate-200 bg-surface/85 backdrop-blur-xl backdrop-saturate-150 md:top-2 md:rounded-t-xl">
+              <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
+                <Link href={user ? "/home" : "/"} aria-label="Trackr home" className="font-wordmark text-xl font-semibold text-slate-900 transition-colors hover:text-accent md:text-2xl md:font-medium">
+                  trackr
+                </Link>
+                <StageTabs signedIn={Boolean(user)} counts={counts} />
+                <div className="ml-auto flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={toggleScout}
-                    aria-pressed={scoutOpen}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950 px-3 py-1.5 text-sm font-medium text-slate-50 transition hover:bg-slate-800 active:scale-[0.97]"
+                    onClick={openPalette}
+                    className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 lg:w-56 lg:bg-slate-50 lg:shadow-sm"
                   >
-                    <Sparkles className="h-4 w-4" aria-hidden />
-                    <span className="max-sm:sr-only">Ask Scout</span>
-                    <kbd className="hidden rounded bg-slate-50/20 px-1 text-[10px] font-medium lg:inline">⌘J</kbd>
+                    <Search className="h-4 w-4" aria-hidden />
+                    <span className="hidden flex-1 text-left lg:inline">Search or jump to…</span>
+                    <span className="sr-only lg:hidden">Search or jump to</span>
+                    <kbd className="hidden rounded-md bg-slate-100 px-1.5 text-[11px] font-medium text-slate-600 lg:inline">⌘K</kbd>
                   </button>
-                )}
-                {known && !user && (
-                  <Link
-                    href={`/login?next=${encodeURIComponent(pathname)}`}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-ink shadow-sm transition hover:bg-accent-hover md:hidden"
-                  >
-                    <LogIn className="h-4 w-4" aria-hidden /> Sign in
-                  </Link>
-                )}
+                  <ThemeToggle />
+                  {scout && (
+                    <button
+                      type="button"
+                      onClick={toggleScout}
+                      aria-pressed={scoutOpen}
+                      aria-label="Ask Scout"
+                      title="Ask Scout (⌘J)"
+                      className="grid h-9 w-9 place-items-center rounded-lg text-accent transition hover:bg-slate-100 md:hidden"
+                    >
+                      <Sparkles className="h-4 w-4" aria-hidden />
+                    </button>
+                  )}
+                  {counts?.streak ? (
+                    <span title={`${counts.streak}-day streak`} className="inline-flex items-center gap-1 px-1.5 font-mono text-xs font-medium tabular-nums text-slate-700">
+                      <Flame className="h-4 w-4 text-amber-600" aria-hidden />
+                      {counts.streak}
+                      <span className="sr-only">day streak</span>
+                    </span>
+                  ) : null}
+                  {user ? (
+                    <AccountMenu user={user} pro={Boolean(ai?.pro)} />
+                  ) : (
+                    known && (
+                      <Link
+                        href={`/login?next=${encodeURIComponent(pathname)}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950 px-3 py-1.5 text-sm font-medium text-slate-50 transition hover:bg-slate-800"
+                      >
+                        <LogIn className="h-4 w-4" aria-hidden /> Sign in
+                      </Link>
+                    )
+                  )}
+                </div>
               </div>
             </header>
-            <main className="w-full min-w-0 flex-1 px-4 py-6 sm:px-6">
+            <Suspense fallback={null}>
+              <ToolRow />
+            </Suspense>
+            <main className="w-full min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-6">
               <div className="mx-auto w-full max-w-[1480px]">
                 <PageTransition>{children}</PageTransition>
               </div>
             </main>
+            {scout && <ScoutComposer />}
           </div>
 
-          {/* Phones: the places people work live in a floating tab bar. */}
+          {/* Phones: Home and the four stages in a floating tab bar; the avatar menu holds everything else. */}
           {user && (
             <nav
               id="tab-bar"
@@ -125,8 +149,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               className="glass group fixed inset-x-3 bottom-3 z-40 rounded-2xl bg-surface/75 p-1.5 shadow-xl ring-1 ring-slate-900/5 backdrop-blur-xl backdrop-saturate-150 md:hidden"
             >
               <ul className="grid grid-cols-5">
-                {tabs.map(({ href, label, icon: Icon }) => {
-                  const active = isActive(pathname, href);
+                {tabs.map(({ href, label, icon: Icon, ...t }) => {
+                  const active = "id" in t ? stage?.id === t.id : isActive(pathname, href);
                   return (
                     <li key={href}>
                       <motion.div whileTap={reduce ? undefined : { scale: 0.92 }} transition={springs.tap}>
@@ -162,7 +186,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </>
       )}
       {scout && <Assistant open={scoutOpen} onClose={() => setScoutOpen(false)} />}
-      <CommandPalette links={links} signedIn={Boolean(user)} />
+      <CommandPalette links={paletteLinks(Boolean(user))} signedIn={Boolean(user)} />
     </>
   );
 }

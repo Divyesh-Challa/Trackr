@@ -36,11 +36,16 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
     return () => clearTimeout(t);
   }, [open]);
 
-  // The feed's Scout bar and the palette open the rail (the shell listens too) with their text as the draft.
+  // The feed's Scout bar and the palette open the rail (the shell listens too) with their text as the draft;
+  // the shell's composer passes { text, send: true } to ask straight away.
+  const sendRef = useRef<(text: string) => void>(undefined);
   useEffect(() => {
     const onOpen = (e: Event) => {
-      const text = (e as CustomEvent<string>).detail;
-      if (text) setDraft(text);
+      const d = (e as CustomEvent<string | { text: string; send?: boolean }>).detail;
+      const text = typeof d === "string" ? d : d?.text;
+      if (!text) return;
+      if (typeof d === "object" && d.send && sendRef.current) sendRef.current(text);
+      else setDraft(text);
     };
     window.addEventListener("scout:open", onOpen);
     return () => window.removeEventListener("scout:open", onOpen);
@@ -68,6 +73,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
       refetch();
     });
   };
+  sendRef.current = send;
 
   const left = status.remaining.assistant;
 

@@ -9,7 +9,7 @@ import type { User as AuthUser } from "@supabase/supabase-js";
 import { springs } from "../lib/motion-tokens";
 import ThemeToggle from "./ThemeToggle";
 import { openPalette } from "./CommandPalette";
-import { EXTRAS, FEED, PROFILE, WORK } from "./shell/nav";
+import { EXTRAS, FEED, HOME, PROFILE, STAGES } from "./shell/nav";
 
 /** The marketing header (landing, guide, pricing…); app pages use the sidebar in shell/Shell.tsx instead. */
 export default function Navbar({ user, known: authKnown }: { user: AuthUser | null; known: boolean }) {
@@ -25,8 +25,10 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  // Signed in, the nav is the places people work; Guide and Pricing stay in the palette and footer.
-  const navItems = user ? [...WORK, PROFILE] : [FEED, ...EXTRAS];
+  // Signed in, the nav is Home and the loop's four stages; everything else is in the palette and footer.
+  const navItems = user
+    ? [HOME, ...STAGES.map((st) => ({ href: st.tools[0].href, label: st.label, icon: st.icon })), PROFILE]
+    : [FEED, ...EXTRAS.filter((l) => l.href === "/blog" || l.href === "/pricing")];
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
