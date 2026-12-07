@@ -118,7 +118,7 @@ export default function ProfilePage() {
       className="space-y-6"
     >
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-950">Profile</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-slate-950">Profile</h1>
         <p className="mt-1 text-sm text-slate-600">
           Used to set your default filters on the jobs feed.
         </p>

@@ -9,7 +9,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="bg-surface p-4">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
+      <p className="mt-1 text-2xl font-medium tabular-nums text-slate-900">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
     </div>
   );
