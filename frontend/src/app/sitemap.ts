@@ -8,16 +8,20 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
   // shortcut: one request returns at most 1000 rows, so only the newest 1000 open jobs are listed; page with .range() once the feed outgrows that.
-  const { data } = await supabase
-    .from("jobs")
-    .select("id, updated_at")
-    .eq("is_active", true)
-    .order("posted_at", { ascending: false, nullsFirst: false })
-    .limit(1000);
+  const [{ data }, { data: companies }] = await Promise.all([
+    supabase
+      .from("jobs")
+      .select("id, updated_at")
+      .eq("is_active", true)
+      .order("posted_at", { ascending: false, nullsFirst: false })
+      .limit(1000),
+    supabase.rpc("company_index"),
+  ]);
   return [
-    ...["", "/discover", "/guide", "/mcp", "/pricing", "/privacy", "/terms"].map((path) => ({ url: `${SITE_URL}${path}` })),
+    ...["", "/discover", "/companies", "/guide", "/mcp", "/pricing", "/privacy", "/terms"].map((path) => ({ url: `${SITE_URL}${path}` })),
     ...CITIES.map((c) => ({ url: `${SITE_URL}/internships/${c.slug}` })),
     ...ROLES.map((r) => ({ url: `${SITE_URL}/roles/${r.slug}` })),
+    ...(companies ?? []).filter((c) => c.open_count > 0).map((c) => ({ url: `${SITE_URL}/companies/${c.slug}`, lastModified: c.last_seen })),
     ...(data ?? []).map((j) => ({ url: `${SITE_URL}/discover/${j.id}`, lastModified: j.updated_at })),
   ];
 }
