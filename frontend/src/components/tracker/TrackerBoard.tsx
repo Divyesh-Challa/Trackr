@@ -37,9 +37,11 @@ import type { Application, ApplicationStatus } from "@/types";
 
 type Columns = Record<ApplicationStatus, string[]>;
 
-// Drop where the pointer is; closestCorners alone picked the neighbouring column once the board sat beside the sidebar.
+// Drop where the pointer is; closestCorners alone picked the neighbouring column on wide boards. Keyboard drags have
+// no pointer, so use the card's top-left corner, which the arrow keys place just inside the target column.
 const pointerFirst: CollisionDetection = (args) => {
-  const hits = pointerWithin(args);
+  const pointerCoordinates = args.pointerCoordinates ?? { x: args.collisionRect.left + 1, y: args.collisionRect.top + 1 };
+  const hits = pointerWithin({ ...args, pointerCoordinates });
   return hits.length ? hits : closestCorners(args);
 };
 
