@@ -21,3 +21,16 @@ test("marketing pages keep the header instead of the sidebar", async ({ page }) 
   await page.goto("/pricing");
   await expect(page.getByRole("button", { name: "Collapse or expand the sidebar" })).toHaveCount(0);
 });
+
+test("the phone tab bar folds while scrolling down and opens on scroll up", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "the tab bar is phone only");
+  await signIn(page, `tabbar-${Date.now()}@example.com`);
+  await page.goto("/discover");
+  const bar = page.locator("nav#tab-bar");
+  await expect(bar).toHaveAttribute("data-compact", "false");
+
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await expect(bar).toHaveAttribute("data-compact", "true");
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await expect(bar).toHaveAttribute("data-compact", "false");
+});

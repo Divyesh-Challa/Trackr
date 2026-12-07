@@ -36,6 +36,9 @@ export default function ThemeToggle() {
 
   const next = () => {
     const t = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
+    // Cross-fade the whole page between themes where the browser can; the effect re-applies the same class.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!still && document.startViewTransition) document.startViewTransition(() => apply(t));
     setTheme(t);
     try {
       if (t === "system") localStorage.removeItem("theme");

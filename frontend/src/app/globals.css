@@ -161,3 +161,31 @@ body:has(.lp) { background: rgb(10 11 14); }
 .marquee { animation: marquee 48s linear infinite; }
 .marquee-wrap:hover .marquee { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+
+/* Theme changes cross-fade (ThemeToggle, View Transitions where supported). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hover lift only where there is a real pointer, so taps never leave a card stuck raised. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lift { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s; }
+  .lift:hover { transform: translateY(-2px); box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.18); }
+}
+
+/* Chart bars draw from their start edge as they scroll into view (.draw-y for columns). */
+@keyframes draw-x { from { transform: scaleX(0); } }
+@keyframes draw-y { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .draw { transform-origin: left; animation: draw-x linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    .draw-y { transform-origin: bottom; animation: draw-y linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+  }
+}
+
+/* Frosted surfaces go solid when the reader asks for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background-color: rgb(var(--surface)) !important; backdrop-filter: none !important; }
+}

@@ -49,7 +49,7 @@ export async function BrowsePage({ collection }: { collection: Collection }) {
         </section>
       )}
 
-      <section aria-labelledby="roles" className="space-y-3">
+      <section aria-labelledby="roles" className="rise space-y-3">
         <div className="flex items-end justify-between gap-4">
           <h2 id="roles" className="text-xl font-semibold text-slate-900">Newest roles</h2>
           <Link href={discoverHref} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
@@ -65,7 +65,7 @@ export async function BrowsePage({ collection }: { collection: Collection }) {
         )}
       </section>
 
-      <section aria-labelledby="faq" className="space-y-3">
+      <section aria-labelledby="faq" className="rise space-y-3">
         <h2 id="faq" className="text-xl font-semibold text-slate-900">Questions</h2>
         {questions.map(({ q, a }) => (
           <details key={q} className="group rounded-xl border border-slate-200 bg-surface px-4 py-3">
