@@ -367,7 +367,7 @@ export async function exportMyData() {
     data: { user },
   } = await client.auth.getUser();
   if (!user) throw new Error("Not signed in");
-  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory] = await Promise.all([
+  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory, practice] = await Promise.all([
     client.from("profiles").select("*").maybeSingle(),
     client.from("applications").select("*").order("created_at"),
     client.from("application_tasks").select("*").order("created_at"),
@@ -389,8 +389,9 @@ export async function exportMyData() {
     client.from("signup_sources").select("source, medium, campaign, referrer, landing, created_at").maybeSingle(),
     client.from("user_activity").select("day").order("day"),
     client.from("user_memory").select("fact, source, created_at").order("created_at"),
+    client.from("practice_answers").select("answer, feedback, created_at, practice_questions(prompt)").order("created_at"),
   ]);
-  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory]) {
+  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory, practice]) {
     if (r.error) throw new Error(`Export failed: ${r.error.message}`);
   }
   return {
@@ -417,6 +418,7 @@ export async function exportMyData() {
     signup_source: signupSource.data,
     active_days: activity.data?.map((a) => a.day),
     ai_memory: memory.data,
+    practice_answers: practice.data,
   };
 }
 

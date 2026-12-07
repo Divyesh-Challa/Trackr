@@ -311,16 +311,64 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"profiles": {
+                },"monthly_reports": {
                   Row: {
-                    "created_at": string,"digest_opt_in": boolean,"digest_sent_at": string | null,"email": string | null,"feed_defaults": string | null,"full_name": string,"github_url": string | null,"grad_term": string | null,"id": string,"linkedin_url": string | null,"location": string | null,"phone": string | null,"school": string,"target_provinces": (string)[],"target_roles": (string)[],"updated_at": string,"website_url": string | null
+                    "built_at": string,"figures": NonNullable<Json>,"month": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"id": string,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                    "built_at"?: string,"figures": NonNullable<Json>,"month": string
                   }
                   Update: {
-                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"id"?: string,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                    "built_at"?: string,"figures"?: NonNullable<Json>,"month"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"practice_answers": {
+                  Row: {
+                    "answer": string,"created_at": string,"feedback": Json | null,"id": string,"question_id": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer": string,"created_at"?: string,"feedback"?: Json | null,"id"?: string,"question_id": number,"user_id"?: string
+                  }
+                  Update: {
+                    "answer"?: string,"created_at"?: string,"feedback"?: Json | null,"id"?: string,"question_id"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "practice_answers_question_id_fkey"
+      columns: ["question_id"]
+isOneToOne: false
+      referencedRelation: "practice_questions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"practice_questions": {
+                  Row: {
+                    "category": string,"discipline": string | null,"id": number,"prompt": string,"rubric": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"discipline"?: string | null,"id"?: never,"prompt": string,"rubric"?: string | null
+                  }
+                  Update: {
+                    "category"?: string,"discipline"?: string | null,"id"?: never,"prompt"?: string,"rubric"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"digest_opt_in": boolean,"digest_sent_at": string | null,"email": string | null,"feed_defaults": string | null,"full_name": string,"github_url": string | null,"grad_term": string | null,"handle": string | null,"id": string,"leaderboard_opt_in": boolean,"linkedin_url": string | null,"location": string | null,"phone": string | null,"school": string,"target_provinces": (string)[],"target_roles": (string)[],"updated_at": string,"website_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"handle"?: string | null,"id": string,"leaderboard_opt_in"?: boolean,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"handle"?: string | null,"id"?: string,"leaderboard_opt_in"?: boolean,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"updated_at"?: string,"website_url"?: string | null
                   }
                   Relationships: [
                     
@@ -518,6 +566,9 @@ isOneToOne: false
               "allowed": boolean,"uid": string
             }[]
                            },
+"build_monthly_report":
+{ Args: { "p_month": string }; Returns: undefined
+                           },
 "claim_referral":
 { Args: { "p_code": string }; Returns: boolean
                            },
@@ -626,9 +677,19 @@ isOneToOne: false
               "cohort_week": string,"eligible": number,"retained_w2": number,"signups": number,"source": string
             }[]
                            },
+"leaderboard_week":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "answers": number,"applied": number,"handle": string,"is_me": boolean,"rank": number
+            }[]
+                           },
 "my_referral":
 { Args: Record<PropertyKey, never>; Returns: {
               "bonus_until": string,"code": string,"invited": number,"rewarded": number
+            }[]
+                           },
+"my_streak":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active_today": boolean,"best_days": number,"current_days": number
             }[]
                            },
 "record_signup_source":

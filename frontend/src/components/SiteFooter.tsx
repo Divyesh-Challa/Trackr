@@ -30,6 +30,7 @@ export default function SiteFooter() {
             <Link href="/discover" className={`block py-2 sm:py-0 ${linkClass}`}>All jobs</Link>
             <Link href="/companies" className={`block py-2 sm:py-0 ${linkClass}`}>Companies</Link>
             <Link href="/guide" className={`block py-2 sm:py-0 ${linkClass}`}>Internship guide</Link>
+            <Link href="/blog" className={`block py-2 sm:py-0 ${linkClass}`}>Blog</Link>
             <Link href="/mcp" className={`block py-2 sm:py-0 ${linkClass}`}>Use with AI assistants</Link>
             <Link href="/pricing" className={`block py-2 sm:py-0 ${linkClass}`}>Pricing</Link>
             <Link href="/feedback" className={`block py-2 sm:py-0 ${linkClass}`}>Feedback</Link>
