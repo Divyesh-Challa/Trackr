@@ -8,6 +8,7 @@ import { PulseLine } from "@/components/PulseLine";
 import TrialNotice from "../board/TrialNotice";
 import Today from "./Today";
 import ScoutCard from "./ScoutCard";
+import StreakCards from "./StreakCards";
 
 export const metadata: Metadata = { title: "Home | Trackr" };
 
@@ -68,6 +69,8 @@ export default async function HomePage() {
         <Stat label="Interviewing" value={rows.filter((a) => a.status === "interviewing").length} />
         <Stat label="Offers" value={rows.filter((a) => a.status === "offer").length} />
       </section>
+
+      <StreakCards supabase={supabase} />
 
       <Today />
 

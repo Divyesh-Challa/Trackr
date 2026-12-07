@@ -347,14 +347,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"digest_opt_in": boolean,"digest_sent_at": string | null,"email": string | null,"feed_defaults": string | null,"full_name": string,"github_url": string | null,"grad_term": string | null,"id": string,"linkedin_url": string | null,"location": string | null,"phone": string | null,"school": string,"target_provinces": (string)[],"target_roles": (string)[],"updated_at": string,"website_url": string | null
+                    "created_at": string,"digest_opt_in": boolean,"digest_sent_at": string | null,"email": string | null,"feed_defaults": string | null,"full_name": string,"github_url": string | null,"grad_term": string | null,"handle": string | null,"id": string,"leaderboard_opt_in": boolean,"linkedin_url": string | null,"location": string | null,"phone": string | null,"school": string,"target_provinces": (string)[],"target_roles": (string)[],"updated_at": string,"website_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"id": string,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"handle"?: string | null,"id": string,"leaderboard_opt_in"?: boolean,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"updated_at"?: string,"website_url"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"id"?: string,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"handle"?: string | null,"id"?: string,"leaderboard_opt_in"?: boolean,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"updated_at"?: string,"website_url"?: string | null
                   }
                   Relationships: [
                     
@@ -660,9 +660,19 @@ isOneToOne: false
               "cohort_week": string,"eligible": number,"retained_w2": number,"signups": number,"source": string
             }[]
                            },
+"leaderboard_week":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "answers": number,"applied": number,"handle": string,"is_me": boolean,"rank": number
+            }[]
+                           },
 "my_referral":
 { Args: Record<PropertyKey, never>; Returns: {
               "bonus_until": string,"code": string,"invited": number,"rewarded": number
+            }[]
+                           },
+"my_streak":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active_today": boolean,"best_days": number,"current_days": number
             }[]
                            },
 "record_signup_source":

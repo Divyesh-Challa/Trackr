@@ -12,6 +12,7 @@ import ApiTokensSection from "../../components/ApiTokensSection";
 import ReferralSection from "../../components/ReferralSection";
 import DigestSection from "../../components/DigestSection";
 import MemorySection from "../../components/MemorySection";
+import LeaderboardSection from "../../components/LeaderboardSection";
 import Link from "next/link";
 
 const CANADIAN_UNIVERSITIES = [
@@ -295,6 +296,7 @@ export default function ProfilePage() {
     <AlertsSection />
     <DigestSection />
     <ReferralSection />
+    <LeaderboardSection />
     <MemorySection />
     <ApiTokensSection />
     <AccountSection />
