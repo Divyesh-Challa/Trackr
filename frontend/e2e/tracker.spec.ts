@@ -125,6 +125,23 @@ test.describe("tracker", () => {
     expect(text).toContain("RBC,Analyst Co-op,applied");
   });
 
+  test("list view: stage tabs with counts and an inline status change", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "the table is checked once");
+    await signIn(page, `e2e-list-${Date.now()}@test.local`);
+    const csv = "Company Name,Job Title,Stage,Date Applied\nShopify,Dev Intern,applied,2026-09-30\nRBC,Analyst Co-op,applied,2026-10-02\n";
+    await page.locator('input[type="file"]').setInputFiles({ name: "apps.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await expect(page.getByText(/Imported 2 applications/)).toBeVisible();
+
+    await page.getByRole("tab", { name: "List" }).click();
+    const stages = page.getByRole("tablist", { name: "Stages" });
+    await expect(stages.getByRole("tab", { name: "Applied 2" })).toBeVisible();
+    await page.getByRole("combobox", { name: "Status of Dev Intern at Shopify" }).selectOption("INTERVIEWING");
+    await expect(stages.getByRole("tab", { name: "Interviewing 1" })).toBeVisible();
+    await stages.getByRole("tab", { name: "Interviewing 1" }).click();
+    await expect(page.getByRole("table")).toContainText("Dev Intern");
+    await expect(page.getByRole("table")).not.toContainText("Analyst Co-op");
+  });
+
   test("mobile: column tabs and Move to menu", async ({ page }, info) => {
     test.skip(info.project.name !== "mobile", "mobile layout");
     await signIn(page, `e2e-mobile-${Date.now()}@test.local`);

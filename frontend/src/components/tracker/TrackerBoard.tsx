@@ -448,7 +448,11 @@ export default function TrackerBoard({ initialOpenId = null }: { initialOpenId?:
           </button>
         </div>
       ) : view === "list" ? (
-        <ListView apps={visible} onOpen={setOpenId} />
+        <ListView
+          apps={visible}
+          onOpen={setOpenId}
+          onMove={(id, status) => move.mutate({ id, status, position: positionBetween(undefined, byId.get(groupIds(apps)[status][0] ?? "")?.position) })}
+        />
       ) : desktop ? (
         <DndContext
           sensors={sensors}
