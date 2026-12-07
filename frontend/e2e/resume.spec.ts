@@ -18,7 +18,7 @@ test.describe("resume builder", () => {
     test.skip(info.project.name !== "desktop", "one full pass is enough; mobile layout is covered below");
     const email = `resume-${Date.now()}@test.local`;
     await signIn(page, email);
-    await page.getByRole("link", { name: "Resume" }).first().click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Prep" }).click();
     await expect(page.getByRole("heading", { name: "Resume", level: 1 })).toBeVisible();
     const preview = page.getByRole("article", { name: "Resume preview" });
 

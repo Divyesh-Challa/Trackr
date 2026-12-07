@@ -27,10 +27,6 @@ h1, h2, h3 {
   outline-offset: 2px;
 }
 
-/* App sidebar: collapsed state is on <html data-sidebar>, set before paint by the layout script. */
-.app-sidebar { width: 15rem; }
-html[data-sidebar="collapsed"] .app-sidebar { width: 4.25rem; }
-html[data-sidebar="collapsed"] .app-sidebar .sb-label { display: none; }
 
 /* Room above the phone tab bar (Shell) so the last row of content isn't hidden under it. */
 @media (max-width: 767px) {

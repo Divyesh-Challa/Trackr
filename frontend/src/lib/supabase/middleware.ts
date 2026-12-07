@@ -4,7 +4,7 @@ import type { Database } from "./database.types";
 import { SEEN_COOKIE } from "@/lib/referral";
 
 // Routes that require a signed-in user. The landing page and /discover stay public.
-const PROTECTED_PREFIXES = ["/home", "/board", "/profile", "/resume", "/feedback", "/onboarding", "/practice"];
+const PROTECTED_PREFIXES = ["/home", "/board", "/profile", "/resume", "/feedback", "/onboarding", "/practice", "/apply"];
 
 function isProtected(pathname: string) {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
