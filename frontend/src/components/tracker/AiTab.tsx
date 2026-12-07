@@ -45,6 +45,7 @@ function CopyButton({ text }: { text: string }) {
 }
 
 import { AiFreeTierNotice } from "@/components/AiFreeTierNotice";
+import { TailorPanel } from "@/components/TailorPanel";
 
 export { AiFreeTierNotice };
 
@@ -143,27 +144,7 @@ export default function AiTab({ appId, label }: { appId: string; label: string }
                 </button>
                 <CopyButton text={tailor.bullets.map((b) => `• ${b.text}`).join("\n")} />
               </div>
-              <ol className="space-y-3">
-                {tailor.bullets.map((b) => (
-                  <li key={b.bullet_id} className="rounded-xl border border-slate-200 p-3">
-                    <p className="text-sm font-medium text-slate-900">{b.text}</p>
-                    <p className="mt-1 text-[13px] text-slate-600">{b.why}</p>
-                    <p className="mt-2 text-xs text-slate-500">
-                      From your bullet{b.source.heading ? ` (${b.source.heading})` : ""}: “{b.source.content}”
-                      {b.reverted && <span className="ml-1 text-amber-700">Kept your wording; the rewrite added a number you hadn&apos;t written.</span>}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-              {tailor.matched_keywords.length > 0 && (
-                <p className="text-sm text-slate-700"><span className="font-medium">You show:</span> {tailor.matched_keywords.join(", ")}</p>
-              )}
-              {tailor.gaps.length > 0 && (
-                <div className="text-sm text-slate-700">
-                  <p className="font-medium">Not covered by your bullets yet:</p>
-                  <ul className="mt-1 list-disc pl-5">{tailor.gaps.map((g) => <li key={g}>{g}</li>)}</ul>
-                </div>
-              )}
+              <TailorPanel tailor={tailor} />
             </div>
           )}
         </div>

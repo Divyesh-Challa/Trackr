@@ -11,6 +11,7 @@ import type { KitAnswer } from "@/lib/apply-kit";
 import { TAILORING_KEY, type StoredTailoring } from "@/lib/resume";
 import { keys } from "@/lib/tracker-hooks";
 import { useToast } from "@/components/ui/Toast";
+import { TailorPanel } from "@/components/TailorPanel";
 
 const btn =
   "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60";
@@ -267,13 +268,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
                     <input type="checkbox" checked={useOriginal} onChange={(e) => setUseOriginal(e.target.checked)} />
                     Use my original resume instead
                   </label>
-                  {!useOriginal && (
-                    <ol className="list-disc space-y-1.5 pl-5">
-                      {tailor.bullets.map((b) => (
-                        <li key={b.bullet_id}>{b.text}</li>
-                      ))}
-                    </ol>
-                  )}
+                  {!useOriginal && <TailorPanel tailor={tailor} />}
                 </>
               ) : (
                 <p>No tailoring this time, so your resume goes as written.</p>
