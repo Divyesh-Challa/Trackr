@@ -2,7 +2,7 @@ import { CITIES, ROLES } from "../collections";
 import { describe, expect, it } from "vitest";
 import { parseJobUrl } from "../job-url";
 import { importCsv, parseCsv, toCsv } from "../csv";
-import { appliedAgo, nextDue, positionBetween, relativeDay } from "../board";
+import { appliedAgo, nextDue, positionBetween, relativeDay, stageCounts } from "../board";
 import { statusToDb, statusToUi, toApplication } from "../mappers";
 import { companySlug, feedDefaults, feedSearchParams, parseFeedParams, upcomingTerms } from "../feed";
 import type { Application } from "../../types";
@@ -69,6 +69,11 @@ describe("csv", () => {
 });
 
 describe("board helpers", () => {
+  it("counts applications per stage, zero for empty stages", () => {
+    const c = stageCounts([{ status: "APPLIED" }, { status: "APPLIED" }, { status: "OFFER" }]);
+    expect(c).toMatchObject({ APPLIED: 2, OFFER: 1, WISHLIST: 0, WITHDRAWN: 0 });
+  });
+
   it("positions between neighbours", () => {
     expect(positionBetween(undefined, undefined)).toBe(1024);
     expect(positionBetween(1024, 2048)).toBe(1536);

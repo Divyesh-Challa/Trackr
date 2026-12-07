@@ -15,6 +15,13 @@ export const STATUS_LABEL = Object.fromEntries(COLUMNS.map((c) => [c.id, c.title
   string
 >;
 
+/** How many applications sit in each stage. */
+export function stageCounts(apps: { status: ApplicationStatus }[]): Record<ApplicationStatus, number> {
+  const counts = Object.fromEntries(COLUMNS.map((c) => [c.id, 0])) as Record<ApplicationStatus, number>;
+  for (const a of apps) counts[a.status]++;
+  return counts;
+}
+
 const GAP = 1024;
 
 /**
