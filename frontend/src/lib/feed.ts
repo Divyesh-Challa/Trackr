@@ -190,6 +190,19 @@ export function feedDefaults(saved: string | null | undefined): string | null {
 const JOB_COLUMNS =
   "id, source, company_name, company_domain, company_size, title, locations, city, province, work_model, job_type, term, terms, disciplines, job_url, salary_min, salary_max, salary_currency, salary_period, salary_source, posted_at, deadline_at, first_seen_at, created_at, is_repost, citizenship_required, clearance_required, min_gpa, skills, skills_preferred";
 
+/** One company's open roles (every name variant that shares its slug), newest first. */
+export async function companyJobs(supabase: SupabaseClient<Database>, names: string[]): Promise<DiscoveredJob[]> {
+  const { data, error } = await supabase
+    .from("job_feed")
+    .select(`${JOB_COLUMNS}, trackers_week, match_percent, match_have`)
+    .eq("is_active", true)
+    .in("company_name", names)
+    .order("posted_sort", { ascending: false })
+    .limit(100);
+  if (error) throw new Error(`Failed to load jobs: ${error.message}`);
+  return ((data ?? []) as FeedJobRow[]).map(toDiscoveredJob);
+}
+
 export async function queryFeed(
   supabase: SupabaseClient<Database>,
   f: FeedFilters

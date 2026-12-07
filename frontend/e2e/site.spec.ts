@@ -83,3 +83,15 @@ test("the guide and the landing's demos work without an account", async ({ page 
   await page.goto("/");
   await expect(page.getByRole("link", { name: "By city" }).or(page.getByRole("navigation", { name: "Jobs by city" }))).toBeVisible();
 });
+
+test("company pages list open roles and hiring history", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  await page.goto("/companies");
+  await expect(page.getByRole("heading", { name: "Companies hiring in Canada" })).toBeVisible();
+  await page.getByRole("link", { name: /^Fixture Labs/ }).first().click();
+  await expect(page).toHaveURL(/\/companies\/fixture-labs$/);
+  await expect(page.getByRole("heading", { name: "Fixture Labs", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "New postings by month" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Open roles" }).getByRole("link").first()).toBeVisible();
+  expect((await page.goto("/companies/no-such-company"))?.status()).toBe(404);
+});

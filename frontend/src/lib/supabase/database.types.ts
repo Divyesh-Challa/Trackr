@@ -521,6 +521,19 @@ isOneToOne: false
 "claim_referral":
 { Args: { "p_code": string }; Returns: boolean
                            },
+"company_index":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "domain": string,"last_seen": string,"name": string,"open_count": number,"slug": string,"total_count": number
+            }[]
+                           },
+"company_profile":
+{ Args: { "p_slug": string }; Returns: {
+              "domain": string,"first_seen": string,"median_days_open": number,"monthly": Json,"name": string,"names": (string)[],"open_count": number,"size": string,"slug": string,"speed_median_min": number,"speed_samples": number,"total_count": number
+            }[]
+                           },
+"company_slug":
+{ Args: { "name": string }; Returns: string
+                           },
 "consume_rate_limit":
 { Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
                            },
@@ -547,6 +560,11 @@ isOneToOne: false
 "feed_pulse":
 { Args: Record<PropertyKey, never>; Returns: {
               "last_refresh": string,"new_today": number,"speed_median_min": number,"speed_samples": number,"trackers_week": number
+            }[]
+                           },
+"hiring_now":
+{ Args: { "p_limit"?: number }; Returns: {
+              "domain": string,"name": string,"new_week": number,"slug": string
             }[]
                            },
 "import_resume":
