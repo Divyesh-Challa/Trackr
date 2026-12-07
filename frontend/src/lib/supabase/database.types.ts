@@ -311,6 +311,40 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"practice_answers": {
+                  Row: {
+                    "answer": string,"created_at": string,"feedback": Json | null,"id": string,"question_id": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer": string,"created_at"?: string,"feedback"?: Json | null,"id"?: string,"question_id": number,"user_id"?: string
+                  }
+                  Update: {
+                    "answer"?: string,"created_at"?: string,"feedback"?: Json | null,"id"?: string,"question_id"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "practice_answers_question_id_fkey"
+      columns: ["question_id"]
+isOneToOne: false
+      referencedRelation: "practice_questions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"practice_questions": {
+                  Row: {
+                    "category": string,"discipline": string | null,"id": number,"prompt": string,"rubric": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"discipline"?: string | null,"id"?: never,"prompt": string,"rubric"?: string | null
+                  }
+                  Update: {
+                    "category"?: string,"discipline"?: string | null,"id"?: never,"prompt"?: string,"rubric"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"digest_opt_in": boolean,"digest_sent_at": string | null,"email": string | null,"feed_defaults": string | null,"full_name": string,"github_url": string | null,"grad_term": string | null,"id": string,"linkedin_url": string | null,"location": string | null,"phone": string | null,"school": string,"target_provinces": (string)[],"target_roles": (string)[],"updated_at": string,"website_url": string | null

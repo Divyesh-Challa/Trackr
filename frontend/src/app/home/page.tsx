@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { ArrowRight, Compass, FileText, ListChecks, type LucideIcon } from "lucide-react";
+import { ArrowRight, Compass, FileText, ListChecks, MessagesSquare, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { feedPulse, SEEN_COOKIE } from "@/lib/feed";
 import { PulseLine } from "@/components/PulseLine";
@@ -79,6 +79,7 @@ export default async function HomePage() {
           <Action href="/discover" icon={Compass} title="Browse new roles" body="Fresh postings, checked every few minutes." />
           <Action href="/board" icon={ListChecks} title="Update your tracker" body="Move cards as you hear back." />
           <Action href="/resume" icon={FileText} title="Polish your resume" body="Better skills, better match scores." />
+          <Action href="/practice" icon={MessagesSquare} title="Practise an interview answer" body="One question a day keeps you ready." />
         </section>
       </div>
     </div>

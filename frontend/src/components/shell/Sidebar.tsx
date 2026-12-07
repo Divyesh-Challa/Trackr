@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import type { User } from "@supabase/supabase-js";
 import { ArrowRight, LogIn, LogOut, PanelLeft, Sparkles, type LucideIcon } from "lucide-react";
 import { springs } from "@/lib/motion-tokens";
-import { EXTRAS, FEED, PROFILE, WORK, isActive } from "./nav";
+import { EXTRAS, FEED, PRACTICE, PROFILE, WORK, isActive } from "./nav";
 
 const itemClass =
   "relative flex h-9 items-center gap-3 rounded-lg px-2.5 text-[13px] font-medium transition-colors duration-150";
@@ -85,6 +85,7 @@ export default function Sidebar({
             <Label>Account</Label>
             <div className="space-y-0.5">
               <Item {...PROFILE} active={isActive(pathname, PROFILE.href)} />
+              <Item {...PRACTICE} active={isActive(pathname, PRACTICE.href)} />
               {EXTRAS.map((l) => (
                 <Item key={l.href} {...l} active={isActive(pathname, l.href)} />
               ))}

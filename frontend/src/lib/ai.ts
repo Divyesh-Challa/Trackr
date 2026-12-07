@@ -18,7 +18,7 @@ const MODELS: Record<Provider, { model: string; price: { input: number; output: 
 
 export type AiFeature =
   | "tailor" | "cover_letter" | "interview_question" | "interview_feedback" | "job_match" | "job_question" | "assistant"
-  | "resume_parse" | "screener_answers";
+  | "resume_parse" | "screener_answers" | "practice_feedback";
 
 /** Monthly calls included with Pro, per feature. */
 export const MONTHLY_LIMITS: Record<AiFeature, number> = {
@@ -31,6 +31,7 @@ export const MONTHLY_LIMITS: Record<AiFeature, number> = {
   assistant: 300,
   resume_parse: 10,
   screener_answers: 30,
+  practice_feedback: 150,
 };
 
 /**
@@ -47,6 +48,7 @@ export const FREE_MONTHLY_LIMITS: Record<AiFeature, number> = {
   assistant: 5,
   resume_parse: 5,
   screener_answers: 1,
+  practice_feedback: 3,
 };
 
 /**

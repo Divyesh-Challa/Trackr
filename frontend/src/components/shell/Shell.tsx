@@ -15,7 +15,7 @@ import ThemeToggle from "../ThemeToggle";
 import CommandPalette, { openPalette } from "../CommandPalette";
 import { Assistant } from "../Assistant";
 import Sidebar from "./Sidebar";
-import { EXTRAS, FEED, PROFILE, WORK, isActive, isAppRoute } from "./nav";
+import { EXTRAS, FEED, PRACTICE, PROFILE, WORK, isActive, isAppRoute } from "./nav";
 
 /**
  * Picks the frame for a page by its path, so the layout never flips after auth loads: marketing pages get the
@@ -61,7 +61,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const links = user ? [...WORK, PROFILE, ...EXTRAS] : [FEED, ...EXTRAS];
+  const links = user ? [...WORK, PRACTICE, PROFILE, ...EXTRAS] : [FEED, ...EXTRAS];
   const tabs = [...WORK, PROFILE];
 
   return (
