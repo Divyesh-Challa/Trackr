@@ -311,6 +311,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"monthly_reports": {
+                  Row: {
+                    "built_at": string,"figures": NonNullable<Json>,"month": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "built_at"?: string,"figures": NonNullable<Json>,"month": string
+                  }
+                  Update: {
+                    "built_at"?: string,"figures"?: NonNullable<Json>,"month"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"practice_answers": {
                   Row: {
                     "answer": string,"created_at": string,"feedback": Json | null,"id": string,"question_id": number,"user_id": string
@@ -551,6 +565,9 @@ isOneToOne: false
 { Args: { "p_token_hash": string }; Returns: {
               "allowed": boolean,"uid": string
             }[]
+                           },
+"build_monthly_report":
+{ Args: { "p_month": string }; Returns: undefined
                            },
 "claim_referral":
 { Args: { "p_code": string }; Returns: boolean

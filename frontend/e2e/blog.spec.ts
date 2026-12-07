@@ -19,3 +19,13 @@ test("the blog lists guides, a guide has a working table of contents, and the RS
   expect(rss.headers()["content-type"]).toContain("application/rss+xml");
   expect(await rss.text()).toContain("<title>Resume bullets recruiters actually read</title>");
 });
+
+test("monthly reports are listed on the blog and open as their own page", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  await page.goto("/blog");
+  await page.getByRole("region", { name: "Monthly reports" }).getByRole("link", { name: /November 2026/ }).click();
+  await expect(page).toHaveURL(/\/blog\/reports\/2026-11$/, { timeout: 20_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Canadian tech internship hiring: November 2026");
+  await expect(page.getByText("were frozen when the month ended")).toBeVisible();
+  expect((await page.goto("/blog/reports/2026-13"))?.status()).toBe(404);
+});

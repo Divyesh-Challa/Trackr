@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { GUIDES, readingMinutes } from "@/lib/blog";
+import { monthName, type Figures } from "@/lib/reports";
+import { createPublicClient } from "@/lib/supabase/server";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Blog: guides for Canadian tech internships | Trackr",
@@ -11,8 +15,9 @@ export const metadata: Metadata = {
 
 const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric" });
 
-export default function BlogIndex() {
+export default async function BlogIndex() {
   const [featured, ...rest] = GUIDES;
+  const { data: reports } = await createPublicClient().from("monthly_reports").select("month, figures").order("month", { ascending: false }).limit(12);
   return (
     <div className="mx-auto max-w-3xl space-y-10 py-6">
       <header className="space-y-2">
@@ -26,6 +31,22 @@ export default function BlogIndex() {
         <p className="mt-2 text-slate-600">{featured.description}</p>
         <p className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent">Read it <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></p>
       </Link>
+
+      {reports && reports.length > 0 && (
+        <section aria-labelledby="reports">
+          <h2 id="reports" className="text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly reports</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+            {reports.map((r) => (
+              <li key={r.month} className="rise">
+                <Link href={`/blog/reports/${r.month.slice(0, 7)}`} className="lift block rounded-xl bg-surface p-4 shadow-sm ring-1 ring-slate-900/5">
+                  <span className="block text-3xl font-medium tabular-nums text-slate-950">{(r.figures as unknown as Figures).total.toLocaleString("en-CA")}</span>
+                  <span className="block text-[13px] text-slate-600">new roles in {monthName(r.month)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="all-guides">
         <h2 id="all-guides" className="text-xs font-semibold uppercase tracking-wider text-slate-500">All guides</h2>
