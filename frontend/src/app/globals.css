@@ -155,23 +155,9 @@ html[data-sidebar="collapsed"] .app-sidebar .sb-label { display: none; }
   from { transform: scale(0.94); }
 }
 
-/* Editorial frame: a 1200px column with hairline sides; .frame-rule draws a section divider with a tick at each side. */
-.frame-rule { position: relative; border-top: 1px solid rgb(var(--c-slate-200)); }
-.frame-rule::before, .frame-rule::after {
-  content: ""; position: absolute; top: -3px; width: 5px; height: 5px;
-  background: rgb(var(--background)); border: 1px solid rgb(var(--c-slate-300));
-}
-.frame-rule::before { left: -3px; }
-.frame-rule::after { right: -3px; }
-
-/* Landing mocks: rows rise in, fields fill, the step bar runs. Reduced motion shows the end state. */
-@keyframes step-progress { from { transform: scaleX(0); } }
-@keyframes fade-in { from { opacity: 0; } }
-@keyframes caret { 50% { opacity: 0; } }
-.step-progress { transform: scaleX(1); }
-@media (prefers-reduced-motion: no-preference) {
-  .step-row { animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-  .step-fill { animation: fade-in 0.35s ease-out backwards; }
-  .step-progress { animation: step-progress linear both; }
-  .caret { animation: caret 1s steps(1) infinite; }
-}
+/* Landing: the page is dark under overscroll too; the logo strip loops on transform alone (two copies, -50%). */
+body:has(.lp) { background: rgb(10 11 14); }
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+.marquee { animation: marquee 48s linear infinite; }
+.marquee-wrap:hover .marquee { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }

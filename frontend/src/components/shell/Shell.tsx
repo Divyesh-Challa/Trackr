@@ -130,6 +130,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </nav>
           )}
         </div>
+      ) : pathname === "/" ? (
+        // The landing draws its own header and footer (app/Landing.tsx).
+        <div className="w-full flex-1 overflow-x-clip">{children}</div>
       ) : (
         <>
           <Navbar user={user} known={known} />

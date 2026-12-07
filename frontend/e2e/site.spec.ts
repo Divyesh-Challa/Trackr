@@ -3,10 +3,10 @@ import { serviceGet, signIn } from "./helpers";
 
 test("signed-out visitors get the landing page with live numbers", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Every Canadian co");
-  await expect(page.getByText(/from \d[\d,]* company job boards/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Minutes, not days" })).toBeVisible();
-  await page.getByRole("link", { name: /^Browse \d[\d,]* roles/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Every Canadian tech co");
+  await expect(page.getByText(/from \d[\d,]* company job\s+boards/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "From the minute it posts to the offer." })).toBeVisible();
+  await page.getByRole("link", { name: "Browse live roles" }).click();
   await expect(page).toHaveURL(/\/discover$/);
 });
 
@@ -67,12 +67,19 @@ test("browse pages list live roles, link into Discover, and job pages show relat
   await expect(page.getByRole("main").getByRole("link", { name: "All jobs" })).toBeVisible();
 });
 
-test("the guide and the landing's skill demo work without an account", async ({ page }, info) => {
+test("the guide and the landing's demos work without an account", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one pass is enough");
   await page.goto("/guide");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Landing a tech internship in Canada");
   await page.goto("/");
-  await page.getByRole("button", { name: "Try a sample" }).click();
-  await expect(page.getByText(/Found \d+ skills/)).toBeVisible();
+  await page.getByRole("button", { name: /Software Developer Co-op/ }).click();
+  await expect(page.getByRole("heading", { name: "Software Developer Co-op" })).toBeVisible();
+  await page.getByRole("button", { name: "Preview tailor" }).click();
+  await expect(page.getByText("Same facts, the job's words.", { exact: false })).toBeVisible();
+  // The closing quick filter lands in the feed with both filters applied.
+  await page.getByText("Data & ML", { exact: true }).click();
+  await page.getByRole("button", { name: "Show roles" }).click();
+  await expect(page).toHaveURL(/\/discover\?discipline=data_ml&term=/);
+  await page.goto("/");
   await expect(page.getByRole("link", { name: "By city" }).or(page.getByRole("navigation", { name: "Jobs by city" }))).toBeVisible();
 });

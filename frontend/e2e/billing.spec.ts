@@ -6,7 +6,7 @@ test("pricing offers the trial, and the board warns before the trial charges", a
   await signIn(page, email);
 
   await page.goto("/pricing");
-  await expect(page.getByText("$8")).toBeVisible();
+  await expect(page.getByText("$7.99")).toBeVisible();
   await expect(page.getByText(/7 days free, then billed automatically/)).toBeVisible();
 
   // No banner while the trial has days to go.
