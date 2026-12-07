@@ -1,0 +1,21 @@
+import { expect, test } from "@playwright/test";
+
+test("the blog lists guides, a guide has a working table of contents, and the RSS feed is served", async ({ page, request }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  await page.goto("/blog");
+  await expect(page.getByRole("heading", { name: "Blog", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: /Resume bullets recruiters actually read/ }).click();
+  await expect(page).toHaveURL(/\/blog\/resume-bullets$/, { timeout: 20_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Resume bullets recruiters actually read");
+
+  const toc = page.getByRole("navigation", { name: "On this page" });
+  await toc.getByRole("link", { name: "Tailoring without stretching" }).click();
+  await expect(page).toHaveURL(/#tailoring-without-stretching$/);
+  await expect(toc.getByRole("link", { name: "Tailoring without stretching" })).toHaveAttribute("aria-current", "location");
+  await expect(page.getByRole("region", { name: "Read next" }).getByRole("link")).toHaveCount(3);
+
+  expect((await page.goto("/blog/no-such-guide"))?.status()).toBe(404);
+  const rss = await request.get("/blog/feed.xml");
+  expect(rss.headers()["content-type"]).toContain("application/rss+xml");
+  expect(await rss.text()).toContain("<title>Resume bullets recruiters actually read</title>");
+});

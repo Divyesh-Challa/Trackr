@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/site";
 import { CITIES, ROLES } from "@/lib/collections";
+import { GUIDES } from "@/lib/blog";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     supabase.rpc("company_index"),
   ]);
   return [
-    ...["", "/discover", "/companies", "/guide", "/mcp", "/pricing", "/privacy", "/terms"].map((path) => ({ url: `${SITE_URL}${path}` })),
+    ...["", "/discover", "/companies", "/guide", "/blog", "/blog/how-we-count", "/mcp", "/pricing", "/privacy", "/terms"].map((path) => ({ url: `${SITE_URL}${path}` })),
+    ...GUIDES.map((g) => ({ url: `${SITE_URL}/blog/${g.slug}`, lastModified: g.date })),
     ...CITIES.map((c) => ({ url: `${SITE_URL}/internships/${c.slug}` })),
     ...ROLES.map((r) => ({ url: `${SITE_URL}/roles/${r.slug}` })),
     ...(companies ?? []).filter((c) => c.open_count > 0).map((c) => ({ url: `${SITE_URL}/companies/${c.slug}`, lastModified: c.last_seen })),

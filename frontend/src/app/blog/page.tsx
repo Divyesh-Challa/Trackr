@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { GUIDES, readingMinutes } from "@/lib/blog";
+
+export const metadata: Metadata = {
+  title: "Blog: guides for Canadian tech internships | Trackr",
+  description: "Practical guides for Canadian students looking for tech co-ops, internships and new grad roles.",
+  alternates: { canonical: "/blog", types: { "application/rss+xml": "/blog/feed.xml" } },
+};
+
+const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric" });
+
+export default function BlogIndex() {
+  const [featured, ...rest] = GUIDES;
+  return (
+    <div className="mx-auto max-w-3xl space-y-10 py-6">
+      <header className="space-y-2">
+        <h1 className="text-4xl font-semibold tracking-tight text-slate-950">Blog</h1>
+        <p className="text-slate-600">Guides for finding a tech co-op, internship or new grad role in Canada. <Link href="/blog/how-we-count" className="text-accent underline-offset-2 hover:underline">How we count</Link> explains where our numbers come from.</p>
+      </header>
+
+      <Link href={`/blog/${featured.slug}`} className="lift group block rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-slate-900/5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest guide</p>
+        <h2 className="mt-2 text-2xl font-medium text-slate-950">{featured.title}</h2>
+        <p className="mt-2 text-slate-600">{featured.description}</p>
+        <p className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent">Read it <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></p>
+      </Link>
+
+      <section aria-labelledby="all-guides">
+        <h2 id="all-guides" className="text-xs font-semibold uppercase tracking-wider text-slate-500">All guides</h2>
+        <ol className="mt-3 divide-y divide-slate-200">
+          {rest.map((g, i) => (
+            <li key={g.slug} className="rise">
+              <Link href={`/blog/${g.slug}`} className="group flex gap-4 py-4">
+                <span className="w-6 pt-0.5 font-mono text-sm tabular-nums text-slate-400">{String(i + 2).padStart(2, "0")}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-slate-900 group-hover:text-accent">{g.title}</span>
+                  <span className="mt-0.5 block text-sm text-slate-600">{g.description}</span>
+                  <span className="mt-1 block text-xs text-slate-500">{date(g.date)} · {readingMinutes(g.body)} min read</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}
