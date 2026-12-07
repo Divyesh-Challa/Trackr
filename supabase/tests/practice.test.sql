@@ -27,7 +27,7 @@ select is((select count(*)::int from public.practice_answers), 0, 'answers are p
 delete from public.practice_answers;
 
 reset role;
-select is((select count(*)::int from public.practice_answers), 1, 'the other user could not delete it');
+select is((select count(*)::int from public.practice_answers where user_id = '00000000-0000-0000-0000-0000000000f1'), 1, 'the other user could not delete it');
 insert into public.ai_usage (user_id, feature, model) values ('00000000-0000-0000-0000-0000000000f1', 'practice_feedback', 'test');
 select pass('ai_usage accepts practice_feedback');
 
