@@ -429,7 +429,7 @@ export async function fetchProfile(): Promise<Profile> {
 }
 
 export async function updateProfile(
-  patch: Partial<Pick<Profile, "full_name" | "school" | "grad_term" | "target_roles" | "target_provinces">> &
+  patch: Partial<Pick<Profile, "full_name" | "school" | "grad_term" | "target_roles" | "target_provinces" | "feed_defaults">> &
     Partial<Record<"email" | "phone" | "linkedin_url" | "github_url", string | null>>
 ): Promise<Profile> {
   const client = supabase();

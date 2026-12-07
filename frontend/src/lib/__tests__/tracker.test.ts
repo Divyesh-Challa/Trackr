@@ -4,7 +4,7 @@ import { parseJobUrl } from "../job-url";
 import { importCsv, parseCsv, toCsv } from "../csv";
 import { appliedAgo, nextDue, positionBetween, relativeDay } from "../board";
 import { statusToDb, statusToUi, toApplication } from "../mappers";
-import { feedSearchParams, parseFeedParams, upcomingTerms } from "../feed";
+import { feedDefaults, feedSearchParams, parseFeedParams, upcomingTerms } from "../feed";
 import type { Application } from "../../types";
 
 const app = (over: Partial<Application> = {}): Application => ({
@@ -132,6 +132,12 @@ describe("feed params", () => {
     expect(f).toMatchObject({ sort: "trending", hidden: true });
     expect(parseFeedParams(Object.fromEntries(feedSearchParams(f)))).toEqual(f);
     expect(feedSearchParams(parseFeedParams({})).toString()).toBe("");
+  });
+
+  it("re-validates a saved default feed", () => {
+    expect(feedDefaults("province=on&discipline=data_ml&term=s2027&page=3&view=hidden&evil=1")).toBe("province=ON&term=S2027&discipline=data_ml");
+    expect(feedDefaults("discipline=nope")).toBeNull();
+    expect(feedDefaults(null)).toBeNull();
   });
 
   it("lists terms that haven't started", () => {

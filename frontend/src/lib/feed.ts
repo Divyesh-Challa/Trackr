@@ -180,6 +180,13 @@ export function feedSearchParams(f: FeedFilters): URLSearchParams {
   return p;
 }
 
+/** The saved query a user's feed opens on, re-validated like any URL (null when nothing is set). */
+export function feedDefaults(saved: string | null | undefined): string | null {
+  if (!saved) return null;
+  const f = parseFeedParams(Object.fromEntries(new URLSearchParams(saved)));
+  return feedSearchParams({ ...f, page: 1, hidden: false }).toString() || null;
+}
+
 const JOB_COLUMNS =
   "id, source, company_name, company_domain, company_size, title, locations, city, province, work_model, job_type, term, terms, disciplines, job_url, salary_min, salary_max, salary_currency, salary_period, salary_source, posted_at, deadline_at, first_seen_at, created_at, is_repost, citizenship_required, clearance_required, min_gpa, skills, skills_preferred";
 

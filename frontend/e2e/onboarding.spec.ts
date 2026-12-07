@@ -13,11 +13,19 @@ test("first-run setup is resume then alerts, and saves what to match", async ({ 
   await expect(page.getByRole("heading", { name: "Alerts", level: 1 })).toBeVisible();
   await page.getByLabel("Roles you want").fill(`Backend${stamp}, Data`);
   await page.getByText("British Columbia").click();
+  await page.getByRole("group", { name: "Fields" }).getByText("Data & ML").click();
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
 
-  const [profile] = await serviceGet(`profiles?select=id,target_provinces&target_roles=cs.{Backend${stamp}}`);
+  const [profile] = await serviceGet(`profiles?select=id,target_provinces,feed_defaults&target_roles=cs.{Backend${stamp}}`);
   expect(profile.target_provinces).toEqual(["BC"]);
+  expect(profile.feed_defaults).toBe("province=BC&discipline=data_ml");
+
+  // The feed opens on those choices, and "all=1" keeps it unfiltered.
+  await page.goto("/discover");
+  await expect(page).toHaveURL(/\/discover\?province=BC&discipline=data_ml$/);
+  await page.goto("/discover?all=1");
+  await expect(page).toHaveURL(/all=1/);
   const [app] = await serviceGet(`application_profiles?select=onboarded_at&user_id=eq.${profile.id}`);
   expect(app.onboarded_at).not.toBeNull();
 });
