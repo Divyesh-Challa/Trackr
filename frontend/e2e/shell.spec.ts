@@ -29,8 +29,12 @@ test("the phone tab bar folds while scrolling down and opens on scroll up", asyn
   const bar = page.locator("nav#tab-bar");
   await expect(bar).toHaveAttribute("data-compact", "false");
 
-  await page.evaluate(() => window.scrollTo(0, 600));
+  // Offsets come from the page's real height, which depends on how many jobs the feed has.
+  await page.setViewportSize({ width: 375, height: 420 });
+  const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  expect(max).toBeGreaterThan(200);
+  await page.evaluate((y) => window.scrollTo(0, y), max);
   await expect(bar).toHaveAttribute("data-compact", "true");
-  await page.evaluate(() => window.scrollTo(0, 500));
+  await page.evaluate((y) => window.scrollTo(0, y), max - 80);
   await expect(bar).toHaveAttribute("data-compact", "false");
 });
