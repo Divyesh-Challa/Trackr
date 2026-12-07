@@ -4,7 +4,7 @@ import { parseJobUrl } from "../job-url";
 import { importCsv, parseCsv, toCsv } from "../csv";
 import { appliedAgo, nextDue, positionBetween, relativeDay } from "../board";
 import { statusToDb, statusToUi, toApplication } from "../mappers";
-import { feedDefaults, feedSearchParams, parseFeedParams, upcomingTerms } from "../feed";
+import { companySlug, feedDefaults, feedSearchParams, parseFeedParams, upcomingTerms } from "../feed";
 import type { Application } from "../../types";
 
 const app = (over: Partial<Application> = {}): Application => ({
@@ -138,6 +138,12 @@ describe("feed params", () => {
     expect(feedDefaults("province=on&discipline=data_ml&term=s2027&page=3&view=hidden&evil=1")).toBe("province=ON&term=S2027&discipline=data_ml");
     expect(feedDefaults("discipline=nope")).toBeNull();
     expect(feedDefaults(null)).toBeNull();
+  });
+
+  it("slugs company names like SQL company_slug", () => {
+    expect(companySlug("Acme, Inc.")).toBe("acme-inc");
+    expect(companySlug("  ACME inc ")).toBe("acme-inc");
+    expect(companySlug("!!!")).toBe("");
   });
 
   it("lists terms that haven't started", () => {

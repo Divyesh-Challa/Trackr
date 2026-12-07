@@ -190,6 +190,11 @@ export function feedDefaults(saved: string | null | undefined): string | null {
 const JOB_COLUMNS =
   "id, source, company_name, company_domain, company_size, title, locations, city, province, work_model, job_type, term, terms, disciplines, job_url, salary_min, salary_max, salary_currency, salary_period, salary_source, posted_at, deadline_at, first_seen_at, created_at, is_repost, citizenship_required, clearance_required, min_gpa, skills, skills_preferred";
 
+/** Same as SQL public.company_slug: lowercase, runs of anything else become one dash. */
+export function companySlug(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
 /** One company's open roles (every name variant that shares its slug), newest first. */
 export async function companyJobs(supabase: SupabaseClient<Database>, names: string[]): Promise<DiscoveredJob[]> {
   const { data, error } = await supabase

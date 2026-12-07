@@ -92,6 +92,32 @@ test("company pages list open roles and hiring history", async ({ page }, info) 
   await expect(page).toHaveURL(/\/companies\/fixture-labs$/);
   await expect(page.getByRole("heading", { name: "Fixture Labs", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "New postings by month" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Open roles" }).getByRole("link").first()).toBeVisible();
+  await expect(page.locator('main a[href^="/discover/"]').first()).toBeVisible();
   expect((await page.goto("/companies/no-such-company"))?.status()).toBe(404);
+});
+
+test("job pages keep Apply in reach and show the company", async ({ page }, info) => {
+  // Short enough that the fixture job's header scrolls out of view.
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
+  await page.goto("/companies/fixture-labs");
+  await page.locator('main a[href^="/discover/"]').first().click();
+  await expect(page).toHaveURL(/\/discover\/[0-9a-f-]{36}$/, { timeout: 20_000 });
+  await expect(page.getByRole("region", { name: "Quick actions" })).toHaveCount(0);
+
+  // Scroll again until hydration has attached the observer.
+  const bar = page.getByRole("region", { name: "Quick actions" });
+  await expect(async () => {
+    // Desktop scrolls through Lenis, which only follows real wheel input.
+    if (info.project.name === "desktop") {
+      await page.mouse.move(800, 300); // over the content, not the sidebar
+      await page.mouse.wheel(0, 2000);
+    }
+    else await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(bar).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await expect(bar.getByRole("link", { name: "Apply" })).toHaveAttribute("target", "_blank");
+
+  test.skip(info.project.name !== "desktop", "the snapshot link is checked once");
+  await page.getByRole("link", { name: "Hiring history" }).click();
+  await expect(page).toHaveURL(/\/companies\/fixture-labs$/);
 });
