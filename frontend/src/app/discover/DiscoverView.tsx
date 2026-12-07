@@ -407,7 +407,7 @@ function JobDetail({
             </p>
           </div>
         </div>
-        <TitleTag className="text-2xl font-semibold leading-tight text-slate-900">{job.role_title}</TitleTag>
+        <TitleTag className="text-2xl font-medium leading-tight text-slate-900">{job.role_title}</TitleTag>
 
         {(flags.length > 0 || job.is_repost) && (
           <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Eligibility">
@@ -956,7 +956,7 @@ export default function DiscoverView({
     <div className="space-y-4">
       <header className="pt-1">
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-950">
+          <h1 className="text-2xl font-medium tracking-tight text-slate-950">
             Internships, co-ops &amp; new grad roles in Canada
           </h1>
           <PulseLine pulse={pulse} />

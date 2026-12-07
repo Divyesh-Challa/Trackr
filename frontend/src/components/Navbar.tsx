@@ -57,7 +57,7 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
             <Link
               href={user ? "/home" : "/"}
               aria-label="Trackr home"
-              className="font-wordmark text-2xl font-semibold leading-none text-slate-900 transition-colors hover:text-accent"
+              className="font-wordmark text-2xl font-medium leading-none text-slate-900 transition-colors hover:text-accent"
             >
               trackr
             </Link>

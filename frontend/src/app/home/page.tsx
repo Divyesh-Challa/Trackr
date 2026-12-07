@@ -17,7 +17,7 @@ function Stat({ label, value, hint }: { label: string; value: number; hint?: str
   return (
     <Link href="/board" className="rounded-xl bg-surface p-4 shadow-sm transition hover:shadow-md">
       <p className="text-[13px] text-slate-600">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
+      <p className="mt-1 text-2xl font-medium tabular-nums text-slate-900">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
     </Link>
   );
@@ -56,7 +56,7 @@ export default async function HomePage() {
     <div className="space-y-6">
       <TrialNotice />
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-950">
+        <h1 className="text-2xl font-medium tracking-tight text-slate-950">
           {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
         </h1>
         <PulseLine pulse={pulse} />

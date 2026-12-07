@@ -16,9 +16,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Headings are Geist set tight; only the wordmark is Zilla Slab. */
+/* Editorial type (2026-12-06): Inter headings set tight; display sizes run regular weight. */
 h1, h2, h3 {
-  letter-spacing: -0.025em;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
 }
 
 :focus-visible {

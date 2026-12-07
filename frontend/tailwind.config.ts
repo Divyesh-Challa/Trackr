@@ -21,9 +21,10 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        // Zilla Slab is only the wordmark; everything else is Geist.
+        // Zilla Slab is only the wordmark; text is Inter, numbers and meta lines Geist Mono.
         wordmark: ["var(--font-wordmark)", "Zilla Slab", "Georgia", "serif"],
         sans: ["var(--font-sans)", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       colors: {
         background: "rgb(var(--background) / <alpha-value>)",
