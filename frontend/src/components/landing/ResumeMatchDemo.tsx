@@ -58,7 +58,7 @@ export function ResumeMatchDemo({ jobs }: { jobs: DiscoveredJob[] }) {
             type="button"
             disabled={busy || text.trim().length < 20}
             onClick={() => run(text)}
-            className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-3 font-medium text-accent-ink transition hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 font-medium text-accent-ink transition hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} Check my matches
           </button>
@@ -69,12 +69,12 @@ export function ResumeMatchDemo({ jobs }: { jobs: DiscoveredJob[] }) {
               setText(SAMPLE);
               run(SAMPLE);
             }}
-            className="rounded-md border border-stage-line px-5 py-3 font-medium text-stage-ink transition hover:bg-stage-raised active:scale-[0.98]"
+            className="rounded-full border border-stage-line px-5 py-3 font-medium text-stage-ink transition hover:bg-stage-raised active:scale-[0.98]"
           >
             Try a sample
           </button>
         </div>
-        <h2 id="match-title" className="mt-auto pt-12 text-[clamp(2.5rem,5vw,5rem)] font-semibold leading-none text-stage-ink">
+        <h2 id="match-title" className="mt-auto pt-12 text-[clamp(2.5rem,5vw,5rem)] font-normal leading-none tracking-[-0.035em] text-stage-ink">
           Paste your resume
         </h2>
       </div>
@@ -98,13 +98,13 @@ export function ResumeMatchDemo({ jobs }: { jobs: DiscoveredJob[] }) {
                 )}
               </p>
               {result.top.map(({ job, percent, have }) => (
-                <Link key={job.id} href={`/discover/${job.id}`} className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-slate-400">
+                <Link key={job.id} href={`/discover/${job.id}`} className="flex items-center gap-3 rounded-xl bg-surface p-3 ring-1 ring-slate-200 transition hover:ring-slate-400">
                   <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-8 w-8" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-slate-900">{job.role_title}</p>
                     <p className="truncate text-sm text-slate-600">{job.company_name} · has {have.slice(0, 3).join(", ")}</p>
                   </div>
-                  <span className={`text-xl font-semibold tabular-nums ${percent >= 60 ? "text-emerald-700" : percent >= 30 ? "text-amber-700" : "text-slate-600"}`}>{percent}%</span>
+                  <span className={`font-mono text-xl tabular-nums ${percent >= 60 ? "text-emerald-700" : percent >= 30 ? "text-amber-700" : "text-slate-600"}`}>{percent}%</span>
                 </Link>
               ))}
               {result.skills.length > 0 && !result.top.length && (
@@ -116,7 +116,7 @@ export function ResumeMatchDemo({ jobs }: { jobs: DiscoveredJob[] }) {
             </>
           )}
         </div>
-        <p aria-hidden className="mt-auto pt-12 text-[clamp(2.5rem,5vw,5rem)] font-semibold leading-none text-slate-900">
+        <p aria-hidden className="mt-auto pt-12 text-[clamp(2.5rem,5vw,5rem)] font-normal leading-none tracking-[-0.035em] text-slate-900">
           see where you fit
         </p>
       </div>
