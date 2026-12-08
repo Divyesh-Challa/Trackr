@@ -3,10 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Sparkles, LogIn, LogOut, Menu, Search, X } from "lucide-react";
 import type { User as AuthUser } from "@supabase/supabase-js";
-import { springs } from "../lib/motion-tokens";
 import ThemeToggle from "./ThemeToggle";
 import { openPalette } from "./CommandPalette";
 import { EXTRAS, FEED, HOME, PROFILE, STAGES } from "./shell/nav";
@@ -14,7 +12,6 @@ import { EXTRAS, FEED, HOME, PROFILE, STAGES } from "./shell/nav";
 /** The marketing header (landing, guide, pricing…); app pages use the sidebar in shell/Shell.tsx instead. */
 export default function Navbar({ user, known: authKnown }: { user: AuthUser | null; known: boolean }) {
   const pathname = usePathname();
-  const reduce = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -37,7 +34,7 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
       <button
         type="submit"
         title={user.email ?? undefined}
-        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-900/5 hover:text-slate-900 active:scale-[0.97]"
+        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-slate-700 press hover:bg-slate-900/5 hover:text-slate-900"
       >
         <LogOut className="h-4 w-4" aria-hidden /> Sign out
       </button>
@@ -45,7 +42,7 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
   ) : (
     <Link
       href="/login"
-      className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-ink shadow-sm transition hover:bg-accent-hover active:scale-[0.97]"
+      className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-ink shadow-sm press hover:bg-accent-hover"
     >
       <LogIn className="h-4 w-4" aria-hidden /> Sign in
     </Link>
@@ -77,11 +74,7 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
  }`}
                   >
                     {active && (
-                      <motion.span
-                        layoutId="nav-pill"
-                        className="absolute inset-0 -z-10 rounded-full bg-surface shadow-sm"
-                        transition={springs.glide}
-                      />
+                      <span className="absolute inset-0 -z-10 rounded-full bg-surface shadow-sm" />
                     )}
                     {label}
                   </Link>
@@ -126,16 +119,11 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
           </div>
         </div>
 
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.nav
+        {menuOpen && (
+            <nav
               id="mobile-menu"
               aria-label="Main"
-              initial={{ opacity: 0, y: reduce ? 0 : -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduce ? 0 : -8 }}
-              transition={springs.snappy}
-              className="border-t border-slate-900/[0.06] px-4 pb-4 pt-2 md:hidden"
+              className="pop-in border-t border-slate-900/[0.06] px-4 pb-4 pt-2 md:hidden"
             >
               <ul className="space-y-1">
                 {navItems.map(({ href, label, icon: Icon }) => (
@@ -157,9 +145,8 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
                 <ThemeToggle />
                 {authControl}
               </div>
-            </motion.nav>
-          )}
-        </AnimatePresence>
+            </nav>
+        )}
       </header>
 
     </>

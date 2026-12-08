@@ -50,9 +50,9 @@ const NAV = [
 ];
 
 const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-slate-950 font-medium text-background transition hover:bg-white active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-slate-950 font-medium text-background press hover:bg-white";
 const btnGhost =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium text-slate-950 ring-1 ring-inset ring-white/[0.12] transition hover:bg-white/[0.04] hover:ring-white/[0.2] active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-medium text-slate-950 ring-1 ring-inset ring-white/[0.12] press hover:bg-white/[0.04] hover:ring-white/[0.2]";
 
 function Header() {
   const [open, setOpen] = useState(false);

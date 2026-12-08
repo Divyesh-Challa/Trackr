@@ -10,7 +10,6 @@ import React, {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpDown,
   Check,
@@ -35,7 +34,6 @@ import {
 import type { DiscoveredJob } from "@/types";
 import Dialog from "@/components/ui/Dialog";
 import { useToast } from "@/components/ui/Toast";
-import { useGSAPStagger } from "@/lib/useGSAPStagger";
 import { ScoutBar } from "./ScoutBar";
 import { FeedSkeleton } from "./FeedSkeleton";
 import { FeedTabs } from "./FeedTabs";
@@ -64,7 +62,6 @@ export default function DiscoverView({
 }) {
   const router = useRouter();
   const toast = useToast();
-  const reduceMotion = useReducedMotion();
   const [isPending, startTransition] = useTransition();
   const [query, setQuery] = useState(filters.q);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -100,13 +97,6 @@ export default function DiscoverView({
   // Cards hidden (or restored, in the Hidden view) since the server rendered this page.
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
   const terms = useMemo(() => upcomingTerms(), []);
-  const resultsRef = useGSAPStagger<HTMLUListElement>({
-    selector: "[data-stagger]",
-    triggerDeps: [jobs.map((j) => j.id).join()],
-    y: 10,
-    duration: 0.35,
-    stagger: 0.035,
-  });
 
   useEffect(() => setQuery(filters.q), [filters.q]);
   useEffect(() => setTracked(new Set(trackedJobIds)), [trackedJobIds]);
@@ -380,7 +370,7 @@ export default function DiscoverView({
       )}
 
       <div className={`grid grid-cols-1 items-start gap-4 lg:grid-cols-12`}>
-        <ul ref={resultsRef} className="divide-y divide-slate-200 overflow-hidden rounded-2xl bg-surface shadow-sm lg:col-span-5" aria-label="Job results">
+        <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl bg-surface shadow-sm lg:col-span-5" aria-label="Job results">
           {isPending && <FeedSkeleton />}
           {!isPending && visible.length === 0 && (
             <li className="p-8 text-center text-sm text-slate-600">
@@ -391,15 +381,8 @@ export default function DiscoverView({
                   : "No open roles match these filters."}
             </li>
           )}
-          <AnimatePresence initial={false}>
-            {(isPending ? [] : visible).map((job) => (
-              <motion.li
-                key={job.id}
-                data-stagger
-                className="group relative"
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -24, height: 0, marginTop: 0 }}
-                transition={{ duration: 0.22 }}
-              >
+          {(isPending ? [] : visible).map((job) => (
+              <li key={job.id} className="group relative">
                 <JobCard
                   job={job}
                   selected={selected?.id === job.id}
@@ -422,9 +405,8 @@ export default function DiscoverView({
                     {filters.hidden ? <RotateCcw className="h-4 w-4" aria-hidden /> : <EyeOff className="h-4 w-4" aria-hidden />}
                   </button>
                 )}
-              </motion.li>
-            ))}
-          </AnimatePresence>
+              </li>
+          ))}
 
           {pages > 1 && (
             <li className="flex items-center justify-between pt-2">
@@ -453,7 +435,6 @@ export default function DiscoverView({
 
         {selected && (
           <div
-            data-lenis-prevent
             role={mobileDetailOpen ? "dialog" : undefined}
             aria-modal={mobileDetailOpen || undefined}
             aria-label={mobileDetailOpen ? `${selected.role_title} at ${selected.company_name}` : undefined}

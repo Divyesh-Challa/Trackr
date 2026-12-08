@@ -3,7 +3,6 @@ import { Zilla_Slab, Geist, Geist_Mono, Bricolage_Grotesque } from "next/font/go
 import "./globals.css";
 import Providers from "./providers";
 import Shell from "../components/shell/Shell";
-import SmoothScroll from "../components/providers/SmoothScroll";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_URL } from "@/lib/site";
@@ -63,11 +62,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-background text-slate-900 antialiased flex flex-col selection:bg-accent selection:text-accent-ink font-sans overflow-x-clip">
-        <SmoothScroll>
-          <Providers>
-            <Shell>{children}</Shell>
-          </Providers>
-        </SmoothScroll>
+        <Providers>
+          <Shell>{children}</Shell>
+        </Providers>
         <Analytics />
         <SpeedInsights />
       </body>

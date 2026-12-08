@@ -1,5 +1,4 @@
-import React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import React, { useRef } from "react";
 import { dateRange, displayUrl, type ResumeEntry, type ResumeModel } from "@/lib/resume";
 
 // An HTML rendering of Jake's Resume at true size (US Letter, 0.5in margins, 11pt base),
@@ -30,25 +29,22 @@ function Row({ left, right, style }: { left: React.ReactNode; right: React.React
 }
 
 function Bullets({ entry, changed }: { entry: ResumeEntry; changed?: ReadonlySet<string> }) {
+  const seen = useRef<Set<string> | null>(null);
+  seen.current ??= new Set(entry.bullets.map((b) => b.id));
   if (!entry.bullets.length) return null;
   return (
     <ul style={{ listStyle: "disc", margin: "2pt 0 4pt", paddingLeft: "0.3in", fontSize: "10pt", lineHeight: 1.25 }}>
-      <AnimatePresence initial={false}>
-        {entry.bullets.map((b) => (
-          <motion.li
+      {entry.bullets.map((b) => (
+          <li
             key={b.id}
             data-ref={`b:${b.id}`}
-            initial={{ opacity: 0, x: -6 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+            className={seen.current?.has(b.id) ? undefined : "rise-in"}
             data-changed={changed?.has(b.id) ? "true" : undefined}
             style={changed?.has(b.id) ? { marginBottom: "1pt", borderLeft: "2.5pt solid #1e5b43", marginLeft: "-5pt", paddingLeft: "3pt" } : { marginBottom: "1pt" }}
           >
             {b.text}
-          </motion.li>
-        ))}
-      </AnimatePresence>
+          </li>
+      ))}
     </ul>
   );
 }
