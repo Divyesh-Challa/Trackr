@@ -148,6 +148,9 @@ function BulletList({ entry, bullets, m, draft }: { entry: ResumeEntryRow; bulle
 
 function EntryRow({ entry, bullets, m, draft, defaultOpen }: { entry: ResumeEntryRow; bullets: ResumeBulletRow[]; m: Mutations; draft: DraftSetters; defaultOpen: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
+  // Only an entry the user opened fades in; entries open on first render just appear.
+  const [wasClosed, setWasClosed] = useState(!defaultOpen);
+  if (!open && !wasClosed) setWasClosed(true);
   const [confirming, setConfirming] = useState(false);
   const bulletRefs = useRef(new Set<string>());
   bulletRefs.current = new Set(bullets.map((b) => `b:${b.id}`));
@@ -233,7 +236,7 @@ function EntryRow({ entry, bullets, m, draft, defaultOpen }: { entry: ResumeEntr
           {open && (
               <div
                 id={`entry-${entry.id}`}
-                className="fade-in overflow-hidden"
+                className={wasClosed ? "fade-in overflow-hidden" : "overflow-hidden"}
               >
                 <div className="border-t border-slate-900/[0.06] bg-surface px-4 pb-4 pt-3 [border-bottom-left-radius:inherit] [border-bottom-right-radius:inherit]">
                   <div className="grid gap-3 sm:grid-cols-2">
