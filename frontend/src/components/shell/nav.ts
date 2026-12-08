@@ -69,9 +69,8 @@ export const STAGES: Stage[] = [
 
 export const HOME: PaletteLink = { href: "/home", label: "Home", icon: House };
 export const FEED = STAGES[0].tools[0];
-export const PROFILE: PaletteLink = { href: "/profile", label: "Profile & settings", icon: User };
-/** Autofill setup lives with the API tokens on the profile page until Settings gets its own page. */
-export const AUTOFILL: Tool = { href: "/profile#api-tokens-heading", label: "Autofill extension", icon: Puzzle };
+export const PROFILE: PaletteLink = { href: "/settings/account", label: "Settings", icon: User };
+export const AUTOFILL: Tool = { href: "/settings/extension", label: "Autofill extension", icon: Puzzle };
 export const MCP: PaletteLink = { href: "/mcp", label: "Use Trackr in your AI assistant", icon: Plug };
 export const EXTRAS: PaletteLink[] = [
   { href: "/blog", label: "Guides & reports", icon: Newspaper },
@@ -83,7 +82,7 @@ export const EXTRAS: PaletteLink[] = [
 export const FEEDBACK: PaletteLink = { href: "/feedback", label: "Feedback", icon: MessageSquare };
 
 /** Routes that render inside the app shell (stage tabs + working panel) instead of the marketing header and footer. */
-export const APP_PREFIXES = ["/home", "/discover", "/board", "/resume", "/practice", "/apply", "/companies", "/profile"];
+export const APP_PREFIXES = ["/home", "/discover", "/board", "/resume", "/practice", "/apply", "/companies", "/profile", "/settings"];
 
 export const isAppRoute = (pathname: string) => APP_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 export const isActive = (pathname: string, href: string) => {

@@ -1211,7 +1211,7 @@ export default function DiscoverView({
         <p className="rounded-xl border border-dashed border-slate-300 bg-surface px-4 py-2.5 text-[13px] text-slate-600">
           Want skill match scores and a feed ranked for you? Add a skills line to your{" "}
           <Link href="/resume" className="font-medium text-accent hover:underline">resume</Link> and set target roles and provinces in your{" "}
-          <Link href="/profile" className="font-medium text-accent hover:underline">profile</Link>.
+          <Link href="/settings/account" className="font-medium text-accent hover:underline">settings</Link>.
         </p>
       )}
 

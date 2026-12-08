@@ -26,7 +26,7 @@ test("an assistant searches, builds a kit and moves the application with a token
   const email = `e2e-mcp-${stamp}@test.local`;
   await signIn(page, email);
 
-  await page.goto("/profile");
+  await page.goto("/settings/extension");
   const section = page.getByRole("region", { name: "Extension & API tokens" });
   await section.getByLabel("Token name").fill(`Claude ${stamp}`);
   await section.getByRole("button", { name: "Create token" }).click();

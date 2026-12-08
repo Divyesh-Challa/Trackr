@@ -11,7 +11,7 @@ test("the daily digest can be turned off in the profile and from the email link"
   await signIn(page, email);
   const id = await userIdFor(email);
 
-  await page.goto("/profile");
+  await page.goto("/settings/alerts");
   const box = page.getByRole("checkbox", { name: /Email me each morning/ });
   await expect(box).toBeChecked();
   await box.uncheck();

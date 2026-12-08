@@ -14,7 +14,7 @@ test("a practice answer starts a streak, and opting in puts your handle on the w
   await expect(page.getByText("Saved.")).toBeVisible();
 
   const handle = `e2e_${Date.now() % 1e9}`;
-  await page.goto("/profile");
+  await page.goto("/settings/leaderboard");
   const section = page.getByRole("region", { name: "Weekly leaderboard" });
   await section.getByLabel("Handle").fill(handle);
   await section.getByLabel("Show me on the weekly leaderboard").check();

@@ -23,8 +23,8 @@ test("the loop tabs navigate, light the stage on every tool in it and show its t
 
   // Everything outside the loop sits behind the avatar.
   await page.getByRole("button", { name: "Account and more" }).click();
-  await page.getByRole("menu").getByRole("menuitem", { name: "Profile & settings" }).click();
-  await expect(page).toHaveURL(/\/profile/);
+  await page.getByRole("menu").getByRole("menuitem", { name: "Settings" }).click();
+  await expect(page).toHaveURL(/\/settings\/account/);
 });
 
 test("⌘K lists every feature, including the ones outside the tabs", async ({ page }, info) => {
