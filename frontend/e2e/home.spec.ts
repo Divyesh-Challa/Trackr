@@ -7,10 +7,10 @@ test("signed-in visitors land on Home with their numbers and top matches", async
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.getByRole("heading", { level: 1, name: /Welcome back/ })).toBeVisible();
 
-  const stats = page.getByRole("region", { name: "Your search so far" });
-  await expect(stats.getByRole("link", { name: /Tracked\s*0/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Live today" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Next moves" }).getByText("Add your résumé")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Your loop" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Top matches for you" }).getByRole("listitem").first()).toBeVisible();
-  await expect(page.getByRole("region", { name: "Next steps" })).toBeVisible();
 
   if (info.project.name === "desktop") {
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
