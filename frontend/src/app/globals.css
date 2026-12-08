@@ -182,8 +182,15 @@ body:has(.lp) { background: rgb(10 11 14); }
 
 /* Content replacing a skeleton fades in where the skeleton stood (effect f); the wrapper reserves the size. */
 @keyframes fade-in { from { opacity: 0; } }
+/* Popovers, menus and dialogs opening (a user action): a short spring down from their anchor. */
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+/* A row the user just added, or real data that just arrived. */
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+.fade-in { animation: fade-in var(--dur) var(--ease-out) both; }
+.pop-in, .rise-in { animation: fade-in var(--dur-fast) var(--ease-out) both; }
 @media (prefers-reduced-motion: no-preference) {
-  .fade-in { animation: fade-in var(--dur) var(--ease-out) both; }
+  .pop-in { animation: pop-in var(--dur) var(--ease-spring) both; transform-origin: top; }
+  .rise-in { animation: rise-in var(--dur) var(--ease-out) both; }
 }
 
 /* Chart bars draw from their start edge as they scroll into view (.draw-y for columns). */
