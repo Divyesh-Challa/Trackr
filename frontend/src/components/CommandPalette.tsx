@@ -2,9 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Search, Sparkles, type LucideIcon } from "lucide-react";
-import { springs } from "../lib/motion-tokens";
 
 export type PaletteLink = { href: string; label: string; icon: LucideIcon };
 type Item = { id: string; label: string; hint?: string; icon: LucideIcon; run: () => void };
@@ -18,7 +16,6 @@ export const openPalette = () => window.dispatchEvent(new Event("palette:open"))
  */
 export default function CommandPalette({ links, signedIn }: { links: PaletteLink[]; signedIn: boolean }) {
   const router = useRouter();
-  const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -92,25 +89,17 @@ export default function CommandPalette({ links, signedIn }: { links: PaletteLink
   };
 
   return (
-    <AnimatePresence>
+    <>
       {open && (
-        <motion.div
-          className="fixed inset-0 z-[60] flex items-start justify-center bg-slate-950/30 px-4 pt-[12vh] backdrop-blur-[2px]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
+        <div
+          className="fade-in fixed inset-0 z-[60] flex items-start justify-center bg-slate-950/30 px-4 pt-[12vh] backdrop-blur-[2px]"
           onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}
         >
-          <motion.div
+          <div
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
-            initial={{ opacity: 0, scale: reduce ? 1 : 0.96, y: reduce ? 0 : -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: reduce ? 1 : 0.98 }}
-            transition={springs.modal}
-            className="w-full max-w-xl overflow-hidden rounded-2xl bg-surface shadow-2xl"
+            className="pop-in w-full max-w-xl overflow-hidden rounded-2xl bg-surface shadow-2xl"
             onKeyDown={onKeyDown}
           >
             <div className="flex items-center gap-3 border-b border-slate-200 px-4">
@@ -142,7 +131,7 @@ export default function CommandPalette({ links, signedIn }: { links: PaletteLink
                   className={`relative isolate flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${i === active ? "text-slate-900" : "text-slate-700"}`}
                 >
                   {i === active && (
-                    <motion.span layoutId="palette-active" transition={springs.glide} className="absolute inset-0 -z-10 rounded-lg bg-slate-100" />
+                    <span className="absolute inset-0 -z-10 rounded-lg bg-slate-100" />
                   )}
                   <it.icon className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
                   <span className="min-w-0 flex-1 truncate font-medium">{it.label}</span>
@@ -152,9 +141,9 @@ export default function CommandPalette({ links, signedIn }: { links: PaletteLink
               ))}
               {!items.length && <li className="px-3 py-6 text-center text-sm text-slate-500">Nothing matches.</li>}
             </ul>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

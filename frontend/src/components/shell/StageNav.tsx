@@ -3,8 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { motion } from "framer-motion";
-import { springs } from "@/lib/motion-tokens";
 import type { LoopCounts } from "@/app/actions/loop";
 import { EXTRAS, HOME, STAGES, activeTool, isActive, stageFor, type Badge } from "./nav";
 
@@ -16,7 +14,7 @@ export function BadgeTag({ badge }: { badge: Badge }) {
 }
 
 function Underline() {
-  return <motion.span layoutId="stage-underline" transition={springs.glide} className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent" />;
+  return <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent" />;
 }
 
 /** The loop as navigation: Home · Find → Prep → Apply → Track, each with the user's own count. */

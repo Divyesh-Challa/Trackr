@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, ChevronDown, Copy, Download, ExternalLink, FileText, Loader2, Printer, Wand2, X, type LucideIcon } from "lucide-react";
 import { TAILORING_KEY, buildResume, toLatex, toPlainText, type ResumeModel, type StoredTailoring } from "@/lib/resume";
 import { useResume, type ResumeData } from "@/lib/resume-hooks";
-import { springs } from "@/lib/motion-tokens";
 import { useToast } from "../ui/Toast";
 import ResumeEditor, { REVEAL_EVENT, type Drafts } from "./ResumeEditor";
 import ResumePreview from "./ResumePreview";
@@ -78,7 +76,6 @@ function useSheetFit(model: ResumeModel | null) {
 type MenuItem = { label: string; icon: LucideIcon; run: () => void };
 
 function ExportMenu({ items }: { items: MenuItem[] }) {
-  const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -115,17 +112,12 @@ function ExportMenu({ items }: { items: MenuItem[] }) {
         More export options
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
+      {open && (
+          <div
             ref={list}
             role="menu"
             aria-label="Export"
-            initial={{ opacity: 0, scale: reduce ? 1 : 0.96, y: reduce ? 0 : -4 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: reduce ? 1 : 0.98 }}
-            transition={springs.modal}
-            className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-xl bg-surface p-1 shadow-lg"
+            className="pop-in absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-xl bg-surface p-1 shadow-lg"
           >
             {items.map((it) => (
               <button
@@ -142,24 +134,22 @@ function ExportMenu({ items }: { items: MenuItem[] }) {
                 {it.label}
               </button>
             ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
     </div>
   );
 }
 
 /** Reveals a tailoring's bullets one at a time (the result is already complete). */
 function useReveal(total: number, active: boolean) {
-  const reduce = useReducedMotion();
   const [shown, setShown] = useState(0);
   useEffect(() => {
     if (!active) return;
-    if (reduce) return setShown(total);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setShown(total);
     setShown(0);
     const t = setInterval(() => setShown((n) => (n >= total ? (clearInterval(t), n) : n + 1)), 220);
     return () => clearInterval(t);
-  }, [total, active, reduce]);
+  }, [total, active]);
   return active ? shown : total;
 }
 
@@ -200,11 +190,11 @@ function TailoringPanel({ tailoring, on, shown, reworded, onToggle, onDiscard }:
       {on && (
         <ol className="mt-3 space-y-1.5 pl-9 text-sm">
           {done ? (
-            steps.map((s, i) => (
-              <motion.li key={s} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ ...springs.list, delay: i * 0.08 }} className="flex items-center gap-2 text-slate-700">
+            steps.map((s) => (
+              <li key={s} className="fade-in flex items-center gap-2 text-slate-700">
                 <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden />
                 {s}
-              </motion.li>
+              </li>
             ))
           ) : (
             <li className="flex items-center gap-2 text-slate-600">
@@ -213,11 +203,11 @@ function TailoringPanel({ tailoring, on, shown, reworded, onToggle, onDiscard }:
             </li>
           )}
           {done && matched.length > 0 && (
-            <motion.li initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="flex flex-wrap gap-1 pt-1">
+            <li className="fade-in flex flex-wrap gap-1 pt-1">
               {matched.slice(0, 10).map((k) => (
                 <span key={k} className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-800">{k}</span>
               ))}
-            </motion.li>
+            </li>
           )}
           {done && gaps.length > 0 && <li className="text-xs text-amber-700">Not on your resume: {gaps.join(", ")}</li>}
         </ol>

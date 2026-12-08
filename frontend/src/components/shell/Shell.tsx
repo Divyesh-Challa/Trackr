@@ -3,12 +3,10 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Flame, LogIn, Search, Sparkles } from "lucide-react";
 import { useAiStatus } from "@/lib/use-ai-status";
 import { useUser } from "@/lib/use-user";
-import { springs } from "@/lib/motion-tokens";
 import Navbar from "../Navbar";
 import SiteFooter from "../SiteFooter";
 import ThemeToggle from "../ThemeToggle";
@@ -29,7 +27,6 @@ import { HOME, STAGES, isAppRoute, isActive, paletteLinks, stageFor } from "./na
  */
 export default function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const reduce = useReducedMotion();
   const { user, known } = useUser();
   const [scoutOpen, setScoutOpen] = useState(false);
   const app = isAppRoute(pathname);
@@ -39,16 +36,28 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const toggleScout = useCallback(() => setScoutOpen((o) => !o), []);
 
   // Phones: the tab bar folds to icons while reading down and opens again on any scroll up.
-  const { scrollY } = useScroll();
   const [compact, setCompact] = useState(false);
   const anchor = useRef(0);
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const d = y - anchor.current;
-    if (y < 64 || d < -24) setCompact(false);
-    else if (d > 24) setCompact(true);
-    else return;
-    anchor.current = y;
-  });
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = window.scrollY;
+        const d = y - anchor.current;
+        if (y < 64 || d < -24) setCompact(false);
+        else if (d > 24) setCompact(true);
+        else return;
+        anchor.current = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   // Anything can open Scout (the feed's Scout bar, the palette); ⌘J toggles it.
   useEffect(() => {
@@ -166,20 +175,20 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                   const active = "id" in t ? stage?.id === t.id : isActive(pathname, href);
                   return (
                     <li key={href}>
-                      <motion.div whileTap={reduce ? undefined : { scale: 0.92 }} transition={springs.tap}>
+                      <div className="press">
                         <Link
                           href={href}
                           data-tour={"id" in t ? t.id : undefined}
                           aria-current={active ? "page" : undefined}
                           className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-xs font-medium ${active ? "text-accent" : "text-slate-600"}`}
                         >
-                          {active && <motion.span layoutId="tab-pill" transition={springs.glide} className="absolute inset-0 -z-10 rounded-xl bg-slate-100" />}
+                          {active && <span className="absolute inset-0 -z-10 rounded-xl bg-slate-100" />}
                           <Icon className="h-5 w-5" aria-hidden />
                           <span className="max-h-4 overflow-hidden transition-[max-height,opacity] duration-300 ease-out group-data-[compact=true]:max-h-0 group-data-[compact=true]:opacity-0 motion-reduce:transition-none">
                             {label}
                           </span>
                         </Link>
-                      </motion.div>
+                      </div>
                     </li>
                   );
                 })}

@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, FolderInput, Loader2, Plus, Trash2 } from "lucide-react";
 import { dateRange, type ResumeBulletRow, type ResumeEntryRow } from "@/lib/resume";
 import { useResumeMutations, type ContactPatch, type EntryPatch, type ResumeData } from "@/lib/resume-hooks";
-import { springs } from "@/lib/motion-tokens";
 import { Field, inputClass, normalizeUrl, reorder, splitBullets } from "./fields";
 import { GripHandle, SortableList, SortableRow } from "./sortable";
 
@@ -149,7 +147,6 @@ function BulletList({ entry, bullets, m, draft }: { entry: ResumeEntryRow; bulle
 }
 
 function EntryRow({ entry, bullets, m, draft, defaultOpen }: { entry: ResumeEntryRow; bullets: ResumeBulletRow[]; m: Mutations; draft: DraftSetters; defaultOpen: boolean }) {
-  const reduce = useReducedMotion();
   const [open, setOpen] = useState(defaultOpen);
   const [confirming, setConfirming] = useState(false);
   const bulletRefs = useRef(new Set<string>());
@@ -233,15 +230,10 @@ function EntryRow({ entry, bullets, m, draft, defaultOpen }: { entry: ResumeEntr
               </button>
             )}
           </div>
-          <AnimatePresence initial={false}>
-            {open && (
-              <motion.div
+          {open && (
+              <div
                 id={`entry-${entry.id}`}
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={reduce ? { duration: 0 } : springs.list}
-                className="overflow-hidden"
+                className="fade-in overflow-hidden"
               >
                 <div className="border-t border-slate-900/[0.06] bg-surface px-4 pb-4 pt-3 [border-bottom-left-radius:inherit] [border-bottom-right-radius:inherit]">
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -254,9 +246,8 @@ function EntryRow({ entry, bullets, m, draft, defaultOpen }: { entry: ResumeEntr
                     <BulletList entry={entry} bullets={bullets} m={m} draft={draft} />
                   </div>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </div>
+          )}
         </>
       )}
     </SortableRow>

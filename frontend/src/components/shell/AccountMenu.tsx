@@ -3,16 +3,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { User } from "@supabase/supabase-js";
 import { LogOut, Sparkles } from "lucide-react";
-import { springs } from "@/lib/motion-tokens";
 import { AUTOFILL, EXTRAS, FEEDBACK, MCP, PROFILE } from "./nav";
 
 /** Everything outside the loop: your account, setup for autofill and AI assistants, guides, plan, sign out. */
 export default function AccountMenu({ user, pro }: { user: User; pro: boolean }) {
   const pathname = usePathname();
-  const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -44,16 +41,11 @@ export default function AccountMenu({ user, pro }: { user: User; pro: boolean })
       >
         {user.email?.[0] ?? "?"}
       </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
+      {open && (
+          <div
             role="menu"
             aria-label="Account and more"
-            initial={{ opacity: 0, y: reduce ? 0 : -6, scale: reduce ? 1 : 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: reduce ? 0 : -4 }}
-            transition={springs.modal}
-            className="absolute right-0 top-10 z-50 w-72 origin-top-right rounded-xl bg-surface p-1.5 shadow-xl"
+            className="pop-in absolute right-0 top-10 z-50 w-72 origin-top-right rounded-xl bg-surface p-1.5 shadow-xl"
           >
             <div className="px-2.5 py-2">
               <p className="truncate text-sm font-medium text-slate-900" title={user.email ?? undefined}>{user.email}</p>
@@ -78,9 +70,8 @@ export default function AccountMenu({ user, pro }: { user: User; pro: boolean })
                 <LogOut className="h-4 w-4 text-slate-500" aria-hidden /> Sign out
               </button>
             </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
     </div>
   );
 }
