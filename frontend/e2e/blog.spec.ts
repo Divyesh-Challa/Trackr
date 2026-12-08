@@ -29,3 +29,19 @@ test("monthly reports are listed on the blog and open as their own page", async 
   await expect(page.getByText("were frozen when the month ended")).toBeVisible();
   expect((await page.goto("/blog/reports/2026-13"))?.status()).toBe(404);
 });
+
+test("report pages lead with the month's total, the blog leads with the latest report, and phones don't scroll sideways", async ({ page }, info) => {
+  const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  await page.goto("/blog");
+  const latest = page.getByRole("link", { name: /^Latest report: / });
+  await expect(latest).toBeVisible();
+  await expect(latest).toContainText(/\d/);
+  expect(await noOverflow()).toBe(true);
+
+  await page.goto("/blog/reports/2026-11");
+  const hero = page.getByRole("region", { name: "The month in one number" });
+  await expect(hero).toBeVisible();
+  await expect(hero).toContainText(/\d/);
+  expect(await noOverflow()).toBe(true);
+  if (info.project.name === "desktop") expect((await hero.boundingBox())!.height).toBeGreaterThan(400);
+});

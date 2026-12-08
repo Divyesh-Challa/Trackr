@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { serviceGet, signIn } from "./helpers";
+import { serviceGet, servicePost, signIn } from "./helpers";
 
 test("signed-out visitors get the landing page with live numbers", async ({ page }) => {
   await page.goto("/");
@@ -91,9 +91,23 @@ test("company pages list open roles and hiring history", async ({ page }, info) 
   await page.getByRole("link", { name: /^Fixture Labs/ }).first().click();
   await expect(page).toHaveURL(/\/companies\/fixture-labs$/);
   await expect(page.getByRole("heading", { name: "Fixture Labs", level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "New postings by month" })).toBeVisible();
+  // One posting is too little history to chart.
+  await expect(page.getByRole("region", { name: "New postings by month" })).toHaveCount(0);
   await expect(page.locator('main a[href^="/discover/"]').first()).toBeVisible();
   expect((await page.goto("/companies/no-such-company"))?.status()).toBe(404);
+});
+
+test("a company's hiring history leads its page, with a text table, and phones don't scroll sideways", async ({ page }) => {
+  const stamp = Date.now();
+  const month = (back: number) => new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - back, 10)).toISOString();
+  for (const [i, back] of [0, 0, 1, 2, 2, 3].entries()) {
+    await servicePost("jobs", [{ source: "greenhouse", source_id: `hist-${i}-${stamp}`, company_name: "History Fixture Co", title: `Intern ${i}`, job_url: `https://example.com/hist/${i}/${stamp}`, job_url_canonical: `hist:${i}:${stamp}`, first_seen_at: month(back), last_seen_at: month(back) }]);
+  }
+  await page.goto("/companies/history-fixture-co");
+  const chart = page.getByRole("region", { name: "New postings by month" });
+  await expect(chart).toBeVisible();
+  await expect(chart.getByRole("table", { name: /New postings by month at History Fixture Co/ })).toBeAttached();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("job pages keep Apply in reach and show the company", async ({ page }, info) => {

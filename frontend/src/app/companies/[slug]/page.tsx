@@ -7,6 +7,7 @@ import { createPublicClient } from "@/lib/supabase/server";
 import { companyJobs } from "@/lib/feed";
 import { SITE_URL } from "@/lib/site";
 import { CompanyLogo } from "@/components/CompanyLogo";
+import { hasHistory } from "@/lib/company-history";
 import { JobRows } from "@/components/JobRows";
 
 export const revalidate = 300;
@@ -69,6 +70,29 @@ export default async function CompanyPage({ params }: Props) {
         </div>
       </header>
 
+      {hasHistory(months) && (
+        <section aria-labelledby="history" className="space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 id="history" className="text-xs font-semibold uppercase tracking-wider text-slate-500">New postings by month</h2>
+            <p className="text-sm text-slate-600"><span className="font-mono text-2xl font-medium tabular-nums text-slate-950">{months.reduce((s, m) => s + m.count, 0).toLocaleString("en-CA")}</span> in the last {months.length} months</p>
+          </div>
+          <ol aria-hidden className="enter flex h-48 items-end gap-1.5 rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-slate-900/5 sm:h-64 sm:gap-2 sm:p-6">
+            {months.map((m) => (
+              <li key={m.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                <span className="font-mono text-[10px] tabular-nums text-slate-600">{m.count || ""}</span>
+                <span className="draw-y w-full rounded-t bg-accent" style={{ height: `${(m.count / peak) * 100}%` }} />
+                <span className="text-[10px] text-slate-500">{monthLabel(m.month)}</span>
+              </li>
+            ))}
+          </ol>
+          <table className="sr-only">
+            <caption>New postings by month at {c.name}</caption>
+            <thead><tr><th scope="col">Month</th><th scope="col">New postings</th></tr></thead>
+            <tbody>{months.map((m) => <tr key={m.month}><th scope="row">{monthLabel(m.month)} {m.month.slice(0, 4)}</th><td>{m.count}</td></tr>)}</tbody>
+          </table>
+        </section>
+      )}
+
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {facts.map((f) => (
           <div key={f.label} className="rounded-xl bg-surface p-4 shadow-sm">
@@ -77,19 +101,6 @@ export default async function CompanyPage({ params }: Props) {
           </div>
         ))}
       </dl>
-
-      <section aria-labelledby="history" className="space-y-3">
-        <h2 id="history" className="text-sm font-semibold text-slate-900">New postings by month</h2>
-        <ol className="flex h-36 items-end gap-1.5 rounded-xl bg-surface p-4 shadow-sm">
-          {months.map((m) => (
-            <li key={m.month} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-              <span className="text-[10px] text-slate-500">{m.count || ""}</span>
-              <span className="draw-y w-full rounded-t bg-slate-900" style={{ height: `${(m.count / peak) * 100}%` }} aria-label={`${monthLabel(m.month)}: ${m.count} new postings`} />
-              <span className="text-[10px] text-slate-500">{monthLabel(m.month)}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
 
       <section aria-labelledby="open-roles" className="space-y-3">
         <div className="flex items-baseline justify-between">

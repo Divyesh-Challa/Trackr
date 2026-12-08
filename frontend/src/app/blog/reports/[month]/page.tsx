@@ -56,7 +56,7 @@ export default async function ReportPage({ params }: { params: Promise<{ month: 
   const url = `${SITE_URL}/blog/reports/${r.month.slice(0, 7)}`;
 
   return (
-    <article className="mx-auto max-w-3xl space-y-10 py-6">
+    <article className="mx-auto max-w-4xl space-y-10 py-6">
       <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
         <Link href="/blog" className="hover:text-slate-900">Blog</Link> <span aria-hidden>/</span> <span className="text-slate-700">Monthly reports</span>
       </nav>
@@ -65,10 +65,10 @@ export default async function ReportPage({ params }: { params: Promise<{ month: 
         <ShareRow url={url} title={`Canadian tech internship hiring: ${name}`} />
       </header>
 
-      <div className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-slate-900/5">
-        <p className="text-6xl font-medium tabular-nums tracking-tight text-slate-950">{f.total.toLocaleString("en-CA")}</p>
-        <p className="mt-1 text-slate-600">new roles on the boards we check</p>
-      </div>
+      <section aria-label="The month in one number" className="enter flex min-h-[60svh] flex-col justify-center rounded-2xl bg-surface px-6 py-10 shadow-sm ring-1 ring-slate-900/5 sm:px-10">
+        <p className="font-mono text-[clamp(4.5rem,26vw,13rem)] font-medium leading-none tracking-tighter tabular-nums text-accent">{f.total.toLocaleString("en-CA")}</p>
+        <p className="mt-4 text-lg text-slate-700">new roles on the boards we check in {name}, from <span className="font-mono tabular-nums">{f.companies.toLocaleString("en-CA")}</span> {f.companies === 1 ? "company" : "companies"}.</p>
+      </section>
 
       <div className="space-y-3 text-[15px] leading-relaxed text-slate-700">
         {narrative(f).map((s) => <p key={s}>{s}</p>)}
