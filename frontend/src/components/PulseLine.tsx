@@ -31,7 +31,7 @@ export function PulseLine({ pulse }: { pulse: FeedPulse }) {
   ].filter(Boolean);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-slate-600">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
       <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
         <span className="relative flex h-2 w-2" aria-hidden>
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />

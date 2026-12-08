@@ -54,15 +54,15 @@ const AI_ROWS: [string, keyof typeof MONTHLY_LIMITS][] = [
   ["Résumé PDF imports", "resume_parse"],
 ];
 
-const label = "font-mono text-[11px] uppercase tracking-[0.08em] text-slate-500";
-const badgeCls = "ml-2 rounded border border-slate-300 px-1.5 py-0.5 align-middle font-mono text-[10px] uppercase tracking-wide text-accent";
+const label = "font-mono text-xs uppercase tracking-[0.08em] text-slate-500";
+const badgeCls = "ml-2 rounded border border-slate-300 px-1.5 py-0.5 align-middle font-mono text-xs uppercase tracking-wide text-accent";
 
 export default function FeaturesPage() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6">
       <header className="max-w-2xl">
         <p className={label}>Features</p>
-        <h1 className="mt-3 text-4xl font-medium tracking-tight text-slate-900 sm:text-5xl">Find. Prep. Apply. Track.</h1>
+        <h1 className="mt-3 font-display text-headline text-slate-900">Find. Prep. Apply. Track.</h1>
         <p className="mt-4 text-lg text-slate-600">One loop for your internship search. You always press Submit yourself.</p>
       </header>
 
@@ -76,7 +76,7 @@ export default function FeaturesPage() {
             <section key={stage.id} aria-labelledby={`stage-${stage.id}`} className="grid gap-6 border-b border-slate-200 py-10 md:grid-cols-[220px_1fr]">
               <div>
                 <p className={label}>0{i + 1}</p>
-                <h2 id={`stage-${stage.id}`} className="mt-2 text-2xl font-medium text-slate-900">{stage.label}</h2>
+                <h2 id={`stage-${stage.id}`} className="mt-2 font-display text-title text-slate-900">{stage.label}</h2>
               </div>
               <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
                 {items.map((f) => (
@@ -96,7 +96,7 @@ export default function FeaturesPage() {
 
       <section aria-labelledby="matrix" className="mt-16">
         <p className={label}>Free and Pro</p>
-        <h2 id="matrix" className="mt-2 text-2xl font-medium text-slate-900">What each plan includes</h2>
+        <h2 id="matrix" className="mt-2 font-display text-title text-slate-900">What each plan includes</h2>
         <div className="mt-6 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>

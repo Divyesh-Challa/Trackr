@@ -104,11 +104,11 @@ function Chip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-[13px] font-medium transition ${
-        active
-          ? "border-slate-950 bg-slate-950 text-slate-50"
-          : "border-slate-200 bg-surface text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-      }`}
+      className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+ active
+ ? "border-slate-950 bg-slate-950 text-slate-50"
+ : "border-slate-200 bg-surface text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+ }`}
     >
       {children}
     </button>
@@ -153,18 +153,18 @@ function Menu({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition ${
-          count > 0
-            ? "border-slate-950 bg-slate-950 text-slate-50"
-            : open
-              ? "border-slate-400 bg-slate-50 text-slate-950"
-              : "border-slate-200 bg-surface text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-        }`}
+        className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+ count > 0
+ ? "border-slate-950 bg-slate-950 text-slate-50"
+ : open
+ ? "border-slate-400 bg-slate-50 text-slate-950"
+ : "border-slate-200 bg-surface text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+ }`}
       >
         {icon}
         {label}
         {count > 0 && (
-          <span className="rounded-full bg-slate-50/20 px-1.5 text-[11px] font-semibold leading-4">{count}</span>
+          <span className="rounded-full bg-slate-50/20 px-1.5 text-xs font-semibold leading-4">{count}</span>
         )}
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
@@ -215,8 +215,8 @@ function ReportDialog({ job, open, onClose }: { job: DiscoveredJob; open: boolea
             <label
               key={r.code}
               className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-sm transition ${
-                reason === r.code ? "border-accent bg-blue-50 text-slate-900" : "border-slate-200 text-slate-700 hover:bg-slate-50"
-              }`}
+ reason === r.code ? "border-accent bg-blue-50 text-slate-900" : "border-slate-200 text-slate-700 hover:bg-slate-50"
+ }`}
             >
               <input
                 type="radio"
@@ -378,7 +378,7 @@ function JobDetail({
                 <span className="font-normal text-slate-600"> · {COMPANY_SIZE[job.company_size]}</span>
               )}
             </p>
-            <p className="flex items-center gap-1 text-[13px] text-slate-600">
+            <p className="flex items-center gap-1 text-sm text-slate-600">
               <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
               <span>
                 {job.locations.join(" · ") || "Canada"}
@@ -387,17 +387,17 @@ function JobDetail({
             </p>
           </div>
         </div>
-        <TitleTag className="text-2xl font-medium leading-tight text-slate-900">{job.role_title}</TitleTag>
+        <TitleTag className="font-display text-title text-slate-900">{job.role_title}</TitleTag>
 
         {(flags.length > 0 || job.is_repost) && (
           <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Eligibility">
             {flags.map((f) => (
-              <li key={f} className="inline-flex items-center gap-1 text-[13px] font-medium text-rose-700">
+              <li key={f} className="inline-flex items-center gap-1 text-sm font-medium text-rose-700">
                 <ShieldAlert className="h-3.5 w-3.5" aria-hidden /> {f}
               </li>
             ))}
             {job.is_repost && (
-              <li className="inline-flex items-center gap-1 text-[13px] font-medium text-slate-500">
+              <li className="inline-flex items-center gap-1 text-sm font-medium text-slate-500">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reposted
               </li>
             )}
@@ -814,8 +814,8 @@ export default function DiscoverView({
                 close();
               }}
               className={`flex items-center justify-between gap-6 rounded-lg px-2.5 py-1.5 text-left text-sm ${
-                filters.postedWithin === p.days ? "bg-blue-50 font-medium text-accent" : "text-slate-700 hover:bg-slate-50"
-              }`}
+ filters.postedWithin === p.days ? "bg-blue-50 font-medium text-accent" : "text-slate-700 hover:bg-slate-50"
+ }`}
             >
               {p.label}
               {filters.postedWithin === p.days && <Check className="h-4 w-4" aria-hidden />}
@@ -878,7 +878,7 @@ export default function DiscoverView({
     <div className="space-y-4">
       <header className="pt-1">
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-medium tracking-tight text-slate-950">
+          <h1 className="font-display text-title text-slate-950">
             Internships, co-ops &amp; new grad roles in Canada
           </h1>
           <PulseLine pulse={pulse} />
@@ -934,17 +934,17 @@ export default function DiscoverView({
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium md:hidden ${
-              otherFilterCount > 0 ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-200 bg-surface text-slate-700"
-            }`}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium md:hidden ${
+ otherFilterCount > 0 ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-200 bg-surface text-slate-700"
+ }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
             Filters
-            {otherFilterCount > 0 && <span className="rounded-full bg-slate-50/20 px-1.5 text-[11px] font-semibold leading-4">{otherFilterCount}</span>}
+            {otherFilterCount > 0 && <span className="rounded-full bg-slate-50/20 px-1.5 text-xs font-semibold leading-4">{otherFilterCount}</span>}
           </button>
 
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-[13px] text-slate-600 sm:inline" aria-live="polite">
+            <span className="hidden text-sm text-slate-600 sm:inline" aria-live="polite">
               {isPending ? (
                 <span className="inline-flex items-center gap-1.5">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Updating
@@ -1031,7 +1031,7 @@ export default function DiscoverView({
         <div className="divide-y divide-slate-100">
           {filterGroups.map((g) => (
             <section key={g.label} aria-label={g.label} className="py-4 first:pt-0">
-              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{g.label}</h3>
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{g.label}</h3>
               {g.body(() => {})}
             </section>
           ))}
@@ -1058,13 +1058,13 @@ export default function DiscoverView({
         </div>
       </Dialog>
 
-      <p className="text-[13px] text-slate-600 sm:hidden" aria-live="polite">
+      <p className="text-sm text-slate-600 sm:hidden" aria-live="polite">
         {isPending ? "Updating…" : `${total.toLocaleString()} ${filters.hidden ? "hidden" : (filters.tracked ?? "open")} role${total === 1 ? "" : "s"}`}
         {filters.page > 1 ? ` · page ${filters.page} of ${pages}` : ""}
       </p>
 
       {signedIn && !filters.hidden && visible.length > 0 && visible.every((j) => j.match_percent == null) && (
-        <p className="rounded-xl border border-dashed border-slate-300 bg-surface px-4 py-2.5 text-[13px] text-slate-600">
+        <p className="rounded-xl border border-dashed border-slate-300 bg-surface px-4 py-2.5 text-sm text-slate-600">
           Want skill match scores and a feed ranked for you? Add a skills line to your{" "}
           <Link href="/resume" className="font-medium text-accent hover:underline">resume</Link> and set target roles and provinces in your{" "}
           <Link href="/settings/account" className="font-medium text-accent hover:underline">settings</Link>.
@@ -1128,7 +1128,7 @@ export default function DiscoverView({
               >
                 Previous
               </button>
-              <span className="text-[13px] text-slate-500">
+              <span className="text-sm text-slate-500">
                 Page {filters.page} of {pages}
               </span>
               <button

@@ -90,7 +90,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <div className="flex min-w-0 flex-1 flex-col bg-surface md:rounded-xl md:shadow-sm">
             <header className="glass sticky top-0 z-40 border-b border-slate-200 bg-surface/85 backdrop-blur-xl backdrop-saturate-150 md:top-2 md:rounded-t-xl">
               <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
-                <Link href={user ? "/home" : "/"} aria-label="Trackr home" className="font-wordmark text-xl font-semibold text-slate-900 transition-colors hover:text-accent md:text-2xl md:font-medium">
+                <Link href={user ? "/home" : "/"} aria-label="Trackr home" className="font-wordmark text-lg font-semibold text-slate-900 transition-colors hover:text-accent">
                   trackr
                 </Link>
                 <StageTabs signedIn={Boolean(user)} counts={counts} />
@@ -104,7 +104,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                     <Search className="h-4 w-4" aria-hidden />
                     <span className="hidden flex-1 text-left lg:inline">Search or jump to…</span>
                     <span className="sr-only lg:hidden">Search or jump to</span>
-                    <kbd className="hidden rounded-md bg-slate-100 px-1.5 text-[11px] font-medium text-slate-600 lg:inline">⌘K</kbd>
+                    <kbd className="hidden rounded-md bg-slate-100 px-1.5 text-xs font-medium text-slate-600 lg:inline">⌘K</kbd>
                   </button>
                   <ThemeToggle />
                   {scout && (
@@ -172,7 +172,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                           href={href}
                           data-tour={"id" in t ? t.id : undefined}
                           aria-current={active ? "page" : undefined}
-                          className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium ${active ? "text-accent" : "text-slate-600"}`}
+                          className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-xs font-medium ${active ? "text-accent" : "text-slate-600"}`}
                         >
                           {active && <motion.span layoutId="tab-pill" transition={springs.glide} className="absolute inset-0 -z-10 rounded-xl bg-slate-100" />}
                           <Icon className="h-5 w-5" aria-hidden />

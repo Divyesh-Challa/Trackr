@@ -22,13 +22,14 @@ export default async function BlogIndex() {
   return (
     <div className="mx-auto max-w-3xl space-y-10 py-6">
       <header className="space-y-2">
-        <h1 className="text-4xl font-semibold tracking-tight text-slate-950">Blog</h1>
+        <h1 className="font-display text-headline text-slate-950">Blog</h1>
         <p className="text-slate-600">Guides for finding a tech co-op, internship or new grad role in Canada. <Link href="/blog/how-we-count" className="text-accent underline-offset-2 hover:underline">How we count</Link> explains where our numbers come from.</p>
       </header>
 
       {latest && (
         <Link href={`/blog/reports/${latest.month.slice(0, 7)}`} aria-label={`Latest report: ${monthName(latest.month)}`} className="lift enter group block rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-slate-900/5 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest report · {monthName(latest.month)}</p>
+          {/* eslint-disable-next-line no-restricted-syntax -- the one giant numeral, sized to the viewport on purpose */}
           <p className="mt-3 font-mono text-[clamp(4rem,20vw,9rem)] font-medium leading-none tracking-tighter tabular-nums text-accent">{latest.figures.total.toLocaleString("en-CA")}</p>
           <p className="mt-3 text-slate-700">new roles from {latest.figures.companies.toLocaleString("en-CA")} companies on the boards we check.</p>
           <p className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent">Read the report <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></p>
@@ -37,7 +38,7 @@ export default async function BlogIndex() {
 
       <Link href={`/blog/${featured.slug}`} className="lift group block rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-slate-900/5">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest guide</p>
-        <h2 className="mt-2 text-2xl font-medium text-slate-950">{featured.title}</h2>
+        <h2 className="mt-2 font-display text-title text-slate-950">{featured.title}</h2>
         <p className="mt-2 text-slate-600">{featured.description}</p>
         <p className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent">Read it <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></p>
       </Link>
@@ -49,8 +50,8 @@ export default async function BlogIndex() {
             {reports.map((r) => (
               <li key={r.month} className="rise">
                 <Link href={`/blog/reports/${r.month.slice(0, 7)}`} className="lift block rounded-xl bg-surface p-4 shadow-sm ring-1 ring-slate-900/5">
-                  <span className="block text-3xl font-medium tabular-nums text-slate-950">{(r.figures as unknown as Figures).total.toLocaleString("en-CA")}</span>
-                  <span className="block text-[13px] text-slate-600">new roles in {monthName(r.month)}</span>
+                  <span className="block font-display text-title tabular-nums text-slate-950">{(r.figures as unknown as Figures).total.toLocaleString("en-CA")}</span>
+                  <span className="block text-sm text-slate-600">new roles in {monthName(r.month)}</span>
                 </Link>
               </li>
             ))}

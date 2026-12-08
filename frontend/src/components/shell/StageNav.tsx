@@ -8,11 +8,11 @@ import { springs } from "@/lib/motion-tokens";
 import type { LoopCounts } from "@/app/actions/loop";
 import { EXTRAS, HOME, STAGES, activeTool, isActive, stageFor, type Badge } from "./nav";
 
-const tab = "relative flex h-full items-center gap-1.5 whitespace-nowrap px-2 text-[13px] transition-colors";
+const tab = "relative flex h-full items-center gap-1.5 whitespace-nowrap px-2 text-sm transition-colors";
 
 export function BadgeTag({ badge }: { badge: Badge }) {
   const tone = badge === "AI" ? "bg-blue-50 text-accent" : badge === "Pro" ? "text-amber-700 ring-1 ring-inset ring-amber-600/40" : "text-slate-600 ring-1 ring-inset ring-slate-300";
-  return <span className={`rounded px-1 py-px font-mono text-[9.5px] font-medium uppercase tracking-wide ${tone}`}>{badge}</span>;
+  return <span className={`rounded px-1 py-px font-mono text-xs font-medium uppercase tracking-wide ${tone}`}>{badge}</span>;
 }
 
 function Underline() {
@@ -57,7 +57,7 @@ export function StageTabs({ signedIn, counts }: { signedIn: boolean; counts: Loo
             <span aria-hidden className="self-center px-0.5 text-xs text-slate-300">{i ? "→" : "·"}</span>
             <Link href={s.tools[0].href} data-tour={s.id} aria-current={on ? "page" : undefined} className={`${tab} ${on ? "font-medium text-slate-950" : "text-slate-600 hover:text-slate-950"}`}>
               {s.label}
-              {n ? <span className="font-mono text-[10.5px] font-medium tabular-nums text-slate-500">{n}</span> : null}
+              {n ? <span className="font-mono text-xs font-medium tabular-nums text-slate-500">{n}</span> : null}
               {on && <Underline />}
             </Link>
           </React.Fragment>
@@ -83,7 +83,7 @@ export function ToolRow() {
             key={t.href}
             href={t.href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[13px] transition ${active ? "bg-surface font-medium text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-950"}`}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm transition ${active ? "bg-surface font-medium text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-950"}`}
           >
             <t.icon className="h-3.5 w-3.5" aria-hidden />
             {t.label}

@@ -69,7 +69,7 @@ export function ScoutBar() {
           </button>
         </div>
       </form>
-      <div aria-live="polite" className="text-[13px]">
+      <div aria-live="polite" className="text-sm">
         {note ? (
           <p className={note.error ? "text-red-700" : "text-slate-600"} role={note.error ? "alert" : undefined}>
             {note.text}

@@ -20,7 +20,7 @@ export function JobRows({ jobs, tailor = false }: { jobs: DiscoveredJob[]; tailo
             <CompanyLogo name={job.company_name} domain={job.company_domain} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium text-slate-900">{job.role_title}</p>
-              <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-slate-600">
+              <p className="flex flex-wrap items-center gap-x-2 text-sm text-slate-600">
                 <span className="truncate">{job.company_name}</span>
                 <span className="inline-flex items-center gap-0.5">
                   <MapPin className="h-3 w-3" aria-hidden />
@@ -29,14 +29,14 @@ export function JobRows({ jobs, tailor = false }: { jobs: DiscoveredJob[]; tailo
                 {job.terms.length > 0 && <span className="text-accent">{job.terms.map(termLabel).join(" · ")}</span>}
               </p>
             </div>
-            <div className="hidden shrink-0 text-right text-[13px] sm:block">
+            <div className="hidden shrink-0 text-right text-sm sm:block">
               {job.match_percent != null && <MatchPill percent={job.match_percent} />}
               {job.salary && <p className="font-medium text-emerald-700">{job.salary}</p>}
               <p className="text-slate-500">{postedAgo(job)}</p>
             </div>
           </Link>
           {tailor && (
-            <Link href={`/resume/tailor?job=${job.id}`} className="mr-4 shrink-0 text-[13px] font-medium text-accent hover:underline">
+            <Link href={`/resume/tailor?job=${job.id}`} className="mr-4 shrink-0 text-sm font-medium text-accent hover:underline">
               Tailor<span className="sr-only"> resume for {job.role_title} at {job.company_name}</span>
             </Link>
           )}

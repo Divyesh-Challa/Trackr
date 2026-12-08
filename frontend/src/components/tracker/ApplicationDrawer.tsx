@@ -104,7 +104,7 @@ function DetailsTab({ app, onDeleted }: { app: Application; onDeleted: () => voi
 
       <form onSubmit={save} className="space-y-5">
         <section className="space-y-3 border-t border-slate-200 pt-5">
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Role</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Role</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Company" htmlFor="d-company">
               <input id="d-company" required maxLength={200} value={form.company_name} onChange={(e) => set("company_name", e.target.value)} className={inputClass} />
@@ -132,7 +132,7 @@ function DetailsTab({ app, onDeleted }: { app: Application; onDeleted: () => voi
           </div>
         </section>
         <section className="space-y-3 border-t border-slate-200 pt-5">
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Dates</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Dates</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Applied on" htmlFor="d-applied">
               <input id="d-applied" type="date" value={form.applied_at} onChange={(e) => set("applied_at", e.target.value)} className={inputClass} />
@@ -146,7 +146,7 @@ function DetailsTab({ app, onDeleted }: { app: Application; onDeleted: () => voi
           </div>
         </section>
         <section className="space-y-3 border-t border-slate-200 pt-5">
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Posting</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Posting</h3>
           <Field label="Job description" htmlFor="d-desc" hint="Keep a copy here; postings often disappear after they close.">
             <textarea id="d-desc" rows={6} maxLength={100000} value={form.description} onChange={(e) => set("description", e.target.value)} className={inputClass} />
           </Field>
@@ -250,13 +250,13 @@ function ContactsTab({ appId }: { appId: string }) {
           <li key={p.id} className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm">
             <div className="min-w-0">
               <p className="font-medium text-slate-900">{p.name}{p.role_title && <span className="font-normal text-slate-600"> · {p.role_title}</span>}</p>
-              <p className="mt-0.5 space-x-3 text-[13px]">
+              <p className="mt-0.5 space-x-3 text-sm">
                 {p.email && <a className="text-accent hover:underline" href={`mailto:${p.email}`}>{p.email}</a>}
                 {p.linkedin_url && /^https?:\/\//.test(p.linkedin_url) && (
                   <a className="text-accent hover:underline" href={p.linkedin_url} target="_blank" rel="noopener noreferrer">LinkedIn</a>
                 )}
               </p>
-              {p.notes && <p className="mt-1 whitespace-pre-wrap text-[13px] text-slate-600">{p.notes}</p>}
+              {p.notes && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{p.notes}</p>}
             </div>
             <button type="button" onClick={() => m.remove.mutate(p.id)} aria-label={`Delete contact ${p.name}`} className="rounded p-1 text-slate-400 hover:text-rose-600">
               <Trash2 className="h-4 w-4" aria-hidden />
@@ -274,7 +274,7 @@ function ContactsTab({ appId }: { appId: string }) {
         }}
         className="space-y-3 rounded-xl bg-slate-50 p-3"
       >
-        <p className="text-[13px] font-medium text-slate-700">Add a contact</p>
+        <p className="text-sm font-medium text-slate-700">Add a contact</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Name" htmlFor="c-name"><input id="c-name" required maxLength={120} value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} className={inputClass} /></Field>
           <Field label="Role" htmlFor="c-role"><input id="c-role" maxLength={120} value={c.role_title} onChange={(e) => setC({ ...c, role_title: e.target.value })} className={inputClass} /></Field>
@@ -364,7 +364,7 @@ function ReceiptsTab({ appId }: { appId: string }) {
           <dl className="space-y-1.5">
             {r.answers.filter((a) => a.value).map((a, i) => (
               <div key={i}>
-                <dt className="text-[13px] text-slate-500">{a.label}</dt>
+                <dt className="text-sm text-slate-500">{a.label}</dt>
                 <dd className="whitespace-pre-wrap text-slate-900">{a.value}</dd>
               </div>
             ))}
@@ -437,9 +437,9 @@ export default function ApplicationDrawer({ id, onClose, initialTab }: { id: str
                 role="tab"
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
-                className={`-mb-px shrink-0 border-b-2 py-2.5 text-[13px] font-medium transition ${
-                  tab === t.id ? "border-slate-950 text-slate-950" : "border-transparent text-slate-500 hover:text-slate-900"
-                }`}
+                className={`-mb-px shrink-0 border-b-2 py-2.5 text-sm font-medium transition ${
+ tab === t.id ? "border-slate-950 text-slate-950" : "border-transparent text-slate-500 hover:text-slate-900"
+ }`}
               >
                 {t.label}
                 {t.count ? <span className="ml-1 tabular-nums text-slate-400">{t.count}</span> : null}

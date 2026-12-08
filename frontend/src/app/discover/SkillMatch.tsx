@@ -17,12 +17,12 @@ function Skills({ label, skills, have }: { label: string; skills: string[]; have
             <li
               key={s}
               className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs ${
-                on
-                  ? "bg-emerald-50 font-medium text-emerald-800"
-                  : have
-                    ? "text-slate-500 ring-1 ring-inset ring-slate-200"
-                    : "bg-slate-100 text-slate-700"
-              }`}
+ on
+ ? "bg-emerald-50 font-medium text-emerald-800"
+ : have
+ ? "text-slate-500 ring-1 ring-inset ring-slate-200"
+ : "bg-slate-100 text-slate-700"
+ }`}
             >
               {on && <Check className="h-3 w-3" aria-label="On your resume" />}
               {s}

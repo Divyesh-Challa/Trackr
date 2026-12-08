@@ -73,14 +73,14 @@ export default function MemorySection() {
                     onKeyDown={(e) => e.key === "Escape" && setEditing(null)}
                     className="min-w-0 flex-1 rounded-lg border border-slate-300 px-2 py-1 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                   />
-                  <button type="submit" className="rounded-lg bg-accent px-2.5 py-1 text-[13px] font-medium text-accent-ink hover:bg-accent-hover">Save</button>
-                  <button type="button" onClick={() => setEditing(null)} className="rounded-lg px-2 py-1 text-[13px] text-slate-600 hover:bg-slate-100">Cancel</button>
+                  <button type="submit" className="rounded-lg bg-accent px-2.5 py-1 text-sm font-medium text-accent-ink hover:bg-accent-hover">Save</button>
+                  <button type="button" onClick={() => setEditing(null)} className="rounded-lg px-2 py-1 text-sm text-slate-600 hover:bg-slate-100">Cancel</button>
                 </form>
               ) : (
                 <>
                   <span className="min-w-0 flex-1 break-words text-slate-900">
                     {m.fact}
-                    {m.source === "assistant" && <span className="ml-1.5 text-[13px] text-slate-500">· from Scout</span>}
+                    {m.source === "assistant" && <span className="ml-1.5 text-sm text-slate-500">· from Scout</span>}
                   </span>
                   <button type="button" onClick={() => setEditing({ id: m.id, fact: m.fact })} aria-label={`Edit "${m.fact}"`} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100">
                     <Pencil className="h-3.5 w-3.5" aria-hidden />

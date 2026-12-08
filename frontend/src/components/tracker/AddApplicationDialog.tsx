@@ -36,7 +36,7 @@ export const inputClass =
 export function Field({ label, htmlFor, children, hint }: { label: string; htmlFor: string; children: React.ReactNode; hint?: string }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={htmlFor} className="block text-[13px] font-medium text-slate-700">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-700">
         {label}
       </label>
       {children}
@@ -129,7 +129,7 @@ export default function AddApplicationDialog({
     <Dialog open={status !== null} onClose={onClose} title="Add application">
       <div className="space-y-4">
         <div className="space-y-1.5 rounded-xl bg-slate-50 p-3">
-          <label htmlFor="paste-link" className="block text-[13px] font-medium text-slate-700">
+          <label htmlFor="paste-link" className="block text-sm font-medium text-slate-700">
             Paste a job link (optional)
           </label>
           <div className="flex gap-2">
@@ -159,7 +159,7 @@ export default function AddApplicationDialog({
             </button>
           </div>
           {lookupMsg && (
-            <p role="status" className={`text-[13px] ${lookupMsg.tone === "ok" ? "text-emerald-700" : "text-amber-800"}`}>
+            <p role="status" className={`text-sm ${lookupMsg.tone === "ok" ? "text-emerald-700" : "text-amber-800"}`}>
               {lookupMsg.text}
             </p>
           )}

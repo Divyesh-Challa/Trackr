@@ -55,7 +55,7 @@ function TextInput(props: React.InputHTMLAttributes<HTMLInputElement> & { label:
   const { label, id, ...rest } = props;
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-[13px] font-medium text-slate-700">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700">{label}</label>
       <input id={id} className={`${inputClass} !py-2.5 !text-base`} {...rest} />
     </div>
   );
@@ -64,7 +64,7 @@ function TextInput(props: React.InputHTMLAttributes<HTMLInputElement> & { label:
 function Select({ id, label, value, onChange, options }: { id: string; label: string; value: string; onChange: (v: string) => void; options: { v: string; label: string }[] }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-[13px] font-medium text-slate-700">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700">{label}</label>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputClass} !py-2.5 !text-base`}>
         {options.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
       </select>
@@ -76,7 +76,7 @@ function Select({ id, label, value, onChange, options }: { id: string; label: st
 function YesNo({ label, value, onChange }: { label: string; value: boolean | null | undefined; onChange: (v: boolean | undefined) => void }) {
   return (
     <div role="group" aria-label={label} className="space-y-1">
-      <span aria-hidden className="block text-[13px] font-medium text-slate-700">{label}</span>
+      <span aria-hidden className="block text-sm font-medium text-slate-700">{label}</span>
       <div className="inline-flex overflow-hidden rounded-lg ring-1 ring-slate-900/10">
         {([[true, "Yes"], [false, "No"]] as const).map(([v, text]) => (
           <button
@@ -252,7 +252,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
           <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1} className="h-1.5 overflow-hidden rounded-full bg-slate-200">
             <div className="h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
           </div>
-          <h1 id="step-title" className="text-2xl font-medium text-slate-900">{name}</h1>
+          <h1 id="step-title" className="font-display text-title text-slate-900">{name}</h1>
         </div>
 
         {name === "Resume" && (
@@ -320,7 +320,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
           <div className="space-y-5">
             <TextInput id="target_roles" label="Roles you want" value={targets.roles} maxLength={300} placeholder="Software engineering, Data, Hardware" onChange={(e) => setTargets({ ...targets, roles: e.target.value })} />
             <fieldset className="space-y-2">
-              <legend className="text-[13px] font-medium text-slate-700">Where</legend>
+              <legend className="text-sm font-medium text-slate-700">Where</legend>
               <div className="flex flex-wrap gap-2">
                 {PROVINCES.map((p) => {
                   const on = targets.provinces.includes(p.code);
@@ -345,7 +345,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
               ] as const
             ).map((g) => (
               <fieldset key={g.key} className="space-y-2">
-                <legend className="text-[13px] font-medium text-slate-700">{g.legend}</legend>
+                <legend className="text-sm font-medium text-slate-700">{g.legend}</legend>
                 <div className="flex flex-wrap gap-2">
                   {g.options.map((o) => {
                     const on = feed[g.key].includes(o.v);
@@ -364,9 +364,9 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
                 </div>
               </fieldset>
             ))}
-            <p className="text-[13px] text-slate-600">Your feed opens with these. Change them any time with &ldquo;Make this my default&rdquo; on the feed.</p>
+            <p className="text-sm text-slate-600">Your feed opens with these. Change them any time with &ldquo;Make this my default&rdquo; on the feed.</p>
             <AlertsSection />
-            <p className="text-[13px] text-slate-600">
+            <p className="text-sm text-slate-600">
               Application answers (address, work authorization and so on) are optional. Add them any time from Profile so the apply kit can fill forms for you.
             </p>
           </div>
@@ -433,7 +433,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
             <YesNo label="OK with in-person or hybrid work?" value={app.in_person_ok} onChange={(v) => setA("in_person_ok", v ?? null)} />
             <TextInput id="start" label="Earliest start" value={app.earliest_start ?? ""} maxLength={40} placeholder="May 2027" onChange={(e) => setA("earliest_start", e.target.value)} />
             <div className="space-y-1 sm:col-span-2">
-              <label htmlFor="notes" className="block text-[13px] font-medium text-slate-700">Anything else applications should know</label>
+              <label htmlFor="notes" className="block text-sm font-medium text-slate-700">Anything else applications should know</label>
               <textarea id="notes" rows={3} maxLength={2000} value={app.notes ?? ""} onChange={(e) => setA("notes", e.target.value)} className={`${inputClass} resize-y`} placeholder="Co-op program, term length, preferred name…" />
             </div>
           </div>
@@ -466,7 +466,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
                 <input type="radio" name="tailoring" value={v} checked={(app.tailoring ?? "honest") === v} onChange={() => setA("tailoring", v)} className="mt-1" />
                 <span>
                   <span className="block text-sm font-medium text-slate-900">{label}</span>
-                  <span className="block text-[13px] text-slate-600">{hint}</span>
+                  <span className="block text-sm text-slate-600">{hint}</span>
                 </span>
               </label>
             ))}
@@ -475,7 +475,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
 
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
-        <p className="font-mono text-[11px] text-slate-500">
+        <p className="font-mono text-xs text-slate-500">
           <kbd>Enter</kbd> to continue · saved when you continue, so leaving halfway keeps your answers
         </p>
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">

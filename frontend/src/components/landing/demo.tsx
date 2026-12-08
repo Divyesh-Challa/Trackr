@@ -127,7 +127,7 @@ export function MatchRing({ percent, size = 44, stroke = 4, label = true }: { pe
         />
       </svg>
       {label && (
-        <span className="font-mono text-[11px] font-medium tabular-nums text-slate-950" style={{ fontSize: Math.max(10, size / 4.2) }}>
+        <span className="font-mono text-xs font-medium tabular-nums text-slate-950" style={{ fontSize: Math.max(10, size / 4.2) }}>
           {percent}
           <span className="text-slate-600">%</span>
         </span>
@@ -140,7 +140,7 @@ export function MatchRing({ percent, size = 44, stroke = 4, label = true }: { pe
 export function ScoreBar({ label, value, max, text, delay = 0 }: { label: string; value: number; max: number; text: string; delay?: number }) {
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-2 text-[12px]">
+      <div className="flex items-baseline justify-between gap-2 text-xs">
         <span className="text-slate-600">{label}</span>
         <span className="font-mono tabular-nums text-slate-950">{text}</span>
       </div>
@@ -163,9 +163,9 @@ export function SkillChip({ name, have, delay = 0 }: { name: string; have: boole
       initial={{ opacity: 0, scale: 0.85 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.35, delay, ease: EASE }}
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] ${
-        have ? "bg-accent/[0.12] text-accent" : "text-slate-500 ring-1 ring-inset ring-white/[0.08]"
-      }`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs ${
+ have ? "bg-accent/[0.12] text-accent" : "text-slate-500 ring-1 ring-inset ring-white/[0.08]"
+ }`}
     >
       {have && <Check className="h-3 w-3" strokeWidth={3} aria-hidden />}
       {name}

@@ -44,11 +44,11 @@ export default function ApiTokensSection() {
         <div role="status" className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
           <p>Copy this token into the extension now. It won&apos;t be shown again.</p>
           <div className="flex items-center gap-2">
-            <code className="min-w-0 flex-1 break-all rounded-lg bg-surface px-2 py-1 text-[13px] text-slate-900" aria-label="New token">{created}</code>
+            <code className="min-w-0 flex-1 break-all rounded-lg bg-surface px-2 py-1 text-sm text-slate-900" aria-label="New token">{created}</code>
             <button
               type="button"
               onClick={() => navigator.clipboard.writeText(created).then(() => toast("Copied"))}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[13px] font-medium text-emerald-900 hover:bg-emerald-100"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-emerald-900 hover:bg-emerald-100"
             >
               <Copy className="h-3.5 w-3.5" aria-hidden /> Copy
             </button>
@@ -88,14 +88,14 @@ export default function ApiTokensSection() {
             <li key={t.id} className="flex items-center gap-3 px-3 py-2 text-sm">
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium text-slate-900">{t.name}</span>
-                <span className="block text-[13px] text-slate-500">Created {when(t.created_at)} · Last used {when(t.last_used_at)}</span>
+                <span className="block text-sm text-slate-500">Created {when(t.created_at)} · Last used {when(t.last_used_at)}</span>
               </span>
               <button
                 type="button"
                 aria-label={`Revoke ${t.name}`}
                 disabled={revoke.isPending}
                 onClick={() => revoke.mutate(t.id)}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[13px] font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden /> Revoke
               </button>

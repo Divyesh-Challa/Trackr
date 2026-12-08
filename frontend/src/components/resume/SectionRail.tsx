@@ -69,20 +69,20 @@ export default function SectionRail({ items, variant }: { items: RailItem[]; var
       type="button"
       onClick={() => go(it.anchor)}
       aria-current={active === it.anchor ? "true" : undefined}
-      className={`relative isolate flex min-h-10 md:min-h-0 shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors ${
-        wide ? "w-full" : ""
-      } ${active === it.anchor ? "text-slate-900" : "text-slate-600 hover:text-slate-900"}`}
+      className={`relative isolate flex min-h-10 md:min-h-0 shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+ wide ? "w-full" : ""
+ } ${active === it.anchor ? "text-slate-900" : "text-slate-600 hover:text-slate-900"}`}
     >
       {active === it.anchor && <motion.span layoutId={layoutId} transition={springs.glide} className="absolute inset-0 -z-10 rounded-full bg-surface shadow-sm" />}
       <Ring progress={it.progress} />
       <span className="flex-1 text-left">{it.label}</span>
-      {it.count !== undefined && <span className="text-[12px] tabular-nums text-slate-500">{it.count}</span>}
+      {it.count !== undefined && <span className="text-xs tabular-nums text-slate-500">{it.count}</span>}
     </button>
   );
 
   return variant === "column" ? (
     <nav aria-label="Resume sections" data-print-hidden="true" className="sticky top-20 hidden self-start xl:block">
-      <p className="mb-2 px-3 text-[12px] font-medium text-slate-500">Sections</p>
+      <p className="mb-2 px-3 text-xs font-medium text-slate-500">Sections</p>
       <div className="space-y-0.5">{items.map((it) => button(it, "rail-pill", true))}</div>
     </nav>
   ) : (

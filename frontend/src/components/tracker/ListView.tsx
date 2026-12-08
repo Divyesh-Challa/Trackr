@@ -75,7 +75,7 @@ export default function ListView({
       </div>
       <div className="overflow-x-auto rounded-xl bg-surface shadow-sm">
         <table className="w-full min-w-[760px] text-sm">
-          <thead className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+          <thead className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
             <tr>
               {header("company", "Company & role")}
               {header("status", "Status")}
@@ -94,7 +94,7 @@ export default function ListView({
                   <td className="px-3 py-2.5">
                     <button type="button" onClick={() => onOpen(a.id)} className="text-left">
                       <span className="block font-medium text-slate-950 hover:text-accent">{a.role_title}</span>
-                      <span className="text-[13px] text-slate-600">{a.company_name}</span>
+                      <span className="text-sm text-slate-600">{a.company_name}</span>
                     </button>
                     {receiptIds.has(a.id) && (
                       <span className="mt-1 block">

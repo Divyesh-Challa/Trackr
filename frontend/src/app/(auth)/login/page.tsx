@@ -45,7 +45,7 @@ function LoginForm() {
 
   return (
     <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
-      <h1 className="text-xl font-semibold text-slate-900">Sign in to Trackr</h1>
+      <h1 className="text-lg font-semibold text-slate-900">Sign in to Trackr</h1>
       <p className="mt-1 text-sm text-slate-600">
         Track your internship applications in one place.
       </p>
@@ -131,11 +131,11 @@ function ProductPreview() {
   return (
     <div aria-hidden className="hidden flex-col justify-center gap-6 md:flex">
       <div>
-        <p className="font-wordmark text-3xl font-medium text-slate-900">trackr</p>
+        <p className="font-wordmark text-title font-medium text-slate-900">trackr</p>
         <p className="mt-2 max-w-sm text-lg text-slate-700">Find, prep, apply and track, in one loop.</p>
       </div>
       <div className="overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-slate-300">
-        <div className="flex gap-4 border-b border-slate-200 px-4 py-2.5 text-[13px] text-slate-600">
+        <div className="flex gap-4 border-b border-slate-200 px-4 py-2.5 text-sm text-slate-600">
           {["Find", "Prep", "Apply", "Track"].map((t, i) => (
             <span key={t} className={i === 0 ? "border-b-2 border-accent font-medium text-slate-950" : ""}>{t}</span>
           ))}
@@ -144,12 +144,12 @@ function ProductPreview() {
           {PREVIEW_ROWS.map((r) => (
             <li key={r.title} className="px-4 py-3">
               <p className="text-sm font-medium text-slate-900">{r.title}</p>
-              <p className="text-[13px] text-slate-700">{r.company}</p>
+              <p className="text-sm text-slate-700">{r.company}</p>
               <p className="text-xs text-slate-500">{r.facts}</p>
             </li>
           ))}
         </ul>
-        <p className="border-t border-slate-200 px-4 py-2 font-mono text-[11px] text-slate-500">Example roles, for illustration</p>
+        <p className="border-t border-slate-200 px-4 py-2 font-mono text-xs text-slate-500">Example roles, for illustration</p>
       </div>
     </div>
   );

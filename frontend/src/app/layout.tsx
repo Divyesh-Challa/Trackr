@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Zilla_Slab, Inter, Geist_Mono } from "next/font/google";
+import { Zilla_Slab, Geist, Geist_Mono, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 import Shell from "../components/shell/Shell";
@@ -15,9 +15,17 @@ const zilla = Zilla_Slab({
   display: "swap",
 });
 
-const inter = Inter({
+const sans = Geist({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+// Headlines only (text-title, text-headline, text-display).
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["700"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -49,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${zilla.variable} ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${zilla.variable} ${sans.variable} ${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* Applies the saved theme before first paint, so it never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

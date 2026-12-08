@@ -110,7 +110,7 @@ function ExportMenu({ items }: { items: MenuItem[] }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-[13px] font-medium text-slate-800 shadow-sm transition hover:bg-slate-50"
+        className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 shadow-sm transition hover:bg-slate-50"
       >
         More export options
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
@@ -136,7 +136,7 @@ function ExportMenu({ items }: { items: MenuItem[] }) {
                   setOpen(false);
                   it.run();
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-slate-700 outline-none hover:bg-slate-100 focus-visible:bg-slate-100"
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 outline-none hover:bg-slate-100 focus-visible:bg-slate-100"
               >
                 <it.icon className="h-4 w-4 text-slate-500" aria-hidden />
                 {it.label}
@@ -189,7 +189,7 @@ function TailoringPanel({ tailoring, on, shown, reworded, onToggle, onDiscard }:
           )}
         </p>
         <span className="flex gap-1.5">
-          <button type="button" onClick={onToggle} className="rounded-full min-h-10 md:min-h-0 bg-slate-100 px-3 py-1.5 text-[13px] font-medium text-slate-800 transition hover:bg-slate-200">
+          <button type="button" onClick={onToggle} className="rounded-full min-h-10 md:min-h-0 bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-800 transition hover:bg-slate-200">
             {on ? "Show full resume" : "Show tailored"}
           </button>
           <button type="button" aria-label="Discard tailored version" onClick={onDiscard} className="rounded-full p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">
@@ -198,7 +198,7 @@ function TailoringPanel({ tailoring, on, shown, reworded, onToggle, onDiscard }:
         </span>
       </div>
       {on && (
-        <ol className="mt-3 space-y-1.5 pl-9 text-[13px]">
+        <ol className="mt-3 space-y-1.5 pl-9 text-sm">
           {done ? (
             steps.map((s, i) => (
               <motion.li key={s} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ ...springs.list, delay: i * 0.08 }} className="flex items-center gap-2 text-slate-700">
@@ -215,11 +215,11 @@ function TailoringPanel({ tailoring, on, shown, reworded, onToggle, onDiscard }:
           {done && matched.length > 0 && (
             <motion.li initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="flex flex-wrap gap-1 pt-1">
               {matched.slice(0, 10).map((k) => (
-                <span key={k} className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[12px] font-medium text-emerald-800">{k}</span>
+                <span key={k} className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-800">{k}</span>
               ))}
             </motion.li>
           )}
-          {done && gaps.length > 0 && <li className="text-[12px] text-amber-700">Not on your resume: {gaps.join(", ")}</li>}
+          {done && gaps.length > 0 && <li className="text-xs text-amber-700">Not on your resume: {gaps.join(", ")}</li>}
         </ol>
       )}
     </div>
@@ -337,7 +337,7 @@ export default function ResumeBuilder() {
       {safeActive && <style>{`@media screen { #resume-sheet [data-ref="${safeActive}"] { background: rgb(36 86 214 / 0.08); box-shadow: 0 0 0 3pt rgb(36 86 214 / 0.08); } }`}</style>}
       <div data-print-hidden="true" className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-medium tracking-tight text-slate-950">Resume</h1>
+          <h1 className="font-display text-title text-slate-950">Resume</h1>
           <p className="mt-1 max-w-xl text-sm text-slate-600">
             Built on Jake&apos;s Resume, the one-page LaTeX template recruiters know. Changes save as you go. The AI tools only work from what you write here.
           </p>
@@ -355,7 +355,7 @@ export default function ResumeBuilder() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-[13px] font-medium text-accent-ink shadow-sm transition hover:bg-accent-hover active:scale-[0.97]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink shadow-sm transition hover:bg-accent-hover active:scale-[0.97]"
             >
               <Printer className="h-4 w-4" aria-hidden /> Save as PDF
             </button>
@@ -399,7 +399,7 @@ export default function ResumeBuilder() {
         </div>
 
         <div className="min-w-0 lg:sticky lg:top-20 lg:self-start">
-          <div data-print-hidden="true" className="mb-2 flex items-center justify-between gap-3 text-[13px] text-slate-500">
+          <div data-print-hidden="true" className="mb-2 flex items-center justify-between gap-3 text-sm text-slate-500">
             <span>Preview</span>
             <span className={`flex items-center gap-2 ${overflows ? "text-amber-700" : ""}`}>
               <span className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-200" aria-hidden>
@@ -425,7 +425,7 @@ export default function ResumeBuilder() {
           {isEmpty ? (
             <p data-print-hidden="true" className="mt-3 text-center text-sm text-slate-500">Add your education, experience and projects to see them here.</p>
           ) : (
-            <p data-print-hidden="true" className="mt-3 text-center text-[12px] text-slate-500">Click any line to edit it.</p>
+            <p data-print-hidden="true" className="mt-3 text-center text-xs text-slate-500">Click any line to edit it.</p>
           )}
         </div>
       </div>
