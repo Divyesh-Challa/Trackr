@@ -361,14 +361,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"digest_opt_in": boolean,"digest_sent_at": string | null,"email": string | null,"feed_defaults": string | null,"full_name": string,"github_url": string | null,"grad_term": string | null,"handle": string | null,"id": string,"leaderboard_opt_in": boolean,"linkedin_url": string | null,"location": string | null,"phone": string | null,"school": string,"target_provinces": (string)[],"target_roles": (string)[],"updated_at": string,"website_url": string | null
+                    "created_at": string,"digest_opt_in": boolean,"digest_sent_at": string | null,"email": string | null,"feed_defaults": string | null,"full_name": string,"github_url": string | null,"grad_term": string | null,"handle": string | null,"id": string,"leaderboard_opt_in": boolean,"linkedin_url": string | null,"location": string | null,"phone": string | null,"school": string,"target_provinces": (string)[],"target_roles": (string)[],"toured_at": string | null,"updated_at": string,"website_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"handle"?: string | null,"id": string,"leaderboard_opt_in"?: boolean,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"handle"?: string | null,"id": string,"leaderboard_opt_in"?: boolean,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"toured_at"?: string | null,"updated_at"?: string,"website_url"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"handle"?: string | null,"id"?: string,"leaderboard_opt_in"?: boolean,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                    "created_at"?: string,"digest_opt_in"?: boolean,"digest_sent_at"?: string | null,"email"?: string | null,"feed_defaults"?: string | null,"full_name"?: string,"github_url"?: string | null,"grad_term"?: string | null,"handle"?: string | null,"id"?: string,"leaderboard_opt_in"?: boolean,"linkedin_url"?: string | null,"location"?: string | null,"phone"?: string | null,"school"?: string,"target_provinces"?: (string)[],"target_roles"?: (string)[],"toured_at"?: string | null,"updated_at"?: string,"website_url"?: string | null
                   }
                   Relationships: [
                     
@@ -465,14 +465,14 @@ isOneToOne: false
                   ]
                 },"signup_sources": {
                   Row: {
-                    "campaign": string | null,"created_at": string,"landing": string | null,"medium": string | null,"referrer": string | null,"source": string | null,"user_id": string
+                    "campaign": string | null,"created_at": string,"heard_from": string | null,"landing": string | null,"medium": string | null,"referrer": string | null,"source": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "campaign"?: string | null,"created_at"?: string,"landing"?: string | null,"medium"?: string | null,"referrer"?: string | null,"source"?: string | null,"user_id": string
+                    "campaign"?: string | null,"created_at"?: string,"heard_from"?: string | null,"landing"?: string | null,"medium"?: string | null,"referrer"?: string | null,"source"?: string | null,"user_id": string
                   }
                   Update: {
-                    "campaign"?: string | null,"created_at"?: string,"landing"?: string | null,"medium"?: string | null,"referrer"?: string | null,"source"?: string | null,"user_id"?: string
+                    "campaign"?: string | null,"created_at"?: string,"heard_from"?: string | null,"landing"?: string | null,"medium"?: string | null,"referrer"?: string | null,"source"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -697,6 +697,9 @@ isOneToOne: false
                            },
 "reward_referral":
 { Args: { "p_referee": string }; Returns: undefined
+                           },
+"set_heard_from":
+{ Args: { "p_heard_from": string }; Returns: undefined
                            },
 "split_posting":
 { Args: { "p_md": string }; Returns: Record<string, unknown>

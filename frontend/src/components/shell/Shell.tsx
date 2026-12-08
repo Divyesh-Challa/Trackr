@@ -18,6 +18,7 @@ import { Assistant } from "../Assistant";
 import { loopCounts } from "@/app/actions/loop";
 import AccountMenu from "./AccountMenu";
 import ScoutComposer from "./ScoutComposer";
+import WelcomeTour from "./WelcomeTour";
 import { StageTabs, ToolRow } from "./StageNav";
 import { HOME, STAGES, isAppRoute, isActive, paletteLinks, stageFor } from "./nav";
 
@@ -87,6 +88,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={openPalette}
+                    data-tour="search"
                     className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 lg:w-56 lg:bg-slate-50 lg:shadow-sm"
                   >
                     <Search className="h-4 w-4" aria-hidden />
@@ -100,6 +102,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                       type="button"
                       onClick={toggleScout}
                       aria-pressed={scoutOpen}
+                      data-tour="scout"
                       aria-label="Ask Scout"
                       title="Ask Scout (⌘J)"
                       className="grid h-9 w-9 place-items-center rounded-lg text-accent transition hover:bg-slate-100 md:hidden"
@@ -139,6 +142,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </main>
             {scout && <ScoutComposer />}
           </div>
+          {user && <WelcomeTour userId={user.id} />}
 
           {/* Phones: Home and the four stages in a floating tab bar; the avatar menu holds everything else. */}
           {user && (
@@ -156,6 +160,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                       <motion.div whileTap={reduce ? undefined : { scale: 0.92 }} transition={springs.tap}>
                         <Link
                           href={href}
+                          data-tour={"id" in t ? t.id : undefined}
                           aria-current={active ? "page" : undefined}
                           className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium ${active ? "text-accent" : "text-slate-600"}`}
                         >

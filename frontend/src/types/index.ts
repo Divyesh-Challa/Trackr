@@ -179,6 +179,7 @@ export interface Profile {
   target_roles: string[];
   target_provinces: string[];
   feed_defaults?: string | null;
+  toured_at?: string | null;
   email?: string | null;
   phone?: string | null;
   linkedin_url?: string | null;
