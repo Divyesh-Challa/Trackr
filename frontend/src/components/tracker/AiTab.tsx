@@ -49,7 +49,7 @@ import { TailorPanel } from "@/components/TailorPanel";
 
 export { AiFreeTierNotice };
 
-export default function AiTab({ appId, label }: { appId: string; label: string }) {
+export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: string | null; label: string }) {
   const router = useRouter();
   const { data: status, refetch } = useAiStatus();
   const [tool, setTool] = useState<Tool>("tailor");
@@ -123,6 +123,11 @@ export default function AiTab({ appId, label }: { appId: string; label: string }
       {tool === "tailor" && (
         <div className="space-y-4">
           <p className="text-sm text-slate-600">Picks and rewrites your most relevant bullets for this posting. Each one links back to what you wrote.</p>
+          {jobId && (
+            <Link href={`/resume/tailor?job=${jobId}`} className="inline-block text-[13px] font-medium text-accent hover:underline">
+              Open in the tailor studio
+            </Link>
+          )}
           <button type="button" disabled={busy} onClick={() => run(() => tailorResume(appId), setTailor)} className={btn}>
             <Busy busy={busy}>{tailor ? "Tailor again" : "Tailor my resume"}</Busy>
           </button>

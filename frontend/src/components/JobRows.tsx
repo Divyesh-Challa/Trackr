@@ -11,12 +11,12 @@ function postedAgo(job: DiscoveredJob) {
 }
 
 /** Plain, crawlable rows that open each job's own page. */
-export function JobRows({ jobs }: { jobs: DiscoveredJob[] }) {
+export function JobRows({ jobs, tailor = false }: { jobs: DiscoveredJob[]; tailor?: boolean }) {
   return (
     <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-surface">
       {jobs.map((job) => (
-        <li key={job.id}>
-          <Link href={`/discover/${job.id}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-slate-50">
+        <li key={job.id} className="flex items-center transition hover:bg-slate-50">
+          <Link href={`/discover/${job.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3">
             <CompanyLogo name={job.company_name} domain={job.company_domain} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium text-slate-900">{job.role_title}</p>
@@ -35,6 +35,11 @@ export function JobRows({ jobs }: { jobs: DiscoveredJob[] }) {
               <p className="text-slate-500">{postedAgo(job)}</p>
             </div>
           </Link>
+          {tailor && (
+            <Link href={`/resume/tailor?job=${job.id}`} className="mr-4 shrink-0 text-[13px] font-medium text-accent hover:underline">
+              Tailor<span className="sr-only"> resume for {job.role_title} at {job.company_name}</span>
+            </Link>
+          )}
         </li>
       ))}
     </ul>

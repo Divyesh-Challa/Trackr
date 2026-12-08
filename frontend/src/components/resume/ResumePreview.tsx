@@ -29,7 +29,7 @@ function Row({ left, right, style }: { left: React.ReactNode; right: React.React
   );
 }
 
-function Bullets({ entry }: { entry: ResumeEntry }) {
+function Bullets({ entry, changed }: { entry: ResumeEntry; changed?: ReadonlySet<string> }) {
   if (!entry.bullets.length) return null;
   return (
     <ul style={{ listStyle: "disc", margin: "2pt 0 4pt", paddingLeft: "0.3in", fontSize: "10pt", lineHeight: 1.25 }}>
@@ -42,7 +42,8 @@ function Bullets({ entry }: { entry: ResumeEntry }) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-            style={{ marginBottom: "1pt" }}
+            data-changed={changed?.has(b.id) ? "true" : undefined}
+            style={changed?.has(b.id) ? { marginBottom: "1pt", borderLeft: "2.5pt solid #1e5b43", marginLeft: "-5pt", paddingLeft: "3pt" } : { marginBottom: "1pt" }}
           >
             {b.text}
           </motion.li>
@@ -60,7 +61,7 @@ function Link({ href, children }: { href: string; children: React.ReactNode }) {
   );
 }
 
-export default function ResumePreview({ model }: { model: ResumeModel }) {
+export default function ResumePreview({ model, changed }: { model: ResumeModel; changed?: ReadonlySet<string> }) {
   const c = model.contact;
   const contact: React.ReactNode[] = [];
   if (c.phone) contact.push(c.phone);
@@ -102,7 +103,7 @@ export default function ResumePreview({ model }: { model: ResumeModel }) {
                 left={e.details ? `${e.title}, ${e.details}` : e.title}
                 right={dateRange(e.start_date, e.end_date)}
               />
-              <Bullets entry={e} />
+              <Bullets entry={e} changed={changed} />
             </div>
           ))}
         </Section>
@@ -114,7 +115,7 @@ export default function ResumePreview({ model }: { model: ResumeModel }) {
             <div key={e.id} data-ref={`e:${e.id}`} style={{ marginBottom: "3pt" }}>
               <Row left={<strong>{e.title}</strong>} right={dateRange(e.start_date, e.end_date)} />
               <Row style={{ fontSize: "10pt", fontStyle: "italic" }} left={e.organization} right={e.location} />
-              <Bullets entry={e} />
+              <Bullets entry={e} changed={changed} />
             </div>
           ))}
         </Section>
@@ -139,7 +140,7 @@ export default function ResumePreview({ model }: { model: ResumeModel }) {
                 }
                 right={dateRange(p.start_date, p.end_date)}
               />
-              <Bullets entry={p} />
+              <Bullets entry={p} changed={changed} />
             </div>
           ))}
         </Section>

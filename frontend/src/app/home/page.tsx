@@ -173,7 +173,7 @@ export default async function HomePage() {
                   All jobs <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </Link>
               </div>
-              <JobRows jobs={picks} />
+              <JobRows jobs={picks} tailor />
             </section>
           )}
         </div>
