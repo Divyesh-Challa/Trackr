@@ -44,7 +44,7 @@ function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
+    <div className="w-full max-w-sm rounded-xl bg-surface p-6 shadow-sm">
       <h1 className="text-lg font-semibold text-slate-900">Sign in to Trackr</h1>
       <p className="mt-1 text-sm text-slate-600">
         Track your internship applications in one place.
@@ -63,14 +63,14 @@ function LoginForm() {
             <button
               type="button"
               onClick={() => signInWith("google")}
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              className="w-full rounded-lg shadow-sm px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
             >
               Continue with Google
             </button>
             <button
               type="button"
               onClick={() => signInWith("github")}
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              className="w-full rounded-lg shadow-sm px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
             >
               Continue with GitHub
             </button>

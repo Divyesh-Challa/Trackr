@@ -72,7 +72,7 @@ export function JobCard({
   const { data: ai } = useAiStatus(signedIn);
   const label = `${job.role_title} at ${job.company_name}`;
   const act =
-    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+    "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
   return (
     <div className={`transition-colors ${selected ? "bg-blue-50" : "hover:bg-slate-50"}`}>
     <button

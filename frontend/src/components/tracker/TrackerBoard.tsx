@@ -238,7 +238,7 @@ export default function TrackerBoard({
       aria-selected={view === id}
       aria-label={count === undefined ? undefined : `${label}, ${count} applied`}
       onClick={() => setView(id)}
-      className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${
+      className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${
  view === id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"
  }`}
     >
@@ -334,7 +334,7 @@ export default function TrackerBoard({
       )}
 
       {!isLoading && !isError && apps.length === 0 && (
-        <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">Nothing tracked yet</h2>
             <p className="mt-0.5 text-sm text-slate-600">
@@ -345,10 +345,10 @@ export default function TrackerBoard({
             <Link href="/discover" className="rounded-lg bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-ink hover:bg-accent-hover">
               Browse jobs
             </Link>
-            <button type="button" onClick={() => setAddStatus("APPLIED")} className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
+            <button type="button" onClick={() => setAddStatus("APPLIED")} className="rounded-lg shadow-sm px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
               Add one
             </button>
-            <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
+            <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg shadow-sm px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
               Import CSV
             </button>
           </div>
@@ -356,7 +356,7 @@ export default function TrackerBoard({
       )}
 
       {isError ? (
-        <div role="alert" className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-surface p-5 text-sm">
+        <div role="alert" className="flex items-start gap-3 rounded-xl border border-rose-200 bg-surface p-5 text-sm">
           <AlertCircle className="mt-0.5 h-5 w-5 text-rose-600" aria-hidden />
           <div>
             <p className="font-medium text-rose-700">Couldn&apos;t load your applications.</p>
@@ -369,13 +369,13 @@ export default function TrackerBoard({
       ) : isLoading ? (
         <div className="flex gap-3 overflow-hidden" aria-busy="true" aria-label="Loading applications">
           {COLUMNS.slice(0, 4).map((c) => (
-            <div key={c.id} className="h-64 w-[248px] shrink-0 animate-pulse rounded-2xl bg-slate-100" />
+            <div key={c.id} className="h-64 w-[248px] shrink-0 animate-pulse rounded-xl bg-slate-100" />
           ))}
         </div>
       ) : view === "insights" ? (
         <InsightsView apps={apps} />
       ) : apps.length > 0 && !visible.length ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-600">
+        <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-600">
           No applications match your search.{" "}
           <button
             type="button"

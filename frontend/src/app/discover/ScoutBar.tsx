@@ -54,16 +54,16 @@ export function ScoutBar() {
           onChange={(e) => setText(e.target.value)}
           disabled={left === 0}
           placeholder={left === 0 ? "You've used this month's Scout requests" : "e.g. Paid ML internships in Toronto or remote for fall"}
-          className="min-w-0 flex-1 rounded-md border border-slate-300 bg-surface px-3 py-2.5 text-sm text-slate-900 focus:border-accent focus:outline-none"
+          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-surface px-3 py-2.5 text-sm text-slate-900 focus:border-accent focus:outline-none"
         />
         <div className="flex gap-2">
-          <button type="submit" disabled={busy || !text.trim() || left === 0} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent-hover disabled:opacity-50 sm:flex-none">
+          <button type="submit" disabled={busy || !text.trim() || left === 0} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent-hover disabled:opacity-50 sm:flex-none">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />} Find roles
           </button>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("scout:open", { detail: text.trim() }))}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-lg shadow-sm px-3 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100"
           >
             <MessageCircle className="h-4 w-4" aria-hidden /> Chat
           </button>

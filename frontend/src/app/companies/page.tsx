@@ -53,7 +53,7 @@ export default async function CompaniesPage() {
             <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((c) => (
                 <li key={c.slug}>
-                  <Link href={`/companies/${c.slug}`} className="flex justify-between gap-2 rounded-md py-1 text-sm text-slate-700 hover:text-slate-900">
+                  <Link href={`/companies/${c.slug}`} className="flex justify-between gap-2 rounded-lg py-1 text-sm text-slate-700 hover:text-slate-900">
                     <span className="truncate">{c.name}</span>
                     <span className="font-mono text-xs text-slate-500">{c.open_count}</span>
                   </Link>

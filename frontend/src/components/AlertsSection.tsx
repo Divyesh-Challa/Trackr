@@ -86,7 +86,7 @@ export default function AlertsSection() {
       ) : state === "on" ? (
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-emerald-700">On for this device.</p>
-          <button type="button" onClick={turnOff} disabled={busy} className={`${button} border border-slate-300 text-slate-800 hover:bg-slate-50`}>
+          <button type="button" onClick={turnOff} disabled={busy} className={`${button} shadow-sm text-slate-800 hover:bg-slate-50`}>
             Turn off
           </button>
         </div>

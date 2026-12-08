@@ -28,7 +28,7 @@ export default async function BlogIndex() {
       </header>
 
       {latest && (
-        <Link href={`/blog/reports/${latest.month.slice(0, 7)}`} aria-label={`Latest report: ${monthName(latest.month)}`} className="lift enter group block rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-slate-900/5 sm:p-8">
+        <Link href={`/blog/reports/${latest.month.slice(0, 7)}`} aria-label={`Latest report: ${monthName(latest.month)}`} className="lift enter group block rounded-xl bg-surface p-6 shadow-sm ring-1 ring-slate-900/5 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest report · {monthName(latest.month)}</p>
           {/* eslint-disable-next-line no-restricted-syntax -- the one giant numeral, sized to the viewport on purpose */}
           <p className="mt-3 font-mono text-[clamp(4rem,20vw,9rem)] font-medium leading-none tracking-tighter tabular-nums text-accent">{latest.figures.total.toLocaleString("en-CA")}</p>
@@ -37,7 +37,7 @@ export default async function BlogIndex() {
         </Link>
       )}
 
-      <Link href={`/blog/${featured.slug}`} className="lift group block rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-slate-900/5">
+      <Link href={`/blog/${featured.slug}`} className="lift group block rounded-xl bg-surface p-6 shadow-sm ring-1 ring-slate-900/5">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest guide</p>
         <h2 className="mt-2 font-display text-title text-slate-950">{featured.title}</h2>
         <p className="mt-2 text-slate-600">{featured.description}</p>

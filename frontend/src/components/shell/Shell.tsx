@@ -112,7 +112,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                     <Search className="h-4 w-4" aria-hidden />
                     <span className="hidden flex-1 text-left lg:inline">Search or jump to…</span>
                     <span className="sr-only lg:hidden">Search or jump to</span>
-                    <kbd className="hidden rounded-md bg-slate-100 px-1.5 text-xs font-medium text-slate-600 lg:inline">⌘K</kbd>
+                    <kbd className="hidden rounded-lg bg-slate-100 px-1.5 text-xs font-medium text-slate-600 lg:inline">⌘K</kbd>
                   </button>
                   <ThemeToggle />
                   {scout && (
@@ -168,7 +168,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               id="tab-bar"
               aria-label="Sections"
               data-compact={compact}
-              className="glass group fixed inset-x-3 bottom-3 z-40 rounded-2xl bg-surface/75 p-1.5 shadow-xl ring-1 ring-slate-900/5 backdrop-blur-xl backdrop-saturate-150 md:hidden"
+              className="glass group fixed inset-x-3 bottom-3 z-40 rounded-xl bg-surface/75 p-1.5 shadow-xl ring-1 ring-slate-900/5 backdrop-blur-xl backdrop-saturate-150 md:hidden"
             >
               <ul className="grid grid-cols-5">
                 {tabs.map(({ href, label, icon: Icon, ...t }) => {

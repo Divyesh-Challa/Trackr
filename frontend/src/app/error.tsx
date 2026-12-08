@@ -23,7 +23,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
         >
           Try again
         </button>
-        <Link href="/discover" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        <Link href="/discover" className="rounded-xl shadow-sm px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
           Browse jobs
         </Link>
       </div>

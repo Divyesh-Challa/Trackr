@@ -242,7 +242,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
           e.preventDefault();
           void advance(1, last);
         }}
-        className="space-y-5 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm"
+        className="space-y-5 rounded-xl bg-surface p-6 shadow-sm"
         aria-labelledby="step-title"
       >
         <div className="space-y-2">
@@ -266,7 +266,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
                 <p className="text-sm text-slate-700">
                   Here&apos;s what we read. You can fix anything later on the Resume page.
                 </p>
-                <ul className="max-h-72 space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-3 text-sm">
+                <ul className="max-h-72 space-y-2 overflow-y-auto rounded-xl shadow-sm p-3 text-sm">
                   {parsed.entries.map((e, i) => (
                     <li key={i}>
                       <span className="font-medium text-slate-900">{e.title}</span>
@@ -289,7 +289,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
               <div className="space-y-3">
                 <label
                   htmlFor="resume-file"
-                  className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-600 hover:border-accent"
+                  className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-600 hover:border-accent"
                 >
                   <FileUp className="h-6 w-6 text-slate-500" aria-hidden />
                   {file ? <span className="font-medium text-slate-900">{file.name}</span> : "Choose your resume (PDF, up to 4 MB)"}
@@ -417,7 +417,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
         {name === "Work authorization" && (
           <div className="space-y-5">
             {COUNTRIES.map((c) => (
-              <fieldset key={c} className="grid gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-3">
+              <fieldset key={c} className="grid gap-4 rounded-xl shadow-sm p-4 sm:grid-cols-3">
                 <legend className="px-1 text-sm font-medium text-slate-800">{c}</legend>
                 <YesNo label="Legally allowed to work?" value={workAuth[c]?.authorized} onChange={(v) => setAuth(c, { authorized: v })} />
                 <YesNo label="Need visa sponsorship?" value={workAuth[c]?.needs_sponsorship} onChange={(v) => setAuth(c, { needs_sponsorship: v })} />
@@ -502,7 +502,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
         </div>
       </form>
 
-      <aside aria-label="Why we ask" className="h-fit rounded-2xl bg-slate-50 p-5 text-sm text-slate-700 md:sticky md:top-24">
+      <aside aria-label="Why we ask" className="h-fit rounded-xl bg-slate-50 p-5 text-sm text-slate-700 md:sticky md:top-24">
         <p className="font-semibold text-slate-900">Why we ask</p>
         <p className="mt-1.5 leading-relaxed">{WHY[name]}</p>
       </aside>

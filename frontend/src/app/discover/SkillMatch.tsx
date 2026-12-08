@@ -16,7 +16,7 @@ function Skills({ label, skills, have }: { label: string; skills: string[]; have
           return (
             <li
               key={s}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs ${
  on
  ? "bg-emerald-50 font-medium text-emerald-800"
  : have

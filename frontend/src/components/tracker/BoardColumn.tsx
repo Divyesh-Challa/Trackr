@@ -60,7 +60,7 @@ export function Column({
   return (
     <section
       aria-label={`${title} column, ${ids.length} applications`}
-      className={`flex w-[248px] shrink-0 flex-col rounded-2xl bg-slate-200/45 transition-shadow ${isOver ? "ring-2 ring-accent/40" : ""}`}
+      className={`flex w-[248px] shrink-0 flex-col rounded-xl bg-slate-200/45 transition-shadow ${isOver ? "ring-2 ring-accent/40" : ""}`}
     >
       <header className="flex items-center justify-between px-3 py-2.5">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">

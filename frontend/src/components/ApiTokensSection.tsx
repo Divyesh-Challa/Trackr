@@ -83,7 +83,7 @@ export default function ApiTokensSection() {
       </form>
 
       {tokens.length > 0 && (
-        <ul aria-label="Your tokens" className="divide-y divide-slate-200 rounded-xl border border-slate-200">
+        <ul aria-label="Your tokens" className="divide-y divide-slate-200 rounded-xl shadow-sm">
           {tokens.map((t) => (
             <li key={t.id} className="flex items-center gap-3 px-3 py-2 text-sm">
               <span className="min-w-0 flex-1">

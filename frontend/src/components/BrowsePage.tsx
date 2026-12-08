@@ -43,7 +43,7 @@ export async function BrowsePage({ collection }: { collection: Collection }) {
           <h2 id="hiring" className="mb-2 text-sm font-semibold text-slate-900">Companies hiring here</h2>
           <ul className="flex flex-wrap gap-2">
             {companies.map((name) => (
-              <li key={name} className="rounded-full border border-slate-200 bg-surface px-3 py-1 text-sm text-slate-700">{name}</li>
+              <li key={name} className="rounded-full shadow-sm bg-surface px-3 py-1 text-sm text-slate-700">{name}</li>
             ))}
           </ul>
         </section>
@@ -59,7 +59,7 @@ export async function BrowsePage({ collection }: { collection: Collection }) {
         {jobs.length ? (
           <JobRows jobs={jobs.slice(0, 25)} />
         ) : (
-          <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-slate-600">
+          <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-slate-600">
             Nothing open here right now. New roles land all day, or <Link href="/discover" className="text-accent hover:underline">browse every role</Link>.
           </p>
         )}
@@ -68,7 +68,7 @@ export async function BrowsePage({ collection }: { collection: Collection }) {
       <section aria-labelledby="faq" className="rise space-y-3">
         <h2 id="faq" className="text-lg font-semibold text-slate-900">Questions</h2>
         {questions.map(({ q, a }) => (
-          <details key={q} className="group rounded-xl border border-slate-200 bg-surface px-4 py-3">
+          <details key={q} className="group rounded-xl shadow-sm bg-surface px-4 py-3">
             <summary className="cursor-pointer list-none font-medium text-slate-900 marker:hidden">{q}</summary>
             <p className="mt-2 text-base text-slate-600">{a}</p>
           </details>

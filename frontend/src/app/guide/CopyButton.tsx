@@ -14,7 +14,7 @@ export function CopyButton({ text }: { text: string }) {
           setTimeout(() => setCopied(false), 2000);
         })
       }
-      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-surface px-2.5 py-1 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-100"
+      className="inline-flex items-center gap-1 rounded-lg shadow-sm bg-surface px-2.5 py-1 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-100"
     >
       {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
       {copied ? "Copied" : "Copy"}

@@ -25,7 +25,7 @@ const btn = "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-
 
 function Feedback({ f }: { f: PracticeFeedback }) {
   return (
-    <div className="space-y-2 rounded-xl border border-slate-200 p-4 text-sm text-slate-700">
+    <div className="space-y-2 rounded-xl shadow-sm p-4 text-sm text-slate-700">
       <p className="font-semibold text-slate-900">Overall {f.overall}/5</p>
       {f.strengths.length > 0 && (
         <>
@@ -129,7 +129,7 @@ export default function PracticeView({ questions, answers, answeredIds, field, d
       {tab === "prep" && (
         <div role="tabpanel" id="practice-panel-prep" aria-labelledby="practice-tab-prep" className="mt-6 space-y-6">
           {upNext && (
-            <section aria-label="Next question" className="rounded-xl border border-slate-200 p-4 shadow-sm">
+            <section aria-label="Next question" className="rounded-xl p-4 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Next question</p>
               <p className="mt-1 text-base font-medium text-slate-950">{(upNext.question as Question).prompt}</p>
               <button type="button" onClick={() => practise(upNext.group, upNext.question as Question)} className={`${btn} mt-3 bg-slate-950 text-slate-50 hover:bg-slate-900`}>
@@ -201,7 +201,7 @@ export default function PracticeView({ questions, answers, answeredIds, field, d
               role="tab"
               aria-selected={category === c.id}
               onClick={() => { setCategory(c.id); setPicked(null); setResult(null); }}
-              className={`rounded-md px-3 py-1 text-sm font-medium ${category === c.id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+              className={`rounded-lg px-3 py-1 text-sm font-medium ${category === c.id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
             >
               {c.label}
             </button>
@@ -242,7 +242,7 @@ export default function PracticeView({ questions, answers, answeredIds, field, d
                 {busy ? "Grading…" : "Save and get feedback"}
               </button>
             )}
-            <button type="button" disabled={busy || text.trim().length < 20} onClick={() => submit(false)} className={`${btn} border border-slate-300 text-slate-800 hover:bg-slate-50`}>
+            <button type="button" disabled={busy || text.trim().length < 20} onClick={() => submit(false)} className={`${btn} shadow-sm text-slate-800 hover:bg-slate-50`}>
               Save answer
             </button>
           </div>
@@ -261,7 +261,7 @@ export default function PracticeView({ questions, answers, answeredIds, field, d
           <ul className="space-y-3">
             {answers.map((a) => (
               <li key={a.id}>
-                <details className="group rounded-lg border border-slate-200 p-3">
+                <details className="group rounded-lg shadow-sm p-3">
                   <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm">
                     <span className="font-medium text-slate-900">{byId.get(a.question_id)}</span>
                     <span className="shrink-0 text-xs text-slate-500">{new Date(a.created_at).toLocaleDateString("en-CA", { month: "short", day: "numeric" })}</span>

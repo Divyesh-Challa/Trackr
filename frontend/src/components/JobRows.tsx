@@ -13,7 +13,7 @@ function postedAgo(job: DiscoveredJob) {
 /** Plain, crawlable rows that open each job's own page. */
 export function JobRows({ jobs, tailor = false }: { jobs: DiscoveredJob[]; tailor?: boolean }) {
   return (
-    <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-surface">
+    <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl shadow-sm bg-surface">
       {jobs.map((job) => (
         <li key={job.id} className="flex items-center transition hover:bg-slate-50">
           <Link href={`/discover/${job.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3">

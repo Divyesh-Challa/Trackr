@@ -55,7 +55,7 @@ const AI_ROWS: [string, keyof typeof MONTHLY_LIMITS][] = [
 ];
 
 const label = "font-mono text-xs uppercase tracking-[0.08em] text-slate-500";
-const badgeCls = "ml-2 rounded border border-slate-300 px-1.5 py-0.5 align-middle font-mono text-xs uppercase tracking-wide text-accent";
+const badgeCls = "ml-2 rounded-lg shadow-sm px-1.5 py-0.5 align-middle font-mono text-xs uppercase tracking-wide text-accent";
 
 export default function FeaturesPage() {
   return (

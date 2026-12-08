@@ -77,11 +77,11 @@ export default async function CompanyPage({ params }: Props) {
             <h2 id="history" className="text-xs font-semibold uppercase tracking-wider text-slate-500">New postings by month</h2>
             <p className="text-sm text-slate-600"><span className="font-mono text-title font-medium tabular-nums text-slate-950">{months.reduce((s, m) => s + m.count, 0).toLocaleString("en-CA")}</span> in the last {months.length} months</p>
           </div>
-          <ol aria-hidden className="enter flex h-48 items-end gap-1.5 rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-slate-900/5 sm:h-64 sm:gap-2 sm:p-6">
+          <ol aria-hidden className="enter flex h-48 items-end gap-1.5 rounded-xl bg-surface p-4 shadow-sm ring-1 ring-slate-900/5 sm:h-64 sm:gap-2 sm:p-6">
             {months.map((m) => (
               <li key={m.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                 <span className="font-mono text-xs tabular-nums text-slate-600">{m.count || ""}</span>
-                <span className="draw-y w-full rounded-t bg-accent" style={{ height: `${(m.count / peak) * 100}%` }} />
+                <span className="draw-y w-full rounded-t-lg bg-accent" style={{ height: `${(m.count / peak) * 100}%` }} />
                 <span className="text-xs text-slate-500">{monthLabel(m.month)}</span>
               </li>
             ))}

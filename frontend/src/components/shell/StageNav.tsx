@@ -10,7 +10,7 @@ const tab = "relative flex h-full items-center gap-1.5 whitespace-nowrap px-2 te
 
 export function BadgeTag({ badge }: { badge: Badge }) {
   const tone = badge === "AI" ? "bg-blue-50 text-accent" : badge === "Pro" ? "text-amber-700 ring-1 ring-inset ring-amber-600/40" : "text-slate-600 ring-1 ring-inset ring-slate-300";
-  return <span className={`rounded px-1 py-px font-mono text-xs font-medium uppercase tracking-wide ${tone}`}>{badge}</span>;
+  return <span className={`rounded-lg px-1 py-px font-mono text-xs font-medium uppercase tracking-wide ${tone}`}>{badge}</span>;
 }
 
 function Underline() {

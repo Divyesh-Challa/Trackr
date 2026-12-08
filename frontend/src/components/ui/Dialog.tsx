@@ -35,8 +35,8 @@ export default function Dialog({
 
   const layout =
     variant === "drawer"
-      ? "m-0 ml-auto h-dvh max-h-dvh w-full max-w-2xl rounded-none sm:rounded-l-2xl"
-      : "m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl";
+      ? "m-0 ml-auto h-dvh max-h-dvh w-full max-w-2xl rounded-none sm:rounded-l-xl"
+      : "m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl";
 
   return (
     <dialog
@@ -51,7 +51,7 @@ export default function Dialog({
       onClick={(e) => {
         if (e.target === ref.current) onClose(); // backdrop click
       }}
-      className={`${layout} border border-slate-200 bg-surface p-0 text-slate-900 shadow-2xl backdrop:bg-black/50`}
+      className={`${layout} bg-surface p-0 text-slate-900 shadow-2xl backdrop:bg-black/50`}
     >
       {open && (
         <div className={`flex h-full flex-col ${variant === "center" ? "max-h-[calc(100dvh-3rem)]" : ""}`}>

@@ -36,7 +36,7 @@ export default function ReferralSection() {
             <input readOnly value={link} aria-label="Your invite link" onFocus={(e) => e.currentTarget.select()}
               className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800" />
             <button type="button" onClick={() => navigator.clipboard.writeText(link).then(() => toast("Invite link copied."))}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">
+              className="inline-flex items-center gap-1.5 rounded-lg shadow-sm px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">
               <Copy className="h-4 w-4" aria-hidden /> Copy
             </button>
           </div>

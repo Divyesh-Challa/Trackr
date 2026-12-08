@@ -120,7 +120,7 @@ export default async function HomePage() {
             </div>
             <div className="mt-4 flex h-24 items-end gap-[3px]" role="img" aria-label={`${total} roles first seen in the last 24 hours, by hour`}>
               {bars.map((n, i) => (
-                <div key={i} className="flex-1 rounded-sm bg-accent" style={{ height: `${Math.max(n ? 4 : 1, (n / max) * 100)}%`, opacity: n ? 1 : 0.2 }} />
+                <div key={i} className="flex-1 rounded-lg bg-accent" style={{ height: `${Math.max(n ? 4 : 1, (n / max) * 100)}%`, opacity: n ? 1 : 0.2 }} />
               ))}
             </div>
             <div className="mt-1 flex justify-between font-mono text-xs text-slate-500" aria-hidden><span>24h ago</span><span>now</span></div>
@@ -225,7 +225,7 @@ export default async function HomePage() {
             {top.length ? (
               <ol className="mt-2 space-y-1 text-sm">
                 {top.map((r) => (
-                  <li key={r.handle} className={`flex items-center gap-3 rounded-md px-2 py-1 ${r.is_me ? "bg-slate-900/[0.05] font-medium" : ""}`}>
+                  <li key={r.handle} className={`flex items-center gap-3 rounded-lg px-2 py-1 ${r.is_me ? "bg-slate-900/[0.05] font-medium" : ""}`}>
                     <span className="w-5 font-mono tabular-nums text-slate-500">{r.rank}</span>
                     <span className="min-w-0 flex-1 truncate text-slate-900">@{r.handle}</span>
                     <span className="font-mono text-xs tabular-nums text-slate-600">{r.applied} applied · {r.answers} practised</span>

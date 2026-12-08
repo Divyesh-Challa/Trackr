@@ -112,7 +112,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
               <div className="space-y-2">
                 <p className="text-sm text-slate-600">Ask about open roles, your applications or your next step. Try:</p>
                 {STARTERS.map((s) => (
-                  <button key={s} type="button" onClick={() => send(s)} className="block w-full rounded-xl border border-slate-200 px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-100">
+                  <button key={s} type="button" onClick={() => send(s)} className="block w-full rounded-xl shadow-sm px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-100">
                     {s}
                   </button>
                 ))}
@@ -124,7 +124,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
                 <p
                   className={
                     t.role === "user"
-                      ? "max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-md bg-accent px-3 py-2 text-sm text-accent-ink"
+                      ? "max-w-[85%] whitespace-pre-line rounded-xl rounded-br-lg bg-accent px-3 py-2 text-sm text-accent-ink"
                       : `whitespace-pre-line text-sm ${t.error ? "text-red-700" : "text-slate-800"}`
                   }
                   role={t.error ? "alert" : undefined}
@@ -132,7 +132,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
                   {t.text}
                 </p>
                 {t.jobs?.map((job) => (
-                  <Link key={job.id} href={`/discover/${job.id}`} onClick={onClose} className="flex items-center gap-2.5 rounded-xl border border-slate-200 p-2.5 transition hover:border-blue-300">
+                  <Link key={job.id} href={`/discover/${job.id}`} onClick={onClose} className="flex items-center gap-2.5 rounded-xl p-2.5 shadow-sm transition hover:shadow">
                     <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-8 w-8" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-slate-900">{job.role_title}</p>
@@ -142,7 +142,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
                   </Link>
                 ))}
                 {t.remember && t.remember.state !== "dismissed" && (
-                  <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm text-slate-700">
+                  <div className="flex items-start gap-2 rounded-xl shadow-sm bg-slate-50 p-2.5 text-sm text-slate-700">
                     <Brain className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden />
                     <div className="min-w-0 flex-1">
                       <p>Remember: {t.remember.fact}</p>

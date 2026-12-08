@@ -152,7 +152,7 @@ export default function AddApplicationDialog({
               type="button"
               onClick={lookup}
               disabled={!link.trim() || looking}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg shadow-sm bg-surface px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
             >
               {looking ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}
               Fill in

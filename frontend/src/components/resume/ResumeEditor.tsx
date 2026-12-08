@@ -30,7 +30,7 @@ export const SECTIONS: { id: ResumeEntryRow["section"]; title: string; noun: str
 export const REVEAL_EVENT = "resume:reveal";
 
 const iconBtn =
-  "rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:pointer-events-none disabled:opacity-30";
+  "rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:pointer-events-none disabled:opacity-30";
 // Row tools show on hover or focus on a desktop and always on touch screens.
 const hoverTool = "md:opacity-0 md:group-hover/row:opacity-100 md:focus-visible:opacity-100";
 const addBtn =
@@ -206,7 +206,7 @@ function EntryRow({ entry, bullets, m, draft, defaultOpen }: { entry: ResumeEntr
           <div className="flex items-center gap-1 py-2 pl-1.5 pr-2">
             <GripHandle grip={grip} label={`Reorder ${entry.title}`} className={hoverTool} />
             {/* The whole row toggles; the heading's button keeps the name to the title for screen readers. */}
-            <div className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1.5 py-1" onClick={() => setOpen((o) => !o)}>
+            <div className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1" onClick={() => setOpen((o) => !o)}>
               <div className="min-w-0 flex-1">
                 <h3 className="truncate text-sm font-semibold text-slate-900">
                   <button type="button" aria-expanded={open} aria-controls={`entry-${entry.id}`} className="max-w-full truncate text-left">

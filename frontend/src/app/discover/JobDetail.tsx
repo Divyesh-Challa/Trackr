@@ -173,7 +173,7 @@ export function JobDetail({
                 type="button"
                 disabled={tracking}
                 onClick={() => onTrack("WISHLIST")}
-                className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+                className="rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
               >
                 Save to wishlist
               </button>
@@ -190,7 +190,7 @@ export function JobDetail({
           ) : (
             <Link
               href={`/login?next=${encodeURIComponent(pathname)}`}
-              className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              className="rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
             >
               Sign in to track this
             </Link>
@@ -199,7 +199,7 @@ export function JobDetail({
             href={job.job_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
           >
             Apply on {job.company_name}&apos;s site <ExternalLink className="h-4 w-4" aria-hidden />
           </a>
@@ -294,7 +294,7 @@ export function JobDetail({
           <div
             role="region"
             aria-label="Quick actions"
-            className={`rise-in glass fixed inset-x-3 z-30 mx-auto flex max-w-xl items-center gap-2 rounded-2xl bg-surface/85 p-2 pl-4 shadow-xl ring-1 ring-slate-900/5 backdrop-blur-xl ${signedIn ? "bottom-24 md:bottom-6" : "bottom-4 md:bottom-6"}`}
+            className={`rise-in glass fixed inset-x-3 z-30 mx-auto flex max-w-xl items-center gap-2 rounded-xl bg-surface/85 p-2 pl-4 shadow-xl ring-1 ring-slate-900/5 backdrop-blur-xl ${signedIn ? "bottom-24 md:bottom-6" : "bottom-4 md:bottom-6"}`}
           >
             <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">{job.role_title}</p>
             {signedIn && !tracked && (

@@ -10,7 +10,7 @@ export default function NotFound() {
         <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover">
           Browse jobs
         </Link>
-        <Link href="/" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        <Link href="/" className="rounded-xl shadow-sm px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
           Home
         </Link>
       </div>

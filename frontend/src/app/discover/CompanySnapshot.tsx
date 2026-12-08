@@ -13,7 +13,7 @@ export function CompanySnapshot({ company }: { company: Company }) {
     company.median_days_open != null && { label: "Typically open", value: `${company.median_days_open} days` },
   ].filter(Boolean) as { label: string; value: string }[];
   return (
-    <section aria-labelledby="company-snapshot" className="space-y-4 rounded-2xl border border-slate-200 bg-surface p-5">
+    <section aria-labelledby="company-snapshot" className="space-y-4 rounded-xl shadow-sm bg-surface p-5">
       <div className="flex items-center gap-3">
         <CompanyLogo name={company.name} domain={company.domain} className="h-10 w-10" />
         <div className="min-w-0">

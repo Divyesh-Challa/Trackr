@@ -221,13 +221,13 @@ function TasksTab({ appId }: { appId: string }) {
               type="checkbox"
               checked={t.is_completed}
               onChange={(e) => m.toggle.mutate({ id: t.id, done: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-300"
+              className="h-4 w-4 rounded-lg border-slate-300"
             />
             <label htmlFor={`task-${t.id}`} className={`flex-1 text-sm ${t.is_completed ? "text-slate-400 line-through" : "text-slate-800"}`}>
               {t.title}
               {t.due_date && <span className="ml-2 text-xs text-slate-500">due {formatDate(t.due_date)}</span>}
             </label>
-            <button type="button" onClick={() => m.remove.mutate(t.id)} aria-label={`Delete task ${t.title}`} className="rounded p-1 text-slate-400 hover:text-rose-600">
+            <button type="button" onClick={() => m.remove.mutate(t.id)} aria-label={`Delete task ${t.title}`} className="rounded-lg p-1 text-slate-400 hover:text-rose-600">
               <Trash2 className="h-4 w-4" aria-hidden />
             </button>
           </li>
@@ -247,7 +247,7 @@ function ContactsTab({ appId }: { appId: string }) {
       <ListState loading={isLoading} error={error} empty={!contacts.length} emptyText="No contacts yet. Add recruiters, referrers or interviewers." />
       <ul className="space-y-2">
         {contacts.map((p) => (
-          <li key={p.id} className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm">
+          <li key={p.id} className="flex items-start justify-between gap-3 rounded-xl shadow-sm p-3 text-sm">
             <div className="min-w-0">
               <p className="font-medium text-slate-900">{p.name}{p.role_title && <span className="font-normal text-slate-600"> · {p.role_title}</span>}</p>
               <p className="mt-0.5 space-x-3 text-sm">
@@ -258,7 +258,7 @@ function ContactsTab({ appId }: { appId: string }) {
               </p>
               {p.notes && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{p.notes}</p>}
             </div>
-            <button type="button" onClick={() => m.remove.mutate(p.id)} aria-label={`Delete contact ${p.name}`} className="rounded p-1 text-slate-400 hover:text-rose-600">
+            <button type="button" onClick={() => m.remove.mutate(p.id)} aria-label={`Delete contact ${p.name}`} className="rounded-lg p-1 text-slate-400 hover:text-rose-600">
               <Trash2 className="h-4 w-4" aria-hidden />
             </button>
           </li>
@@ -315,10 +315,10 @@ function NotesTab({ appId }: { appId: string }) {
       <ListState loading={isLoading} error={error} empty={!notes.length} emptyText="No notes yet." />
       <ul className="space-y-2">
         {notes.map((n) => (
-          <li key={n.id} className="rounded-xl border border-slate-200 p-3">
+          <li key={n.id} className="rounded-xl shadow-sm p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="text-sm font-medium text-slate-900">{n.title || formatDate(n.created_at)}</p>
-              <button type="button" onClick={() => m.remove.mutate(n.id)} aria-label="Delete note" className="rounded p-1 text-slate-400 hover:text-rose-600">
+              <button type="button" onClick={() => m.remove.mutate(n.id)} aria-label="Delete note" className="rounded-lg p-1 text-slate-400 hover:text-rose-600">
                 <Trash2 className="h-4 w-4" aria-hidden />
               </button>
             </div>
@@ -359,7 +359,7 @@ function ReceiptsTab({ appId }: { appId: string }) {
     <div className="space-y-4">
       <ListState loading={isLoading} error={error} empty={!receipts.length} emptyText="No receipts yet. Build an apply kit from the job's page and mark it submitted." />
       {receipts.map((r) => (
-        <article key={r.id} className="space-y-3 rounded-xl border border-slate-200 p-3 text-sm">
+        <article key={r.id} className="space-y-3 rounded-xl shadow-sm p-3 text-sm">
           <p className="text-xs text-slate-500">Submitted {new Date(r.submitted_at).toLocaleString()}</p>
           <dl className="space-y-1.5">
             {r.answers.filter((a) => a.value).map((a, i) => (
@@ -423,7 +423,7 @@ export default function ApplicationDrawer({ id, onClose, initialTab }: { id: str
                 href={app.job_description_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+                className="ml-auto inline-flex items-center gap-1.5 rounded-lg shadow-sm px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
               >
                 Open posting <ExternalLink className="h-4 w-4" aria-hidden />
               </a>

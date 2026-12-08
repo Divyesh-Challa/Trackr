@@ -143,7 +143,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
                     } catch {}
                     router.push("/resume?tailored=1");
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg shadow-sm px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden /> Open as a tailored resume
                 </button>
@@ -166,7 +166,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
             <div className="space-y-3">
               <div className="flex justify-end"><CopyButton text={letter.paragraphs.map((p) => p.text).join("\n\n")} /></div>
               {letter.paragraphs.map((p, i) => (
-                <div key={i} className="rounded-xl border border-slate-200 p-3">
+                <div key={i} className="rounded-xl shadow-sm p-3">
                   <p className="whitespace-pre-wrap text-sm text-slate-800">{p.text}</p>
                   {p.sources.length > 0 && (
                     <p className="mt-2 text-xs text-slate-500">Based on: {p.sources.map((s) => `“${s.content}”`).join(" · ")}</p>
@@ -216,7 +216,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
             </form>
           )}
           {feedback && (
-            <div className="space-y-3 rounded-xl border border-slate-200 p-4">
+            <div className="space-y-3 rounded-xl shadow-sm p-4">
               <p className="text-sm font-semibold text-slate-900">Overall {feedback.overall}/5</p>
               <dl className="grid grid-cols-4 gap-2 text-center">
                 {(["situation", "task", "action", "result"] as const).map((k) => (

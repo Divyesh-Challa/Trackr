@@ -5,7 +5,7 @@ import { Check, Link2 } from "lucide-react";
 
 export default function ShareRow({ url, title }: { url: string; title: string }) {
   const [copied, setCopied] = useState(false);
-  const link = "rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50";
+  const link = "rounded-lg shadow-sm px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50";
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label="Share">
       <button

@@ -91,7 +91,7 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
             >
               <Search className="h-4 w-4" aria-hidden />
               <span className="flex-1 text-left">Search or jump to…</span>
-              <kbd className="rounded-md bg-slate-100 px-1.5 text-xs font-medium text-slate-600">⌘K</kbd>
+              <kbd className="rounded-lg bg-slate-100 px-1.5 text-xs font-medium text-slate-600">⌘K</kbd>
             </button>
             <ThemeToggle />
             {authControl}

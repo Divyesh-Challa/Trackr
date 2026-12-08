@@ -70,7 +70,7 @@ const PREVIEWS: Record<string, () => ReactNode> = {
   resume: () => (
     <div className="space-y-1.5 text-xs leading-snug">
       <p className="text-slate-500 line-through decoration-rose-600/70">{SAMPLE_ROLES[1].before.slice(0, 64)}…</p>
-      <p className="rounded-md bg-emerald-500/10 px-2 py-1 text-emerald-700">{SAMPLE_ROLES[1].after}</p>
+      <p className="rounded-lg bg-emerald-500/10 px-2 py-1 text-emerald-700">{SAMPLE_ROLES[1].after}</p>
     </div>
   ),
   practice: () => (
@@ -97,7 +97,7 @@ const PREVIEWS: Record<string, () => ReactNode> = {
             <span className="block truncate text-xs text-slate-950">{SAMPLE_ROLES[i].title}</span>
             <span className={faint}>Closes in {[3, 9][i]} days</span>
           </span>
-          <span className="shrink-0 rounded-md px-2 py-1 text-xs text-slate-950 ring-1 ring-inset ring-white/[0.14]">Build kit</span>
+          <span className="shrink-0 rounded-lg px-2 py-1 text-xs text-slate-950 ring-1 ring-inset ring-white/[0.14]">Build kit</span>
         </div>
       ))}
     </div>
@@ -105,7 +105,7 @@ const PREVIEWS: Record<string, () => ReactNode> = {
   extension: () => (
     <div className={`${box} space-y-1.5 p-2.5 text-xs`}>
       {["Full name", "Email", "Work authorization"].map((f) => (
-        <div key={f} className="flex items-center justify-between rounded bg-white/[0.04] px-2 py-1">
+        <div key={f} className="flex items-center justify-between rounded-lg bg-white/[0.04] px-2 py-1">
           <span className="text-slate-600">{f}</span>
           <Check className="h-3.5 w-3.5 text-accent" strokeWidth={3} aria-hidden />
         </div>
@@ -124,16 +124,16 @@ const PREVIEWS: Record<string, () => ReactNode> = {
     <div className={`${box} p-2.5 text-xs`}>
       <p className="font-medium text-slate-950">Submitted to Shopify</p>
       <p className={faint}>Saved copy of every answer you sent</p>
-      <p className="mt-2 rounded bg-white/[0.04] px-2 py-1 text-slate-600">Why do you want to work here?</p>
+      <p className="mt-2 rounded-lg bg-white/[0.04] px-2 py-1 text-slate-600">Why do you want to work here?</p>
     </div>
   ),
   tracker: () => (
     <div className="grid grid-cols-4 gap-1.5">
       {["Saved", "Applied", "Interview", "Offer"].map((s, i) => (
-        <div key={s} className="rounded-md bg-white/[0.02] p-1.5 ring-1 ring-inset ring-white/[0.05]">
+        <div key={s} className="rounded-lg bg-white/[0.02] p-1.5 ring-1 ring-inset ring-white/[0.05]">
           <p className="truncate text-xs uppercase tracking-[0.05em] text-slate-500">{s}</p>
           {Array.from({ length: [3, 2, 1, 1][i] }, (_, k) => (
-            <div key={k} className={`mt-1.5 h-6 rounded bg-surface shadow-sm ${i === 3 ? "ring-1 ring-accent" : ""}`} />
+            <div key={k} className={`mt-1.5 h-6 rounded-lg bg-surface shadow-sm ${i === 3 ? "ring-1 ring-accent" : ""}`} />
           ))}
         </div>
       ))}
@@ -156,7 +156,7 @@ const PREVIEWS: Record<string, () => ReactNode> = {
       </p>
       <div className="mt-3 flex gap-1.5">
         {[1, 1, 1, 1, 1, 0, 1].map((d, i) => (
-          <span key={i} className={`h-6 flex-1 rounded ${d ? "bg-accent/70" : "bg-white/[0.06]"}`} />
+          <span key={i} className={`h-6 flex-1 rounded-lg ${d ? "bg-accent/70" : "bg-white/[0.06]"}`} />
         ))}
       </div>
       <p className={`mt-2 ${faint}`}>Weekly leaderboard is opt-in, handle only.</p>
@@ -171,7 +171,7 @@ const PREVIEWS: Record<string, () => ReactNode> = {
   reports: () => (
     <div className="flex h-[88px] items-end gap-1.5">
       {[40, 62, 55, 80, 100].map((h, i) => (
-        <span key={i} className="flex-1 rounded-t bg-slate-950/80" style={{ height: `${h}%` }} />
+        <span key={i} className="flex-1 rounded-t-lg bg-slate-950/80" style={{ height: `${h}%` }} />
       ))}
     </div>
   ),
@@ -248,7 +248,7 @@ function Card({ f }: { f: Feature }) {
       <div aria-hidden className="h-[132px] overflow-hidden">{PREVIEWS[f.id]()}</div>
       <h4 className="mt-4 flex items-center gap-2 text-base font-medium text-slate-950">
         <Link href={f.href} className="hover:text-accent focus-visible:text-accent">{f.title}</Link>
-        {f.badge && <span className="rounded border border-slate-300 px-1.5 py-0.5 font-mono text-xs uppercase tracking-wide text-accent">{f.badge}</span>}
+        {f.badge && <span className="rounded-lg border border-slate-300 px-1.5 py-0.5 font-mono text-xs uppercase tracking-wide text-accent">{f.badge}</span>}
       </h4>
       <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{f.text}</p>
     </li>

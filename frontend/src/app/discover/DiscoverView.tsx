@@ -370,7 +370,7 @@ export default function DiscoverView({
       )}
 
       <div className={`grid grid-cols-1 items-start gap-4 lg:grid-cols-12`}>
-        <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl bg-surface shadow-sm lg:col-span-5" aria-label="Job results">
+        <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl bg-surface shadow-sm lg:col-span-5" aria-label="Job results">
           {isPending && <FeedSkeleton />}
           {!isPending && visible.length === 0 && (
             <li className="p-8 text-center text-sm text-slate-600">
@@ -414,7 +414,7 @@ export default function DiscoverView({
                 type="button"
                 disabled={filters.page <= 1}
                 onClick={() => apply({ page: filters.page - 1 })}
-                className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
+                className="rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
               >
                 Previous
               </button>
@@ -425,7 +425,7 @@ export default function DiscoverView({
                 type="button"
                 disabled={filters.page >= pages}
                 onClick={() => apply({ page: filters.page + 1 })}
-                className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
+                className="rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
               >
                 Next
               </button>
