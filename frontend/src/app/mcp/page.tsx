@@ -36,7 +36,7 @@ export default function McpPage() {
 
       <h2>1. Create a token</h2>
       <p>
-        On your <Link href="/profile">profile</Link>, under <strong>Extension &amp; API tokens</strong>, create a token
+        On your <Link href="/settings/extension">settings</Link>, under <strong>Extension &amp; API</strong>, create a token
         and copy it. It&apos;s shown once. The same token works for the Chrome extension.
       </p>
 

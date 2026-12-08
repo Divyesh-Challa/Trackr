@@ -6,7 +6,7 @@ test("export includes every section, then delete removes the account", async ({ 
   const email = `account-${info.project.name}-${Date.now()}@example.com`;
   await signIn(page, email);
   const userId = await userIdFor(email);
-  await page.goto("/profile");
+  await page.goto("/settings/account");
 
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download my data" }).click();

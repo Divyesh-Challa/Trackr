@@ -9,7 +9,7 @@ test("memories can be added, edited and forgotten on the profile", async ({ page
   await signIn(page, email);
   const id = await userIdFor(email);
 
-  await page.goto("/profile");
+  await page.goto("/settings/memory");
   const section = page.getByRole("region", { name: "What Trackr remembers" });
   await section.getByLabel("Add a memory").fill("Prefers backend roles");
   await section.getByRole("button", { name: "Remember" }).click();

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { serviceGet, signIn } from "./helpers";
 
-// The extension's side of an application: a token from /profile, the kit by posting URL, and a
+// The extension's side of an application: a token from /settings/extension, the kit by posting URL, and a
 // receipt when the user presses Submit. The extension itself is checked by hand on real postings.
 test("an extension token reads the kit and records a receipt, until it's revoked", async ({ page, request }, info) => {
   test.skip(info.project.name !== "desktop", "one pass is enough");
@@ -10,7 +10,7 @@ test("an extension token reads the kit and records a receipt, until it's revoked
   const jobUrl = "https://careers.example.com/jobs/3/apply";
   await signIn(page, email);
 
-  await page.goto("/profile");
+  await page.goto("/settings/extension");
   const section = page.getByRole("region", { name: "Extension & API tokens" });
   await section.getByLabel("Token name").fill(`Laptop ${stamp}`);
   await section.getByRole("button", { name: "Create token" }).click();

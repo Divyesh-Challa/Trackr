@@ -52,7 +52,7 @@ export default async function ApplyPage() {
       )}
 
       <section aria-label="Apply faster" className="grid gap-3 sm:grid-cols-2">
-        <Link href="/profile#api-tokens-heading" className="lift flex gap-3 rounded-xl bg-surface p-4 shadow-sm">
+        <Link href="/settings/extension#api-tokens-heading" className="lift flex gap-3 rounded-xl bg-surface p-4 shadow-sm">
           <Puzzle className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent" aria-hidden />
           <span>
             <span className="block text-sm font-medium text-slate-900">Autofill extension</span>

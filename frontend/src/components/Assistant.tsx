@@ -158,7 +158,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
                       )}
                       {t.remember.state === "saved" && (
                         <p className="mt-1 text-xs text-slate-500">
-                          Saved. Edit it in <Link href="/profile#memory-heading" onClick={onClose} className="underline">your profile</Link>.
+                          Saved. Edit it in <Link href="/settings/memory#memory-heading" onClick={onClose} className="underline">your settings</Link>.
                         </p>
                       )}
                       {t.remember.state === "failed" && <p className="mt-1 text-xs text-red-700" role="alert">Couldn&apos;t save that.</p>}

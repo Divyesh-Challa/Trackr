@@ -34,8 +34,8 @@ test("application answers save contact, work authorization and preferences", asy
   test.skip(info.project.name !== "desktop", "one pass is enough");
   const stamp = Date.now();
   await signIn(page, `onboard-${stamp}@test.local`);
-  await page.goto("/profile");
-  await page.getByRole("link", { name: /Application answers/ }).click();
+  await page.goto("/settings/answers");
+  await page.getByRole("link", { name: "Edit application answers" }).click();
 
   await expect(page.getByRole("heading", { name: "Contact", level: 1 })).toBeVisible();
   await page.getByLabel("Full name").fill(`Ada ${stamp}`);
@@ -60,7 +60,7 @@ test("application answers save contact, work authorization and preferences", asy
   await expect(page.getByRole("heading", { name: "How we help", level: 1 })).toBeVisible();
   await expect(page.getByLabel(/Honest/)).toBeChecked();
   await page.getByRole("button", { name: "Finish" }).click();
-  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page).toHaveURL(/\/settings\/answers$/);
 
   const [profile] = await serviceGet(`profiles?select=id,linkedin_url&full_name=eq.Ada%20${stamp}`);
   expect(profile.linkedin_url).toBe("https://linkedin.com/in/ada");

@@ -25,8 +25,8 @@ const page = (body: string, status: number) =>
 // The link in the email.
 export async function GET(req: NextRequest) {
   return (await unsubscribe(req))
-    ? page(`<h1 style="font-size:22px">You're unsubscribed</h1><p>You won't get the daily digest any more. You can turn it back on in your <a href="/profile">Trackr profile</a>.</p>`, 200)
-    : page(`<h1 style="font-size:22px">That link didn't work</h1><p>Turn the digest off in your <a href="/profile">Trackr profile</a> instead.</p>`, 400);
+    ? page(`<h1 style="font-size:22px">You're unsubscribed</h1><p>You won't get the daily digest any more. You can turn it back on in your <a href="/settings/alerts">Trackr settings</a>.</p>`, 200)
+    : page(`<h1 style="font-size:22px">That link didn't work</h1><p>Turn the digest off in your <a href="/settings/alerts">Trackr settings</a> instead.</p>`, 400);
 }
 
 // One-click unsubscribe from the mail app (RFC 8058).

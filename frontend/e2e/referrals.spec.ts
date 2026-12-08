@@ -4,7 +4,7 @@ import { signIn, servicePost, userIdFor } from "./helpers";
 test("an invite link gives both people a month of Pro once the friend tracks a job", async ({ page, browser }) => {
   const stamp = Date.now();
   await signIn(page, `referrer-${stamp}@example.com`);
-  await page.goto("/profile");
+  await page.goto("/settings/referrals");
   const link = await page.getByLabel("Your invite link").inputValue();
   expect(link).toMatch(/\/\?ref=[a-z0-9]{8}$/);
   const section = page.locator("section", { has: page.getByRole("heading", { name: "Invite friends, get Pro" }) });

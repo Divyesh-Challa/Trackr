@@ -195,7 +195,7 @@ export function registerTools(server: McpServer, ctx: () => Promise<ToolContext 
     withCtx(async ({ db }, { fact }) => {
       const { error } = await db.from("user_memory").insert({ fact: fact.trim(), source: "assistant" });
       if (error) return fail(error.code === "23514" ? error.message : "Couldn't save it.");
-      return text(`Saved. The user can review it at ${SITE_URL}/profile#memory-heading.`);
+      return text(`Saved. The user can review it at ${SITE_URL}/settings/memory#memory-heading.`);
     })
   );
 }
