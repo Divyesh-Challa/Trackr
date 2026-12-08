@@ -4,6 +4,13 @@
  * Dark: near-black ground, text tiers stay bright (not mirrored) so secondary text keeps high contrast.
  * Status hues (emerald/rose/red/amber) are mirrored. */
 :root {
+  /* Motion (2026-12-08): one curve, one spring, three durations. Everything that moves uses these. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Damped spring with ~1.5% overshoot, for things that settle (presses, popovers, indicators). */
+  --ease-spring: linear(0, 0.047, 0.156, 0.292, 0.432, 0.563, 0.678, 0.772, 0.847, 0.904, 0.946, 0.975, 0.994, 1.006, 1.012, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
+  --dur-fast: 160ms;
+  --dur: 240ms;
+  --dur-slow: 360ms;
   --background: 250 249 246;
   --surface: 255 255 255;
   --accent: 30 91 67;

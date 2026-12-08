@@ -355,7 +355,7 @@ export default function ResumeBuilder() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink shadow-sm transition hover:bg-accent-hover active:scale-[0.97]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink shadow-sm press hover:bg-accent-hover"
             >
               <Printer className="h-4 w-4" aria-hidden /> Save as PDF
             </button>

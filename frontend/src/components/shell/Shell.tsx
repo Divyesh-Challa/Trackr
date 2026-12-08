@@ -11,7 +11,6 @@ import { useUser } from "@/lib/use-user";
 import { springs } from "@/lib/motion-tokens";
 import Navbar from "../Navbar";
 import SiteFooter from "../SiteFooter";
-import PageTransition from "../PageTransition";
 import ThemeToggle from "../ThemeToggle";
 import CommandPalette, { openPalette } from "../CommandPalette";
 import { Assistant } from "../Assistant";
@@ -147,7 +146,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </Suspense>
             <main className="w-full min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-6">
               <div className="mx-auto w-full max-w-[1480px]">
-                <PageTransition>{children}</PageTransition>
+                <div className="w-full flex-1">{children}</div>
               </div>
             </main>
             {scout && <ScoutComposer />}
@@ -195,7 +194,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <>
           <Navbar user={user} known={known} />
           <main className="mx-auto w-full max-w-[1720px] flex-1 overflow-x-clip px-4 py-6 sm:px-6">
-            <PageTransition>{children}</PageTransition>
+            <div className="w-full flex-1">{children}</div>
           </main>
           <SiteFooter />
         </>

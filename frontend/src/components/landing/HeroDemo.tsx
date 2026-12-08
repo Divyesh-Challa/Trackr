@@ -148,7 +148,7 @@ export function HeroDemo() {
                       type="button"
                       onClick={() => setTailor(tailor === "done" ? "idle" : "working")}
                       disabled={tailor === "working"}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-slate-950 px-3 text-xs font-medium text-background transition hover:bg-white active:scale-[0.97] disabled:opacity-70"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-slate-950 px-3 text-xs font-medium text-background press hover:bg-white disabled:opacity-70"
                     >
                       <Wand2 className="h-3.5 w-3.5" aria-hidden />
                       {tailor === "working" ? "Tailoring…" : tailor === "done" ? "Show original" : "Preview tailor"}

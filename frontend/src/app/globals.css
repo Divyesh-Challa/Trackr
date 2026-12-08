@@ -74,7 +74,7 @@ h1, h2, h3 {
   #resume-sheet [data-ref] {
     border-radius: 2pt;
     cursor: pointer;
-    transition: background-color 0.2s, box-shadow 0.2s;
+    transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
   #resume-sheet [data-ref]:hover:not(:has([data-ref]:hover)) {
     box-shadow: 0 0 0 1.5pt rgb(36 86 214 / 0.35);
@@ -134,8 +134,7 @@ h1, h2, h3 {
   from { opacity: 0; transform: translateY(24px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .page-enter { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-  .enter { animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+  .enter { animation: rise 0.7s var(--ease-out) both; animation-delay: var(--d, 0ms); }
   @supports (animation-timeline: view()) {
     .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
     .rise-2 { animation-range: entry 6% entry 51%; }
@@ -161,14 +160,30 @@ body:has(.lp) { background: rgb(10 11 14); }
 /* Theme changes cross-fade (ThemeToggle, View Transitions where supported). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.35s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
 }
 
 /* Hover lift only where there is a real pointer, so taps never leave a card stuck raised. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .lift { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s; }
+  .lift { transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur) var(--ease-out); }
   .lift:hover { transform: translateY(-2px); box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.18); }
+}
+
+/* Press: buttons and cards give a little under the pointer and spring back (effect a). Static under reduced motion. */
+.press {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: var(--dur);
+  transition-timing-function: var(--ease-spring);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .press:active:not(:disabled) { transform: scale(0.97); transition-duration: var(--dur-fast); }
+}
+
+/* Content replacing a skeleton fades in where the skeleton stood (effect f); the wrapper reserves the size. */
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .fade-in { animation: fade-in var(--dur) var(--ease-out) both; }
 }
 
 /* Chart bars draw from their start edge as they scroll into view (.draw-y for columns). */

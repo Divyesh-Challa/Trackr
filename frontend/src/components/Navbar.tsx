@@ -37,7 +37,7 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
       <button
         type="submit"
         title={user.email ?? undefined}
-        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-900/5 hover:text-slate-900 active:scale-[0.97]"
+        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-slate-700 press hover:bg-slate-900/5 hover:text-slate-900"
       >
         <LogOut className="h-4 w-4" aria-hidden /> Sign out
       </button>
@@ -45,7 +45,7 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
   ) : (
     <Link
       href="/login"
-      className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-ink shadow-sm transition hover:bg-accent-hover active:scale-[0.97]"
+      className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-ink shadow-sm press hover:bg-accent-hover"
     >
       <LogIn className="h-4 w-4" aria-hidden /> Sign in
     </Link>

@@ -83,9 +83,17 @@ const config: Config = {
         "2xl": "18px",
         "3xl": "24px",
       },
+      // Every `transition` utility uses the shared motion tokens in theme.css.
       transitionTimingFunction: {
-        // Ease-out for things arriving; matches the springs' feel when CSS does the work.
-        out: "cubic-bezier(0.23, 1, 0.32, 1)",
+        DEFAULT: "var(--ease-out)",
+        out: "var(--ease-out)",
+        spring: "var(--ease-spring)",
+      },
+      transitionDuration: {
+        DEFAULT: "var(--dur-fast)",
+        fast: "var(--dur-fast)",
+        base: "var(--dur)",
+        slow: "var(--dur-slow)",
       },
     },
   },
