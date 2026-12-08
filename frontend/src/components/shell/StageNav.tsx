@@ -55,7 +55,7 @@ export function StageTabs({ signedIn, counts }: { signedIn: boolean; counts: Loo
         return (
           <React.Fragment key={s.id}>
             <span aria-hidden className="self-center px-0.5 text-xs text-slate-300">{i ? "→" : "·"}</span>
-            <Link href={s.tools[0].href} aria-current={on ? "page" : undefined} className={`${tab} ${on ? "font-medium text-slate-950" : "text-slate-600 hover:text-slate-950"}`}>
+            <Link href={s.tools[0].href} data-tour={s.id} aria-current={on ? "page" : undefined} className={`${tab} ${on ? "font-medium text-slate-950" : "text-slate-600 hover:text-slate-950"}`}>
               {s.label}
               {n ? <span className="font-mono text-[10.5px] font-medium tabular-nums text-slate-500">{n}</span> : null}
               {on && <Underline />}

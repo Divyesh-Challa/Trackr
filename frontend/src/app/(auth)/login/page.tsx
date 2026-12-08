@@ -44,7 +44,7 @@ function LoginForm() {
   };
 
   return (
-    <div className="mx-auto mt-16 w-full max-w-sm rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
+    <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
       <h1 className="text-xl font-semibold text-slate-900">Sign in to Trackr</h1>
       <p className="mt-1 text-sm text-slate-600">
         Track your internship applications in one place.
@@ -120,10 +120,50 @@ function LoginForm() {
   );
 }
 
+// Marketing mock, not live data: the loop tabs and a few made-up example roles.
+const PREVIEW_ROWS = [
+  { title: "Software Engineer Intern", company: "Example Co", facts: "Toronto · Summer 2027 · Hybrid" },
+  { title: "Data Analyst Co-op", company: "Sample Labs", facts: "Vancouver · Fall 2027 · Remote" },
+  { title: "Hardware Intern", company: "Demo Systems", facts: "Waterloo · Winter 2027 · On-site" },
+];
+
+function ProductPreview() {
+  return (
+    <div aria-hidden className="hidden flex-col justify-center gap-6 md:flex">
+      <div>
+        <p className="font-wordmark text-3xl font-medium text-slate-900">trackr</p>
+        <p className="mt-2 max-w-sm text-lg text-slate-700">Find, prep, apply and track, in one loop.</p>
+      </div>
+      <div className="overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-slate-300">
+        <div className="flex gap-4 border-b border-slate-200 px-4 py-2.5 text-[13px] text-slate-600">
+          {["Find", "Prep", "Apply", "Track"].map((t, i) => (
+            <span key={t} className={i === 0 ? "border-b-2 border-accent font-medium text-slate-950" : ""}>{t}</span>
+          ))}
+        </div>
+        <ul className="divide-y divide-slate-200">
+          {PREVIEW_ROWS.map((r) => (
+            <li key={r.title} className="px-4 py-3">
+              <p className="text-sm font-medium text-slate-900">{r.title}</p>
+              <p className="text-[13px] text-slate-700">{r.company}</p>
+              <p className="text-xs text-slate-500">{r.facts}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="border-t border-slate-200 px-4 py-2 font-mono text-[11px] text-slate-500">Example roles, for illustration</p>
+      </div>
+    </div>
+  );
+}
+
 export default function LoginPage() {
   return (
-    <Suspense>
-      <LoginForm />
-    </Suspense>
+    <div className="mx-auto mt-8 grid w-full max-w-5xl items-center gap-10 md:mt-16 md:grid-cols-2">
+      <ProductPreview />
+      <div className="flex justify-center">
+        <Suspense>
+          <LoginForm />
+        </Suspense>
+      </div>
+    </div>
   );
 }

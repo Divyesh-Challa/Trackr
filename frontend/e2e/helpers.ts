@@ -7,7 +7,7 @@ const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
  * Signs in through the real magic-link flow, reading the email from local Mailpit.
  * New accounts land on onboarding first; that's skipped unless `stayOnOnboarding` is set.
  */
-export async function signIn(page: Page, email: string, { stayOnOnboarding = false } = {}) {
+export async function signIn(page: Page, email: string, { stayOnOnboarding = false, tour = false } = {}) {
   await page.goto("/login?next=/board");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
@@ -27,6 +27,8 @@ export async function signIn(page: Page, email: string, { stayOnOnboarding = fal
 
   await page.goto(link);
   await expect(page).toHaveURL(/\/onboarding/);
+  // The welcome tour shows once; every spec but the tour's own marks it seen so it can't cover the page.
+  if (!tour) await servicePatch(`profiles?id=eq.${await userIdFor(email)}`, { toured_at: new Date().toISOString() });
   if (stayOnOnboarding) return;
   await page.getByRole("button", { name: "Skip setup for now" }).click();
   await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
@@ -65,4 +67,15 @@ export async function userIdFor(email: string): Promise<string> {
   const user = users.find((u) => u.email === email);
   if (!user) throw new Error(`No user ${email}`);
   return user.id;
+}
+
+async function servicePatch(path: string, body: unknown) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error("Set SUPABASE_SERVICE_ROLE_KEY (from `supabase status`) to run e2e tests");
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    method: "PATCH",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${path}: ${res.status} ${await res.text()}`);
 }

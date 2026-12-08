@@ -2,24 +2,25 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, FileUp, Loader2 } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight, Check, FileUp, GraduationCap, Hash, Linkedin, Loader2, MessageCircle, MoreHorizontal, Search, Users, type LucideIcon } from "lucide-react";
 import { parseResumePdf, saveParsedResume, type ParsedResume } from "@/app/actions/resume-import";
 import { useAiStatus } from "@/lib/use-ai-status";
-import { fetchApplicationProfile, fetchProfile, saveApplicationProfile, updateProfile, type ApplicationProfilePatch } from "@/lib/api";
+import { fetchApplicationProfile, fetchProfile, saveApplicationProfile, setHeardFrom, updateProfile, type ApplicationProfilePatch } from "@/lib/api";
 import { AiFreeTierNotice } from "@/components/AiFreeTierNotice";
 import { inputClass, normalizeUrl } from "@/components/resume/fields";
 import AlertsSection from "@/components/AlertsSection";
 import { DISCIPLINES, PROVINCES, feedSearchParams, parseFeedParams, termLabel, upcomingTerms } from "@/lib/feed";
 
 // First run asks only for what powers the feed; the application answers are optional, from Profile.
-const START_STEPS = ["Resume", "Alerts"] as const;
+const START_STEPS = ["Resume", "Alerts", "How you found us"] as const;
 const ANSWER_STEPS = ["Contact", "Work authorization", "Logistics", "Self-identification", "How we help"] as const;
 type StepName = (typeof START_STEPS)[number] | (typeof ANSWER_STEPS)[number];
 
 const WHY: Record<StepName, string> = {
   Resume: "Your resume drives job matches, tailoring and the apply kit. We read it once and you can edit everything after.",
   Alerts: "New roles that match these reach you first: ranked higher in your feed, in your daily digest and as instant alerts.",
+  "How you found us": "Optional. It tells us which channels are worth our time. Nothing else uses it and you can skip it.",
   Contact: "Every application asks for these. Answer once and the apply kit fills them in for you.",
   "Work authorization": "Almost every form asks whether you can work in the country and whether you'll need sponsorship. We answer from what you say here, never from a guess.",
   Logistics: "Common screener questions. Your notes are used when a form asks something open-ended.",
@@ -27,13 +28,19 @@ const WHY: Record<StepName, string> = {
   "How we help": "You always review and press Submit yourself. This sets how far tailoring may rephrase your bullets.",
 };
 
+// Values match the check constraint on signup_sources.heard_from.
+const HEARD: { v: string; label: string; icon: LucideIcon }[] = [
+  { v: "friend", label: "A friend", icon: Users },
+  { v: "school", label: "School or club", icon: GraduationCap },
+  { v: "linkedin", label: "LinkedIn", icon: Linkedin },
+  { v: "social", label: "TikTok or Instagram", icon: Hash },
+  { v: "community", label: "Reddit or Discord", icon: MessageCircle },
+  { v: "search", label: "Search", icon: Search },
+  { v: "other", label: "Somewhere else", icon: MoreHorizontal },
+];
+
 const COUNTRIES = ["Canada", "United States"] as const;
 const BASES = ["Citizen", "Permanent resident", "Study permit", "Work permit (PGWP, open)", "Other"];
-const YES_NO = [
-  { v: "", label: "Not sure" },
-  { v: "yes", label: "Yes" },
-  { v: "no", label: "No" },
-];
 const EEO: { key: "gender" | "race_ethnicity" | "indigenous" | "veteran" | "disability"; label: string; options: string[] }[] = [
   { key: "gender", label: "Gender", options: ["Woman", "Man", "Non-binary", "Another gender"] },
   { key: "race_ethnicity", label: "Race / ethnicity", options: ["Black", "East Asian", "South Asian", "Southeast Asian", "Hispanic or Latino", "Middle Eastern or North African", "White", "Two or more", "Another"] },
@@ -43,15 +50,13 @@ const EEO: { key: "gender" | "race_ethnicity" | "indigenous" | "veteran" | "disa
 ];
 
 type WorkAuth = Record<string, { authorized?: boolean; needs_sponsorship?: boolean; basis?: string }>;
-const toBool = (v: string) => (v === "yes" ? true : v === "no" ? false : undefined);
-const fromBool = (v: boolean | null | undefined) => (v === true ? "yes" : v === false ? "no" : "");
 
 function TextInput(props: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   const { label, id, ...rest } = props;
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="block text-[13px] font-medium text-slate-700">{label}</label>
-      <input id={id} className={inputClass} {...rest} />
+      <input id={id} className={`${inputClass} !py-2.5 !text-base`} {...rest} />
     </div>
   );
 }
@@ -60,9 +65,31 @@ function Select({ id, label, value, onChange, options }: { id: string; label: st
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="block text-[13px] font-medium text-slate-700">{label}</label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={inputClass}>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputClass} !py-2.5 !text-base`}>
         {options.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
       </select>
+    </div>
+  );
+}
+
+/** Yes / No as two buttons; pressing the pressed one again goes back to "not sure" (null). */
+function YesNo({ label, value, onChange }: { label: string; value: boolean | null | undefined; onChange: (v: boolean | undefined) => void }) {
+  return (
+    <div role="group" aria-label={label} className="space-y-1">
+      <span aria-hidden className="block text-[13px] font-medium text-slate-700">{label}</span>
+      <div className="inline-flex overflow-hidden rounded-lg ring-1 ring-slate-900/10">
+        {([[true, "Yes"], [false, "No"]] as const).map(([v, text]) => (
+          <button
+            key={text}
+            type="button"
+            aria-pressed={value === v}
+            onClick={() => onChange(value === v ? undefined : v)}
+            className={`min-w-20 px-5 py-2.5 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${value === v ? "bg-slate-950 text-slate-50" : "bg-surface text-slate-700 hover:bg-slate-50"}`}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -70,6 +97,8 @@ function Select({ id, label, value, onChange, options }: { id: string; label: st
 export default function OnboardingWizard({ next, answers }: { next: string; answers: boolean }) {
   const STEPS: readonly StepName[] = answers ? ANSWER_STEPS : START_STEPS;
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const [heard, setHeard] = useState("");
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +161,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
   }
 
   /** Saves the current step, then moves on. Every step saves, so leaving halfway keeps the answers. */
-  async function advance(by: 1 | -1, finish = false) {
+  async function advance(by: 1 | -1, finish = false, skipHeard = false) {
     setSaving(true);
     setError(null);
     try {
@@ -162,11 +191,14 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
             feedSearchParams(parseFeedParams({ province: targets.provinces.join(","), discipline: feed.disciplines.join(","), term: feed.terms.join(",") })).toString() || null,
         });
       }
+      if (name === "How you found us" && heard && !skipHeard && by === 1) await setHeardFrom(heard);
       const done = finish ? { onboarded_at: new Date().toISOString() } : {};
       // Contact holds the address, which lives on the application profile.
       if (answers) await saveApplicationProfile({ ...app, work_auth: workAuth, ...done });
       else if (finish) await saveApplicationProfile(done);
       if (finish) {
+        // The welcome tour waits for this stamp, so re-check it.
+        await queryClient.invalidateQueries({ queryKey: ["tour"] });
         router.push(next);
         router.refresh();
         return;
@@ -183,6 +215,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
     setSaving(true);
     try {
       await saveApplicationProfile({ onboarded_at: new Date().toISOString() });
+      await queryClient.invalidateQueries({ queryKey: ["tour"] });
       router.push(next);
     } catch (e) {
       setError((e as Error).message);
@@ -203,7 +236,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
   const year = new Date().getFullYear();
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-[1fr_16rem]">
+    <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-[1fr_17rem]">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -213,15 +246,13 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
         aria-labelledby="step-title"
       >
         <div className="space-y-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          <p className="font-mono text-xs font-medium uppercase tracking-wide text-slate-500">
             Step {step + 1} of {STEPS.length}
           </p>
-          <div className="flex gap-1" aria-hidden>
-            {STEPS.map((s, i) => (
-              <span key={s} className={`h-1 flex-1 rounded-full ${i <= step ? "bg-accent" : "bg-slate-200"}`} />
-            ))}
+          <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1} className="h-1.5 overflow-hidden rounded-full bg-slate-200">
+            <div className="h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
           </div>
-          <h1 id="step-title" className="text-xl font-semibold text-slate-900">{name}</h1>
+          <h1 id="step-title" className="text-2xl font-medium text-slate-900">{name}</h1>
         </div>
 
         {name === "Resume" && (
@@ -341,6 +372,21 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
           </div>
         )}
 
+        {name === "How you found us" && (
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-medium text-slate-800">How did you hear about Trackr?</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {HEARD.map(({ v, label, icon: Icon }) => (
+                <label key={v} className={`flex cursor-pointer flex-col items-start gap-2 rounded-xl border p-3.5 text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${heard === v ? "border-accent bg-blue-50 text-accent" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
+                  <input type="radio" name="heard" value={v} checked={heard === v} onChange={() => setHeard(v)} className="sr-only" />
+                  <Icon className="h-5 w-5" aria-hidden />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
         {name === "Contact" && (
           <div className="grid gap-4 sm:grid-cols-2">
             <TextInput id="full_name" label="Full name" value={contact.full_name} maxLength={120} autoComplete="name" onChange={(e) => setContact({ ...contact, full_name: e.target.value })} />
@@ -373,8 +419,8 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
             {COUNTRIES.map((c) => (
               <fieldset key={c} className="grid gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-3">
                 <legend className="px-1 text-sm font-medium text-slate-800">{c}</legend>
-                <Select id={`${c}-auth`} label="Legally allowed to work?" value={fromBool(workAuth[c]?.authorized)} onChange={(v) => setAuth(c, { authorized: toBool(v) })} options={YES_NO} />
-                <Select id={`${c}-spons`} label="Need visa sponsorship?" value={fromBool(workAuth[c]?.needs_sponsorship)} onChange={(v) => setAuth(c, { needs_sponsorship: toBool(v) })} options={YES_NO} />
+                <YesNo label="Legally allowed to work?" value={workAuth[c]?.authorized} onChange={(v) => setAuth(c, { authorized: v })} />
+                <YesNo label="Need visa sponsorship?" value={workAuth[c]?.needs_sponsorship} onChange={(v) => setAuth(c, { needs_sponsorship: v })} />
                 <Select id={`${c}-basis`} label="On what basis?" value={workAuth[c]?.basis ?? ""} onChange={(v) => setAuth(c, { basis: v || undefined })} options={[{ v: "", label: "—" }, ...BASES.map((b) => ({ v: b, label: b }))]} />
               </fieldset>
             ))}
@@ -383,8 +429,8 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
 
         {name === "Logistics" && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Select id="relocate" label="Willing to relocate?" value={fromBool(app.willing_to_relocate)} onChange={(v) => setA("willing_to_relocate", toBool(v) ?? null)} options={YES_NO} />
-            <Select id="in_person" label="OK with in-person or hybrid work?" value={fromBool(app.in_person_ok)} onChange={(v) => setA("in_person_ok", toBool(v) ?? null)} options={YES_NO} />
+            <YesNo label="Willing to relocate?" value={app.willing_to_relocate} onChange={(v) => setA("willing_to_relocate", v ?? null)} />
+            <YesNo label="OK with in-person or hybrid work?" value={app.in_person_ok} onChange={(v) => setA("in_person_ok", v ?? null)} />
             <TextInput id="start" label="Earliest start" value={app.earliest_start ?? ""} maxLength={40} placeholder="May 2027" onChange={(e) => setA("earliest_start", e.target.value)} />
             <div className="space-y-1 sm:col-span-2">
               <label htmlFor="notes" className="block text-[13px] font-medium text-slate-700">Anything else applications should know</label>
@@ -429,11 +475,19 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
 
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
+        <p className="font-mono text-[11px] text-slate-500">
+          <kbd>Enter</kbd> to continue · saved when you continue, so leaving halfway keeps your answers
+        </p>
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <button type="button" onClick={() => advance(-1)} disabled={step === 0 || saving} className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 disabled:invisible">
             <ArrowLeft className="h-4 w-4" aria-hidden /> Back
           </button>
           <div className="flex items-center gap-3">
+            {name === "How you found us" && (
+              <button type="button" onClick={() => advance(1, true, true)} disabled={saving} className="whitespace-nowrap px-2 py-2.5 text-sm text-slate-500 underline-offset-2 hover:underline">
+                Skip
+              </button>
+            )}
             {step === 0 && !answers && (
               <button type="button" onClick={skipAll} disabled={saving} className="whitespace-nowrap px-2 py-2.5 text-sm text-slate-500 underline-offset-2 hover:underline">
                 Skip setup for now
@@ -448,7 +502,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
         </div>
       </form>
 
-      <aside className="h-fit rounded-2xl bg-slate-50 p-5 text-sm text-slate-700">
+      <aside aria-label="Why we ask" className="h-fit rounded-2xl bg-slate-50 p-5 text-sm text-slate-700 md:sticky md:top-24">
         <p className="font-semibold text-slate-900">Why we ask</p>
         <p className="mt-1.5 leading-relaxed">{WHY[name]}</p>
       </aside>
