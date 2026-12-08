@@ -73,7 +73,7 @@ export default async function SettingsSectionPage({ params }: { params: Promise<
         <Link href="/settings" className="mb-2 flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900 md:hidden">
           <ChevronLeft className="h-4 w-4" aria-hidden /> Settings
         </Link>
-        <h1 className="text-2xl font-medium tracking-tight text-slate-950">{s.title}</h1>
+        <h1 className="font-display text-title text-slate-950">{s.title}</h1>
         <p className="mt-1 text-sm text-slate-600">{s.description}</p>
       </div>
       <div className="[&_section:first-child]:border-t-0 [&_section:first-child]:pt-0">

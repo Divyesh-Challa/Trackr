@@ -37,7 +37,7 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={() => navigator.clipboard.writeText(text).then(() => toast("Copied"))}
-      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[13px] font-medium text-slate-600 hover:bg-slate-100"
+      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100"
     >
       <Copy className="h-3.5 w-3.5" aria-hidden /> Copy
     </button>
@@ -111,7 +111,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
               setTool(t.id);
               setError(null);
             }}
-            className={`rounded-xl border px-3 py-1.5 text-[13px] font-medium ${tool === t.id ? "border-accent bg-blue-50 text-accent" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
+            className={`rounded-xl border px-3 py-1.5 text-sm font-medium ${tool === t.id ? "border-accent bg-blue-50 text-accent" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
           >
             {t.label} <span className="text-slate-500">· {t.left} left</span>
           </button>
@@ -124,7 +124,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
         <div className="space-y-4">
           <p className="text-sm text-slate-600">Picks and rewrites your most relevant bullets for this posting. Each one links back to what you wrote.</p>
           {jobId && (
-            <Link href={`/resume/tailor?job=${jobId}`} className="inline-block text-[13px] font-medium text-accent hover:underline">
+            <Link href={`/resume/tailor?job=${jobId}`} className="inline-block text-sm font-medium text-accent hover:underline">
               Open in the tailor studio
             </Link>
           )}
@@ -143,7 +143,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
                     } catch {}
                     router.push("/resume?tailored=1");
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-[13px] font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden /> Open as a tailored resume
                 </button>
@@ -157,7 +157,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
 
       {tool === "letter" && (
         <div className="space-y-4">
-          <label htmlFor="letter-notes" className="block text-[13px] font-medium text-slate-700">Why this role? (optional, in your own words)</label>
+          <label htmlFor="letter-notes" className="block text-sm font-medium text-slate-700">Why this role? (optional, in your own words)</label>
           <textarea id="letter-notes" rows={2} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm" />
           <button type="button" disabled={busy} onClick={() => run(() => writeCoverLetter(appId, notes), setLetter)} className={btn}>
             <Busy busy={busy}>{letter ? "Write another draft" : "Draft a cover letter"}</Busy>

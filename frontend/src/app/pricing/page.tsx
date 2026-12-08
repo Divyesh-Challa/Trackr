@@ -34,7 +34,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-4xl space-y-8 py-8">
       <header className="text-center">
-        <h1 className="text-4xl font-semibold tracking-tight text-slate-900">Simple pricing</h1>
+        <h1 className="font-display text-headline text-slate-900">Simple pricing</h1>
         <p className="mt-2 text-slate-600">The jobs feed and tracker are free. Pro adds AI tools and unlimited tracking.</p>
         {(params.billing === "unavailable" || !enabled) && (
           <p role="status" className="mx-auto mt-4 max-w-md rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-800">
@@ -51,7 +51,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
       <div className="grid gap-4 md:grid-cols-2">
         <section aria-labelledby="free-plan" className="rounded-2xl border border-slate-200 bg-surface p-6">
           <h2 id="free-plan" className="text-lg font-semibold text-slate-900">Free</h2>
-          <p className="mt-1 text-3xl font-semibold text-slate-900">$0</p>
+          <p className="mt-1 font-display text-title text-slate-900">$0</p>
           <ul className="mt-5 space-y-2 text-sm text-slate-700">
             {FREE.map((f) => (
               <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />{f}</li>
@@ -67,7 +67,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
         <section aria-labelledby="pro-plan" className="rounded-2xl border-2 border-accent bg-surface p-6">
           <h2 id="pro-plan" className="text-lg font-semibold text-slate-900">Pro</h2>
           {/* The term plan leads: it matches a co-op term and is the lower monthly price. */}
-          <p className="mt-1 text-3xl font-semibold text-slate-900">
+          <p className="mt-1 font-display text-title text-slate-900">
             $7.25 <span className="text-base font-normal text-slate-500">CAD / mo · one co-op term</span>
           </p>
           <p className="text-sm text-slate-600">$29 CAD every 4 months, or $7.99 CAD month to month</p>

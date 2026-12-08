@@ -50,12 +50,12 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <div className="mt-4 grid gap-10 lg:grid-cols-[minmax(0,1fr)_220px]">
         <article className="min-w-0 max-w-2xl">
           <header className="space-y-3">
-            <h1 className="text-4xl font-semibold tracking-tight text-slate-950">{g.title}</h1>
+            <h1 className="font-display text-headline text-slate-950">{g.title}</h1>
             <p className="text-lg text-slate-600">{g.description}</p>
             <p className="text-sm text-slate-500">{date(g.date)} · {readingMinutes(g.body)} min read</p>
             <ShareRow url={url} title={g.title} />
           </header>
-          <div className="mt-8 text-[15px] leading-relaxed text-slate-700 [&_a]:text-accent [&_a]:underline [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:scroll-mt-24 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-slate-900 [&_li]:mb-1 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-4 [&_strong]:text-slate-900 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-5">
+          <div className="mt-8 text-base leading-relaxed text-slate-700 [&_a]:text-accent [&_a]:underline [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:scroll-mt-24 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-slate-900 [&_li]:mb-1 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-4 [&_strong]:text-slate-900 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-5">
             <ReactMarkdown components={{ h2: ({ children }) => <h2 id={headingId(text(children))}>{children}</h2> }}>{g.body}</ReactMarkdown>
           </div>
 
@@ -82,7 +82,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <li key={x.slug} className="rise">
               <Link href={`/blog/${x.slug}`} className="lift block h-full rounded-xl bg-surface p-4 shadow-sm ring-1 ring-slate-900/5">
                 <span className="block font-medium text-slate-900">{x.title}</span>
-                <span className="mt-1 block text-[13px] text-slate-600">{readingMinutes(x.body)} min read</span>
+                <span className="mt-1 block text-sm text-slate-600">{readingMinutes(x.body)} min read</span>
               </Link>
             </li>
           ))}

@@ -61,16 +61,17 @@ export default async function ReportPage({ params }: { params: Promise<{ month: 
         <Link href="/blog" className="hover:text-slate-900">Blog</Link> <span aria-hidden>/</span> <span className="text-slate-700">Monthly reports</span>
       </nav>
       <header className="space-y-3">
-        <h1 className="text-4xl font-semibold tracking-tight text-slate-950">Canadian tech internship hiring: {name}</h1>
+        <h1 className="font-display text-headline text-slate-950">Canadian tech internship hiring: {name}</h1>
         <ShareRow url={url} title={`Canadian tech internship hiring: ${name}`} />
       </header>
 
       <section aria-label="The month in one number" className="enter flex min-h-[60svh] flex-col justify-center rounded-2xl bg-surface px-6 py-10 shadow-sm ring-1 ring-slate-900/5 sm:px-10">
+        {/* eslint-disable-next-line no-restricted-syntax -- the one giant numeral, sized to the viewport on purpose */}
         <p className="font-mono text-[clamp(4.5rem,26vw,13rem)] font-medium leading-none tracking-tighter tabular-nums text-accent">{f.total.toLocaleString("en-CA")}</p>
         <p className="mt-4 text-lg text-slate-700">new roles on the boards we check in {name}, from <span className="font-mono tabular-nums">{f.companies.toLocaleString("en-CA")}</span> {f.companies === 1 ? "company" : "companies"}.</p>
       </section>
 
-      <div className="space-y-3 text-[15px] leading-relaxed text-slate-700">
+      <div className="space-y-3 text-base leading-relaxed text-slate-700">
         {narrative(f).map((s) => <p key={s}>{s}</p>)}
       </div>
 

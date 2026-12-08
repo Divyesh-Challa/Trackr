@@ -129,7 +129,7 @@ function Spotlight({ index, onIndex, onClose }: { index: number; onIndex: (i: nu
         <div aria-hidden className="fixed inset-0 bg-black/55" />
       )}
       <div className="fixed rounded-xl bg-surface p-4 text-slate-900 shadow-2xl ring-1 ring-slate-900/10" style={card}>
-        <p className="font-mono text-[11px] uppercase tracking-wide text-slate-500">
+        <p className="font-mono text-xs uppercase tracking-wide text-slate-500">
           {index + 1} of {STOPS.length}
         </p>
         <h2 id="tour-title" className="mt-1 text-base font-semibold">{stop.title}</h2>

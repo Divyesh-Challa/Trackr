@@ -19,10 +19,21 @@ const config: Config = {
   ],
   darkMode: "class",
   theme: {
+    // The whole type scale. Anything else fails lint (eslint.config.mjs): one size per role keeps a hierarchy.
+    fontSize: {
+      xs: ["0.75rem", { lineHeight: "1rem" }],
+      sm: ["0.875rem", { lineHeight: "1.25rem" }],
+      base: ["1rem", { lineHeight: "1.5rem" }],
+      lg: ["1.25rem", { lineHeight: "1.75rem", letterSpacing: "-0.01em" }],
+      title: ["2rem", { lineHeight: "1.1", letterSpacing: "-0.035em", fontWeight: "700" }],
+      headline: ["clamp(2rem, 3.6vw, 3rem)", { lineHeight: "1.05", letterSpacing: "-0.04em", fontWeight: "700" }],
+      display: ["clamp(2.5rem, 6vw, 5.5rem)", { lineHeight: "1", letterSpacing: "-0.045em", fontWeight: "700" }],
+    },
     extend: {
       fontFamily: {
-        // Zilla Slab is only the wordmark; text is Inter, numbers and meta lines Geist Mono.
+        // Zilla Slab is only the wordmark; headlines are Bricolage Grotesque, text Geist, numbers and meta lines Geist Mono.
         wordmark: ["var(--font-wordmark)", "Zilla Slab", "Georgia", "serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
         sans: ["var(--font-sans)", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },

@@ -13,7 +13,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
   return (
     <div role="alert" className="mx-auto max-w-md py-24 text-center">
       <p className="text-sm font-semibold text-accent">Something went wrong</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">This page didn&apos;t load</h1>
+      <h1 className="mt-2 font-display text-title text-slate-900">This page didn&apos;t load</h1>
       <p className="mt-3 text-sm text-slate-600">It&apos;s usually a brief hiccup. Your tracker and saved data are safe.</p>
       <div className="mt-6 flex justify-center gap-3">
         <button

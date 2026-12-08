@@ -201,7 +201,7 @@ export default function PracticeView({ questions, answers, answeredIds, field, d
               role="tab"
               aria-selected={category === c.id}
               onClick={() => { setCategory(c.id); setPicked(null); setResult(null); }}
-              className={`rounded-md px-3 py-1 text-[13px] font-medium ${category === c.id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+              className={`rounded-md px-3 py-1 text-sm font-medium ${category === c.id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
             >
               {c.label}
             </button>

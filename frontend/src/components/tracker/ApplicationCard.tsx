@@ -17,13 +17,13 @@ function CardBody({ app, dragHandle, receipt }: { app: Application; dragHandle?:
       <div className="flex items-start gap-2.5">
         <CompanyLogo name={app.company_name} domain={app.company_domain} className="h-8 w-8" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-medium text-slate-700">{app.company_name}</p>
+          <p className="truncate text-sm font-medium text-slate-700">{app.company_name}</p>
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-950">{app.role_title}</h3>
         </div>
         {dragHandle}
       </div>
       {app.job_location && (
-        <p className="mt-1.5 flex items-center gap-1 text-[13px] text-slate-600">
+        <p className="mt-1.5 flex items-center gap-1 text-sm text-slate-600">
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
           <span className="truncate">{app.job_location}</span>
         </p>
@@ -31,8 +31,8 @@ function CardBody({ app, dragHandle, receipt }: { app: Application; dragHandle?:
       {due && (
         <p
           className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
-            due.days < 0 ? "bg-rose-50 text-rose-700" : due.days <= 2 ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-700"
-          }`}
+ due.days < 0 ? "bg-rose-50 text-rose-700" : due.days <= 2 ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-700"
+ }`}
         >
           <CalendarClock className="h-3 w-3" aria-hidden />
           {due.label}
@@ -141,12 +141,12 @@ export function StaticCard({
           <ReceiptBadge label={`${app.role_title} at ${app.company_name}`} onOpen={() => onOpen(app.id, "receipts")} />
         </div>
       )}
-      <label className="mt-2 flex items-center gap-2 text-[13px] text-slate-600">
+      <label className="mt-2 flex items-center gap-2 text-sm text-slate-600">
         Move to
         <select
           value={app.status}
           onChange={(e) => onMove(e.target.value as ApplicationStatus)}
-          className="flex-1 rounded-lg border border-slate-200 bg-surface px-2 py-1.5 text-[13px] text-slate-800"
+          className="flex-1 rounded-lg border border-slate-200 bg-surface px-2 py-1.5 text-sm text-slate-800"
         >
           {COLUMNS.map((c) => (
             <option key={c.id} value={c.id}>

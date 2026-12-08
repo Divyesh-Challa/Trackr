@@ -99,7 +99,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-accent-ink"><Sparkles className="h-3.5 w-3.5" aria-hidden /></span>
               <div>
                 <h2 className="text-sm font-semibold leading-tight text-slate-900">Scout</h2>
-                <p className="text-[11px] leading-tight text-slate-500">Finds roles and keeps your search on track</p>
+                <p className="text-xs leading-tight text-slate-500">Finds roles and keeps your search on track</p>
               </div>
             </div>
             <button type="button" onClick={onClose} aria-label="Close Scout" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100">

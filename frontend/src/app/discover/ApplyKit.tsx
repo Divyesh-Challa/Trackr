@@ -36,7 +36,7 @@ function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) 
       type="button"
       disabled={!text}
       onClick={() => navigator.clipboard.writeText(text).then(() => toast("Copied"))}
-      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[13px] font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-40"
     >
       <Copy className="h-3.5 w-3.5" aria-hidden /> {label}
     </button>
@@ -169,7 +169,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
             )}
             <span className={s.state === "waiting" ? "text-slate-500" : "text-slate-800"}>
               {s.label}
-              {s.note && <span className="block text-[13px] text-slate-500">{s.note}</span>}
+              {s.note && <span className="block text-sm text-slate-500">{s.note}</span>}
             </span>
           </li>
         ))}
@@ -207,14 +207,14 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
           {tab === "form" && (
             <div role="tabpanel" aria-label="Form" className="space-y-4">
               {form && (
-                <p className="text-[13px] text-slate-600">
+                <p className="text-sm text-slate-600">
                   {form.fromPosting ? "These are this posting's own questions." : "This board doesn't publish its questions, so these are the ones most forms ask."}
                   {!form.hasProfile && " Finish your application profile to fill more of them."}
                 </p>
               )}
               {sections.map((section) => (
                 <fieldset key={section} className="space-y-2">
-                  <legend className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-slate-500">{section}</legend>
+                  <legend className="mb-1 text-sm font-semibold uppercase tracking-wide text-slate-500">{section}</legend>
                   {answers.map((a, i) =>
                     a.section !== section ? null : (
                       <div key={`${a.label}-${i}`} className="rounded-lg border border-slate-200 bg-surface p-2.5">
@@ -223,7 +223,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
                             {a.label}
                             {a.required && <span className="text-red-600"> *</span>}
                           </label>
-                          <span className={`shrink-0 text-[12px] ${SOURCE_LABEL[a.source].cls}`}>{SOURCE_LABEL[a.source].text}</span>
+                          <span className={`shrink-0 text-xs ${SOURCE_LABEL[a.source].cls}`}>{SOURCE_LABEL[a.source].text}</span>
                         </div>
                         <div className="flex items-start gap-1">
                           {a.options ? (
@@ -263,7 +263,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
                 <>
                   <p>
                     <span className="text-lg font-semibold text-slate-900">{covered}/{total}</span> of the job&apos;s requirements are covered by your bullets.
-                    {tailor.gaps.length > 0 && <span className="block text-[13px] text-amber-700">Not on your resume: {tailor.gaps.join(", ")}</span>}
+                    {tailor.gaps.length > 0 && <span className="block text-sm text-amber-700">Not on your resume: {tailor.gaps.join(", ")}</span>}
                   </p>
                   <label className="flex items-center gap-2">
                     <input type="checkbox" checked={useOriginal} onChange={(e) => setUseOriginal(e.target.checked)} />
@@ -332,7 +332,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />} I submitted it
               </button>
             )}
-            <button type="button" className="ml-auto text-[13px] text-slate-500 hover:text-slate-800" onClick={build}>
+            <button type="button" className="ml-auto text-sm text-slate-500 hover:text-slate-800" onClick={build}>
               Rebuild
             </button>
           </div>

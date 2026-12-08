@@ -126,9 +126,9 @@ export default function CommandPalette({ links, signedIn }: { links: PaletteLink
                 aria-label="Command"
                 aria-controls="palette-list"
                 aria-activedescendant={items[active] ? `palette-${items[active].id}` : undefined}
-                className="h-14 w-full bg-transparent text-[15px] text-slate-900 outline-none placeholder:text-slate-500 focus-visible:outline-none"
+                className="h-14 w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500 focus-visible:outline-none"
               />
-              <kbd className="hidden rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 sm:block">Esc</kbd>
+              <kbd className="hidden rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600 sm:block">Esc</kbd>
             </div>
             <ul id="palette-list" role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto p-2">
               {items.map((it, i) => (

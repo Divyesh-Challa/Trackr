@@ -85,12 +85,12 @@ export function JobCard({
         <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-10 w-10" />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
-            <h2 className={`line-clamp-2 text-[15px] font-semibold leading-snug ${selected ? "text-accent" : "text-slate-950"}`}>{job.role_title}</h2>
+            <h2 className={`line-clamp-2 text-base font-semibold leading-snug ${selected ? "text-accent" : "text-slate-950"}`}>{job.role_title}</h2>
             {job.match_percent != null && <MatchPill percent={job.match_percent} />}
           </div>
-          <p className="mt-0.5 truncate text-[13px] font-medium text-slate-700">{job.company_name}</p>
+          <p className="mt-0.5 truncate text-sm font-medium text-slate-700">{job.company_name}</p>
           {/* Flex-wrap so the line breaks between facts, never inside one. */}
-          <p className="mt-1 flex flex-wrap text-[13px] leading-relaxed text-slate-600">
+          <p className="mt-1 flex flex-wrap text-sm leading-relaxed text-slate-600">
             {cardFacts(job).map((fact, i) => (
               <span key={fact} className="whitespace-nowrap">
                 {i > 0 && <span aria-hidden className="mx-1.5 text-slate-400">·</span>}
@@ -180,7 +180,7 @@ function Bar({ label, value }: { label: string; value: number | null }) {
   const pct = Math.round(value * 100);
   return (
     <div className="min-w-0 flex-1">
-      <div className="flex items-baseline justify-between gap-2 text-[11px] text-slate-500">
+      <div className="flex items-baseline justify-between gap-2 text-xs text-slate-500">
         <span className="truncate">{label}</span>
         <span className="font-mono">{pct}%</span>
       </div>

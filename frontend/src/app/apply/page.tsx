@@ -22,7 +22,7 @@ export default async function ApplyPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-medium tracking-tight text-slate-950">Ready to apply</h1>
+        <h1 className="font-display text-title text-slate-950">Ready to apply</h1>
         <p className="text-sm text-slate-600">Roles on your wishlist. Open one to build its apply kit; you always press Submit yourself.</p>
       </header>
 
@@ -34,7 +34,7 @@ export default async function ApplyPage() {
                 <CompanyLogo name={a.company_name} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-slate-900">{a.role_title}</span>
-                  <span className="block truncate text-[13px] text-slate-600">{a.company_name}</span>
+                  <span className="block truncate text-sm text-slate-600">{a.company_name}</span>
                 </span>
                 {a.deadline_at && <span className="shrink-0 font-mono text-xs text-slate-500">Due {day(a.deadline_at)}</span>}
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -56,14 +56,14 @@ export default async function ApplyPage() {
           <Puzzle className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent" aria-hidden />
           <span>
             <span className="block text-sm font-medium text-slate-900">Autofill extension</span>
-            <span className="block text-[13px] text-slate-600">Fills Greenhouse, Lever and Ashby forms from your kit.</span>
+            <span className="block text-sm text-slate-600">Fills Greenhouse, Lever and Ashby forms from your kit.</span>
           </span>
         </Link>
         <Link href="/mcp" className="lift flex gap-3 rounded-xl bg-surface p-4 shadow-sm">
           <Plug className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent" aria-hidden />
           <span>
             <span className="block text-sm font-medium text-slate-900">Use Trackr in your AI assistant</span>
-            <span className="block text-[13px] text-slate-600">Search roles and log applications from Claude or any MCP client.</span>
+            <span className="block text-sm text-slate-600">Search roles and log applications from Claude or any MCP client.</span>
           </span>
         </Link>
       </section>

@@ -36,15 +36,15 @@ const iconBtn =
 // Row tools show on hover or focus on a desktop and always on touch screens.
 const hoverTool = "md:opacity-0 md:group-hover/row:opacity-100 md:focus-visible:opacity-100";
 const addBtn =
-  "inline-flex min-h-10 md:min-h-0 shrink-0 items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-[13px] font-medium text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:opacity-50";
+  "inline-flex min-h-10 md:min-h-0 shrink-0 items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-sm font-medium text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:opacity-50";
 
 function Card({ id, anchor, title, hint, action, children }: { id: string; anchor?: string; title: string; hint?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section id={anchor} aria-labelledby={id} className="scroll-mt-32 rounded-xl bg-surface p-5 shadow-sm">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h2 id={id} className="text-[15px] font-semibold text-slate-900">{title}</h2>
-          {hint && <p className="mt-0.5 text-[13px] text-slate-500">{hint}</p>}
+          <h2 id={id} className="text-base font-semibold text-slate-900">{title}</h2>
+          {hint && <p className="mt-0.5 text-sm text-slate-500">{hint}</p>}
         </div>
         {action}
       </div>
@@ -213,15 +213,15 @@ function EntryRow({ entry, bullets, m, draft, defaultOpen }: { entry: ResumeEntr
                     {entry.title}
                   </button>
                 </h3>
-                {meta && <p className="truncate text-[12px] text-slate-500">{meta}</p>}
+                {meta && <p className="truncate text-xs text-slate-500">{meta}</p>}
               </div>
-              <span className="shrink-0 text-[12px] text-slate-500">
+              <span className="shrink-0 text-xs text-slate-500">
                 {bullets.length} bullet{bullets.length === 1 ? "" : "s"}
               </span>
               <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`} aria-hidden />
             </div>
             {confirming ? (
-              <span className="flex shrink-0 items-center gap-1 text-[13px]">
+              <span className="flex shrink-0 items-center gap-1 text-sm">
                 <button type="button" onClick={() => m.deleteEntry.mutate(entry.id)} className="rounded-full bg-rose-600 px-2.5 py-1 font-medium text-white hover:bg-rose-700">
                   Delete{bullets.length ? ` with ${bullets.length} bullet${bullets.length === 1 ? "" : "s"}` : ""}
                 </button>
@@ -250,7 +250,7 @@ function EntryRow({ entry, bullets, m, draft, defaultOpen }: { entry: ResumeEntr
                     {f("end_date", "End", "Present", { max: 40 })}
                   </div>
                   <div className="mt-4">
-                    <p className="mb-2 text-[13px] font-medium text-slate-700">Bullets</p>
+                    <p className="mb-2 text-sm font-medium text-slate-700">Bullets</p>
                     <BulletList entry={entry} bullets={bullets} m={m} draft={draft} />
                   </div>
                 </div>
@@ -379,7 +379,7 @@ function LooseBullets({ data, m }: { data: ResumeData; m: Mutations }) {
                   <FolderInput className="h-3.5 w-3.5" aria-hidden /> Make it {target === "project" ? "a project" : target === "education" ? "a school" : "a role"}
                 </button>
               </div>
-              <ul className="mt-2 list-disc space-y-0.5 pl-5 text-[13px] text-slate-600">
+              <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm text-slate-600">
                 {items.slice(0, 3).map((b) => <li key={b.id}>{b.content}</li>)}
                 {items.length > 3 && <li className="list-none text-slate-400">and {items.length - 3} more</li>}
               </ul>

@@ -63,7 +63,7 @@ export default async function CompanyPage({ params }: Props) {
       <header className="flex items-center gap-4">
         <CompanyLogo name={c.name} domain={c.domain} className="h-14 w-14" />
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">{c.name}</h1>
+          <h1 className="font-display text-title text-slate-900">{c.name}</h1>
           <p className="text-slate-600">
             Internships, co-ops and new grad roles{c.domain ? ` · ${c.domain}` : ""}
           </p>
@@ -74,14 +74,14 @@ export default async function CompanyPage({ params }: Props) {
         <section aria-labelledby="history" className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
             <h2 id="history" className="text-xs font-semibold uppercase tracking-wider text-slate-500">New postings by month</h2>
-            <p className="text-sm text-slate-600"><span className="font-mono text-2xl font-medium tabular-nums text-slate-950">{months.reduce((s, m) => s + m.count, 0).toLocaleString("en-CA")}</span> in the last {months.length} months</p>
+            <p className="text-sm text-slate-600"><span className="font-mono text-title font-medium tabular-nums text-slate-950">{months.reduce((s, m) => s + m.count, 0).toLocaleString("en-CA")}</span> in the last {months.length} months</p>
           </div>
           <ol aria-hidden className="enter flex h-48 items-end gap-1.5 rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-slate-900/5 sm:h-64 sm:gap-2 sm:p-6">
             {months.map((m) => (
               <li key={m.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                <span className="font-mono text-[10px] tabular-nums text-slate-600">{m.count || ""}</span>
+                <span className="font-mono text-xs tabular-nums text-slate-600">{m.count || ""}</span>
                 <span className="draw-y w-full rounded-t bg-accent" style={{ height: `${(m.count / peak) * 100}%` }} />
-                <span className="text-[10px] text-slate-500">{monthLabel(m.month)}</span>
+                <span className="text-xs text-slate-500">{monthLabel(m.month)}</span>
               </li>
             ))}
           </ol>
@@ -97,7 +97,7 @@ export default async function CompanyPage({ params }: Props) {
         {facts.map((f) => (
           <div key={f.label} className="rounded-xl bg-surface p-4 shadow-sm">
             <dt className="text-xs text-slate-500">{f.label}</dt>
-            <dd className="mt-1 text-xl font-medium text-slate-900">{f.value}</dd>
+            <dd className="mt-1 text-lg font-medium text-slate-900">{f.value}</dd>
           </div>
         ))}
       </dl>

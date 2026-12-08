@@ -89,7 +89,7 @@ function Column({
       className={`flex w-[248px] shrink-0 flex-col rounded-2xl bg-slate-200/45 transition-shadow ${isOver ? "ring-2 ring-accent/40" : ""}`}
     >
       <header className="flex items-center justify-between px-3 py-2.5">
-        <h2 className="flex items-center gap-2 text-[13px] font-semibold text-slate-800">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
           <span className={`h-2 w-2 rounded-full ${accent}`} aria-hidden />
           {title}
           <span className="font-normal text-slate-500">{ids.length}</span>
@@ -311,9 +311,9 @@ export default function TrackerBoard({
       aria-selected={view === id}
       aria-label={count === undefined ? undefined : `${label}, ${count} applied`}
       onClick={() => setView(id)}
-      className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium ${
-        view === id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"
-      }`}
+      className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${
+ view === id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"
+ }`}
     >
       <Icon className="h-4 w-4" aria-hidden /> {label}
       {count === undefined ? null : <span className="font-mono text-xs text-slate-500">{count}</span>}
@@ -324,7 +324,7 @@ export default function TrackerBoard({
     <div className="space-y-4">
       <header className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-medium tracking-tight text-slate-950">Applications</h1>
+          <h1 className="font-display text-title text-slate-950">Applications</h1>
           <p className="text-sm text-slate-600">
             {apps.length} tracked · {appliedCount} applied
           </p>
@@ -350,7 +350,7 @@ export default function TrackerBoard({
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={importing}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950 disabled:opacity-60"
           >
             {importing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />}
             Import CSV
@@ -359,14 +359,14 @@ export default function TrackerBoard({
             type="button"
             onClick={exportCsv}
             disabled={!apps.length}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950 disabled:opacity-60"
           >
             <Download className="h-4 w-4" aria-hidden /> Export CSV
           </button>
           <button
             type="button"
             onClick={() => setAddStatus("APPLIED")}
-            className="inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-[13px] font-medium text-accent-ink hover:bg-accent-hover"
+            className="inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover"
           >
             <Plus className="h-4 w-4" aria-hidden /> Add application
           </button>
@@ -410,7 +410,7 @@ export default function TrackerBoard({
         <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">Nothing tracked yet</h2>
-            <p className="mt-0.5 text-[13px] text-slate-600">
+            <p className="mt-0.5 text-sm text-slate-600">
               Save roles from the jobs feed, paste a posting link, or import the spreadsheet you&apos;ve been using.
             </p>
           </div>
@@ -504,9 +504,9 @@ export default function TrackerBoard({
                 role="tab"
                 aria-selected={mobileColumn === c.id}
                 onClick={() => setMobileColumn(c.id)}
-                className={`shrink-0 rounded-xl border px-3 py-1.5 text-[13px] font-medium ${
-                  mobileColumn === c.id ? "border-accent bg-blue-50 text-accent" : "border-slate-200 bg-surface text-slate-700"
-                }`}
+                className={`shrink-0 rounded-xl border px-3 py-1.5 text-sm font-medium ${
+ mobileColumn === c.id ? "border-accent bg-blue-50 text-accent" : "border-slate-200 bg-surface text-slate-700"
+ }`}
               >
                 {c.title} <span className="text-slate-500">{columns[c.id].length}</span>
               </button>

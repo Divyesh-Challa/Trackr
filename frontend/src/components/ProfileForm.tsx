@@ -205,10 +205,10 @@ export default function ProfileForm() {
               <label
                 key={p.code}
                 className={`cursor-pointer rounded-xl border px-3 py-1.5 text-sm ${
-                  checked
-                    ? "border-accent bg-blue-50 text-accent"
-                    : "border-slate-300 text-slate-700 hover:bg-slate-50"
-                }`}
+ checked
+ ? "border-accent bg-blue-50 text-accent"
+ : "border-slate-300 text-slate-700 hover:bg-slate-50"
+ }`}
               >
                 <input
                   type="checkbox"

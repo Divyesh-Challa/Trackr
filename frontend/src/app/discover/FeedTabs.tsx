@@ -26,7 +26,7 @@ export function FeedTabs({
     <div
       role="group"
       aria-label="Which listings"
-      className="flex gap-1 overflow-x-auto border-b border-slate-200 text-[13px] font-medium"
+      className="flex gap-1 overflow-x-auto border-b border-slate-200 text-sm font-medium"
     >
       {TABS.map((t) => (
         <button

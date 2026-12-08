@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/extension" },
 };
 
-const label = "font-mono text-[11px] uppercase tracking-[0.08em] text-slate-500";
+const label = "font-mono text-xs uppercase tracking-[0.08em] text-slate-500";
 const BOARDS = ["Greenhouse", "Lever", "Ashby"];
 const STEPS = [
   "Create an API token in your profile.",
@@ -21,7 +21,7 @@ export default function ExtensionPage() {
     <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6">
       <header className="max-w-2xl">
         <p className={label}>Autofill extension</p>
-        <h1 className="mt-3 text-4xl font-medium tracking-tight text-slate-900 sm:text-5xl">Fill the form. Press Submit yourself.</h1>
+        <h1 className="mt-3 font-display text-headline text-slate-900">Fill the form. Press Submit yourself.</h1>
         <p className="mt-4 text-lg text-slate-600">
           The extension fills application forms from your profile and apply kit, including your résumé file. It never submits for you.
         </p>
@@ -32,7 +32,7 @@ export default function ExtensionPage() {
 
       <div className="mt-14 grid gap-10 border-t border-slate-200 pt-10 md:grid-cols-2">
         <section aria-labelledby="boards">
-          <h2 id="boards" className="text-xl font-medium text-slate-900">Supported boards</h2>
+          <h2 id="boards" className="text-lg font-medium text-slate-900">Supported boards</h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {BOARDS.map((b) => (
               <li key={b} className="rounded border border-slate-300 px-3 py-1 text-sm text-slate-800">{b}</li>
@@ -47,7 +47,7 @@ export default function ExtensionPage() {
         </section>
 
         <section aria-labelledby="setup">
-          <h2 id="setup" className="text-xl font-medium text-slate-900">Set up</h2>
+          <h2 id="setup" className="text-lg font-medium text-slate-900">Set up</h2>
           <ol className="mt-4 space-y-3 text-sm text-slate-700">
             {STEPS.map((s, i) => (
               <li key={s} className="flex gap-3">

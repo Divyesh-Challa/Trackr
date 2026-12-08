@@ -59,7 +59,7 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
             <Link
               href={user ? "/home" : "/"}
               aria-label="Trackr home"
-              className="font-wordmark text-2xl font-medium leading-none text-slate-900 transition-colors hover:text-accent"
+              className="font-wordmark text-lg font-semibold leading-none text-slate-900 transition-colors hover:text-accent"
             >
               trackr
             </Link>
@@ -73,8 +73,8 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={`relative flex items-center rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                      active ? "text-slate-900" : "text-slate-600 hover:bg-slate-900/5 hover:text-slate-900"
-                    }`}
+ active ? "text-slate-900" : "text-slate-600 hover:bg-slate-900/5 hover:text-slate-900"
+ }`}
                   >
                     {active && (
                       <motion.span
@@ -98,7 +98,7 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
             >
               <Search className="h-4 w-4" aria-hidden />
               <span className="flex-1 text-left">Search or jump to…</span>
-              <kbd className="rounded-md bg-slate-100 px-1.5 text-[11px] font-medium text-slate-600">⌘K</kbd>
+              <kbd className="rounded-md bg-slate-100 px-1.5 text-xs font-medium text-slate-600">⌘K</kbd>
             </button>
             <ThemeToggle />
             {authControl}
@@ -143,9 +143,9 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
                     <Link
                       href={href}
                       aria-current={isActive(href) ? "page" : undefined}
-                      className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-medium ${
-                        isActive(href) ? "bg-surface text-slate-900 shadow-sm" : "text-slate-700 hover:bg-slate-900/5"
-                      }`}
+                      className={`flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium ${
+ isActive(href) ? "bg-surface text-slate-900 shadow-sm" : "text-slate-700 hover:bg-slate-900/5"
+ }`}
                     >
                       <Icon className="h-5 w-5" aria-hidden />
                       {label}

@@ -100,7 +100,7 @@ export default async function HomePage() {
     <div className="space-y-6">
       <TrialNotice />
       <header className="space-y-1">
-        <h1 className="text-2xl font-medium tracking-tight text-slate-950">
+        <h1 className="font-display text-title text-slate-950">
           {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
         </h1>
         <PulseLine pulse={pulse} />
@@ -118,9 +118,9 @@ export default async function HomePage() {
                 <div key={i} className="flex-1 rounded-sm bg-accent" style={{ height: `${Math.max(n ? 4 : 1, (n / max) * 100)}%`, opacity: n ? 1 : 0.2 }} />
               ))}
             </div>
-            <div className="mt-1 flex justify-between font-mono text-[11px] text-slate-500" aria-hidden><span>24h ago</span><span>now</span></div>
+            <div className="mt-1 flex justify-between font-mono text-xs text-slate-500" aria-hidden><span>24h ago</span><span>now</span></div>
             {pulse.speedMedianMin != null && pulse.speedSamples >= 20 && (
-              <p className="mt-3 text-[13px] text-slate-600">
+              <p className="mt-3 text-sm text-slate-600">
                 Median <span className="font-mono font-medium tabular-nums text-slate-900">{formatSeenAfter(pulse.speedMedianMin)}</span> from posting to your feed.
               </p>
             )}
@@ -132,7 +132,7 @@ export default async function HomePage() {
                       <CompanyLogo name={j.company_name ?? ""} domain={j.company_domain} className="h-8 w-8" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium text-slate-900">{j.title}</span>
-                        <span className="block truncate text-[13px] text-slate-600">{j.company_name}</span>
+                        <span className="block truncate text-sm text-slate-600">{j.company_name}</span>
                       </span>
                       {j.match_percent != null && <MatchPill percent={j.match_percent} />}
                       <span className="hidden shrink-0 font-mono text-xs tabular-nums text-slate-500 sm:block">{j.first_seen_at ? timeAgo(j.first_seen_at) : ""}</span>
@@ -152,16 +152,16 @@ export default async function HomePage() {
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900/[0.06] font-mono text-xs tabular-nums text-slate-700">{i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium text-slate-900">{m.title}</span>
-                      <span className="block text-[13px] text-slate-600">{m.why}</span>
+                      <span className="block text-sm text-slate-600">{m.why}</span>
                     </span>
-                    <Link href={m.href} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-[13px] font-medium text-white transition hover:opacity-90">
+                    <Link href={m.href} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white transition hover:opacity-90">
                       {m.cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                     </Link>
                   </li>
                 ))}
               </ol>
             ) : (
-              <p className="mt-2 text-[13px] text-slate-600">You&apos;re all caught up. Check back when new roles land.</p>
+              <p className="mt-2 text-sm text-slate-600">You&apos;re all caught up. Check back when new roles land.</p>
             )}
           </section>
 
@@ -199,7 +199,7 @@ export default async function HomePage() {
 
           <section aria-labelledby="streak-heading" className={card}>
             <h2 id="streak-heading" className={`${h2} flex items-center gap-2`}><Flame className="h-4 w-4 text-accent" aria-hidden /> Streak</h2>
-            <p className="mt-2 font-mono text-3xl font-medium tabular-nums text-slate-950">
+            <p className="mt-2 font-mono text-title font-medium tabular-nums text-slate-950">
               {s.current_days} <span className="font-sans text-base font-normal text-slate-600">{s.current_days === 1 ? "day" : "days"}</span>
             </p>
             <ul className="mt-3 flex gap-1.5" aria-label="Last 7 days">
@@ -209,7 +209,7 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[13px] text-slate-600">
+            <p className="mt-2 text-sm text-slate-600">
               {s.active_today ? "Today counts." : "Track a job or practise an answer today to keep it."}
               {s.best_days > s.current_days && ` Best: ${s.best_days} days.`}
             </p>
@@ -228,7 +228,7 @@ export default async function HomePage() {
                 ))}
               </ol>
             ) : (
-              <p className="mt-2 text-[13px] text-slate-600">Nobody on the board yet this week.</p>
+              <p className="mt-2 text-sm text-slate-600">Nobody on the board yet this week.</p>
             )}
             {me && me.rank > 5 && <p className="mt-2 text-xs text-slate-600">You&apos;re #{me.rank} this week.</p>}
             {!me && (

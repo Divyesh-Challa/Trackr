@@ -131,7 +131,7 @@ export default function TailorStudio({ job, trackedId }: { job: Job; trackedId: 
       role="tab"
       aria-selected={view === id}
       onClick={() => setView(id)}
-      className={`rounded-md px-3 py-1 text-[13px] font-medium ${view === id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+      className={`rounded-md px-3 py-1 text-sm font-medium ${view === id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
     >
       {text}
     </button>
@@ -147,10 +147,10 @@ export default function TailorStudio({ job, trackedId }: { job: Job; trackedId: 
     <div className="mx-auto max-w-[1480px] space-y-4">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="min-w-0 flex-1">
-          <Link href={`/discover/${job.id}`} className="inline-flex items-center gap-1 text-[13px] text-slate-600 hover:text-slate-900">
+          <Link href={`/discover/${job.id}`} className="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900">
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Back to the posting
           </Link>
-          <h1 className="mt-1 text-2xl font-medium text-slate-950">{job.role}</h1>
+          <h1 className="mt-1 font-display text-title text-slate-950">{job.role}</h1>
           <p className="text-sm text-slate-600">{job.company}</p>
         </div>
         <div role="tablist" aria-label="Resume version" className="inline-flex rounded-lg bg-slate-100 p-0.5">
@@ -226,7 +226,7 @@ export default function TailorStudio({ job, trackedId }: { job: Job; trackedId: 
                 {diff.changes.length ? (
                   <ul className="space-y-2">
                     {diff.changes.map((b) => (
-                      <li key={b.bullet_id} className="rounded-lg border border-slate-200 p-3 text-[13px]">
+                      <li key={b.bullet_id} className="rounded-lg border border-slate-200 p-3 text-sm">
                         <p className="text-slate-500 line-through decoration-slate-300">{b.source.content}</p>
                         <p className="mt-1 font-medium text-slate-900">{b.text}</p>
                         <p className="mt-1 text-slate-600">{b.why}</p>
@@ -234,7 +234,7 @@ export default function TailorStudio({ job, trackedId }: { job: Job; trackedId: 
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-[13px] text-slate-600">Your wording already fits; only the choice and order of bullets changed.</p>
+                  <p className="text-sm text-slate-600">Your wording already fits; only the choice and order of bullets changed.</p>
                 )}
                 {tailor!.bullets.some((b) => b.reverted) && (
                   <p className="text-xs text-amber-700">Some rewrites added a number you hadn&apos;t written, so those keep your wording.</p>
@@ -281,7 +281,7 @@ function KeywordList({ id, title, tone, items, empty }: { id: string; title: str
           {items.map((k) => <li key={k} className={`rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>{k}</li>)}
         </ul>
       ) : (
-        <p className="text-[13px] text-slate-600">{empty}</p>
+        <p className="text-sm text-slate-600">{empty}</p>
       )}
     </section>
   );

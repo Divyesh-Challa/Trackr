@@ -30,7 +30,7 @@ export default function AccountMenu({ user, pro }: { user: User; pro: boolean })
   }, [open]);
 
   const groups = [[PROFILE, AUTOFILL, MCP], EXTRAS.filter((l) => l.href !== "/pricing"), [FEEDBACK]];
-  const item = "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-slate-700 transition hover:bg-slate-100 hover:text-slate-950";
+  const item = "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-700 transition hover:bg-slate-100 hover:text-slate-950";
 
   return (
     <div ref={ref} className="relative">
@@ -56,11 +56,11 @@ export default function AccountMenu({ user, pro }: { user: User; pro: boolean })
             className="absolute right-0 top-10 z-50 w-72 origin-top-right rounded-xl bg-surface p-1.5 shadow-xl"
           >
             <div className="px-2.5 py-2">
-              <p className="truncate text-[13px] font-medium text-slate-900" title={user.email ?? undefined}>{user.email}</p>
+              <p className="truncate text-sm font-medium text-slate-900" title={user.email ?? undefined}>{user.email}</p>
               <p className="text-xs text-slate-500">{pro ? "Pro" : "Free plan"}</p>
             </div>
             {!pro && (
-              <Link role="menuitem" href="/pricing" className="mb-1 flex items-center gap-2 rounded-lg bg-slate-950 px-2.5 py-2 text-[13px] font-medium text-slate-50 transition hover:bg-slate-800">
+              <Link role="menuitem" href="/pricing" className="mb-1 flex items-center gap-2 rounded-lg bg-slate-950 px-2.5 py-2 text-sm font-medium text-slate-50 transition hover:bg-slate-800">
                 <Sparkles className="h-4 w-4" aria-hidden /> Try Pro free for 7 days
               </Link>
             )}
