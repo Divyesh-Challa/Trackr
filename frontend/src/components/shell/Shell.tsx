@@ -16,6 +16,7 @@ import ThemeToggle from "../ThemeToggle";
 import CommandPalette, { openPalette } from "../CommandPalette";
 import { Assistant } from "../Assistant";
 import { loopCounts } from "@/app/actions/loop";
+import { saveTimezone } from "@/lib/api";
 import AccountMenu from "./AccountMenu";
 import ScoutComposer from "./ScoutComposer";
 import WelcomeTour from "./WelcomeTour";
@@ -68,6 +69,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Real counts for the stage tabs; refreshed when the window regains focus (React Query's default).
+  // Once per session: keep the saved timezone in step with this browser.
+  useEffect(() => {
+    if (!user) return;
+    try {
+      if (sessionStorage.getItem("trackr:tz")) return;
+      sessionStorage.setItem("trackr:tz", "1");
+    } catch {}
+    void saveTimezone(user.id).catch(() => {});
+  }, [user]);
   const { data: counts } = useQuery({ queryKey: ["loop-counts", user?.id], queryFn: () => loopCounts(), enabled: Boolean(user), staleTime: 60_000 });
   const tabs = [HOME, ...STAGES.map((st) => ({ href: st.tools[0].href, label: st.label, icon: st.icon, id: st.id }))];
   const stage = stageFor(pathname);

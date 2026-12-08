@@ -4,6 +4,7 @@
 // runs the steps one call at a time (start → tailor → letter → questions) so progress is real.
 import { createClient } from "@/lib/supabase/server";
 import { saveReceipt, type ReceiptInput } from "@/lib/receipts";
+import { userToday } from "@/lib/application-lifecycle";
 import { answerScreeners } from "@/app/actions/ai";
 import { profileKit, startKit, storeKit, type KitStart } from "@/lib/apply-kit-server";
 import type { KitAnswer } from "@/lib/apply-kit";
@@ -45,14 +46,15 @@ export async function buildKitForm(applicationId: string, jobUrl: string, draft:
   return { ok: true, answers, fromPosting, hasProfile, aiError };
 }
 
-export type SubmissionInput = Omit<ReceiptInput, "source">;
+// `today` is the browser's local date; the server checks it with userToday.
+export type SubmissionInput = Omit<ReceiptInput, "source" | "today"> & { today?: string };
 
 /** Saves the receipt and moves the application to Applied. The user has already submitted it themselves. */
 export async function recordSubmission(input: SubmissionInput): Promise<{ ok: true } | Fail> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { ok: false, error: "Sign in first." };
-  const saved = await saveReceipt(supabase, auth.user.id, { ...input, source: "manual" });
+  const saved = await saveReceipt(supabase, auth.user.id, { ...input, source: "manual", today: await userToday(supabase, auth.user.id, input.today) });
   return saved ? { ok: true } : { ok: false, error: "Couldn't save the receipt. Try again." };
 }
 

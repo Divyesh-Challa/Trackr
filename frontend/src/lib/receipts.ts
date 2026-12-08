@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "./supabase/database.types";
 import { parseJobUrl } from "./job-url";
+import { markSubmitted } from "./application-lifecycle";
 
 export type ReceiptInput = {
   applicationId: string;
@@ -10,6 +11,8 @@ export type ReceiptInput = {
   coverLetter: string | null;
   jobUrl: string | null;
   source: "manual" | "extension";
+  /** The user's local date, from `userToday`. */
+  today: string;
 };
 
 /**
@@ -40,11 +43,7 @@ export async function saveReceipt(supabase: SupabaseClient<Database>, userId: st
 
   const { data: app } = await supabase.from("applications").select("status, applied_at").eq("id", input.applicationId).eq("user_id", userId).single();
   if (app && (app.status === "wishlist" || !app.applied_at)) {
-    await supabase
-      .from("applications")
-      .update({ ...(app.status === "wishlist" ? { status: "applied" as const } : {}), applied_at: app.applied_at ?? new Date().toISOString().slice(0, 10) })
-      .eq("id", input.applicationId)
-      .eq("user_id", userId);
+    await supabase.from("applications").update(markSubmitted(app, input.today)).eq("id", input.applicationId).eq("user_id", userId);
   }
   return true;
 }

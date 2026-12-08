@@ -8,12 +8,12 @@ import type { Database } from "./supabase/database.types";
 import { getJob, parseFeedParams, queryFeed } from "./feed";
 import { profileKit, startKit, storeKit } from "./apply-kit-server";
 import { SITE_URL } from "./site";
+import { appliedAtOnCreate, moveTo, userToday } from "./application-lifecycle";
 
 type Db = SupabaseClient<Database>;
 export type ToolContext = { db: Db; userId: string; email?: string };
 
 const STATUSES = ["wishlist", "applied", "oa", "interviewing", "offer", "rejected", "withdrawn"] as const;
-const today = () => new Date().toISOString().slice(0, 10);
 const text = (value: unknown) => ({ content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
 const fail = (message: string) => ({ ...text(message), isError: true });
 
@@ -125,7 +125,7 @@ export function registerTools(server: McpServer, ctx: () => Promise<ToolContext 
         status: z.enum(STATUSES).optional().describe("Defaults to wishlist"),
       }),
     },
-    withCtx(async ({ db }, a) => {
+    withCtx(async ({ db, userId }, a) => {
       const status = a.status ?? "wishlist";
       const { data, error } = await db
         .from("applications")
@@ -135,7 +135,7 @@ export function registerTools(server: McpServer, ctx: () => Promise<ToolContext 
           job_url: a.job_url ?? null,
           location: a.location ?? null,
           status,
-          applied_at: status === "wishlist" ? null : today(),
+          applied_at: appliedAtOnCreate(status, await userToday(db, userId)),
         })
         .select("id, company_name, role_title, status")
         .single();
@@ -170,13 +170,12 @@ export function registerTools(server: McpServer, ctx: () => Promise<ToolContext 
       description: "Moves an application on the user's board, e.g. to interviewing after they hear back.",
       inputSchema: z.object({ application_id: z.string().uuid(), status: z.enum(STATUSES) }),
     },
-    withCtx(async ({ db }, { application_id, status }) => {
+    withCtx(async ({ db, userId }, { application_id, status }) => {
       const { data: row } = await db.from("applications").select("applied_at").eq("id", application_id).maybeSingle();
       if (!row) return fail("No application with that id.");
       const { data, error } = await db
         .from("applications")
-        // Leaving the wishlist records when they applied, like the board does.
-        .update({ status, ...(status !== "wishlist" && !row.applied_at ? { applied_at: today() } : {}) })
+        .update(moveTo(row, status, await userToday(db, userId)))
         .eq("id", application_id)
         .select("id, company_name, role_title, status, applied_at")
         .single();

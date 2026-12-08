@@ -128,6 +128,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
       resumeBullets: tailor && !useOriginal ? tailor.bullets.map((b) => ({ bullet_id: b.bullet_id, text: b.text })) : null,
       coverLetter: letter.trim() || null,
       jobUrl: start.jobUrl,
+      today: new Date().toLocaleDateString("en-CA"),
     }).catch(() => ({ ok: false as const, error: "Couldn't reach Trackr. Try again." }));
     setSaving(false);
     if (!res.ok) return setError(res.error);
