@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { LogIn, LogOut, Menu, Search, X } from "lucide-react";
+import { Sparkles, LogIn, LogOut, Menu, Search, X } from "lucide-react";
 import type { User as AuthUser } from "@supabase/supabase-js";
 import { springs } from "../lib/motion-tokens";
 import ThemeToggle from "./ThemeToggle";
@@ -28,7 +28,7 @@ export default function Navbar({ user, known: authKnown }: { user: AuthUser | nu
   // Signed in, the nav is Home and the loop's four stages; everything else is in the palette and footer.
   const navItems = user
     ? [HOME, ...STAGES.map((st) => ({ href: st.tools[0].href, label: st.label, icon: st.icon })), PROFILE]
-    : [FEED, ...EXTRAS.filter((l) => l.href === "/blog" || l.href === "/pricing")];
+    : [FEED, { href: "/features", label: "Features", icon: Sparkles }, ...EXTRAS.filter((l) => l.href === "/blog" || l.href === "/pricing")];
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 

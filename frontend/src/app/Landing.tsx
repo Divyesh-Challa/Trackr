@@ -229,6 +229,8 @@ function Footer() {
         <nav aria-label="Trackr">
           <h2 className="mb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-slate-500">Trackr</h2>
           <Link href="/discover" className={link}>All jobs</Link>
+          <Link href="/features" className={link}>Features</Link>
+          <Link href="/extension" className={link}>Autofill extension</Link>
           <Link href="/guide" className={link}>Internship guide</Link>
           <Link href="/mcp" className={link}>Use with AI assistants</Link>
           <Link href="/pricing" className={link}>Pricing</Link>
