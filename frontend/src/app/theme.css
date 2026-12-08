@@ -81,6 +81,14 @@
   --c-amber-800: 146 64 14;
   --c-amber-900: 120 53 15;
   --c-amber-950: 69 26 3;
+  /* Status hues (tracker): one per stage. Text on the panel is at least 4.5:1 in each theme. */
+  --st-wishlist: 82 90 100;
+  --st-applied: 29 78 216;
+  --st-oa: 109 40 217;
+  --st-interviewing: 161 98 7;
+  --st-offer: 21 128 61;
+  --st-rejected: 190 18 60;
+  --st-withdrawn: 113 113 122;
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.05);
   --shadow-sm: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 2px 4px rgb(0 0 0 / 0.04), 0 6px 16px -4px rgb(0 0 0 / 0.08);
@@ -169,6 +177,13 @@ html.dark,
   --c-amber-800: 253 230 138;
   --c-amber-900: 254 243 199;
   --c-amber-950: 255 251 235;
+  --st-wishlist: 161 161 170;
+  --st-applied: 147 179 253;
+  --st-oa: 196 167 250;
+  --st-interviewing: 251 191 36;
+  --st-offer: 74 222 128;
+  --st-rejected: 253 140 160;
+  --st-withdrawn: 140 140 148;
   /* On dark grounds a light hairline does the ring's job; the drop shadows only deepen. */
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-sm: 0 0 0 1px rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.4);

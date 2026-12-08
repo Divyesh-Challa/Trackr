@@ -5,10 +5,11 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { CalendarClock, CheckSquare, FileText, GripVertical, MapPin, Users } from "lucide-react";
 import { CompanyLogo } from "@/components/CompanyLogo";
+import { ReceiptBadge } from "./ReceiptBadge";
 import { COLUMNS, appliedAgo, nextDue } from "@/lib/board";
 import type { Application, ApplicationStatus } from "@/types";
 
-function CardBody({ app, dragHandle }: { app: Application; dragHandle?: React.ReactNode }) {
+function CardBody({ app, dragHandle, receipt }: { app: Application; dragHandle?: React.ReactNode; receipt?: React.ReactNode }) {
   const due = nextDue(app);
   const waiting = due ? null : appliedAgo(app);
   return (
@@ -63,6 +64,7 @@ function CardBody({ app, dragHandle }: { app: Application; dragHandle?: React.Re
           ) : null}
         </div>
       ) : null}
+      {receipt && <div className="mt-2">{receipt}</div>}
     </>
   );
 }
@@ -71,7 +73,7 @@ const cardClass =
   "rounded-xl bg-surface p-3 text-left shadow-sm transition-shadow hover:shadow-md";
 
 /** A board card. The whole card is draggable (mouse/touch/keyboard); clicking opens it. */
-export function SortableCard({ app, onOpen }: { app: Application; onOpen: (id: string) => void }) {
+export function SortableCard({ app, onOpen, hasReceipt }: { app: Application; onOpen: (id: string, tab?: "receipts") => void; hasReceipt?: boolean }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: app.id,
     data: { status: app.status },
@@ -101,6 +103,7 @@ export function SortableCard({ app, onOpen }: { app: Application; onOpen: (id: s
       >
         <CardBody
           app={app}
+          receipt={hasReceipt ? <ReceiptBadge label={`${app.role_title} at ${app.company_name}`} onOpen={() => onOpen(app.id, "receipts")} /> : undefined}
           dragHandle={<GripVertical className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden />}
         />
       </div>
@@ -121,9 +124,11 @@ export function StaticCard({
   app,
   onOpen,
   onMove,
+  hasReceipt,
 }: {
   app: Application;
-  onOpen: (id: string) => void;
+  hasReceipt?: boolean;
+  onOpen: (id: string, tab?: "receipts") => void;
   onMove: (status: ApplicationStatus) => void;
 }) {
   return (
@@ -131,6 +136,11 @@ export function StaticCard({
       <button type="button" onClick={() => onOpen(app.id)} className="block w-full text-left">
         <CardBody app={app} />
       </button>
+      {hasReceipt && (
+        <div className="mt-2">
+          <ReceiptBadge label={`${app.role_title} at ${app.company_name}`} onOpen={() => onOpen(app.id, "receipts")} />
+        </div>
+      )}
       <label className="mt-2 flex items-center gap-2 text-[13px] text-slate-600">
         Move to
         <select

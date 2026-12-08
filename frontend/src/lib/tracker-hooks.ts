@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import confetti from "canvas-confetti";
 import {
@@ -15,6 +16,7 @@ import {
   fetchApplications,
   fetchContacts,
   fetchNotes,
+  fetchReceiptApplicationIds,
   fetchTasks,
   fetchTransitions,
   moveApplication,
@@ -37,6 +39,12 @@ export const keys = {
 
 export function useApplications() {
   return useQuery({ queryKey: keys.applications, queryFn: fetchApplications });
+}
+
+/** Application ids that have a receipt; empty until loaded, so badges simply appear late. */
+export function useReceiptIds(): Set<string> {
+  const { data } = useQuery({ queryKey: ["receipt-ids"], queryFn: fetchReceiptApplicationIds });
+  return useMemo(() => new Set(data), [data]);
 }
 
 /** The live copy of one application from the board cache (never a stale snapshot). */
