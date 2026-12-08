@@ -201,6 +201,7 @@ function armReceipt() {
       body: {
         job_url: location.href,
         answers: snapshot(),
+        today: new Date().toLocaleDateString("en-CA"), // the user's local date for "applied on"
         ...(letter ? { cover_letter: letter } : {}),
         company: kitCache?.application?.company ?? clean(document.querySelector("meta[property='og:site_name']")?.getAttribute("content")),
         role: kitCache?.application?.role ?? clean(document.querySelector("h1, h2")?.textContent).slice(0, 200),

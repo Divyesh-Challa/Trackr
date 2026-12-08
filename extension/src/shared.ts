@@ -7,7 +7,7 @@ export type Settings = { baseUrl?: string; token?: string; resume?: { name: stri
 
 export type Message =
   | { type: "kit"; url: string }
-  | { type: "receipt"; body: { job_url: string; answers: FilledField[]; cover_letter?: string; company?: string; role?: string } };
+  | { type: "receipt"; body: { job_url: string; answers: FilledField[]; today: string; cover_letter?: string; company?: string; role?: string } };
 
 export type Reply<T> = { ok: true; data: T } | { ok: false; error: string };
 

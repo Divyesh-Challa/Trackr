@@ -19,6 +19,7 @@ import {
   Profile,
 } from "../types";
 import type { ImportRow } from "./csv";
+import { appliedAtOnCreate, moveTo } from "./application-lifecycle";
 import type { Database } from "./supabase/database.types";
 
 const supabase = () => createClient();
@@ -93,7 +94,7 @@ export async function createApplication(payload: {
         work_model: workModelToDb(payload.work_model),
         job_id: payload.job_id ?? null,
         job_url: payload.job_url ?? null,
-        applied_at: status === "wishlist" ? null : localToday(),
+        applied_at: appliedAtOnCreate(status, localToday()),
         deadline_at: payload.deadline_at || null,
         follow_up_at: payload.follow_up_at || null,
         description: payload.description || null,
@@ -127,10 +128,8 @@ export async function moveApplication(
     await supabase().from("applications").update(patch).eq("id", id).select(APPLICATION_SELECT).single(),
     "Failed to move application"
   );
-  // First move out of the wishlist records when you applied, unless you set it yourself.
-  if (status !== "wishlist" && !row.applied_at) {
-    return updateApplication(id, { applied_at: localToday() });
-  }
+  const { applied_at } = moveTo(row, status, localToday());
+  if (applied_at) return updateApplication(id, { applied_at });
   return toApplication(row);
 }
 
@@ -174,7 +173,7 @@ export async function importApplications(rows: ImportRow[]): Promise<number> {
       status: statusToDb(r.status),
       location: r.job_location ?? null,
       work_model: workModelToDb(r.work_model),
-      applied_at: r.applied_at ?? (r.status === "WISHLIST" ? null : localToday()),
+      applied_at: r.applied_at ?? appliedAtOnCreate(statusToDb(r.status), localToday()),
       deadline_at: r.deadline_at ?? null,
       follow_up_at: r.follow_up_at ?? null,
       salary_text: r.salary_range ?? null,
@@ -449,6 +448,12 @@ export async function updateProfile(
     await client.from("profiles").update(patch).eq("id", user.id).select().single(),
     "Failed to save profile"
   );
+}
+
+/** Saves the browser's timezone so server-side callers (MCP, extension) stamp dates in the user's local time. */
+export async function saveTimezone(userId: string): Promise<void> {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (timezone) await supabase().from("profiles").update({ timezone }).eq("id", userId).or(`timezone.is.null,timezone.neq.${timezone}`);
 }
 
 /** Saves the optional "how did you hear about us" answer (the database keeps the sign-up UTM tags). */

@@ -1,8 +1,9 @@
 import { authenticateApi } from "@/lib/api-auth";
 import { findApplication } from "@/lib/api-applications";
 import { saveReceipt } from "@/lib/receipts";
+import { userToday } from "@/lib/application-lifecycle";
 
-// POST /api/v1/receipts {job_url, answers, cover_letter?, company?, role?}: what the extension saw
+// POST /api/v1/receipts {job_url, answers, cover_letter?, company?, role?, today?}: what the extension saw
 // in the form when the user pressed Submit. Adds the job to the tracker if it isn't there yet.
 export async function POST(req: Request) {
   const caller = await authenticateApi(req);
@@ -10,7 +11,7 @@ export async function POST(req: Request) {
   const { db, userId } = caller;
 
   const body = (await req.json().catch(() => null)) as {
-    job_url?: unknown; answers?: unknown; cover_letter?: unknown; company?: unknown; role?: unknown;
+    job_url?: unknown; answers?: unknown; cover_letter?: unknown; company?: unknown; role?: unknown; today?: unknown;
   } | null;
   const jobUrl = typeof body?.job_url === "string" ? body.job_url : "";
   if (!/^https?:\/\//i.test(jobUrl) || jobUrl.length > 2048 || !Array.isArray(body?.answers)) {
@@ -47,6 +48,7 @@ export async function POST(req: Request) {
     coverLetter: typeof body.cover_letter === "string" ? body.cover_letter : null,
     jobUrl,
     source: "extension",
+    today: await userToday(db, userId, body.today),
   });
   if (!saved) return Response.json({ error: "Couldn't save the receipt." }, { status: 500 });
   return Response.json({ ok: true, application_id: applicationId }, { status: 201 });
