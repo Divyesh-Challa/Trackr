@@ -2,6 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import { ArrowUpDown } from "lucide-react";
+import { ReceiptBadge } from "./ReceiptBadge";
+import { STATUS_HUE } from "@/lib/status-hue";
 import { COLUMNS, STATUS_LABEL, nextDue, stageCounts } from "@/lib/board";
 import type { Application, ApplicationStatus } from "@/types";
 
@@ -16,9 +18,11 @@ export default function ListView({
   apps,
   onOpen,
   onMove,
+  receiptIds,
 }: {
   apps: Application[];
-  onOpen: (id: string) => void;
+  receiptIds: Set<string>;
+  onOpen: (id: string, tab?: "receipts") => void;
   onMove: (id: string, status: ApplicationStatus) => void;
 }) {
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: "applied", asc: false });
@@ -92,10 +96,15 @@ export default function ListView({
                       <span className="block font-medium text-slate-950 hover:text-accent">{a.role_title}</span>
                       <span className="text-[13px] text-slate-600">{a.company_name}</span>
                     </button>
+                    {receiptIds.has(a.id) && (
+                      <span className="mt-1 block">
+                        <ReceiptBadge label={`${a.role_title} at ${a.company_name}`} onOpen={() => onOpen(a.id, "receipts")} />
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 py-2.5">
-                    <span className="relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-100 py-0.5 pl-2 text-xs font-medium text-slate-800 focus-within:ring-2 focus-within:ring-accent/40">
-                      <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${COLUMNS.find((c) => c.id === a.status)?.accent}`} />
+                    <span className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border py-0.5 pl-2 text-xs font-medium ${STATUS_HUE[a.status].pill} focus-within:ring-2 focus-within:ring-accent/40`}>
+                      <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${STATUS_HUE[a.status].dot}`} />
                       <select
                         aria-label={`Status of ${a.role_title} at ${a.company_name}`}
                         value={a.status}

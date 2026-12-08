@@ -1,13 +1,14 @@
 import type { Application, ApplicationStatus } from "../types";
+import { STATUS_HUE } from "./status-hue";
 
 export const COLUMNS: { id: ApplicationStatus; title: string; accent: string }[] = [
-  { id: "WISHLIST", title: "Wishlist", accent: "bg-slate-400" },
-  { id: "APPLIED", title: "Applied", accent: "bg-blue-500" },
-  { id: "OA_SCHEDULED", title: "Online assessment", accent: "bg-violet-500" },
-  { id: "INTERVIEWING", title: "Interviewing", accent: "bg-amber-500" },
-  { id: "OFFER", title: "Offer", accent: "bg-emerald-500" },
-  { id: "REJECTED", title: "Rejected", accent: "bg-rose-400" },
-  { id: "WITHDRAWN", title: "Withdrawn", accent: "bg-slate-300" },
+  { id: "WISHLIST", title: "Wishlist", accent: STATUS_HUE.WISHLIST.dot },
+  { id: "APPLIED", title: "Applied", accent: STATUS_HUE.APPLIED.dot },
+  { id: "OA_SCHEDULED", title: "Online assessment", accent: STATUS_HUE.OA_SCHEDULED.dot },
+  { id: "INTERVIEWING", title: "Interviewing", accent: STATUS_HUE.INTERVIEWING.dot },
+  { id: "OFFER", title: "Offer", accent: STATUS_HUE.OFFER.dot },
+  { id: "REJECTED", title: "Rejected", accent: STATUS_HUE.REJECTED.dot },
+  { id: "WITHDRAWN", title: "Withdrawn", accent: STATUS_HUE.WITHDRAWN.dot },
 ];
 
 export const STATUS_LABEL = Object.fromEntries(COLUMNS.map((c) => [c.id, c.title])) as Record<

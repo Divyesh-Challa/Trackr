@@ -25,11 +25,11 @@ import { AlertCircle, BarChart3, Download, LayoutGrid, List, Loader2, Plus, Sear
 import { COLUMNS, STATUS_LABEL, matchesSearch, positionBetween, sortByPosition } from "@/lib/board";
 import { importCsv, toCsv } from "@/lib/csv";
 import { importApplications } from "@/lib/api";
-import { useApplications, useMoveApplication, keys } from "@/lib/tracker-hooks";
+import { useApplications, useMoveApplication, useReceiptIds, keys } from "@/lib/tracker-hooks";
 import { useToast } from "../ui/Toast";
 import { OverlayCard, SortableCard, StaticCard } from "./ApplicationCard";
 import AddApplicationDialog from "./AddApplicationDialog";
-import ApplicationDrawer from "./ApplicationDrawer";
+import ApplicationDrawer, { type Tab } from "./ApplicationDrawer";
 import InsightsView from "./InsightsView";
 import ListView from "./ListView";
 import { useQueryClient } from "@tanstack/react-query";
@@ -71,14 +71,16 @@ function Column({
   byId,
   onOpen,
   onAdd,
+  receiptIds,
 }: {
   id: ApplicationStatus;
   title: string;
   accent: string;
   ids: string[];
   byId: Map<string, Application>;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, tab?: Tab) => void;
   onAdd: (status: ApplicationStatus) => void;
+  receiptIds: Set<string>;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `col:${id}`, data: { status: id } });
   return (
@@ -110,7 +112,7 @@ function Column({
           )}
           {ids.map((appId) => {
             const app = byId.get(appId);
-            return app ? <SortableCard key={appId} app={app} onOpen={onOpen} /> : null;
+            return app ? <SortableCard key={appId} app={app} onOpen={onOpen} hasReceipt={receiptIds.has(appId)} /> : null;
           })}
         </ul>
       </SortableContext>
@@ -132,6 +134,8 @@ export default function TrackerBoard({
   const [search, setSearch] = useState("");
   const [workModel, setWorkModel] = useState<"ALL" | "REMOTE" | "HYBRID" | "ONSITE">("ALL");
   const [openId, setOpenId] = useState<string | null>(initialOpenId);
+  const [openTab, setOpenTab] = useState<Tab | undefined>();
+  const receiptIds = useReceiptIds();
   const [addStatus, setAddStatus] = useState<ApplicationStatus | null>(null);
   const [mobileColumn, setMobileColumn] = useState<ApplicationStatus>("APPLIED");
   const [importing, setImporting] = useState(false);
@@ -248,8 +252,10 @@ export default function TrackerBoard({
     onDragCancel: () => "Move cancelled.",
   };
 
-  const open = (id: string) => {
-    if (!justDragged.current) setOpenId(id);
+  const open = (id: string, tab?: Tab) => {
+    if (justDragged.current) return;
+    setOpenTab(tab);
+    setOpenId(id);
   };
 
   const exportCsv = () => {
@@ -297,17 +303,20 @@ export default function TrackerBoard({
     }
   };
 
-  const tabButton = (id: typeof view, label: string, Icon: typeof LayoutGrid) => (
+  const appliedCount = apps.filter((a) => a.status !== "WISHLIST").length;
+  const tabButton = (id: typeof view, label: string, Icon: typeof LayoutGrid, count?: number) => (
     <button
       type="button"
       role="tab"
       aria-selected={view === id}
+      aria-label={count === undefined ? undefined : `${label}, ${count} applied`}
       onClick={() => setView(id)}
       className={`inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium ${
         view === id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"
       }`}
     >
       <Icon className="h-4 w-4" aria-hidden /> {label}
+      {count === undefined ? null : <span className="font-mono text-xs text-slate-500">{count}</span>}
     </button>
   );
 
@@ -317,14 +326,14 @@ export default function TrackerBoard({
         <div>
           <h1 className="text-2xl font-medium tracking-tight text-slate-950">Applications</h1>
           <p className="text-sm text-slate-600">
-            {apps.length} tracked · {apps.filter((a) => a.status !== "WISHLIST").length} applied
+            {apps.length} tracked · {appliedCount} applied
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div role="tablist" aria-label="View" className="flex rounded-lg bg-slate-100 p-1">
             {tabButton("board", "Board", LayoutGrid)}
             {tabButton("list", "List", List)}
-            {tabButton("insights", "Insights", BarChart3)}
+            {tabButton("insights", "Insights", BarChart3, appliedCount)}
           </div>
           <input
             ref={fileRef}
@@ -455,7 +464,8 @@ export default function TrackerBoard({
       ) : view === "list" ? (
         <ListView
           apps={visible}
-          onOpen={setOpenId}
+          onOpen={open}
+          receiptIds={receiptIds}
           onMove={(id, status) => move.mutate({ id, status, position: positionBetween(undefined, byId.get(groupIds(apps)[status][0] ?? "")?.position) })}
         />
       ) : desktop ? (
@@ -479,7 +489,7 @@ export default function TrackerBoard({
         >
           <div className="-mx-4 flex min-h-[calc(100dvh-18rem)] gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
             {COLUMNS.map((c) => (
-              <Column key={c.id} {...c} ids={columns[c.id]} byId={byId} onOpen={open} onAdd={setAddStatus} />
+              <Column key={c.id} {...c} ids={columns[c.id]} byId={byId} onOpen={open} onAdd={setAddStatus} receiptIds={receiptIds} />
             ))}
           </div>
           <DragOverlay>{activeId && byId.get(activeId) ? <OverlayCard app={byId.get(activeId)!} /> : null}</DragOverlay>
@@ -514,7 +524,8 @@ export default function TrackerBoard({
                 <StaticCard
                   key={id}
                   app={app}
-                  onOpen={setOpenId}
+                  onOpen={open}
+                  hasReceipt={receiptIds.has(id)}
                   onMove={(status) => move.mutate({ id, status, position: positionBetween(undefined, byId.get(groupIds(apps)[status][0] ?? "")?.position) })}
                 />
               );
@@ -535,7 +546,7 @@ export default function TrackerBoard({
         onClose={() => setAddStatus(null)}
         topPosition={(s) => positionBetween(undefined, byId.get(groupIds(apps)[s][0] ?? "")?.position)}
       />
-      <ApplicationDrawer id={openId} onClose={() => setOpenId(null)} />
+      <ApplicationDrawer id={openId} initialTab={openTab} onClose={() => setOpenId(null)} />
     </div>
   );
 }

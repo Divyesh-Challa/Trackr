@@ -52,6 +52,12 @@ export async function fetchApplications(): Promise<Application[]> {
   return rows.map(toApplication);
 }
 
+/** Ids of applications that have at least one submission receipt. */
+export async function fetchReceiptApplicationIds(): Promise<string[]> {
+  const rows = unwrap(await supabase().from("application_submissions").select("application_id"), "Failed to load receipts");
+  return [...new Set(rows.map((r) => r.application_id))];
+}
+
 export async function fetchApplication(id: string): Promise<Application> {
   const row = unwrap(
     await supabase().from("applications").select(APPLICATION_SELECT).eq("id", id).single(),

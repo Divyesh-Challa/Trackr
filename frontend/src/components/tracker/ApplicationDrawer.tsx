@@ -9,6 +9,7 @@ import AiTab from "./AiTab";
 import { useQuery } from "@tanstack/react-query";
 import { listReceipts } from "@/app/actions/apply-kit";
 import { COLUMNS, STATUS_LABEL } from "@/lib/board";
+import { STATUS_HUE } from "@/lib/status-hue";
 import {
   useApplication,
   useContactMutations,
@@ -24,7 +25,7 @@ import {
 } from "@/lib/tracker-hooks";
 import type { Application, ApplicationStatus } from "@/types";
 
-type Tab = "details" | "tasks" | "contacts" | "notes" | "ai" | "receipts" | "history";
+export type Tab = "details" | "tasks" | "contacts" | "notes" | "ai" | "receipts" | "history";
 
 function formatDate(iso: string) {
   return new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString(undefined, {
@@ -386,10 +387,10 @@ function ReceiptsTab({ appId }: { appId: string }) {
   );
 }
 
-export default function ApplicationDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
+export default function ApplicationDrawer({ id, onClose, initialTab }: { id: string | null; onClose: () => void; initialTab?: Tab }) {
   const app = useApplication(id);
   const [tab, setTab] = useState<Tab>("details");
-  useEffect(() => setTab("details"), [id]);
+  useEffect(() => setTab(initialTab ?? "details"), [id, initialTab]);
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "details", label: "Details" },
@@ -413,8 +414,8 @@ export default function ApplicationDrawer({ id, onClose }: { id: string | null; 
         <div key={app.id} className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <CompanyLogo name={app.company_name} domain={app.company_domain} className="h-8 w-8" />
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-800">
-              <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${COLUMNS.find((c) => c.id === app.status)?.accent}`} />
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS_HUE[app.status].pill}`}>
+              <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${STATUS_HUE[app.status].dot}`} />
               {STATUS_LABEL[app.status]}
             </span>
             {app.job_description_url && (
