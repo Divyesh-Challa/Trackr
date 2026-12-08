@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { getSubscription } from "@/lib/data/billing";
 import { PLANS } from "@/lib/stripe";
 
 const NOTICE_DAYS = 2;
@@ -6,10 +7,7 @@ const NOTICE_DAYS = 2;
 /** Tells a trialing user, in the last days of the trial, when and how much they'll be charged. */
 export default async function TrialNotice() {
   const supabase = await createClient();
-  const { data: sub } = await supabase
-    .from("subscriptions")
-    .select("status, price_lookup_key, current_period_end, cancel_at_period_end")
-    .maybeSingle();
+  const { data: sub } = await getSubscription(supabase);
   if (sub?.status !== "trialing" || sub.cancel_at_period_end || !sub.current_period_end) return null;
   const ends = new Date(sub.current_period_end);
   const msLeft = ends.getTime() - Date.now();

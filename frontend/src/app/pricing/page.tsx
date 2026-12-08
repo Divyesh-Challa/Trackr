@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { getSubscription } from "@/lib/data/billing";
 import { TRIAL_DAYS, billingConfigured } from "@/lib/stripe";
 import { FREE, PRO } from "@/lib/plans";
 
@@ -13,7 +14,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   const { data: sub } = auth.user
-    ? await supabase.from("subscriptions").select("status, price_lookup_key, current_period_end, cancel_at_period_end").maybeSingle()
+    ? await getSubscription(supabase)
     : { data: null };
   const isPro = Boolean(sub && ["active", "trialing", "past_due"].includes(sub.status));
   const enabled = billingConfigured();

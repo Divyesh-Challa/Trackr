@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Plug, Puzzle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { listWishlist } from "@/lib/data/applications";
 import { CompanyLogo } from "@/components/CompanyLogo";
 
 export const metadata: Metadata = { title: "Ready to apply | Trackr" };
@@ -11,12 +12,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { month: 
 /** The Apply stage: roles saved to the wishlist, soonest deadline first, each one click from its apply kit. */
 export default async function ApplyPage() {
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("applications")
-    .select("id, job_id, company_name, role_title, deadline_at, created_at")
-    .eq("status", "wishlist")
-    .order("deadline_at", { ascending: true, nullsFirst: false })
-    .order("created_at", { ascending: false });
+  const { data } = await listWishlist(supabase);
   const rows = data ?? [];
 
   return (

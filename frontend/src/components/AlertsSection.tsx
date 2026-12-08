@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { BellRing, Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { amIPro, deletePushSubscription, savePushSubscription } from "@/lib/data/alerts";
 import { useToast } from "@/components/ui/Toast";
 
 const VAPID_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -23,7 +23,7 @@ export default function AlertsSection() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    createClient().rpc("am_i_pro").then(({ data }) => setPro(Boolean(data)));
+    amIPro().then(({ data }) => setPro(Boolean(data)));
     if (!VAPID_KEY || !("serviceWorker" in navigator) || !("PushManager" in window)) return setState("unsupported");
     if (Notification.permission === "denied") return setState("blocked");
     navigator.serviceWorker.getRegistration("/sw.js")
@@ -39,8 +39,7 @@ export default function AlertsSection() {
       await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_KEY!) });
       const { endpoint, keys } = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
-      const { error } = await createClient().from("push_subscriptions").upsert(
-        { endpoint, p256dh: keys.p256dh, auth: keys.auth }, { onConflict: "endpoint", ignoreDuplicates: true });
+      const { error } = await savePushSubscription({ endpoint, p256dh: keys.p256dh, auth: keys.auth });
       if (error) throw error;
       setState("on");
       toast("Instant alerts are on for this device.");
@@ -55,7 +54,7 @@ export default function AlertsSection() {
     setBusy(true);
     const sub = await (await navigator.serviceWorker.getRegistration("/sw.js"))?.pushManager.getSubscription();
     if (sub) {
-      await createClient().from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+      await deletePushSubscription(sub.endpoint);
       await sub.unsubscribe();
     }
     setState("off");

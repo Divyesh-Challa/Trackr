@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createPublicClient } from "@/lib/supabase/server";
+import { reportForMonth } from "@/lib/data/reports";
 import { label, monthDate, monthName, narrative, type Figures, type Item } from "@/lib/reports";
 import { SITE_URL } from "@/lib/site";
 import ShareRow from "@/components/blog/ShareRow";
@@ -11,7 +12,7 @@ export const revalidate = 3600;
 async function load(slug: string) {
   const month = monthDate(slug);
   if (!month) return null;
-  const { data } = await createPublicClient().from("monthly_reports").select("month, figures, built_at").eq("month", month).maybeSingle();
+  const { data } = await reportForMonth(createPublicClient(), month);
   return data ? { month: data.month, figures: data.figures as unknown as Figures } : null;
 }
 

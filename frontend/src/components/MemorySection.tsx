@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Brain, Pencil, Trash2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { addMemory, deleteMemory, listMemories, updateMemory } from "@/lib/data/memory";
 import { useToast } from "@/components/ui/Toast";
 
 type Memory = { id: string; fact: string; source: string };
@@ -15,7 +15,7 @@ export default function MemorySection() {
   const [editing, setEditing] = useState<{ id: string; fact: string } | null>(null);
 
   const load = () =>
-    createClient().from("user_memory").select("id, fact, source").order("created_at").then(({ data }) => setItems(data ?? []));
+    listMemories().then(({ data }) => setItems(data ?? []));
   useEffect(() => {
     load();
   }, []);
@@ -31,18 +31,18 @@ export default function MemorySection() {
     e.preventDefault();
     const fact = draft.trim();
     if (fact.length < 2) return;
-    const { error } = await createClient().from("user_memory").insert({ fact });
+    const { error } = await addMemory(fact);
     if (done(error, "Saved.")) setDraft("");
   }
 
   async function save() {
     if (!editing || editing.fact.trim().length < 2) return;
-    const { error } = await createClient().from("user_memory").update({ fact: editing.fact.trim() }).eq("id", editing.id);
+    const { error } = await updateMemory(editing.id, editing.fact.trim());
     if (done(error, "Updated.")) setEditing(null);
   }
 
   async function remove(id: string) {
-    const { error } = await createClient().from("user_memory").delete().eq("id", id);
+    const { error } = await deleteMemory(id);
     done(error, "Forgotten.");
   }
 

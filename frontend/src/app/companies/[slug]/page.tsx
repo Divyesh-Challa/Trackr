@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowRight } from "lucide-react";
 import { createPublicClient } from "@/lib/supabase/server";
+import { companyProfile } from "@/lib/data/companies";
 import { companyJobs } from "@/lib/feed";
 import { SITE_URL } from "@/lib/site";
 import { CompanyLogo } from "@/components/CompanyLogo";
@@ -18,7 +19,7 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ slug: string }> };
 
 const loadCompany = cache(async (slug: string) => {
-  const { data } = await createPublicClient().rpc("company_profile", { p_slug: slug });
+  const { data } = await companyProfile(createPublicClient(), slug);
   return data?.[0] ?? null;
 });
 

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Mail } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getDigestOptIn, setDigestOptIn } from "@/lib/data/digest";
 import { useToast } from "@/components/ui/Toast";
 
 /** The free daily email of new postings that match the user's targets. */
@@ -11,13 +11,12 @@ export default function DigestSection() {
   const [on, setOn] = useState<boolean | null>(null);
 
   useEffect(() => {
-    createClient().from("profiles").select("digest_opt_in").maybeSingle().then(({ data }) => setOn(data?.digest_opt_in ?? null));
+    getDigestOptIn().then(({ data }) => setOn(data?.digest_opt_in ?? null));
   }, []);
 
   async function toggle(next: boolean) {
     setOn(next);
-    const { data: { user } } = await createClient().auth.getUser();
-    const { error } = await createClient().from("profiles").update({ digest_opt_in: next }).eq("id", user?.id ?? "");
+    const { error } = await setDigestOptIn(next);
     if (error) {
       setOn(!next);
       toast("Couldn't save that. Try again.", "error");

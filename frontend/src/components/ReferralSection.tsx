@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Copy, Gift } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { myReferral } from "@/lib/data/referrals";
 import { useToast } from "@/components/ui/Toast";
 
 type Referral = { code: string; bonus_until: string | null; invited: number; rewarded: number };
@@ -15,7 +15,7 @@ export default function ReferralSection() {
   const [ref, setRef] = useState<Referral | null>(null);
 
   useEffect(() => {
-    createClient().rpc("my_referral").then(({ data }) => setRef((data as Referral[] | null)?.[0] ?? null));
+    myReferral().then(({ data }) => setRef((data as Referral[] | null)?.[0] ?? null));
   }, []);
 
   const link = ref ? `${window.location.origin}/?ref=${ref.code}` : "";
