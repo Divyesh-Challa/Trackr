@@ -450,7 +450,7 @@ export default function ApplicationDrawer({ id, onClose }: { id: string | null; 
             {tab === "tasks" && <TasksTab appId={app.id} />}
             {tab === "contacts" && <ContactsTab appId={app.id} />}
             {tab === "notes" && <NotesTab appId={app.id} />}
-            {tab === "ai" && <AiTab appId={app.id} label={`${app.role_title} at ${app.company_name}`} />}
+            {tab === "ai" && <AiTab appId={app.id} jobId={app.job_id} label={`${app.role_title} at ${app.company_name}`} />}
             {tab === "receipts" && <ReceiptsTab appId={app.id} />}
             {tab === "history" && <HistoryTab appId={app.id} />}
           </div>
