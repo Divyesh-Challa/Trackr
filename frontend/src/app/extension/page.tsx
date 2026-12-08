@@ -57,7 +57,7 @@ export default function ExtensionPage() {
             ))}
           </ol>
           <Link
-            href="/profile#api-tokens-heading"
+            href="/settings/extension#api-tokens-heading"
             className="mt-6 inline-flex h-10 items-center rounded-full bg-slate-900 px-5 text-sm font-medium text-background hover:opacity-90"
           >
             Create a token

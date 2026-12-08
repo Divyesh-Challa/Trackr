@@ -233,7 +233,7 @@ export default async function HomePage() {
             {me && me.rank > 5 && <p className="mt-2 text-xs text-slate-600">You&apos;re #{me.rank} this week.</p>}
             {!me && (
               <p className="mt-2 text-xs text-slate-600">
-                <Link href="/profile#leaderboard-heading" className="text-accent hover:underline">Pick a handle</Link> to join. Only your handle and counts show.
+                <Link href="/settings/leaderboard" className="text-accent hover:underline">Pick a handle</Link> to join. Only your handle and counts show.
               </p>
             )}
           </section>
@@ -251,7 +251,7 @@ export default async function HomePage() {
 
           <nav aria-label="More" className={`${card} flex flex-col gap-2 text-sm`}>
             {report && <Link href={`/blog/reports/${monthSlug(report.month)}`} className="text-accent hover:underline">Latest monthly report</Link>}
-            <Link href="/profile#referral-heading" className="text-accent hover:underline">Invite a friend</Link>
+            <Link href="/settings/referrals" className="text-accent hover:underline">Invite a friend</Link>
             <Link href="/blog" className="text-accent hover:underline">Guides</Link>
           </nav>
         </div>
