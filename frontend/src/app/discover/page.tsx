@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { trackedJobIdsAmong } from "@/lib/data/applications";
+import { previousActiveDay, profileFeedDefaults } from "@/lib/data/profiles";
 import { feedDefaults, feedPulse, feedSearchParams, feedTabCounts, parseFeedParams, queryFeed, trackedJobIds as trackedIdsFor } from "@/lib/feed";
 import DiscoverView from "./DiscoverView";
 
@@ -26,7 +28,7 @@ export default async function DiscoverPage({
   if (!Object.keys(params).length) {
     const { data: auth } = await supabase.auth.getUser();
     if (auth.user) {
-      const { data } = await supabase.from("profiles").select("feed_defaults").eq("id", auth.user.id).maybeSingle();
+      const { data } = await profileFeedDefaults(supabase, auth.user.id);
       const saved = feedDefaults(data?.feed_defaults);
       if (saved) redirect(`/discover?${saved}`);
     }
@@ -36,7 +38,7 @@ export default async function DiscoverPage({
   let since: string | null = null;
   if (auth.user) {
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
-    const { data } = await supabase.from("user_activity").select("day").lt("day", today).order("day", { ascending: false }).limit(1);
+    const { data } = await previousActiveDay(supabase, today);
     if (data?.[0]) since = new Date(Date.parse(`${data[0].day}T00:00:00Z`) + 86_400_000).toISOString();
   }
   const [{ jobs, total }, pulse, tabCounts] = await Promise.all([
@@ -51,10 +53,7 @@ export default async function DiscoverPage({
 
   let trackedJobIds: string[] = [];
   if (auth.user && jobs.length) {
-    const { data } = await supabase
-      .from("applications")
-      .select("job_id")
-      .in("job_id", jobs.map((j) => j.id));
+    const { data } = await trackedJobIdsAmong(supabase, jobs.map((j) => j.id));
     trackedJobIds = (data ?? []).flatMap((r) => (r.job_id ? [r.job_id] : []));
   }
 

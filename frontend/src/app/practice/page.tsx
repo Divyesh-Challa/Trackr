@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { answeredQuestionIds, practiceQuestions, recentPracticeAnswers } from "@/lib/data/practice";
+import { profileFeedDefaults } from "@/lib/data/profiles";
 import { GUIDES } from "@/lib/blog";
 import PracticeView from "./PracticeView";
 
@@ -9,10 +11,10 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   const { tab } = await searchParams;
   const supabase = await createClient();
   const [{ data: questions }, { data: answers }, { data: all }, { data: profile }] = await Promise.all([
-    supabase.from("practice_questions").select("id, category, discipline, prompt").order("id"),
-    supabase.from("practice_answers").select("id, question_id, answer, feedback, created_at").order("created_at", { ascending: false }).limit(50),
-    supabase.from("practice_answers").select("question_id"),
-    supabase.from("profiles").select("feed_defaults").maybeSingle(),
+    practiceQuestions(supabase),
+    recentPracticeAnswers(supabase),
+    answeredQuestionIds(supabase),
+    profileFeedDefaults(supabase),
   ]);
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">

@@ -3,6 +3,12 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { ArrowRight, Flame, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { listHomeApplications } from "@/lib/data/applications";
+import { aiUsageSince, countApiTokens, countPushSubscriptions, countResumeBullets, leaderboardWeek, myStreak } from "@/lib/data/home";
+import { jobsSeenSince, latestArrivals } from "@/lib/data/jobs";
+import { answeredQuestionIds, practiceAnswerTimes, questionPrompts } from "@/lib/data/practice";
+import { profileFullName } from "@/lib/data/profiles";
+import { latestReportMonth } from "@/lib/data/reports";
 import { feedPulse, parseFeedParams, queryFeed, SEEN_COOKIE } from "@/lib/feed";
 import { hourlyCounts, nextMoves, weekDots } from "@/lib/next-moves";
 import { formatSeenAfter } from "@/lib/speed";
@@ -33,29 +39,28 @@ export default async function HomePage() {
   const dayAgo = new Date(now - DAY).toISOString();
   const weekAgo = new Date(now - 7 * DAY).toISOString();
   const eightAgo = new Date(now - 8 * DAY).toISOString();
-  const head = { count: "exact", head: true } as const;
 
   const [
     { data: profile }, { data: apps }, pulse, { data: seen }, { data: arrivals },
     { count: bullets }, { data: recentAnswers }, { count: pushes }, { count: tokens },
     { data: streak }, { data: usage }, { data: questions }, { data: answered }, { data: report }, { jobs }, { data: board },
   ] = await Promise.all([
-    supabase.from("profiles").select("full_name").maybeSingle(),
-    supabase.from("applications").select("id, job_id, company_name, role_title, status, deadline_at, applied_at, created_at"),
+    profileFullName(supabase),
+    listHomeApplications(supabase),
     feedPulse(supabase, seenAt),
-    supabase.from("jobs").select("first_seen_at").eq("is_active", true).gt("first_seen_at", dayAgo),
-    supabase.from("job_feed").select("id, title, company_name, company_domain, first_seen_at, match_percent").eq("is_active", true).order("first_seen_at", { ascending: false }).limit(3),
-    supabase.from("resume_bullets").select("id", head),
-    supabase.from("practice_answers").select("created_at").gt("created_at", eightAgo),
-    supabase.from("push_subscriptions").select("id", head),
-    supabase.from("api_tokens").select("id", head),
-    supabase.rpc("my_streak").maybeSingle(),
-    supabase.from("ai_usage").select("created_at").gt("created_at", eightAgo),
-    supabase.from("practice_questions").select("id, prompt, category").order("id"),
-    supabase.from("practice_answers").select("question_id"),
-    supabase.from("monthly_reports").select("month").order("month", { ascending: false }).limit(1).maybeSingle(),
+    jobsSeenSince(supabase, dayAgo),
+    latestArrivals(supabase),
+    countResumeBullets(supabase),
+    practiceAnswerTimes(supabase, eightAgo),
+    countPushSubscriptions(supabase),
+    countApiTokens(supabase),
+    myStreak(supabase),
+    aiUsageSince(supabase, eightAgo),
+    questionPrompts(supabase),
+    answeredQuestionIds(supabase),
+    latestReportMonth(supabase),
     queryFeed(supabase, parseFeedParams({})),
-    supabase.rpc("leaderboard_week"),
+    leaderboardWeek(supabase),
   ]);
 
   const rows = apps ?? [];

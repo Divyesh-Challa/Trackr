@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { GUIDES, readingMinutes } from "@/lib/blog";
 import { monthName, type Figures } from "@/lib/reports";
 import { createPublicClient } from "@/lib/supabase/server";
+import { listReports } from "@/lib/data/reports";
 
 export const revalidate = 3600;
 
@@ -17,7 +18,7 @@ const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-CA"
 
 export default async function BlogIndex() {
   const [featured, ...rest] = GUIDES;
-  const { data: reports } = await createPublicClient().from("monthly_reports").select("month, figures").order("month", { ascending: false }).limit(12);
+  const { data: reports } = await listReports(createPublicClient(), 12);
   const latest = reports?.[0] ? { month: reports[0].month, figures: reports[0].figures as unknown as Figures } : null;
   return (
     <div className="mx-auto max-w-3xl space-y-10 py-6">

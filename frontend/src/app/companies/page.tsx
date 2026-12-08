@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createPublicClient } from "@/lib/supabase/server";
+import { companyIndex, hiringNow } from "@/lib/data/companies";
 import { CompanyLogo } from "@/components/CompanyLogo";
 
 export const revalidate = 300;
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export default async function CompaniesPage() {
   const supabase = createPublicClient();
-  const [{ data: now }, { data: all }] = await Promise.all([supabase.rpc("hiring_now", { p_limit: 12 }), supabase.rpc("company_index")]);
+  const [{ data: now }, { data: all }] = await Promise.all([hiringNow(supabase, 12), companyIndex(supabase)]);
   const open = (all ?? []).filter((c) => c.open_count > 0).sort((a, b) => a.name.localeCompare(b.name));
   const groups = Map.groupBy(open, (c) => (/[a-z]/i.test(c.name[0]) ? c.name[0].toUpperCase() : "#"));
 

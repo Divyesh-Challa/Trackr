@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { firstApplicationIdForJob } from "@/lib/data/applications";
+import { companyProfile } from "@/lib/data/companies";
 import { companySlug, getJob, relatedJobs } from "@/lib/feed";
 import { JobRows } from "@/components/JobRows";
 import { JobPage } from "../DiscoverView";
@@ -76,9 +78,9 @@ export default async function JobDetailPage({ params }: Props) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   const [{ data: tracked }, related, { data: company }] = await Promise.all([
-    auth.user ? supabase.from("applications").select("id").eq("job_id", job.id).limit(1) : { data: null },
+    auth.user ? firstApplicationIdForJob(supabase, job.id) : { data: null },
     relatedJobs(supabase, job),
-    supabase.rpc("company_profile", { p_slug: companySlug(job.company_name) }),
+    companyProfile(supabase, companySlug(job.company_name)),
   ]);
 
   return (

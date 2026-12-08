@@ -27,7 +27,7 @@ import { CompanyLogo } from "@/components/CompanyLogo";
 import { PulseLine } from "@/components/PulseLine";
 import { formatSeenAfter } from "@/lib/speed";
 import { createApplication, hideJob, reportJob, unhideJob, updateProfile, type ReportReason } from "@/lib/api";
-import { createClient } from "@/lib/supabase/client";
+import { fetchJobDescription } from "@/lib/data/job-description";
 import {
   DISCIPLINES,
   JOB_TYPES,
@@ -322,15 +322,7 @@ function JobDetail({
   const [reportOpen, setReportOpen] = useState(false);
   const { data: description, isLoading } = useQuery({
     queryKey: ["job-description", job.id],
-    queryFn: async () => {
-      const { data, error } = await createClient()
-        .from("jobs")
-        .select("description_md")
-        .eq("id", job.id)
-        .single();
-      if (error) throw new Error(error.message);
-      return data.description_md;
-    },
+    queryFn: () => fetchJobDescription(job.id),
     // The job page already has the description, so it renders on the server for search engines.
     initialData: job.description || undefined,
     staleTime: Infinity,

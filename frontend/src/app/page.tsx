@@ -1,4 +1,6 @@
 import { createPublicClient } from "@/lib/supabase/server";
+import { activeJobCompanies, countActiveJobs } from "@/lib/data/jobs";
+import { latestReport } from "@/lib/data/reports";
 import { feedPulse } from "@/lib/feed";
 import { MONTHLY_LIMITS, FREE_MONTHLY_LIMITS } from "@/lib/ai";
 import { GUIDES } from "@/lib/blog";
@@ -22,10 +24,10 @@ export default async function HomePage() {
 
   // Each query falls back to empty (no throw), so a database blip can't fail the page; ISR retries in 5 min.
   const [all, companies, pulse, latest] = await Promise.all([
-    supabase.from("jobs").select("id", { count: "exact", head: true }).eq("is_active", true),
-    supabase.from("jobs").select("company_name, company_domain").eq("is_active", true).limit(5000),
+    countActiveJobs(supabase),
+    activeJobCompanies(supabase),
     feedPulse(supabase, null),
-    supabase.from("monthly_reports").select("month, figures").order("month", { ascending: false }).limit(1).maybeSingle(),
+    latestReport(supabase),
   ]);
 
   const byCompany = new Map<string, { name: string; domain: string | null; roles: number }>();

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Trophy } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getLeaderboardSettings, saveLeaderboardSettings } from "@/lib/data/leaderboard";
 import { useToast } from "@/components/ui/Toast";
 
 /** A public handle and the opt-in for the weekly leaderboard on Home. */
@@ -14,7 +14,7 @@ export default function LeaderboardSection() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    createClient().from("profiles").select("handle, leaderboard_opt_in").maybeSingle().then(({ data }) => {
+    getLeaderboardSettings().then(({ data }) => {
       setHandle(data?.handle ?? "");
       setOptIn(data?.leaderboard_opt_in ?? false);
       setLoaded(true);
@@ -26,9 +26,7 @@ export default function LeaderboardSection() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    const sb = createClient();
-    const { data: { user } } = await sb.auth.getUser();
-    const { error } = await sb.from("profiles").update({ handle: handle || null, leaderboard_opt_in: optIn && valid }).eq("id", user?.id ?? "");
+    const { error } = await saveLeaderboardSettings(handle || null, optIn && valid);
     setSaving(false);
     if (error) toast(error.code === "23505" ? "That handle is taken. Try another." : "Couldn't save that. Try again.", "error");
     else toast(optIn && valid ? "You're on this week's board." : "Saved.", "success");

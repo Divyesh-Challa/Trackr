@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
+import { tourDue } from "@/lib/data/tour";
 import { updateProfile } from "@/lib/api";
 import { useAiStatus } from "@/lib/use-ai-status";
 import Dialog from "../ui/Dialog";
@@ -30,14 +30,7 @@ export default function WelcomeTour({ userId }: { userId: string }) {
   // Shown once the setup wizard is finished (or skipped) and the tour hasn't been seen.
   const { data: due } = useQuery({
     queryKey: ["tour", userId],
-    queryFn: async () => {
-      const db = createClient();
-      const [{ data: p }, { data: a }] = await Promise.all([
-        db.from("profiles").select("toured_at").maybeSingle(),
-        db.from("application_profiles").select("onboarded_at").maybeSingle(),
-      ]);
-      return Boolean(a?.onboarded_at) && p != null && p.toured_at == null;
-    },
+    queryFn: tourDue,
     staleTime: Infinity,
   });
   const [stop, setStop] = useState(-1); // -1 is the welcome modal

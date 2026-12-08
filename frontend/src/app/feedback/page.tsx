@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
+import { insertFeedback } from "@/lib/data/feedback";
 
 const KINDS = [
   { code: "bug", label: "Bug report" },
@@ -18,7 +18,7 @@ export default function FeedbackPage() {
   const [wantsReply, setWantsReply] = useState(false);
   const send = useMutation({
     mutationFn: async () => {
-      const { error } = await createClient().from("feedback").insert({ kind, message: message.trim(), wants_reply: wantsReply });
+      const { error } = await insertFeedback({ kind, message: message.trim(), wants_reply: wantsReply });
       if (error) {
         throw new Error(error.message.includes("feedback_daily_limit") ? "You've sent a lot today. Please try again tomorrow." : "Couldn't send that. Please try again.");
       }
