@@ -29,6 +29,8 @@ export default function SiteFooter() {
             <h2 className="text-slate-600">Trackr</h2>
             <Link href="/discover" className={`block py-2 sm:py-0 ${linkClass}`}>All jobs</Link>
             <Link href="/companies" className={`block py-2 sm:py-0 ${linkClass}`}>Companies</Link>
+            <Link href="/features" className={`block py-2 sm:py-0 ${linkClass}`}>Features</Link>
+            <Link href="/extension" className={`block py-2 sm:py-0 ${linkClass}`}>Autofill extension</Link>
             <Link href="/guide" className={`block py-2 sm:py-0 ${linkClass}`}>Internship guide</Link>
             <Link href="/blog" className={`block py-2 sm:py-0 ${linkClass}`}>Blog</Link>
             <Link href="/mcp" className={`block py-2 sm:py-0 ${linkClass}`}>Use with AI assistants</Link>
