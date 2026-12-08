@@ -63,7 +63,7 @@ test("hide with undo, restore from Hidden, and report a listing", async ({ page 
   await results(page).getByRole("button", { name: /^Restore Gameplay Programmer Co-op/ }).click();
   await restored;
   await expect(results(page)).not.toContainText(label);
-  await page.getByRole("group", { name: "Which listings" }).getByRole("button", { name: "Feed" }).click();
+  await page.getByRole("group", { name: "Which listings" }).getByRole("button", { name: "For you" }).click();
   await expect(results(page)).toContainText(label);
 
   await results(page).getByText("Gameplay Programmer Co-op").click();

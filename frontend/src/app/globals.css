@@ -181,6 +181,15 @@ body:has(.lp) { background: rgb(10 11 14); }
   }
 }
 
+/* Loading placeholders: a soft sweep over the grey block; static under reduced motion. */
+@keyframes skeleton-sweep { to { background-position: -200% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, rgb(var(--c-slate-200) / 0.7) 25%, rgb(var(--c-slate-100)) 50%, rgb(var(--c-slate-200) / 0.7) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
 /* Frosted surfaces go solid when the reader asks for less transparency. */
 @media (prefers-reduced-transparency: reduce) {
   .glass { background-color: rgb(var(--surface)) !important; backdrop-filter: none !important; }

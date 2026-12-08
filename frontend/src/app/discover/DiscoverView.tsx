@@ -14,7 +14,6 @@ import {
   ExternalLink,
   EyeOff,
   Flag,
-  Flame,
   Loader2,
   MapPin,
   Plus,
@@ -22,7 +21,6 @@ import {
   Search,
   ShieldAlert,
   X,
-  Zap,
   SlidersHorizontal,
 } from "lucide-react";
 import { CompanyLogo } from "@/components/CompanyLogo";
@@ -37,7 +35,6 @@ import {
   MIN_PAY,
   POSTED_WITHIN,
   PROVINCES,
-  SEEN_COOKIE,
   SORTS,
   WORK_MODELS,
   companySlug,
@@ -46,6 +43,7 @@ import {
   upcomingTerms,
   type FeedFilters,
   type FeedPulse,
+  type FeedTabCounts,
 } from "@/lib/feed";
 import type { DiscoveredJob } from "@/types";
 import Dialog from "@/components/ui/Dialog";
@@ -55,7 +53,11 @@ import { ScoutBar } from "./ScoutBar";
 import JobAi from "./JobAi";
 import ApplyKit from "./ApplyKit";
 import { SkillMatch } from "./SkillMatch";
-import { MatchPill } from "@/components/MatchBadge";
+import { FeedSkeleton } from "./FeedSkeleton";
+import { FeedTabs } from "./FeedTabs";
+import { JobCard, eligibilityFlags, placeLabel, postedAgo } from "./JobCard";
+
+const COMPANY_SIZE: Partial<Record<NonNullable<DiscoveredJob["company_size"]>, string>> = { startup: "Startup", mid: "Mid-size" };
 
 const PROGRAM_LABELS: Record<NonNullable<DiscoveredJob["job_type"]>, string> = {
   internship: "Internship",
@@ -88,47 +90,6 @@ const REPORT_REASONS: { code: ReportReason; label: string }[] = [
   { code: "other", label: "Something else" },
 ];
 
-function postedAgo(iso: string | null) {
-  if (!iso) return null;
-  const ms = Date.now() - new Date(iso).getTime();
-  // New postings arrive within minutes, so the first hour gets minute-level precision.
-  if (ms < 3_600_000) return `${Math.max(1, Math.floor(ms / 60_000))}m ago`;
-  if (ms < 86_400_000) return `${Math.floor(ms / 3_600_000)}h ago`;
-  const days = Math.floor(ms / 86_400_000);
-  if (days === 1) return "yesterday";
-  if (days < 60) return `${days}d ago`;
-  return `${Math.floor(days / 30)}mo ago`;
-}
-
-
-const isNew = (iso: string | null) => Boolean(iso) && Date.now() - new Date(iso!).getTime() < 2 * 86_400_000;
-
-function placeLabel(job: DiscoveredJob) {
-  if (job.locations.length > 1) return `${job.locations[0]} +${job.locations.length - 1}`;
-  return job.locations[0] ?? ([job.city, job.province].filter(Boolean).join(", ") || "Canada");
-}
-
-const COMPANY_SIZE: Partial<Record<NonNullable<DiscoveredJob["company_size"]>, string>> = { startup: "Startup", mid: "Mid-size" };
-
-/** The row's one line of facts: place, work mode and term. Pay is added after, in ink. Program and company size live in the detail panel. */
-function cardFacts(job: DiscoveredJob): string[] {
-  return [
-    placeLabel(job),
-    job.work_model && job.work_model[0] + job.work_model.slice(1).toLowerCase(),
-    ...job.terms.map(termLabel),
-  ].filter((f): f is string => Boolean(f));
-}
-
-/** Eligibility limits worth seeing before clicking in. */
-function eligibilityFlags(job: DiscoveredJob): string[] {
-  return [
-    job.citizenship_required && "Citizens / PR only",
-    job.clearance_required && "Security clearance",
-    job.min_gpa != null && `GPA ${job.min_gpa.toFixed(2).replace(/0$/, "")}+`,
-  ].filter((f): f is string => Boolean(f));
-}
-
-/** "72% skill match" with a small ring; green, amber or grey by how much of the job's stack the resume covers. */
 function Chip({
   active,
   onClick,
@@ -610,91 +571,6 @@ function JobDetail({
   );
 }
 
-function JobCard({
-  job,
-  selected,
-  tracked,
-  onSelect,
-}: {
-  job: DiscoveredJob;
-  selected: boolean;
-  tracked: boolean;
-  onSelect: () => void;
-}) {
-  const flags = eligibilityFlags(job);
-  const fresh = isNew(job.posted_at);
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-current={selected ? "true" : undefined}
-      className={`w-full px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
-        selected ? "bg-blue-50" : "hover:bg-slate-50"
-      }`}
-    >
-      <div className="flex items-start gap-3">
-        <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-10 w-10" />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <h2 className={`line-clamp-2 text-[15px] font-semibold leading-snug ${selected ? "text-accent" : "text-slate-950"}`}>{job.role_title}</h2>
-            {job.match_percent != null && <MatchPill percent={job.match_percent} />}
-          </div>
-          <p className="mt-0.5 truncate text-[13px] font-medium text-slate-700">{job.company_name}</p>
-          {/* Flex-wrap so the line breaks between facts, never inside one. */}
-          <p className="mt-1 flex flex-wrap text-[13px] leading-relaxed text-slate-600">
-            {cardFacts(job).map((fact, i) => (
-              <span key={fact} className="whitespace-nowrap">
-                {i > 0 && <span aria-hidden className="mx-1.5 text-slate-400">·</span>}
-                {fact}
-              </span>
-            ))}
-            {job.salary && (
-              <span className="whitespace-nowrap font-medium text-slate-900">
-                <span aria-hidden className="mx-1.5 font-normal text-slate-400">·</span>
-                {job.salary}
-              </span>
-            )}
-          </p>
-          {/* Time first, then signals; right padding keeps clear of the hide button. */}
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 pr-8 text-xs">
-            {job.posted_at && (
-              <span className={fresh ? "font-medium text-emerald-700" : "text-slate-500"}>
-                {fresh && "New · "}
-                {postedAgo(job.posted_at)}
-              </span>
-            )}
-            {tracked && (
-              <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
-                <Check className="h-3.5 w-3.5" aria-hidden /> Tracked
-              </span>
-            )}
-            {flags.map((f) => (
-              <span key={f} className="inline-flex items-center gap-1 font-medium text-rose-700">
-                <ShieldAlert className="h-3.5 w-3.5" aria-hidden /> {f}
-              </span>
-            ))}
-            {job.seen_after_min != null && (
-              <span className="inline-flex items-center gap-1 font-medium text-accent">
-                <Zap className="h-3.5 w-3.5" aria-hidden /> Seen {formatSeenAfter(job.seen_after_min)} after posting
-              </span>
-            )}
-            {(job.trackers_week ?? 0) >= 2 && (
-              <span className="inline-flex items-center gap-1 font-medium text-amber-700">
-                <Flame className="h-3.5 w-3.5" aria-hidden /> {job.trackers_week} tracking
-              </span>
-            )}
-            {job.is_repost && (
-              <span className="inline-flex items-center gap-1 text-slate-500">
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reposted
-              </span>
-            )}
-          </p>
-        </div>
-      </div>
-    </button>
-  );
-}
-
 export default function DiscoverView({
   jobs,
   total,
@@ -702,6 +578,7 @@ export default function DiscoverView({
   signedIn,
   trackedJobIds,
   pulse,
+  tabCounts,
 }: {
   jobs: DiscoveredJob[];
   total: number;
@@ -709,6 +586,7 @@ export default function DiscoverView({
   signedIn: boolean;
   trackedJobIds: string[];
   pulse: FeedPulse;
+  tabCounts: FeedTabCounts | null;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -759,16 +637,6 @@ export default function DiscoverView({
   useEffect(() => setQuery(filters.q), [filters.q]);
   useEffect(() => setTracked(new Set(trackedJobIds)), [trackedJobIds]);
   useEffect(() => setRemoved(new Set()), [jobs]);
-
-  // Remember this visit for "new since your last visit". Only roll it forward after an hour
-  // away, so the count stays put while someone is browsing.
-  useEffect(() => {
-    const match = document.cookie.match(new RegExp(`(?:^|; )${SEEN_COOKIE}=([^;]*)`));
-    const last = match ? Date.parse(decodeURIComponent(match[1])) : NaN;
-    if (Number.isNaN(last) || Date.now() - last > 3_600_000) {
-      document.cookie = `${SEEN_COOKIE}=${encodeURIComponent(new Date().toISOString())}; path=/discover; max-age=31536000; samesite=lax`;
-    }
-  }, []);
 
   const visible = jobs.filter((j) => !removed.has(j.id));
   const selected = visible.find((j) => j.id === selectedId) ?? visible[0] ?? null;
@@ -1023,6 +891,13 @@ export default function DiscoverView({
         aria-label="Search and filters"
         className="z-20 space-y-3 border-b border-slate-200 bg-surface/95 py-3 backdrop-blur lg:sticky lg:top-14"
       >
+        {tabCounts && (
+          <FeedTabs
+            active={filters.hidden ? "hidden" : (filters.tracked ?? "foryou")}
+            counts={tabCounts}
+            onChange={(tab) => apply({ hidden: tab === "hidden", tracked: tab === "saved" || tab === "applied" ? tab : null })}
+          />
+        )}
         <div className="flex gap-2">
           <form
             role="search"
@@ -1045,26 +920,7 @@ export default function DiscoverView({
               className="w-full rounded-lg border border-slate-300 bg-surface py-2.5 pl-9 pr-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </form>
-          {signedIn && (
-            <div role="group" aria-label="Which listings" className="inline-flex shrink-0 rounded-xl border border-slate-200 bg-slate-50 p-1 text-[13px] font-medium">
-              {[
-                { hidden: false, label: "Feed" },
-                { hidden: true, label: "Hidden" },
-              ].map((v) => (
-                <button
-                  key={v.label}
-                  type="button"
-                  aria-pressed={filters.hidden === v.hidden}
-                  onClick={() => apply({ hidden: v.hidden })}
-                  className={`flex-1 min-h-10 md:min-h-0 rounded-lg px-3 py-1.5 transition ${
-                    filters.hidden === v.hidden ? "bg-surface text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {v.label}
-                </button>
-              ))}
-            </div>
-          )}
+          
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -1094,7 +950,7 @@ export default function DiscoverView({
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Updating
                 </span>
               ) : (
-                `${total.toLocaleString()} ${filters.hidden ? "hidden" : "open"} role${total === 1 ? "" : "s"}`
+                `${total.toLocaleString()} ${filters.hidden ? "hidden" : (filters.tracked ?? "open")} role${total === 1 ? "" : "s"}`
               )}
             </span>
             <Menu label={sort.label} align="right" icon={<ArrowUpDown className="h-3.5 w-3.5" aria-hidden />}>
@@ -1156,7 +1012,7 @@ export default function DiscoverView({
                 type="button"
                 onClick={async () => {
                   try {
-                    await updateProfile({ feed_defaults: feedSearchParams({ ...filters, page: 1, hidden: false }).toString() || null });
+                    await updateProfile({ feed_defaults: feedSearchParams({ ...filters, page: 1, hidden: false, tracked: null }).toString() || null });
                     toast("Saved. Feed now opens with these filters.", "success");
                   } catch {
                     toast("Couldn't save your default feed. Try again.", "error");
@@ -1203,7 +1059,7 @@ export default function DiscoverView({
       </Dialog>
 
       <p className="text-[13px] text-slate-600 sm:hidden" aria-live="polite">
-        {isPending ? "Updating…" : `${total.toLocaleString()} ${filters.hidden ? "hidden" : "open"} role${total === 1 ? "" : "s"}`}
+        {isPending ? "Updating…" : `${total.toLocaleString()} ${filters.hidden ? "hidden" : (filters.tracked ?? "open")} role${total === 1 ? "" : "s"}`}
         {filters.page > 1 ? ` · page ${filters.page} of ${pages}` : ""}
       </p>
 
@@ -1215,15 +1071,20 @@ export default function DiscoverView({
         </p>
       )}
 
-      <div className={`grid grid-cols-1 items-start gap-4 transition-opacity lg:grid-cols-12 ${isPending ? "opacity-60" : ""}`}>
+      <div className={`grid grid-cols-1 items-start gap-4 lg:grid-cols-12`}>
         <ul ref={resultsRef} className="divide-y divide-slate-200 overflow-hidden rounded-2xl bg-surface shadow-sm lg:col-span-5" aria-label="Job results">
-          {visible.length === 0 && (
+          {isPending && <FeedSkeleton />}
+          {!isPending && visible.length === 0 && (
             <li className="p-8 text-center text-sm text-slate-600">
-              {filters.hidden ? "You haven't hidden any listings." : "No open roles match these filters."}
+              {filters.hidden
+                ? "You haven't hidden any listings."
+                : filters.tracked
+                  ? `Nothing ${filters.tracked === "saved" ? "saved" : "applied"} yet${filters.q || otherFilterCount ? " that matches these filters" : ""}.`
+                  : "No open roles match these filters."}
             </li>
           )}
           <AnimatePresence initial={false}>
-            {visible.map((job) => (
+            {(isPending ? [] : visible).map((job) => (
               <motion.li
                 key={job.id}
                 data-stagger
@@ -1235,12 +1096,14 @@ export default function DiscoverView({
                   job={job}
                   selected={selected?.id === job.id}
                   tracked={tracked.has(job.id)}
+                  signedIn={signedIn}
+                  onTrack={() => trackMutation.mutate({ job, status: "WISHLIST" })}
                   onSelect={() => {
                     setSelectedId(job.id);
                     setMobileDetailOpen(true);
                   }}
                 />
-                {signedIn && (
+                {signedIn && !filters.tracked && (
                   <button
                     type="button"
                     onClick={() => hideMutation.mutate({ job, restore: filters.hidden })}
