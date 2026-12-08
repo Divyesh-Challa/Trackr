@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   DndContext,
@@ -8,10 +8,6 @@ import {
   KeyboardSensor,
   PointerSensor,
   TouchSensor,
-  closestCorners,
-  pointerWithin,
-  type CollisionDetection,
-  useDroppable,
   useSensor,
   useSensors,
   type Announcements,
@@ -20,105 +16,40 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { AlertCircle, BarChart3, Download, LayoutGrid, List, Loader2, Plus, Search, Upload } from "lucide-react";
-import { COLUMNS, STATUS_LABEL, matchesSearch, positionBetween, sortByPosition } from "@/lib/board";
+import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import {
+  AlertCircle,
+  BarChart3,
+  Download,
+  LayoutGrid,
+  List,
+  Loader2,
+  Plus,
+  Search,
+  Upload,
+} from "lucide-react";
+import { COLUMNS, STATUS_LABEL, matchesSearch, positionBetween } from "@/lib/board";
 import { importCsv, toCsv } from "@/lib/csv";
 import { importApplications } from "@/lib/api";
 import { useApplications, useMoveApplication, useReceiptIds, keys } from "@/lib/tracker-hooks";
 import { useToast } from "../ui/Toast";
-import { OverlayCard, SortableCard, StaticCard } from "./ApplicationCard";
+import { OverlayCard, StaticCard } from "./ApplicationCard";
 import AddApplicationDialog from "./AddApplicationDialog";
 import ApplicationDrawer, { type Tab } from "./ApplicationDrawer";
 import InsightsView from "./InsightsView";
 import ListView from "./ListView";
 import { useQueryClient } from "@tanstack/react-query";
-import type { Application, ApplicationStatus } from "@/types";
+import type { ApplicationStatus } from "@/types";
 
-type Columns = Record<ApplicationStatus, string[]>;
+import {
+  Column,
+  containerOf,
+  groupIds,
+  pointerFirst,
+  useIsDesktop,
+  type Columns,
+} from "./BoardColumn";
 
-// Drop where the pointer is; closestCorners alone picked the neighbouring column on wide boards. Keyboard drags have
-// no pointer, so use the card's top-left corner, which the arrow keys place just inside the target column.
-const pointerFirst: CollisionDetection = (args) => {
-  const pointerCoordinates = args.pointerCoordinates ?? { x: args.collisionRect.left + 1, y: args.collisionRect.top + 1 };
-  const hits = pointerWithin({ ...args, pointerCoordinates });
-  return hits.length ? hits : closestCorners(args);
-};
-
-function groupIds(apps: Application[]): Columns {
-  const cols = Object.fromEntries(COLUMNS.map((c) => [c.id, [] as string[]])) as unknown as Columns;
-  for (const a of sortByPosition(apps)) cols[a.status]?.push(a.id);
-  return cols;
-}
-
-function useIsDesktop() {
-  const [desktop, setDesktop] = useState(true);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const update = () => setDesktop(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return desktop;
-}
-
-function Column({
-  id,
-  title,
-  accent,
-  ids,
-  byId,
-  onOpen,
-  onAdd,
-  receiptIds,
-}: {
-  id: ApplicationStatus;
-  title: string;
-  accent: string;
-  ids: string[];
-  byId: Map<string, Application>;
-  onOpen: (id: string, tab?: Tab) => void;
-  onAdd: (status: ApplicationStatus) => void;
-  receiptIds: Set<string>;
-}) {
-  const { setNodeRef, isOver } = useDroppable({ id: `col:${id}`, data: { status: id } });
-  return (
-    <section
-      aria-label={`${title} column, ${ids.length} applications`}
-      className={`flex w-[248px] shrink-0 flex-col rounded-2xl bg-slate-200/45 transition-shadow ${isOver ? "ring-2 ring-accent/40" : ""}`}
-    >
-      <header className="flex items-center justify-between px-3 py-2.5">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <span className={`h-2 w-2 rounded-full ${accent}`} aria-hidden />
-          {title}
-          <span className="font-normal text-slate-500">{ids.length}</span>
-        </h2>
-        <button
-          type="button"
-          onClick={() => onAdd(id)}
-          aria-label={`Add to ${title}`}
-          className="rounded-lg p-1 text-slate-500 hover:bg-surface hover:text-slate-900"
-        >
-          <Plus className="h-4 w-4" aria-hidden />
-        </button>
-      </header>
-      <SortableContext id={id} items={ids} strategy={verticalListSortingStrategy}>
-        <ul ref={setNodeRef} className="flex min-h-24 flex-1 flex-col gap-2 px-2 pb-3">
-          {ids.length === 0 && (
-            <li className="rounded-xl border border-dashed border-slate-200 px-3 py-6 text-center text-xs text-slate-500">
-              Drop a card here
-            </li>
-          )}
-          {ids.map((appId) => {
-            const app = byId.get(appId);
-            return app ? <SortableCard key={appId} app={app} onOpen={onOpen} hasReceipt={receiptIds.has(appId)} /> : null;
-          })}
-        </ul>
-      </SortableContext>
-    </section>
-  );
-}
 
 export default function TrackerBoard({
   initialOpenId = null,
@@ -182,10 +113,6 @@ export default function TrackerBoard({
     })
   );
 
-  const containerOf = (id: string, cols: Columns): ApplicationStatus | undefined => {
-    if (id.startsWith("col:")) return id.slice(4) as ApplicationStatus;
-    return (Object.keys(cols) as ApplicationStatus[]).find((k) => cols[k].includes(id));
-  };
 
   const onDragStart = ({ active }: DragStartEvent) => {
     setActiveId(String(active.id));

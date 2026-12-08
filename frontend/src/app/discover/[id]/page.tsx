@@ -8,7 +8,7 @@ import { firstApplicationIdForJob } from "@/lib/data/applications";
 import { companyProfile } from "@/lib/data/companies";
 import { companySlug, getJob, relatedJobs } from "@/lib/feed";
 import { JobRows } from "@/components/JobRows";
-import { JobPage } from "../DiscoverView";
+import { JobPage } from "../JobDetail";
 import { CompanySnapshot } from "../CompanySnapshot";
 
 type Props = { params: Promise<{ id: string }> };
