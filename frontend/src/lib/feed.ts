@@ -119,6 +119,8 @@ export type FeedFilters = {
   sort: Sort;
   /** Show the listings the viewer hid instead of the feed. */
   hidden: boolean;
+  /** Show only the viewer's tracked jobs: Saved (wishlist) or Applied (every later stage). */
+  tracked: "saved" | "applied" | null;
   page: number;
 };
 
@@ -154,7 +156,8 @@ export function parseFeedParams(params: Params): FeedFilters {
     minPay: MIN_PAY.some((p) => p === pay) ? pay : null,
     eligibleOnly: params.eligible === "1",
     sort: SORTS.find((s) => s.code === params.sort)?.code ?? "recommended",
-    hidden: params.view === "hidden",
+    hidden: params.tab === "hidden" || params.view === "hidden",
+    tracked: params.tab === "saved" || params.tab === "applied" ? params.tab : null,
     page: Number.isInteger(page) && page > 1 ? Math.min(page, 50) : 1,
   };
 }
@@ -175,7 +178,8 @@ export function feedSearchParams(f: FeedFilters): URLSearchParams {
   if (f.minPay) p.set("pay", String(f.minPay));
   if (f.eligibleOnly) p.set("eligible", "1");
   if (f.sort !== "recommended") p.set("sort", f.sort);
-  if (f.hidden) p.set("view", "hidden");
+  if (f.hidden) p.set("tab", "hidden");
+  else if (f.tracked) p.set("tab", f.tracked);
   if (f.page > 1) p.set("page", String(f.page));
   return p;
 }
@@ -184,7 +188,7 @@ export function feedSearchParams(f: FeedFilters): URLSearchParams {
 export function feedDefaults(saved: string | null | undefined): string | null {
   if (!saved) return null;
   const f = parseFeedParams(Object.fromEntries(new URLSearchParams(saved)));
-  return feedSearchParams({ ...f, page: 1, hidden: false }).toString() || null;
+  return feedSearchParams({ ...f, page: 1, hidden: false, tracked: null }).toString() || null;
 }
 
 const JOB_COLUMNS =
@@ -210,13 +214,15 @@ export async function companyJobs(supabase: SupabaseClient<Database>, names: str
 
 export async function queryFeed(
   supabase: SupabaseClient<Database>,
-  f: FeedFilters
+  f: FeedFilters,
+  /** Saved/Applied tabs: only these job ids, open or closed. */
+  only?: string[]
 ): Promise<{ jobs: DiscoveredJob[]; total: number }> {
+  if (only && !only.length) return { jobs: [], total: 0 };
   let query = supabase
     .from("job_feed")
-    .select(`${JOB_COLUMNS}, trackers_week, match_percent, match_have`, { count: "exact" })
-    .eq("is_active", true)
-    .eq("hidden", f.hidden);
+    .select(`${JOB_COLUMNS}, trackers_week, match_percent, match_have`, { count: "exact" });
+  query = only ? query.in("id", only) : query.eq("is_active", true).eq("hidden", f.hidden);
 
   if (f.q) query = query.textSearch("search", f.q, { type: "websearch", config: "english" });
   if (f.provinces.length) {
@@ -254,6 +260,25 @@ export async function queryFeed(
     jobs: ((data ?? []) as FeedJobRow[]).map(toDiscoveredJob),
     total: count ?? 0,
   };
+}
+
+/** Job ids the viewer tracks: wishlist for Saved, every later stage for Applied. */
+export async function trackedJobIds(supabase: SupabaseClient<Database>, which: "saved" | "applied"): Promise<string[]> {
+  const q = supabase.from("applications").select("job_id").not("job_id", "is", null);
+  const { data, error } = await (which === "saved" ? q.eq("status", "wishlist") : q.neq("status", "wishlist")).limit(1000);
+  if (error) throw new Error(`Failed to load tracked jobs: ${error.message}`);
+  return (data ?? []).flatMap((r) => (r.job_id ? [r.job_id] : []));
+}
+
+export type FeedTabCounts = { foryou: number; saved: number; applied: number; hidden: number };
+
+/** Real row counts for the feed tabs (the viewer's own rows, via RLS and the per-viewer job_feed). */
+export async function feedTabCounts(supabase: SupabaseClient<Database>): Promise<FeedTabCounts> {
+  const [saved, applied] = await Promise.all([trackedJobIds(supabase, "saved"), trackedJobIds(supabase, "applied")]);
+  const open = (hidden: boolean) =>
+    supabase.from("job_feed").select("id", { count: "exact", head: true }).eq("is_active", true).eq("hidden", hidden);
+  const [foryou, hidden] = await Promise.all([open(false), open(true)]);
+  return { foryou: foryou.count ?? 0, saved: saved.length, applied: applied.length, hidden: hidden.count ?? 0 };
 }
 
 /** When the viewer last opened Discover, so the next visit can say what's new. */

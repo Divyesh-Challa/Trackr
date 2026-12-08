@@ -1,7 +1,10 @@
 "use client";
 
 import React from "react";
-import { Check, Flame, RotateCcw, ShieldAlert, Zap } from "lucide-react";
+import Link from "next/link";
+import { Check, FileText, Flame, Plus, RotateCcw, ShieldAlert, Sparkles, Zap } from "lucide-react";
+import { matchBars } from "@/lib/match-bars";
+import { useAiStatus } from "@/lib/use-ai-status";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { MatchPill } from "@/components/MatchBadge";
 import { formatSeenAfter } from "@/lib/speed";
@@ -52,22 +55,31 @@ export function JobCard({
   selected,
   tracked,
   onSelect,
+  signedIn = false,
+  onTrack,
 }: {
   job: DiscoveredJob;
   selected: boolean;
   tracked: boolean;
   onSelect: () => void;
+  signedIn?: boolean;
+  /** Adds the job to the tracker's wishlist. */
+  onTrack?: () => void;
 }) {
   const flags = eligibilityFlags(job);
   const fresh = isNew(job.posted_at);
+  const bars = matchBars(job.skills, job.skills_preferred, job.match_have);
+  const { data: ai } = useAiStatus(signedIn);
+  const label = `${job.role_title} at ${job.company_name}`;
+  const act =
+    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
   return (
+    <div className={`transition-colors ${selected ? "bg-blue-50" : "hover:bg-slate-50"}`}>
     <button
       type="button"
       onClick={onSelect}
       aria-current={selected ? "true" : undefined}
-      className={`w-full px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
-        selected ? "bg-blue-50" : "hover:bg-slate-50"
-      }`}
+      className="w-full px-4 py-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
     >
       <div className="flex items-start gap-3">
         <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-10 w-10" />
@@ -126,8 +138,55 @@ export function JobCard({
               </span>
             )}
           </p>
+          {bars && (
+            <div className="mt-2 flex max-w-xs gap-4" role="group" aria-label="Skill match">
+              <Bar label="Required" value={bars.required} />
+              <Bar label="Nice to have" value={bars.nice} />
+            </div>
+          )}
         </div>
       </div>
     </button>
+    {signedIn && (
+      <div className="flex flex-wrap items-center gap-1 pb-2.5 pl-[4.25rem] pr-10">
+        {ai?.enabled && ai.allowed && (
+          <button
+            type="button"
+            aria-label={`Ask Scout about ${label}`}
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent("scout:open", { detail: `Is ${job.role_title} at ${job.company_name} a good fit for me?` }))
+            }
+            className={act}
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden /> Ask Scout
+          </button>
+        )}
+        <Link href={`/resume/tailor?job=${job.id}`} aria-label={`Tailor your resume for ${label}`} className={act}>
+          <FileText className="h-3.5 w-3.5" aria-hidden /> Tailor
+        </Link>
+        {!tracked && onTrack && (
+          <button type="button" aria-label={`Track ${label}`} onClick={onTrack} className={act}>
+            <Plus className="h-3.5 w-3.5" aria-hidden /> Track
+          </button>
+        )}
+      </div>
+    )}
+    </div>
+  );
+}
+
+function Bar({ label, value }: { label: string; value: number | null }) {
+  if (value == null) return null;
+  const pct = Math.round(value * 100);
+  return (
+    <div className="min-w-0 flex-1">
+      <div className="flex items-baseline justify-between gap-2 text-[11px] text-slate-500">
+        <span className="truncate">{label}</span>
+        <span className="font-mono">{pct}%</span>
+      </div>
+      <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-slate-200">
+        <div className="h-full rounded-full bg-slate-900" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
   );
 }

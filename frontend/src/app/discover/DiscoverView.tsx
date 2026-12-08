@@ -35,7 +35,6 @@ import {
   MIN_PAY,
   POSTED_WITHIN,
   PROVINCES,
-  SEEN_COOKIE,
   SORTS,
   WORK_MODELS,
   companySlug,
@@ -44,6 +43,7 @@ import {
   upcomingTerms,
   type FeedFilters,
   type FeedPulse,
+  type FeedTabCounts,
 } from "@/lib/feed";
 import type { DiscoveredJob } from "@/types";
 import Dialog from "@/components/ui/Dialog";
@@ -53,6 +53,7 @@ import { ScoutBar } from "./ScoutBar";
 import JobAi from "./JobAi";
 import ApplyKit from "./ApplyKit";
 import { SkillMatch } from "./SkillMatch";
+import { FeedSkeleton } from "./FeedSkeleton";
 import { FeedTabs } from "./FeedTabs";
 import { JobCard, eligibilityFlags, placeLabel, postedAgo } from "./JobCard";
 
@@ -577,6 +578,7 @@ export default function DiscoverView({
   signedIn,
   trackedJobIds,
   pulse,
+  tabCounts,
 }: {
   jobs: DiscoveredJob[];
   total: number;
@@ -584,6 +586,7 @@ export default function DiscoverView({
   signedIn: boolean;
   trackedJobIds: string[];
   pulse: FeedPulse;
+  tabCounts: FeedTabCounts | null;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -634,16 +637,6 @@ export default function DiscoverView({
   useEffect(() => setQuery(filters.q), [filters.q]);
   useEffect(() => setTracked(new Set(trackedJobIds)), [trackedJobIds]);
   useEffect(() => setRemoved(new Set()), [jobs]);
-
-  // Remember this visit for "new since your last visit". Only roll it forward after an hour
-  // away, so the count stays put while someone is browsing.
-  useEffect(() => {
-    const match = document.cookie.match(new RegExp(`(?:^|; )${SEEN_COOKIE}=([^;]*)`));
-    const last = match ? Date.parse(decodeURIComponent(match[1])) : NaN;
-    if (Number.isNaN(last) || Date.now() - last > 3_600_000) {
-      document.cookie = `${SEEN_COOKIE}=${encodeURIComponent(new Date().toISOString())}; path=/discover; max-age=31536000; samesite=lax`;
-    }
-  }, []);
 
   const visible = jobs.filter((j) => !removed.has(j.id));
   const selected = visible.find((j) => j.id === selectedId) ?? visible[0] ?? null;
@@ -898,6 +891,13 @@ export default function DiscoverView({
         aria-label="Search and filters"
         className="z-20 space-y-3 border-b border-slate-200 bg-surface/95 py-3 backdrop-blur lg:sticky lg:top-14"
       >
+        {tabCounts && (
+          <FeedTabs
+            active={filters.hidden ? "hidden" : (filters.tracked ?? "foryou")}
+            counts={tabCounts}
+            onChange={(tab) => apply({ hidden: tab === "hidden", tracked: tab === "saved" || tab === "applied" ? tab : null })}
+          />
+        )}
         <div className="flex gap-2">
           <form
             role="search"
@@ -920,7 +920,7 @@ export default function DiscoverView({
               className="w-full rounded-lg border border-slate-300 bg-surface py-2.5 pl-9 pr-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </form>
-          {signedIn && <FeedTabs hidden={filters.hidden} onChange={(hidden) => apply({ hidden })} />}
+          
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -950,7 +950,7 @@ export default function DiscoverView({
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Updating
                 </span>
               ) : (
-                `${total.toLocaleString()} ${filters.hidden ? "hidden" : "open"} role${total === 1 ? "" : "s"}`
+                `${total.toLocaleString()} ${filters.hidden ? "hidden" : (filters.tracked ?? "open")} role${total === 1 ? "" : "s"}`
               )}
             </span>
             <Menu label={sort.label} align="right" icon={<ArrowUpDown className="h-3.5 w-3.5" aria-hidden />}>
@@ -1012,7 +1012,7 @@ export default function DiscoverView({
                 type="button"
                 onClick={async () => {
                   try {
-                    await updateProfile({ feed_defaults: feedSearchParams({ ...filters, page: 1, hidden: false }).toString() || null });
+                    await updateProfile({ feed_defaults: feedSearchParams({ ...filters, page: 1, hidden: false, tracked: null }).toString() || null });
                     toast("Saved. Feed now opens with these filters.", "success");
                   } catch {
                     toast("Couldn't save your default feed. Try again.", "error");
@@ -1059,7 +1059,7 @@ export default function DiscoverView({
       </Dialog>
 
       <p className="text-[13px] text-slate-600 sm:hidden" aria-live="polite">
-        {isPending ? "Updating…" : `${total.toLocaleString()} ${filters.hidden ? "hidden" : "open"} role${total === 1 ? "" : "s"}`}
+        {isPending ? "Updating…" : `${total.toLocaleString()} ${filters.hidden ? "hidden" : (filters.tracked ?? "open")} role${total === 1 ? "" : "s"}`}
         {filters.page > 1 ? ` · page ${filters.page} of ${pages}` : ""}
       </p>
 
@@ -1071,15 +1071,20 @@ export default function DiscoverView({
         </p>
       )}
 
-      <div className={`grid grid-cols-1 items-start gap-4 transition-opacity lg:grid-cols-12 ${isPending ? "opacity-60" : ""}`}>
+      <div className={`grid grid-cols-1 items-start gap-4 lg:grid-cols-12`}>
         <ul ref={resultsRef} className="divide-y divide-slate-200 overflow-hidden rounded-2xl bg-surface shadow-sm lg:col-span-5" aria-label="Job results">
-          {visible.length === 0 && (
+          {isPending && <FeedSkeleton />}
+          {!isPending && visible.length === 0 && (
             <li className="p-8 text-center text-sm text-slate-600">
-              {filters.hidden ? "You haven't hidden any listings." : "No open roles match these filters."}
+              {filters.hidden
+                ? "You haven't hidden any listings."
+                : filters.tracked
+                  ? `Nothing ${filters.tracked === "saved" ? "saved" : "applied"} yet${filters.q || otherFilterCount ? " that matches these filters" : ""}.`
+                  : "No open roles match these filters."}
             </li>
           )}
           <AnimatePresence initial={false}>
-            {visible.map((job) => (
+            {(isPending ? [] : visible).map((job) => (
               <motion.li
                 key={job.id}
                 data-stagger
@@ -1091,12 +1096,14 @@ export default function DiscoverView({
                   job={job}
                   selected={selected?.id === job.id}
                   tracked={tracked.has(job.id)}
+                  signedIn={signedIn}
+                  onTrack={() => trackMutation.mutate({ job, status: "WISHLIST" })}
                   onSelect={() => {
                     setSelectedId(job.id);
                     setMobileDetailOpen(true);
                   }}
                 />
-                {signedIn && (
+                {signedIn && !filters.tracked && (
                   <button
                     type="button"
                     onClick={() => hideMutation.mutate({ job, restore: filters.hidden })}

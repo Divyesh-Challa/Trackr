@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { feedDefaults, feedPulse, feedSearchParams, parseFeedParams, queryFeed, SEEN_COOKIE } from "@/lib/feed";
+import { feedDefaults, feedPulse, feedSearchParams, feedTabCounts, parseFeedParams, queryFeed, trackedJobIds as trackedIdsFor } from "@/lib/feed";
 import DiscoverView from "./DiscoverView";
 
 export const dynamic = "force-dynamic";
@@ -32,11 +31,20 @@ export default async function DiscoverPage({
       if (saved) redirect(`/discover?${saved}`);
     }
   }
-  const seenAt = (await cookies()).get(SEEN_COOKIE)?.value ?? null;
-  const [{ jobs, total }, { data: auth }, pulse] = await Promise.all([
-    queryFeed(supabase, filters),
-    supabase.auth.getUser(),
-    feedPulse(supabase, seenAt),
+  const { data: auth } = await supabase.auth.getUser();
+  // "New since your last visit": postings first seen after the end of the user's previous active day.
+  let since: string | null = null;
+  if (auth.user) {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+    const { data } = await supabase.from("user_activity").select("day").lt("day", today).order("day", { ascending: false }).limit(1);
+    if (data?.[0]) since = new Date(Date.parse(`${data[0].day}T00:00:00Z`) + 86_400_000).toISOString();
+  }
+  const [{ jobs, total }, pulse, tabCounts] = await Promise.all([
+    filters.tracked
+      ? trackedIdsFor(supabase, filters.tracked).then((ids) => queryFeed(supabase, filters, ids))
+      : queryFeed(supabase, filters),
+    feedPulse(supabase, since),
+    auth.user ? feedTabCounts(supabase) : null,
   ]);
 
   if (!jobs.length && filters.page > 1) redirect(`/discover?${feedSearchParams({ ...filters, page: 1 })}`);
@@ -58,6 +66,7 @@ export default async function DiscoverPage({
       signedIn={Boolean(auth.user)}
       trackedJobIds={trackedJobIds}
       pulse={pulse}
+      tabCounts={tabCounts}
     />
   );
 }
