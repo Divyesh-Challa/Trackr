@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { ArrowRight, Flame } from "lucide-react";
+import { ArrowRight, Flame, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { feedPulse, parseFeedParams, queryFeed, SEEN_COOKIE } from "@/lib/feed";
 import { hourlyCounts, nextMoves, weekDots } from "@/lib/next-moves";
@@ -38,7 +38,7 @@ export default async function HomePage() {
   const [
     { data: profile }, { data: apps }, pulse, { data: seen }, { data: arrivals },
     { count: bullets }, { data: recentAnswers }, { count: pushes }, { count: tokens },
-    { data: streak }, { data: usage }, { data: questions }, { data: answered }, { data: report }, { jobs },
+    { data: streak }, { data: usage }, { data: questions }, { data: answered }, { data: report }, { jobs }, { data: board },
   ] = await Promise.all([
     supabase.from("profiles").select("full_name").maybeSingle(),
     supabase.from("applications").select("id, job_id, company_name, role_title, status, deadline_at, applied_at, created_at"),
@@ -55,9 +55,13 @@ export default async function HomePage() {
     supabase.from("practice_answers").select("question_id"),
     supabase.from("monthly_reports").select("month").order("month", { ascending: false }).limit(1).maybeSingle(),
     queryFeed(supabase, parseFeedParams({})),
+    supabase.rpc("leaderboard_week"),
   ]);
 
   const rows = apps ?? [];
+  const boardRows = board ?? [];
+  const me = boardRows.find((r) => r.is_me);
+  const top = boardRows.slice(0, 5);
   const firstName = profile?.full_name?.trim().split(/\s+/)[0];
   const bars = hourlyCounts((seen ?? []).map((r) => r.first_seen_at));
   const total = bars.reduce((a, b) => a + b, 0);
@@ -209,7 +213,29 @@ export default async function HomePage() {
               {s.active_today ? "Today counts." : "Track a job or practise an answer today to keep it."}
               {s.best_days > s.current_days && ` Best: ${s.best_days} days.`}
             </p>
-            <Link href="/profile#leaderboard-heading" className="mt-2 inline-block text-xs text-accent hover:underline">This week&apos;s leaderboard</Link>
+          </section>
+
+          <section aria-labelledby="board-heading" className={card}>
+            <h2 id="board-heading" className={`${h2} flex items-center gap-2`}><Trophy className="h-4 w-4 text-accent" aria-hidden /> This week</h2>
+            {top.length ? (
+              <ol className="mt-2 space-y-1 text-sm">
+                {top.map((r) => (
+                  <li key={r.handle} className={`flex items-center gap-3 rounded-md px-2 py-1 ${r.is_me ? "bg-slate-900/[0.05] font-medium" : ""}`}>
+                    <span className="w-5 font-mono tabular-nums text-slate-500">{r.rank}</span>
+                    <span className="min-w-0 flex-1 truncate text-slate-900">@{r.handle}</span>
+                    <span className="font-mono text-xs tabular-nums text-slate-600">{r.applied} applied · {r.answers} practised</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-2 text-[13px] text-slate-600">Nobody on the board yet this week.</p>
+            )}
+            {me && me.rank > 5 && <p className="mt-2 text-xs text-slate-600">You&apos;re #{me.rank} this week.</p>}
+            {!me && (
+              <p className="mt-2 text-xs text-slate-600">
+                <Link href="/profile#leaderboard-heading" className="text-accent hover:underline">Pick a handle</Link> to join. Only your handle and counts show.
+              </p>
+            )}
           </section>
 
           {question && (

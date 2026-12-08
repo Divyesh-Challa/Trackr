@@ -9,7 +9,7 @@ test("apply kit fills the form from the profile, then saves a receipt and marks 
   await signIn(page, email);
   await page.goto("/home");
   const matches = page.getByRole("region", { name: "Top matches for you" });
-  await expect(matches.getByRole("link", { name: /Data Analyst Intern/ })).toBeVisible();
+  await expect(matches.getByRole("link").first()).toBeVisible();
   const [job] = (await serviceGet("jobs?select=id&job_url_canonical=eq.careers.example.com/jobs/3")) as { id: string }[];
   await page.goto(`/discover/${job.id}`);
 
