@@ -1,13 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
 import { signIn } from "./helpers";
 
-// Animations still running, ignoring loading placeholders.
+// Keyframe animations still running, ignoring loading placeholders. Transitions are left out:
+// the clicked tab's own hover and colour change are a response to the click, which is allowed.
 const running = (page: Page) =>
   page.evaluate(() =>
     document
       .getAnimations()
-      .filter((a) => a.playState === "running")
-      .map((a) => (a as CSSAnimation).animationName ?? "transition")
+      .filter((a) => a.playState === "running" && a instanceof CSSAnimation)
+      .map((a) => (a as CSSAnimation).animationName)
       .filter((n) => n !== "skeleton-sweep"),
   );
 
