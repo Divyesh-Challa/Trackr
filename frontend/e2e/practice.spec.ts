@@ -29,3 +29,32 @@ test("practice: pick a question type, save an answer, see it in history, delete 
   await expect(history).toBeHidden();
   expect(await serviceGet(`practice_answers?select=id&user_id=eq.${uid}`)).toEqual([]);
 });
+
+test("practice roadmap: tabs, real progress, guides", async ({ page }) => {
+  const email = `e2e-roadmap-${Date.now()}@test.local`;
+  await signIn(page, email);
+  await page.goto("/practice");
+  await expect(page.getByRole("tab", { name: "Today", selected: true })).toBeVisible();
+
+  await page.getByRole("tab", { name: "Interview prep" }).click();
+  await expect(page).toHaveURL(/tab=prep/);
+  const row = page.getByRole("list", { name: "Topics" }).getByRole("listitem").filter({ hasText: "Behavioural" });
+  await expect(row).toContainText("0 /");
+  await expect(page.getByRole("region", { name: "Next question" })).toBeVisible();
+
+  await page.getByRole("region", { name: "Next question" }).getByRole("button", { name: "Answer it" }).click();
+  await expect(page.getByRole("tab", { name: "Today", selected: true })).toBeVisible();
+  await page.getByLabel("Your answer").fill(`I led the team through a tight deadline and shipped. ${Date.now()}`);
+  await page.getByRole("button", { name: "Save answer" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+
+  await page.getByRole("tab", { name: "Interview prep" }).click();
+  await expect(row).toContainText("1 /");
+
+  await page.getByRole("tab", { name: "Interview prep" }).press("ArrowRight");
+  await expect(page).toHaveURL(/tab=guides/);
+  await expect(page.getByRole("list", { name: "Guides" }).getByRole("link").first()).toHaveAttribute("href", /^\/blog\//);
+
+  await page.goto("/practice?tab=prep");
+  await expect(page.getByRole("tab", { name: "Interview prep", selected: true })).toBeVisible();
+});
