@@ -83,7 +83,7 @@ test.describe("resume builder", () => {
     for (const section of ["Education", "Experience", "Projects", "Technical Skills"]) {
       await expect(preview.getByRole("heading", { name: section })).toBeVisible();
     }
-    await expect(page.getByText("One page")).toBeVisible();
+    await expect(page.getByText("One page", { exact: true })).toBeVisible();
 
     // The .tex download is Jake's template with every special character escaped.
     const [download] = await Promise.all([page.waitForEvent("download"), openExport(page).then(() => page.getByRole("menuitem", { name: "Download .tex" }).click())]);
