@@ -280,8 +280,8 @@ export default function Landing({
         <main>
 
         {/* B. Hero: the promise, two actions, then the product you can click. */}
-        <section className={`${section} pb-20 pt-14 sm:pt-20`}>
-          <div className="mx-auto max-w-[980px] text-center">
+        <section className={`${section} pb-20 pt-10 sm:pt-14`}>
+          <div className="mx-auto max-w-[1140px] text-center">
             <p className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs text-slate-600 shadow-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
               Live
@@ -292,14 +292,14 @@ export default function Landing({
                 </>
               )}
             </p>
-            <h1 className="mt-6 text-balance font-display text-display text-slate-950">
+            <h1 className="mt-5 text-balance font-display text-display text-slate-950">
               Every Canadian tech co&#8209;op, minutes after it drops.
             </h1>
-            <p className="mx-auto mt-6 max-w-[56ch] text-pretty text-lg leading-relaxed text-slate-600">
+            <p className="mx-auto mt-5 max-w-[56ch] text-pretty text-lg leading-relaxed text-slate-600">
               Internships, co-ops and new grad roles read straight from {companyCount > 0 ? `${companyCount.toLocaleString()} ` : ""}company job
               boards, matched against your resume, tailored honestly and tracked to the offer.
             </p>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link href="/discover" className={`${btnPrimary} h-11 px-5 text-base`}>
                 Browse live roles <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
@@ -308,7 +308,7 @@ export default function Landing({
               </a>
             </div>
           </div>
-          <div className="mx-auto mt-14 max-w-[1080px]">
+          <div className="mx-auto mt-10 max-w-[1080px]">
             <Walkthrough />
             <p className="mt-4 text-center text-sm text-slate-600">
               That&apos;s the loop. <Link href="/features" className="font-medium text-slate-950 underline-offset-4 hover:underline">See every feature</Link>

@@ -154,6 +154,28 @@ h1, h2, h3 {
    .grain lays a fine noise over the page. */
 @keyframes walk-bar { from { transform: scaleX(0); } }
 .walk-bar { animation: walk-bar linear both; }
+/* Walkthrough scenes: everything stays mounted and moves by transition, so the mock flows instead of jumping.
+   Its own slower beat (520 / 700ms) on the shared curve: this is the landing's one signature moment. */
+.walk-open { display: grid; grid-template-rows: 0fr; }
+.walk-open[data-open="true"] { grid-template-rows: 1fr; }
+.walk-fade-off { opacity: 0; transform: translateY(6px); }
+.walk-wipe-off { clip-path: inset(0 100% 0 0); }
+.walk-scene-off { opacity: 0; transform: translateY(10px); pointer-events: none; }
+.walk-cursor { position: absolute; left: 0; top: 0; z-index: 20; pointer-events: none; will-change: transform; }
+@keyframes walk-press { 50% { transform: scale(0.82); } }
+@keyframes walk-click { from { opacity: 0.55; transform: scale(0.3); } to { opacity: 0; transform: scale(1.5); } }
+.walk-click { position: absolute; left: -10px; top: -10px; width: 24px; height: 24px; border-radius: 9999px; border: 2px solid rgb(var(--accent)); animation: walk-click 520ms var(--ease-out) both; }
+.walk-press { transform-origin: 2px 2px; animation: walk-press 260ms var(--ease-out); }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-open { transition: grid-template-rows 520ms var(--ease-out); }
+  .walk-fade { transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out); }
+  .walk-wipe { clip-path: inset(0 0 0 0); transition: clip-path 700ms var(--ease-out); }
+  .walk-scan { transition: transform 700ms var(--ease-out), opacity 240ms var(--ease-out); }
+  /* Out fast, then in: two layouts never sit on top of each other at half opacity. */
+  .walk-scene { transition: opacity 420ms var(--ease-out) 160ms, transform 520ms var(--ease-out) 160ms; }
+  .walk-scene.walk-scene-off { transition-duration: 180ms; transition-delay: 0ms; }
+  .walk-cursor { transition: transform 700ms var(--ease-out); }
+}
 .glow { position: relative; isolation: isolate; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .glow::after {
