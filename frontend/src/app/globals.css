@@ -150,12 +150,24 @@ h1, h2, h3 {
   from { transform: scale(0.94); }
 }
 
-/* Landing: the page is dark under overscroll too; the logo strip loops on transform alone (two copies, -50%). */
-body:has(.lp) { background: rgb(10 11 14); }
-@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
-.marquee { animation: marquee 48s linear infinite; }
-.marquee-wrap:hover .marquee { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+/* Landing only. Walkthrough step bar fills over the step; .glow follows the cursor (--mx/--my set by Landing);
+   .grain lays a fine noise over the page. */
+@keyframes walk-bar { from { transform: scaleX(0); } }
+.walk-bar { animation: walk-bar linear both; }
+.glow { position: relative; isolation: isolate; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .glow::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -200px), rgb(var(--accent) / 0.07), transparent 60%);
+    opacity: 0; transition: opacity var(--dur) var(--ease-out);
+  }
+  .glow:hover::after { opacity: 1; }
+}
+.grain { position: relative; }
+.grain::before {
+  content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 
 /* Theme changes cross-fade (ThemeToggle, View Transitions where supported). */
 ::view-transition-old(root),

@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Menu, Plus, X } from "lucide-react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useToast } from "@/components/ui/Toast";
 import { DISCIPLINES, termLabel, upcomingTerms } from "@/lib/feed";
 import type { FeedPulse } from "@/lib/feed";
@@ -12,9 +11,7 @@ import { CITIES, ROLES } from "@/lib/collections";
 import { FREE, PRO } from "@/lib/plans";
 import { formatSeenAfter } from "@/lib/speed";
 import { CompanyLogo } from "@/components/CompanyLogo";
-import { HeroDemo } from "@/components/landing/HeroDemo";
-import { Tour } from "@/components/landing/Tour";
-import { EASE } from "@/components/landing/demo";
+import { Walkthrough } from "@/components/landing/Walkthrough";
 
 const FAQ = [
   {
@@ -50,9 +47,9 @@ const NAV = [
 ];
 
 const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-slate-950 font-medium text-background press hover:bg-white";
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-slate-950 font-medium text-background press hover:bg-slate-800";
 const btnGhost =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium text-slate-950 ring-1 ring-inset ring-white/[0.12] press hover:bg-white/[0.04] hover:ring-white/[0.2]";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-medium text-slate-950 shadow-sm press hover:bg-slate-100";
 
 function Header() {
   const [open, setOpen] = useState(false);
@@ -63,7 +60,7 @@ function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-background/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-background/75 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-8 px-4 sm:px-6">
         <Link href="/" aria-label="Trackr home" className="font-wordmark text-lg font-semibold leading-none text-slate-950">
           trackr
@@ -88,31 +85,21 @@ function Header() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="-mr-2 rounded-lg p-2 text-slate-700 hover:bg-white/[0.05] md:hidden"
+            className="-mr-2 rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
           >
             {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
           </button>
         </div>
       </div>
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            id="mobile-menu"
-            aria-label="Main"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: EASE }}
-            className="border-t border-white/[0.08] px-4 pb-4 pt-2 md:hidden"
-          >
+      {open && (
+        <nav id="mobile-menu" aria-label="Main" className="pop-in border-t border-slate-200 px-4 pb-4 pt-2 md:hidden">
             {[...NAV, { href: "/login", label: "Sign in" }].map((n) => (
-              <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-3 text-base text-slate-800 hover:bg-white/[0.04]">
+              <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-3 text-base text-slate-800 hover:bg-slate-100">
                 {n.label}
               </Link>
             ))}
-          </motion.nav>
-        )}
-      </AnimatePresence>
+        </nav>
+      )}
     </header>
   );
 }
@@ -126,7 +113,7 @@ function QuickFilter() {
   const [term, setTerm] = useState<string>(terms[0]);
   const pill = (on: boolean) =>
     `cursor-pointer rounded-full px-3.5 py-1.5 text-sm transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
- on ? "bg-slate-950 text-background" : "text-slate-700 ring-1 ring-inset ring-white/[0.1] hover:bg-white/[0.04]"
+ on ? "bg-slate-950 text-background" : "text-slate-700 shadow-sm hover:bg-slate-100"
  }`;
   const group = (legend: string, name: string, options: { v: string; l: string }[], value: string, set: (v: string) => void) => (
     <fieldset className="flex flex-wrap items-center gap-2">
@@ -165,7 +152,7 @@ function QuickFilter() {
 function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+    <ul className="divide-y divide-slate-200 border-y border-slate-200">
       {FAQ.map(({ q, a }, i) => (
         <li key={q}>
           <h3>
@@ -181,22 +168,11 @@ function Faq() {
               <Plus className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-300 ${open === i ? "rotate-45" : ""}`} aria-hidden />
             </button>
           </h3>
-          <AnimatePresence initial={false}>
-            {open === i && (
-              <motion.div
-                id={`faq-a${i}`}
-                role="region"
-                aria-labelledby={`faq-q${i}`}
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: EASE }}
-                className="overflow-hidden"
-              >
-                <p className="max-w-[62ch] pb-5 text-base leading-relaxed text-slate-600">{a}</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {open === i && (
+            <div id={`faq-a${i}`} role="region" aria-labelledby={`faq-q${i}`} className="rise-in">
+              <p className="max-w-[62ch] pb-5 text-base leading-relaxed text-slate-600">{a}</p>
+            </div>
+          )}
         </li>
       ))}
     </ul>
@@ -206,7 +182,7 @@ function Faq() {
 function Footer() {
   const link = "block py-1 text-slate-600 transition-colors hover:text-slate-950";
   return (
-    <footer className="border-t border-white/[0.08]">
+    <footer className="border-t border-slate-200">
       <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 text-sm sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
           <p className="font-wordmark text-lg font-semibold leading-none text-slate-950">trackr</p>
@@ -237,7 +213,7 @@ function Footer() {
           <Link href="/feedback" className={link}>Feedback</Link>
         </nav>
       </div>
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] px-4 py-6 text-sm text-slate-500 sm:px-6">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-6 text-sm text-slate-500 sm:px-6">
         <p>© {new Date().getFullYear()} Trackr. Made in Canada.</p>
         <nav aria-label="Legal" className="flex gap-6">
           <Link href="/privacy" className="hover:text-slate-950">Privacy</Link>
@@ -246,6 +222,15 @@ function Footer() {
       </div>
     </footer>
   );
+}
+
+/** Moves the cursor light on whichever .glow card is under the pointer. */
+function followCursor(e: React.PointerEvent) {
+  const card = (e.target as Element).closest<HTMLElement>(".glow");
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  card.style.setProperty("--my", `${e.clientY - r.top}px`);
 }
 
 export default function Landing({
@@ -290,19 +275,15 @@ export default function Landing({
   const h2 = "font-display text-headline text-slate-950";
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="dark lp min-h-screen font-sans antialiased">
+    <div className="grain min-h-screen bg-background font-sans antialiased" onPointerMove={followCursor}>
         <Header />
         <main>
 
         {/* B. Hero: the promise, two actions, then the product you can click. */}
         <section className={`${section} pb-20 pt-14 sm:pt-20`}>
           <div className="mx-auto max-w-[980px] text-center">
-            <p className="enter inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs text-slate-600 ring-1 ring-inset ring-white/[0.08]">
-              <span className="relative flex h-1.5 w-1.5" aria-hidden>
-                <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
-                <span className="relative h-1.5 w-1.5 rounded-full bg-accent" />
-              </span>
+            <p className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs text-slate-600 shadow-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
               Live
               {pulse.newToday > 0 && (
                 <>
@@ -311,14 +292,14 @@ export default function Landing({
                 </>
               )}
             </p>
-            <h1 className="enter mt-6 text-balance font-display text-display text-slate-950 [--d:60ms]">
+            <h1 className="mt-6 text-balance font-display text-display text-slate-950">
               Every Canadian tech co&#8209;op, minutes after it drops.
             </h1>
-            <p className="enter mx-auto mt-6 max-w-[56ch] text-pretty text-lg leading-relaxed text-slate-600 [--d:120ms]">
+            <p className="mx-auto mt-6 max-w-[56ch] text-pretty text-lg leading-relaxed text-slate-600">
               Internships, co-ops and new grad roles read straight from {companyCount > 0 ? `${companyCount.toLocaleString()} ` : ""}company job
               boards, matched against your resume, tailored honestly and tracked to the offer.
             </p>
-            <div className="enter mt-9 flex flex-wrap items-center justify-center gap-3 [--d:180ms]">
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
               <Link href="/discover" className={`${btnPrimary} h-11 px-5 text-base`}>
                 Browse live roles <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
@@ -327,32 +308,29 @@ export default function Landing({
               </a>
             </div>
           </div>
-          <div className="enter mx-auto mt-14 max-w-[1080px] [--d:280ms]">
-            <HeroDemo />
+          <div className="mx-auto mt-14 max-w-[1080px]">
+            <Walkthrough />
+            <p className="mt-4 text-center text-sm text-slate-600">
+              That&apos;s the loop. <Link href="/features" className="font-medium text-slate-950 underline-offset-4 hover:underline">See every feature</Link>
+            </p>
           </div>
         </section>
 
         {/* C. Proof: who's hiring, then the three numbers. */}
-        <section aria-label="Hiring on Trackr" className="border-y border-white/[0.08] py-10">
+        <section aria-label="Hiring on Trackr" className="border-y border-slate-200 py-10">
           {topCompanies.length > 0 && (
-            <div className="marquee-wrap relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
-              <ul className="marquee flex w-max items-center gap-12 pr-12" aria-label="Companies with open roles">
-                {[...topCompanies, ...topCompanies].map((c, i) => (
-                  <li
-                    key={`${c.name}-${i}`}
-                    aria-hidden={i >= topCompanies.length || undefined}
-                    className="flex shrink-0 items-center gap-2.5 text-base text-slate-600 opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0"
-                  >
-                    <CompanyLogo name={c.name} domain={c.domain} className="h-7 w-7" />
-                    {c.name}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className={`${section} flex flex-wrap items-center justify-center gap-x-10 gap-y-5`} aria-label="Companies with open roles">
+              {topCompanies.slice(0, 12).map((c) => (
+                <li key={c.name} className="flex items-center gap-2.5 text-base text-slate-600">
+                  <CompanyLogo name={c.name} domain={c.domain} className="h-7 w-7" />
+                  {c.name}
+                </li>
+              ))}
+            </ul>
           )}
           <dl className={`${section} ${topCompanies.length > 0 ? "mt-10" : ""} grid gap-8 sm:grid-cols-3`}>
             {metrics.map((m) => (
-              <div key={m.l} className="sm:border-l sm:border-white/[0.08] sm:pl-6 sm:first:border-l-0 sm:first:pl-0">
+              <div key={m.l} className="sm:border-l sm:border-slate-200 sm:pl-6 sm:first:border-l-0 sm:first:pl-0">
                 <dt className="sr-only">{m.l}</dt>
                 <dd className="font-mono text-headline leading-none tracking-[-0.02em] tabular-nums text-slate-950">{m.n}</dd>
                 <dd className="mt-2 text-sm text-slate-600">{m.l}</dd>
@@ -361,29 +339,19 @@ export default function Landing({
           </dl>
         </section>
 
-        {/* D. Walkthrough: four chapters, one stage. */}
-        <section id="how" aria-labelledby="how-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
-          <p className={eyebrow}>How it works</p>
-          <h2 id="how-title" className={`${h2} mt-4 max-w-[20ch]`}>From the minute it posts to the offer.</h2>
-          <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-slate-600">
-            Find, prep, apply, track, grow. You press Submit yourself, every time. Previews use sample data.
-          </p>
-          <Tour reportHref={report ? `/blog/reports/${report.slug}` : "/blog"} />
-        </section>
-
         {/* E. Pricing and FAQ. */}
         <section id="pricing" aria-labelledby="pricing-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
           <p className={eyebrow}>Pricing</p>
           <h2 id="pricing-title" className={`${h2} mt-4`}>Free for the feed. Pro for the edge.</h2>
           <div className="mt-12 grid gap-4 md:grid-cols-2">
-            <div className="flex flex-col rounded-xl bg-surface p-6 shadow-sm sm:p-8">
+            <div className="glow flex flex-col rounded-xl bg-surface p-6 shadow-sm sm:p-8">
               <h3 className="text-base font-medium text-slate-950">Free</h3>
               <p className="mt-4 flex items-baseline gap-2">
                 <span className="font-display text-headline tabular-nums text-slate-950">$0</span>
                 <span className="text-sm text-slate-600">forever</span>
               </p>
               <p className="mt-3 text-sm text-slate-600">The whole feed and a tracker, no card.</p>
-              <ul className="mt-6 flex-1 space-y-2.5 border-t border-white/[0.08] pt-6 text-sm text-slate-700">
+              <ul className="mt-6 flex-1 space-y-2.5 border-t border-slate-200 pt-6 text-sm text-slate-700">
                 {FREE.map((f) => (
                   <li key={f} className="flex gap-2.5">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden /> {f}
@@ -394,7 +362,7 @@ export default function Landing({
                 Start free
               </Link>
             </div>
-            <div className="flex flex-col rounded-xl bg-surface p-6 ring-1 ring-inset ring-accent/40 sm:p-8">
+            <div className="glow flex flex-col rounded-xl bg-surface p-6 shadow-md ring-1 ring-inset ring-accent/40 sm:p-8">
               <h3 className="flex items-center justify-between text-base font-medium text-slate-950">
                 Pro
                 <span className="rounded-full bg-accent/[0.12] px-2.5 py-0.5 text-xs font-medium text-accent">7-day free trial</span>
@@ -406,7 +374,7 @@ export default function Landing({
               <p className="mt-3 text-sm text-slate-600">
                 Or <span className="tabular-nums">$29</span> per four-month co-op term, about <span className="tabular-nums">$7.25</span> a month.
               </p>
-              <ul className="mt-6 flex-1 space-y-2.5 border-t border-white/[0.08] pt-6 text-sm text-slate-700">
+              <ul className="mt-6 flex-1 space-y-2.5 border-t border-slate-200 pt-6 text-sm text-slate-700">
                 {PRO.map((f) => (
                   <li key={f} className="flex gap-2.5">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden /> {f}
@@ -424,7 +392,7 @@ export default function Landing({
             <table className="w-full min-w-[420px] text-left text-sm">
               <caption className="pb-3 text-left font-mono text-xs uppercase tracking-[0.08em] text-slate-500">Per month</caption>
               <thead>
-                <tr className="border-b border-white/[0.08] text-slate-500">
+                <tr className="border-b border-slate-200 text-slate-500">
                   <th scope="col" className="py-2 pr-4 font-normal">Feature</th>
                   <th scope="col" className="py-2 pr-4 font-normal">Free</th>
                   <th scope="col" className="py-2 font-normal">Pro</th>
@@ -432,13 +400,13 @@ export default function Landing({
               </thead>
               <tbody className="text-slate-800">
                 {limits.map((l) => (
-                  <tr key={l.label} className="border-b border-white/[0.06]">
+                  <tr key={l.label} className="border-b border-slate-200">
                     <th scope="row" className="py-2.5 pr-4 font-normal">{l.label}</th>
                     <td className="py-2.5 pr-4 font-mono tabular-nums">{l.free || <span className="font-sans text-slate-500">Pro only</span>}</td>
                     <td className="py-2.5 font-mono tabular-nums">{l.pro}</td>
                   </tr>
                 ))}
-                <tr className="border-b border-white/[0.06]">
+                <tr className="border-b border-slate-200">
                   <th scope="row" className="py-2.5 pr-4 font-normal">Instant alerts</th>
                   <td className="py-2.5 pr-4">First 3 a day</td>
                   <td className="py-2.5">Every match</td>
@@ -459,7 +427,7 @@ export default function Landing({
           <h2 id="reports-title" className={`${h2} mt-4 max-w-[22ch]`}>What Canadian tech is hiring, in plain numbers.</h2>
           <div className="mt-12 grid gap-4 lg:grid-cols-2">
             {report && (
-              <Link href={`/blog/reports/${report.slug}`} className="lift flex flex-col rounded-xl bg-surface p-6 shadow-sm sm:p-8">
+              <Link href={`/blog/reports/${report.slug}`} className="glow lift flex flex-col rounded-xl bg-surface p-6 shadow-sm sm:p-8">
                 <span className={eyebrow}>Latest report · {report.name}</span>
                 <span className="mt-4 flex gap-8">
                   <span>
@@ -479,7 +447,7 @@ export default function Landing({
             )}
             <div className={`rounded-xl bg-surface p-6 shadow-sm sm:p-8 ${report ? "" : "lg:col-span-2"}`}>
               <span className={eyebrow}>Guides</span>
-              <ul className="mt-4 divide-y divide-white/[0.08]">
+              <ul className="mt-4 divide-y divide-slate-200">
                 {guides.map((g) => (
                   <li key={g.slug}>
                     <Link href={`/blog/${g.slug}`} className="block py-3 hover:text-accent">
@@ -514,7 +482,6 @@ export default function Landing({
 
         </main>
         <Footer />
-      </div>
-    </MotionConfig>
+    </div>
   );
 }
