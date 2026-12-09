@@ -21,7 +21,7 @@ export default async function CompaniesPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-10">
       <header className="space-y-3">
-        <p className="text-sm font-medium text-accent">{open.length.toLocaleString()} companies with open roles</p>
+        <p className="text-sm font-medium text-slate-950 underline-offset-2 hover:underline">{open.length.toLocaleString()} companies with open roles</p>
         <h1 className="font-display text-headline text-slate-900">Companies hiring in Canada</h1>
         <p className="max-w-2xl text-lg text-slate-600">Each page shows a company&rsquo;s open roles, how often it posts, and how fast Trackr found its last postings.</p>
       </header>

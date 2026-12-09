@@ -69,10 +69,10 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
   }
   if (!status.allowed) {
     return (
-      <div className="rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
+      <div className="rounded-xl bg-slate-100 p-4 text-sm text-slate-800">
         <p className="font-medium">AI tools are part of Pro.</p>
         <p className="mt-1">Tailor your resume to this posting, draft a cover letter from your own experience, and practise interview answers with feedback.</p>
-        <Link href="/pricing" className="mt-3 inline-block font-medium text-accent underline">See Pro</Link>
+        <Link href="/pricing" className="mt-3 inline-block font-medium text-slate-950 underline underline-offset-2">See Pro</Link>
       </div>
     );
   }
@@ -111,7 +111,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
               setTool(t.id);
               setError(null);
             }}
-            className={`rounded-xl border px-3 py-1.5 text-sm font-medium ${tool === t.id ? "border-accent bg-blue-50 text-accent" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
+            className={`rounded-xl border px-3 py-1.5 text-sm font-medium ${tool === t.id ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
           >
             {t.label} <span className="text-slate-500">· {t.left} left</span>
           </button>
@@ -124,7 +124,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
         <div className="space-y-4">
           <p className="text-sm text-slate-600">Picks and rewrites your most relevant bullets for this posting. Each one links back to what you wrote.</p>
           {jobId && (
-            <Link href={`/resume/tailor?job=${jobId}`} className="inline-block text-sm font-medium text-accent hover:underline">
+            <Link href={`/resume/tailor?job=${jobId}`} className="inline-block text-sm font-medium text-slate-950 underline-offset-2 hover:underline">
               Open in the tailor studio
             </Link>
           )}

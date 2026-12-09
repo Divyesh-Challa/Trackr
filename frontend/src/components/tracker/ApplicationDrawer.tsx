@@ -251,9 +251,9 @@ function ContactsTab({ appId }: { appId: string }) {
             <div className="min-w-0">
               <p className="font-medium text-slate-900">{p.name}{p.role_title && <span className="font-normal text-slate-600"> · {p.role_title}</span>}</p>
               <p className="mt-0.5 space-x-3 text-sm">
-                {p.email && <a className="text-accent hover:underline" href={`mailto:${p.email}`}>{p.email}</a>}
+                {p.email && <a className="text-slate-950 underline-offset-2 hover:underline" href={`mailto:${p.email}`}>{p.email}</a>}
                 {p.linkedin_url && /^https?:\/\//.test(p.linkedin_url) && (
-                  <a className="text-accent hover:underline" href={p.linkedin_url} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                  <a className="text-slate-950 underline-offset-2 hover:underline" href={p.linkedin_url} target="_blank" rel="noopener noreferrer">LinkedIn</a>
                 )}
               </p>
               {p.notes && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{p.notes}</p>}

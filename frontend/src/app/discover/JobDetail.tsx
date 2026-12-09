@@ -247,7 +247,7 @@ export function JobDetail({
               ul: (p) => <ul className="mb-3 list-disc space-y-1 pl-5" {...p} />,
               ol: (p) => <ol className="mb-3 list-decimal space-y-1 pl-5" {...p} />,
               a: ({ href, children }) => (
-                <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-accent underline">
+                <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-slate-950 underline underline-offset-2">
                   {children}
                 </a>
               ),

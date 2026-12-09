@@ -144,13 +144,13 @@ export default function PracticeView({ questions, answers, answeredIds, field, d
               return (
                 <li key={g.id}>
                   <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : g.id)} className="flex w-full items-center gap-3 py-3 text-left">
-                    <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${g.complete ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300"}`}>
+                    <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${g.complete ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-300"}`}>
                       {g.complete && <Check className="h-3 w-3" />}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium text-slate-950">{g.label}{g.id === "role" && <span className="font-normal text-slate-500"> · {DISCIPLINES.find((d) => d.code === discipline)?.label}</span>}</span>
                       <span role="progressbar" aria-label={`${g.label} progress`} aria-valuemin={0} aria-valuemax={g.total} aria-valuenow={g.answered} className="mt-2 block h-1.5 overflow-hidden rounded-full bg-slate-100">
-                        <span className="block h-full rounded-full bg-blue-600" style={{ width: `${g.total ? (g.answered / g.total) * 100 : 0}%` }} />
+                        <span className="block h-full rounded-full bg-slate-950" style={{ width: `${g.total ? (g.answered / g.total) * 100 : 0}%` }} />
                       </span>
                     </span>
                     <span className="font-mono text-sm tabular-nums text-slate-700">{g.answered} / {g.total}</span>
@@ -161,7 +161,7 @@ export default function PracticeView({ questions, answers, answeredIds, field, d
                       {qs.map((q) => (
                         <li key={q.id}>
                           <button type="button" onClick={() => practise(g.id, q)} className="flex w-full items-start gap-2 py-2 text-left text-sm text-slate-800 hover:text-slate-950">
-                            <span className="mt-0.5 h-4 w-4 shrink-0">{answered.has(q.id) && <Check aria-label="Answered" className="h-4 w-4 text-blue-600" />}</span>
+                            <span className="mt-0.5 h-4 w-4 shrink-0">{answered.has(q.id) && <Check aria-label="Answered" className="h-4 w-4 text-slate-700" />}</span>
                             {q.prompt}
                           </button>
                         </li>

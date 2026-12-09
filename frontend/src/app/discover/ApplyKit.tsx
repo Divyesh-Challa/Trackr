@@ -161,7 +161,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
         {stages.map((s) => (
           <li key={s.label} className="flex items-start gap-2">
             {s.state === "running" ? (
-              <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-accent" aria-hidden />
+              <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-slate-500" aria-hidden />
             ) : s.state === "done" ? (
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
             ) : (
@@ -197,7 +197,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${tab === id ? "border-accent text-slate-900" : "border-transparent text-slate-600 hover:text-slate-900"}`}
+                className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${tab === id ? "border-slate-950 text-slate-950" : "border-transparent text-slate-600 hover:text-slate-900"}`}
               >
                 {label}
               </button>

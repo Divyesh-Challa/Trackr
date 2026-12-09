@@ -55,7 +55,7 @@ const AI_ROWS: [string, keyof typeof MONTHLY_LIMITS][] = [
 ];
 
 const label = "font-mono text-xs uppercase tracking-[0.08em] text-slate-500";
-const badgeCls = "ml-2 rounded-lg shadow-sm px-1.5 py-0.5 align-middle font-mono text-xs uppercase tracking-wide text-accent";
+const badgeCls = "ml-2 rounded-lg shadow-sm px-1.5 py-0.5 align-middle font-mono text-xs uppercase tracking-wide text-slate-600";
 
 export default function FeaturesPage() {
   return (
@@ -82,7 +82,7 @@ export default function FeaturesPage() {
                 {items.map((f) => (
                   <li key={f.label}>
                     <h3 className="font-medium text-slate-900">
-                      {f.href ? <Link href={f.href} className="hover:text-accent">{f.label}</Link> : f.label}
+                      {f.href ? <Link href={f.href} className="hover:text-slate-600">{f.label}</Link> : f.label}
                       {f.badge && <span className={badgeCls}>{f.badge}</span>}
                     </h3>
                     <p className="mt-1 text-sm text-slate-600">{f.text}</p>
@@ -126,14 +126,14 @@ export default function FeaturesPage() {
               </tr>
               <tr>
                 <th scope="row" className="py-3 pr-4 font-normal">Feed, tracker, résumé builder, autofill</th>
-                <td className="py-3 pr-4"><Check className="h-4 w-4 text-accent" aria-label="Included" /></td>
-                <td className="py-3"><Check className="h-4 w-4 text-accent" aria-label="Included" /></td>
+                <td className="py-3 pr-4"><Check className="h-4 w-4 text-slate-500" aria-label="Included" /></td>
+                <td className="py-3"><Check className="h-4 w-4 text-slate-500" aria-label="Included" /></td>
               </tr>
             </tbody>
           </table>
         </div>
         <p className="mt-4 text-sm text-slate-600">
-          Prices and the trial are on <Link href="/pricing" className="text-accent hover:underline">the pricing page</Link>.
+          Prices and the trial are on <Link href="/pricing" className="text-slate-950 underline-offset-2 hover:underline">the pricing page</Link>.
         </p>
       </section>
     </div>

@@ -12,7 +12,7 @@ import LeaderboardSection from "@/components/LeaderboardSection";
 import PlanUsage from "../PlanUsage";
 import { SECTIONS } from "../sections";
 
-const linkClass = "flex items-center gap-2 text-sm font-medium text-accent hover:underline";
+const linkClass = "flex items-center gap-2 text-sm font-medium text-slate-950 underline-offset-2 hover:underline";
 
 function Body({ slug }: { slug: string }) {
   switch (slug) {

@@ -264,10 +264,10 @@ export default function DiscoverView({
                         close();
                       }}
                       className={`rounded-lg px-2.5 py-2 text-left ${
-                        filters.sort === s.code ? "bg-blue-50" : "hover:bg-slate-50"
+                        filters.sort === s.code ? "bg-slate-100" : "hover:bg-slate-50"
                       }`}
                     >
-                      <span className={`flex items-center justify-between text-sm font-medium ${filters.sort === s.code ? "text-accent" : "text-slate-900"}`}>
+                      <span className={`flex items-center justify-between text-sm font-medium ${filters.sort === s.code ? "text-slate-950" : "text-slate-700"}`}>
                         {s.label}
                         {filters.sort === s.code && <Check className="h-4 w-4" aria-hidden />}
                       </span>
@@ -288,7 +288,7 @@ export default function DiscoverView({
                 type="button"
                 onClick={c.remove}
                 aria-label={`Remove filter ${c.label}`}
-                className="inline-flex items-center gap-1 rounded-full bg-blue-50 py-1 pl-2.5 pr-1.5 text-xs font-medium text-accent transition hover:bg-blue-100"
+                className="inline-flex items-center gap-1 rounded-full bg-slate-100 py-1 pl-2.5 pr-1.5 text-xs font-medium text-slate-950 transition hover:bg-slate-200"
               >
                 {c.label} <X className="h-3 w-3" aria-hidden />
               </button>
@@ -364,8 +364,8 @@ export default function DiscoverView({
       {signedIn && !filters.hidden && visible.length > 0 && visible.every((j) => j.match_percent == null) && (
         <p className="rounded-xl border border-dashed border-slate-300 bg-surface px-4 py-2.5 text-sm text-slate-600">
           Want skill match scores and a feed ranked for you? Add a skills line to your{" "}
-          <Link href="/resume" className="font-medium text-accent hover:underline">resume</Link> and set target roles and provinces in your{" "}
-          <Link href="/settings/account" className="font-medium text-accent hover:underline">settings</Link>.
+          <Link href="/resume" className="font-medium text-slate-950 underline-offset-2 hover:underline">resume</Link> and set target roles and provinces in your{" "}
+          <Link href="/settings/account" className="font-medium text-slate-950 underline-offset-2 hover:underline">settings</Link>.
         </p>
       )}
 

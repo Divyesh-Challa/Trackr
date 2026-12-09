@@ -26,7 +26,7 @@ export function JobRows({ jobs, tailor = false }: { jobs: DiscoveredJob[]; tailo
                   <MapPin className="h-3 w-3" aria-hidden />
                   {job.locations[0] ?? "Canada"}
                 </span>
-                {job.terms.length > 0 && <span className="text-accent">{job.terms.map(termLabel).join(" · ")}</span>}
+                {job.terms.length > 0 && <span className="text-slate-700">{job.terms.map(termLabel).join(" · ")}</span>}
               </p>
             </div>
             <div className="hidden shrink-0 text-right text-sm sm:block">
@@ -36,7 +36,7 @@ export function JobRows({ jobs, tailor = false }: { jobs: DiscoveredJob[]; tailo
             </div>
           </Link>
           {tailor && (
-            <Link href={`/resume/tailor?job=${job.id}`} className="mr-4 shrink-0 text-sm font-medium text-accent hover:underline">
+            <Link href={`/resume/tailor?job=${job.id}`} className="mr-4 shrink-0 text-sm font-medium text-slate-950 underline-offset-2 hover:underline">
               Tailor<span className="sr-only"> resume for {job.role_title} at {job.company_name}</span>
             </Link>
           )}

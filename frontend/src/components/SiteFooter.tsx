@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CITIES, ROLES } from "@/lib/collections";
 
-const linkClass = "text-slate-800 hover:text-accent";
+const linkClass = "text-slate-800 hover:text-slate-600";
 
 export default function SiteFooter() {
   return (

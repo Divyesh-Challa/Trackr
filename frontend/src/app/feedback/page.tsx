@@ -30,7 +30,7 @@ export default function FeedbackPage() {
       <div className="mx-auto max-w-xl py-12 text-center">
         <h1 className="font-display text-title text-slate-900">Thank you</h1>
         <p className="mt-2 text-slate-600">Your feedback was sent. {wantsReply ? "You'll get a reply at your account email." : ""}</p>
-        <button type="button" onClick={() => { setMessage(""); send.reset(); }} className="mt-6 text-sm font-medium text-accent underline">
+        <button type="button" onClick={() => { setMessage(""); send.reset(); }} className="mt-6 text-sm font-medium text-slate-950 underline underline-offset-2">
           Send another
         </button>
       </div>
@@ -59,7 +59,7 @@ export default function FeedbackPage() {
               aria-pressed={kind === k.code}
               onClick={() => setKind(k.code)}
               className={`rounded-xl border px-3 py-1.5 text-sm font-medium ${
- kind === k.code ? "border-accent bg-blue-50 text-accent" : "border-slate-200 bg-surface text-slate-700 hover:bg-slate-50"
+ kind === k.code ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-200 bg-surface text-slate-700 hover:bg-slate-50"
  }`}
             >
               {k.label}

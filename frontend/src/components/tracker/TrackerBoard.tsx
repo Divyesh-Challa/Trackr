@@ -361,7 +361,7 @@ export default function TrackerBoard({
           <div>
             <p className="font-medium text-rose-700">Couldn&apos;t load your applications.</p>
             <p className="mt-0.5 text-slate-600">{(error as Error).message}</p>
-            <button type="button" onClick={() => refetch()} className="mt-3 font-medium text-accent hover:underline">
+            <button type="button" onClick={() => refetch()} className="mt-3 font-medium text-slate-950 underline-offset-2 hover:underline">
               Try again
             </button>
           </div>
@@ -383,7 +383,7 @@ export default function TrackerBoard({
               setSearch("");
               setWorkModel("ALL");
             }}
-            className="font-medium text-accent underline"
+            className="font-medium text-slate-950 underline underline-offset-2"
           >
             Clear filters
           </button>
@@ -432,7 +432,7 @@ export default function TrackerBoard({
                 aria-selected={mobileColumn === c.id}
                 onClick={() => setMobileColumn(c.id)}
                 className={`shrink-0 rounded-xl border px-3 py-1.5 text-sm font-medium ${
- mobileColumn === c.id ? "border-accent bg-blue-50 text-accent" : "border-slate-200 bg-surface text-slate-700"
+ mobileColumn === c.id ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-200 bg-surface text-slate-700"
  }`}
               >
                 {c.title} <span className="text-slate-500">{columns[c.id].length}</span>

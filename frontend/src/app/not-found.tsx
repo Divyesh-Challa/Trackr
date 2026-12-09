@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="mx-auto max-w-md py-24 text-center">
-      <p className="text-sm font-semibold text-accent">404</p>
+      <p className="text-sm font-semibold text-slate-500">404</p>
       <h1 className="mt-2 font-display text-title text-slate-900">This page isn&apos;t here</h1>
       <p className="mt-3 text-sm text-slate-600">The link may be old, or the job was taken down by the employer.</p>
       <div className="mt-6 flex justify-center gap-3">

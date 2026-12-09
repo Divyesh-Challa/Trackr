@@ -74,7 +74,7 @@ export default function AlertsSection() {
       {pro === false && (
         <p className="text-sm text-slate-700">
           Free accounts get the first 3 matching alerts each day.{" "}
-          <Link href="/pricing" className="font-medium text-accent underline">Pro gets every one</Link>.
+          <Link href="/pricing" className="font-medium text-slate-950 underline underline-offset-2">Pro gets every one</Link>.
         </p>
       )}
       {state === "unsupported" ? (

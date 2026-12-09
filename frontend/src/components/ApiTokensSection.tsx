@@ -36,7 +36,7 @@ export default function ApiTokensSection() {
         </h2>
         <p className="mt-1 text-sm text-slate-600">
           The Trackr Chrome extension uses a token to fill Greenhouse, Lever and Ashby forms from your profile and apply kit. You still press Submit.
-          The same token connects <Link href="/mcp" className="text-accent underline">AI assistants like Claude</Link>.
+          The same token connects <Link href="/mcp" className="text-slate-950 underline underline-offset-2">AI assistants like Claude</Link>.
         </p>
       </div>
 

@@ -160,7 +160,7 @@ export default function TailorStudio({ job, trackedId }: { job: Job; trackedId: 
         <div className="flex flex-wrap gap-2">
           {appId ? (
             <span className={`${secondary} cursor-default text-slate-600 hover:bg-transparent`}>
-              <Check className="h-4 w-4 text-accent" aria-hidden /> Tracked
+              <Check className="h-4 w-4 text-slate-500" aria-hidden /> Tracked
             </span>
           ) : (
             <button type="button" onClick={track} disabled={busy} className={secondary}>
@@ -211,7 +211,7 @@ export default function TailorStudio({ job, trackedId }: { job: Job; trackedId: 
               </p>
             )}
             {limitHit && (
-              <p className="rounded-xl bg-blue-50 p-3 text-sm text-blue-900">
+              <p className="rounded-xl bg-slate-100 p-3 text-sm text-slate-800">
                 {status?.pro ? "You've used this month's tailoring." : "You've used this month's free tailoring."}{" "}
                 {!status?.pro && <Link href="/pricing" className="font-medium underline">See Pro</Link>}
               </p>

@@ -29,7 +29,7 @@ export function CompanySnapshot({ company }: { company: Company }) {
           </div>
         ))}
       </dl>
-      <Link href={`/companies/${company.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-accent">
+      <Link href={`/companies/${company.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-slate-950 underline-offset-2 hover:underline">
         Hiring history <ArrowRight className="h-4 w-4" aria-hidden />
       </Link>
     </section>

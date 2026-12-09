@@ -36,7 +36,7 @@ export function ScoutBar() {
   return (
     <section aria-labelledby="scout-heading" className="space-y-2 border-t border-slate-200 pt-4">
       <h2 id="scout-heading" className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-        <Sparkles className="h-4 w-4 text-accent" aria-hidden /> Scout
+        <Sparkles className="h-4 w-4 text-slate-500" aria-hidden /> Scout
         <span className="hidden font-normal text-slate-600 sm:inline">· say what you want, Scout sets the filters</span>
       </h2>
       <form

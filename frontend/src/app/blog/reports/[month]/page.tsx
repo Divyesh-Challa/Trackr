@@ -68,7 +68,7 @@ export default async function ReportPage({ params }: { params: Promise<{ month: 
 
       <section aria-label="The month in one number" className="enter flex min-h-[60svh] flex-col justify-center rounded-xl bg-surface px-6 py-10 shadow-sm ring-1 ring-slate-900/5 sm:px-10">
         {/* eslint-disable-next-line no-restricted-syntax -- the one giant numeral, sized to the viewport on purpose */}
-        <p className="font-mono text-[clamp(4.5rem,26vw,13rem)] font-medium leading-none tracking-tighter tabular-nums text-accent">{f.total.toLocaleString("en-CA")}</p>
+        <p className="font-mono text-[clamp(4.5rem,26vw,13rem)] font-medium leading-none tracking-tighter tabular-nums text-slate-950">{f.total.toLocaleString("en-CA")}</p>
         <p className="mt-4 text-lg text-slate-700">new roles on the boards we check in {name}, from <span className="font-mono tabular-nums">{f.companies.toLocaleString("en-CA")}</span> {f.companies === 1 ? "company" : "companies"}.</p>
       </section>
 
@@ -85,7 +85,7 @@ export default async function ReportPage({ params }: { params: Promise<{ month: 
       <Bars title="Most new roles" items={f.top_companies} />
 
       <p className="border-t border-slate-200 pt-6 text-sm text-slate-500">
-        These figures cover only the job boards Trackr checks, and were frozen when the month ended. <Link href="/blog/how-we-count" className="text-accent underline-offset-2 hover:underline">How we count</Link>.
+        These figures cover only the job boards Trackr checks, and were frozen when the month ended. <Link href="/blog/how-we-count" className="text-slate-950 underline-offset-2 hover:underline">How we count</Link>.
       </p>
     </article>
   );

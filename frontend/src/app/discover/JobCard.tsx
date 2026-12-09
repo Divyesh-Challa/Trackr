@@ -74,7 +74,7 @@ export function JobCard({
   const act =
     "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
   return (
-    <div className={`transition-colors ${selected ? "bg-blue-50" : "hover:bg-slate-50"}`}>
+    <div className={`transition-colors ${selected ? "bg-slate-100" : "hover:bg-slate-50"}`}>
     <button
       type="button"
       onClick={onSelect}
@@ -85,7 +85,7 @@ export function JobCard({
         <CompanyLogo name={job.company_name} domain={job.company_domain} className="h-10 w-10" />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
-            <h2 className={`line-clamp-2 text-base font-semibold leading-snug ${selected ? "text-accent" : "text-slate-950"}`}>{job.role_title}</h2>
+            <h2 className={`line-clamp-2 text-base font-semibold leading-snug text-slate-950`}>{job.role_title}</h2>
             {job.match_percent != null && <MatchPill percent={job.match_percent} />}
           </div>
           <p className="mt-0.5 truncate text-sm font-medium text-slate-700">{job.company_name}</p>

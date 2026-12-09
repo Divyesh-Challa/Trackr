@@ -55,7 +55,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <p className="text-sm text-slate-500">{date(g.date)} · {readingMinutes(g.body)} min read</p>
             <ShareRow url={url} title={g.title} />
           </header>
-          <div className="mt-8 text-base leading-relaxed text-slate-700 [&_a]:text-accent [&_a]:underline [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:scroll-mt-24 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-slate-900 [&_li]:mb-1 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-4 [&_strong]:text-slate-900 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-5">
+          <div className="mt-8 text-base leading-relaxed text-slate-700 [&_a]:text-slate-950 [&_a]:underline [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:scroll-mt-24 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-slate-900 [&_li]:mb-1 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-4 [&_strong]:text-slate-900 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-5">
             <ReactMarkdown components={{ h2: ({ children }) => <h2 id={headingId(text(children))}>{children}</h2> }}>{g.body}</ReactMarkdown>
           </div>
 
@@ -66,8 +66,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </aside>
 
           <nav aria-label="Older and newer" className="mt-10 grid gap-3 border-t border-slate-200 pt-6 text-sm sm:grid-cols-2">
-            {newer ? <Link href={`/blog/${newer.slug}`} className="hover:text-accent"><span className="block text-xs text-slate-500">Newer</span>{newer.title}</Link> : <span />}
-            {older && <Link href={`/blog/${older.slug}`} className="hover:text-accent sm:text-right"><span className="block text-xs text-slate-500">Older</span>{older.title}</Link>}
+            {newer ? <Link href={`/blog/${newer.slug}`} className="hover:text-slate-600"><span className="block text-xs text-slate-500">Newer</span>{newer.title}</Link> : <span />}
+            {older && <Link href={`/blog/${older.slug}`} className="hover:text-slate-600 sm:text-right"><span className="block text-xs text-slate-500">Older</span>{older.title}</Link>}
           </nav>
         </article>
         <aside className="hidden lg:block">

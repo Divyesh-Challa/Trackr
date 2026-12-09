@@ -106,7 +106,7 @@ export default async function CompanyPage({ params }: Props) {
       <section aria-labelledby="open-roles" className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h2 id="open-roles" className="text-sm font-semibold text-slate-900">Open roles</h2>
-          <Link href={`/discover?q=${encodeURIComponent(c.name)}`} className="inline-flex items-center gap-1 text-sm font-medium text-accent">
+          <Link href={`/discover?q=${encodeURIComponent(c.name)}`} className="inline-flex items-center gap-1 text-sm font-medium text-slate-950 underline-offset-2 hover:underline">
             Filter in the feed <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>

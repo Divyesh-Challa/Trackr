@@ -41,7 +41,7 @@ export default async function ApplyPage() {
       ) : (
         <div className="rounded-xl bg-surface px-4 py-10 text-center shadow-sm">
           <p className="text-sm text-slate-600">Nothing on your wishlist yet. Save roles from the feed and they line up here.</p>
-          <Link href="/discover" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent">
+          <Link href="/discover" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-slate-950 underline-offset-2 hover:underline">
             Browse the feed <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </div>
@@ -49,14 +49,14 @@ export default async function ApplyPage() {
 
       <section aria-label="Apply faster" className="grid gap-3 sm:grid-cols-2">
         <Link href="/settings/extension#api-tokens-heading" className="lift flex gap-3 rounded-xl bg-surface p-4 shadow-sm">
-          <Puzzle className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent" aria-hidden />
+          <Puzzle className="mt-0.5 h-[18px] w-[18px] shrink-0 text-slate-500" aria-hidden />
           <span>
             <span className="block text-sm font-medium text-slate-900">Autofill extension</span>
             <span className="block text-sm text-slate-600">Fills Greenhouse, Lever and Ashby forms from your kit.</span>
           </span>
         </Link>
         <Link href="/mcp" className="lift flex gap-3 rounded-xl bg-surface p-4 shadow-sm">
-          <Plug className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent" aria-hidden />
+          <Plug className="mt-0.5 h-[18px] w-[18px] shrink-0 text-slate-500" aria-hidden />
           <span>
             <span className="block text-sm font-medium text-slate-900">Use Trackr in your AI assistant</span>
             <span className="block text-sm text-slate-600">Search roles and log applications from Claude or any MCP client.</span>

@@ -137,7 +137,7 @@ function ProductPreview() {
       <div className="overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-slate-300">
         <div className="flex gap-4 border-b border-slate-200 px-4 py-2.5 text-sm text-slate-600">
           {["Find", "Prep", "Apply", "Track"].map((t, i) => (
-            <span key={t} className={i === 0 ? "border-b-2 border-accent font-medium text-slate-950" : ""}>{t}</span>
+            <span key={t} className={i === 0 ? "border-b-2 border-slate-950 font-medium text-slate-950" : ""}>{t}</span>
           ))}
         </div>
         <ul className="divide-y divide-slate-200">

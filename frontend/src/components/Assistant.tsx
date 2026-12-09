@@ -96,7 +96,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
     >
           <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-100 px-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-accent-ink"><Sparkles className="h-3.5 w-3.5" aria-hidden /></span>
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-slate-950 text-slate-50"><Sparkles className="h-3.5 w-3.5" aria-hidden /></span>
               <div>
                 <h2 className="text-sm font-semibold leading-tight text-slate-900">Scout</h2>
                 <p className="text-xs leading-tight text-slate-500">Finds roles and keeps your search on track</p>
@@ -124,7 +124,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
                 <p
                   className={
                     t.role === "user"
-                      ? "max-w-[85%] whitespace-pre-line rounded-xl rounded-br-lg bg-accent px-3 py-2 text-sm text-accent-ink"
+                      ? "max-w-[85%] whitespace-pre-line rounded-xl rounded-br-lg bg-slate-950 px-3 py-2 text-sm text-slate-50"
                       : `whitespace-pre-line text-sm ${t.error ? "text-red-700" : "text-slate-800"}`
                   }
                   role={t.error ? "alert" : undefined}
