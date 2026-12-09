@@ -103,3 +103,9 @@ export function matchesSearch(app: Application, q: string): boolean {
     s.toLowerCase().includes(needle)
   );
 }
+
+/** "2026-11-28" → "Nov 28" (adds the year when it isn't this year). Read at local noon so no timezone shifts the day. */
+export function shortDate(iso: string, today = new Date()): string {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00`);
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(d.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }) });
+}

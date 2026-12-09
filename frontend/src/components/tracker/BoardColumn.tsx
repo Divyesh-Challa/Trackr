@@ -60,12 +60,12 @@ export function Column({
   return (
     <section
       aria-label={`${title} column, ${ids.length} applications`}
-      className={`flex w-[248px] shrink-0 flex-col rounded-xl bg-slate-200/45 transition-shadow ${isOver ? "ring-2 ring-accent/40" : ""}`}
+      className={`flex min-w-[180px] flex-1 basis-0 flex-col rounded-xl bg-slate-200/45 transition-shadow ${isOver ? "ring-2 ring-accent/40" : ""}`}
     >
-      <header className="flex items-center justify-between px-3 py-2.5">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <span className={`h-2 w-2 rounded-full ${accent}`} aria-hidden />
-          {title}
+      <header className="flex items-center justify-between gap-1 px-3 py-2.5">
+        <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-800" title={title}>
+          <span className={`h-2 w-2 shrink-0 rounded-full ${accent}`} aria-hidden />
+          <span className="truncate">{title}</span>
           <span className="font-normal text-slate-500">{ids.length}</span>
         </h2>
         <button

@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import { ArrowUpDown } from "lucide-react";
 import { ReceiptBadge } from "./ReceiptBadge";
 import { STATUS_HUE } from "@/lib/status-hue";
-import { COLUMNS, STATUS_LABEL, nextDue, stageCounts } from "@/lib/board";
+import { COLUMNS, STATUS_LABEL, nextDue, shortDate, stageCounts } from "@/lib/board";
 import type { Application, ApplicationStatus } from "@/types";
 
 type SortKey = "company" | "status" | "applied" | "due" | "updated";
@@ -109,7 +109,7 @@ export default function ListView({
                         aria-label={`Status of ${a.role_title} at ${a.company_name}`}
                         value={a.status}
                         onChange={(e) => onMove(a.id, e.target.value as ApplicationStatus)}
-                        className="cursor-pointer appearance-none bg-transparent pr-2 outline-none"
+                        className="cursor-pointer appearance-none bg-transparent pr-2 outline-none [field-sizing:content]"
                       >
                         {COLUMNS.map((c) => (
                           <option key={c.id} value={c.id}>{c.title}</option>
@@ -118,9 +118,9 @@ export default function ListView({
                     </span>
                   </td>
                   <td className="px-3 py-2.5 text-slate-600">{a.job_location ?? "—"}</td>
-                  <td className="px-3 py-2.5 text-slate-600">{a.status === "WISHLIST" ? "—" : a.applied_date}</td>
+                  <td className="px-3 py-2.5 text-slate-600">{a.status !== "WISHLIST" && a.applied_date ? shortDate(a.applied_date) : "—"}</td>
                   <td className={`px-3 py-2.5 ${due && due.days < 0 ? "text-rose-700" : "text-slate-600"}`}>{due ? due.label : "—"}</td>
-                  <td className="px-3 py-2.5 font-mono text-xs text-slate-600">{a.note_count || "—"}</td>
+                  <td className="px-3 py-2.5 tabular-nums text-slate-600">{a.note_count || "—"}</td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-slate-600">{daysAgo(a.updated_at)}</td>
                 </tr>
               );

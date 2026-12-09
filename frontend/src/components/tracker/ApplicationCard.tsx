@@ -3,7 +3,7 @@
 import React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { CalendarClock, CheckSquare, FileText, GripVertical, MapPin, Users } from "lucide-react";
+import { CalendarClock, CheckSquare, FileText, GripVertical, Users } from "lucide-react";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { ReceiptBadge } from "./ReceiptBadge";
 import { COLUMNS, appliedAgo, nextDue } from "@/lib/board";
@@ -21,11 +21,9 @@ function CardBody({ app, dragHandle, receipt }: { app: Application; dragHandle?:
         {dragHandle}
       </div>
       <h3 className="mt-1.5 line-clamp-2 text-sm font-medium leading-snug text-slate-950">{app.role_title}</h3>
-      {app.job_location && (
-        <p className="mt-1.5 flex items-center gap-1 text-sm text-slate-600">
-          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          <span className="truncate">{app.job_location}</span>
-        </p>
+      {/* One quiet meta line: where, and how long it's been waiting. */}
+      {(app.job_location || waiting) && (
+        <p className="mt-1 line-clamp-2 text-xs text-slate-500">{[app.job_location, waiting].filter(Boolean).join(" · ")}</p>
       )}
       {due && (
         <p
@@ -37,7 +35,6 @@ function CardBody({ app, dragHandle, receipt }: { app: Application; dragHandle?:
           {due.label}
         </p>
       )}
-      {waiting && <p className="mt-1.5 text-xs text-slate-500">{waiting}</p>}
       {(app.task_count || app.contact_count || app.note_count) ? (
         <div className="mt-2 flex items-center gap-3 text-xs text-slate-500">
           {app.task_count ? (

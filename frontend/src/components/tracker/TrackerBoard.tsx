@@ -20,12 +20,9 @@ import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import {
   AlertCircle,
   BarChart3,
-  Download,
   LayoutGrid,
   List,
-  Loader2,
   Plus,
-  Upload,
 } from "lucide-react";
 import { COLUMNS, STATUS_LABEL, matchesSearch, positionBetween } from "@/lib/board";
 import { importCsv, toCsv } from "@/lib/csv";
@@ -50,6 +47,7 @@ import {
   useIsDesktop,
   type Columns,
 } from "./BoardColumn";
+import { MoreMenu } from "./MoreMenu";
 
 
 
@@ -286,28 +284,12 @@ export default function TrackerBoard({
           />
           <button
             type="button"
-            onClick={() => fileRef.current?.click()}
-            disabled={importing}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950 disabled:opacity-60"
-          >
-            {importing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />}
-            Import CSV
-          </button>
-          <button
-            type="button"
-            onClick={exportCsv}
-            disabled={!apps.length}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950 disabled:opacity-60"
-          >
-            <Download className="h-4 w-4" aria-hidden /> Export CSV
-          </button>
-          <button
-            type="button"
             onClick={() => setAddStatus("APPLIED")}
             className="inline-flex min-h-10 md:min-h-0 items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover"
           >
             <Plus className="h-4 w-4" aria-hidden /> Add application
           </button>
+          <MoreMenu onImport={() => fileRef.current?.click()} onExport={exportCsv} importing={importing} canExport={apps.length > 0} />
         </div>
       </header>
 
@@ -351,7 +333,7 @@ export default function TrackerBoard({
       ) : isLoading ? (
         <div className="flex gap-3 overflow-hidden" aria-busy="true" aria-label="Loading applications">
           {COLUMNS.slice(0, 4).map((c) => (
-            <div key={c.id} className="h-64 w-[248px] shrink-0 animate-pulse rounded-xl bg-slate-100" />
+            <div key={c.id} className="h-64 min-w-[180px] flex-1 animate-pulse rounded-xl bg-slate-100" />
           ))}
         </div>
       ) : view === "insights" ? (

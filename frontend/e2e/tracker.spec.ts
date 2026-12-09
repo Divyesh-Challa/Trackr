@@ -118,7 +118,8 @@ test.describe("tracker", () => {
     }
 
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Export CSV" }).click();
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: "Export CSV" }).click();
     const file = await (await download).path();
     const text = readFileSync(file, "utf8");
     expect(text).toContain("Shopify,Dev Intern,interviewing");
