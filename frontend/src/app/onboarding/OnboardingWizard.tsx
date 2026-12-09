@@ -242,7 +242,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
           e.preventDefault();
           void advance(1, last);
         }}
-        className="space-y-5 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm"
+        className="space-y-5 rounded-xl bg-surface p-6 shadow-sm"
         aria-labelledby="step-title"
       >
         <div className="space-y-2">
@@ -266,7 +266,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
                 <p className="text-sm text-slate-700">
                   Here&apos;s what we read. You can fix anything later on the Resume page.
                 </p>
-                <ul className="max-h-72 space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-3 text-sm">
+                <ul className="max-h-72 space-y-2 overflow-y-auto rounded-xl shadow-sm p-3 text-sm">
                   {parsed.entries.map((e, i) => (
                     <li key={i}>
                       <span className="font-medium text-slate-900">{e.title}</span>
@@ -289,7 +289,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
               <div className="space-y-3">
                 <label
                   htmlFor="resume-file"
-                  className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-600 hover:border-accent"
+                  className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-600 hover:border-slate-500"
                 >
                   <FileUp className="h-6 w-6 text-slate-500" aria-hidden />
                   {file ? <span className="font-medium text-slate-900">{file.name}</span> : "Choose your resume (PDF, up to 4 MB)"}
@@ -325,7 +325,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
                 {PROVINCES.map((p) => {
                   const on = targets.provinces.includes(p.code);
                   return (
-                    <label key={p.code} className={`cursor-pointer rounded-xl border px-3 py-1.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${on ? "border-accent bg-blue-50 text-accent" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
+                    <label key={p.code} className={`cursor-pointer rounded-xl border px-3 py-1.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${on ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
                       <input
                         type="checkbox"
                         className="sr-only"
@@ -350,7 +350,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
                   {g.options.map((o) => {
                     const on = feed[g.key].includes(o.v);
                     return (
-                      <label key={o.v} className={`cursor-pointer rounded-xl border px-3 py-1.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${on ? "border-accent bg-blue-50 text-accent" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
+                      <label key={o.v} className={`cursor-pointer rounded-xl border px-3 py-1.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${on ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
                         <input
                           type="checkbox"
                           className="sr-only"
@@ -377,7 +377,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
             <legend className="text-sm font-medium text-slate-800">How did you hear about Trackr?</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {HEARD.map(({ v, label, icon: Icon }) => (
-                <label key={v} className={`flex cursor-pointer flex-col items-start gap-2 rounded-xl border p-3.5 text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${heard === v ? "border-accent bg-blue-50 text-accent" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
+                <label key={v} className={`flex cursor-pointer flex-col items-start gap-2 rounded-xl border p-3.5 text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${heard === v ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
                   <input type="radio" name="heard" value={v} checked={heard === v} onChange={() => setHeard(v)} className="sr-only" />
                   <Icon className="h-5 w-5" aria-hidden />
                   {label}
@@ -417,7 +417,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
         {name === "Work authorization" && (
           <div className="space-y-5">
             {COUNTRIES.map((c) => (
-              <fieldset key={c} className="grid gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-3">
+              <fieldset key={c} className="grid gap-4 rounded-xl shadow-sm p-4 sm:grid-cols-3">
                 <legend className="px-1 text-sm font-medium text-slate-800">{c}</legend>
                 <YesNo label="Legally allowed to work?" value={workAuth[c]?.authorized} onChange={(v) => setAuth(c, { authorized: v })} />
                 <YesNo label="Need visa sponsorship?" value={workAuth[c]?.needs_sponsorship} onChange={(v) => setAuth(c, { needs_sponsorship: v })} />
@@ -462,7 +462,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
               ["honest", "Honest (recommended)", "Reorder and reword my bullets in the job's language. Never adds anything I didn't write."],
               ["bold", "Bold", "Rewrite more freely for impact. Still never invents facts, and you review every change."],
             ] as const).map(([v, label, hint]) => (
-              <label key={v} className={`flex cursor-pointer gap-3 rounded-xl border p-3 ${(app.tailoring ?? "honest") === v ? "border-accent ring-2 ring-accent/15" : "border-slate-200"}`}>
+              <label key={v} className={`flex cursor-pointer gap-3 rounded-xl border p-3 ${(app.tailoring ?? "honest") === v ? "border-slate-950 ring-1 ring-slate-950" : "border-slate-200"}`}>
                 <input type="radio" name="tailoring" value={v} checked={(app.tailoring ?? "honest") === v} onChange={() => setA("tailoring", v)} className="mt-1" />
                 <span>
                   <span className="block text-sm font-medium text-slate-900">{label}</span>
@@ -502,7 +502,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
         </div>
       </form>
 
-      <aside aria-label="Why we ask" className="h-fit rounded-2xl bg-slate-50 p-5 text-sm text-slate-700 md:sticky md:top-24">
+      <aside aria-label="Why we ask" className="h-fit rounded-xl bg-slate-50 p-5 text-sm text-slate-700 md:sticky md:top-24">
         <p className="font-semibold text-slate-900">Why we ask</p>
         <p className="mt-1.5 leading-relaxed">{WHY[name]}</p>
       </aside>

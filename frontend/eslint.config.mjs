@@ -9,6 +9,14 @@ const TYPE_SCALE = [
   { selector: "Literal[value=/(^|[ :])text-([[](clamp|[0-9])|[2-9]?xl( |$))/]", message: TYPE_MESSAGE },
   { selector: "TemplateElement[value.raw=/(^|[ :])text-([[](clamp|[0-9])|[2-9]?xl( |$))/]", message: TYPE_MESSAGE },
 ];
+// Three radii: rounded-lg for controls, rounded-xl for cards and panels, rounded-full for pills and avatars.
+const SHAPE_MESSAGE = "Use the radius scale: rounded-lg (controls), rounded-xl (cards, panels, menus) or rounded-full (pills).";
+const SHAPE_RE = "/(^|[ :])rounded(-[tblrse]{1,2})?(-(sm|md|2xl|3xl|[[][^\\]]*[\\]]))?( |$)/";
+const STYLE_RULES = [
+  ...TYPE_SCALE,
+  { selector: `Literal[value=${SHAPE_RE}]`, message: SHAPE_MESSAGE },
+  { selector: `TemplateElement[value.raw=${SHAPE_RE}]`, message: SHAPE_MESSAGE },
+];
 
 const config = [
   { ignores: [".next/**", "node_modules/**", "test-results/**", "playwright-report/**", "src/lib/supabase/database.types.ts", "next-env.d.ts"] },
@@ -19,18 +27,18 @@ const config = [
     rules: { "@typescript-eslint/no-explicit-any": "warn", "@typescript-eslint/no-unused-vars": "warn", "react-hooks/exhaustive-deps": "warn" },
   },
   {
-    // One type scale (tailwind.config.ts fontSize). Arbitrary or retired sizes are what made every page drift.
+    // One type scale (tailwind.config.ts fontSize) and three radii. Arbitrary or retired values are what made every page drift.
     files: ["src/**/*.{ts,tsx}"],
-    rules: { "no-restricted-syntax": ["error", ...TYPE_SCALE] },
+    rules: { "no-restricted-syntax": ["error", ...STYLE_RULES] },
   },
   {
     // Pages and components get data through src/lib/data modules, never by writing queries.
-    // Flat config replaces a rule per file, so this block repeats the type-scale selectors.
+    // Flat config replaces a rule per file, so this block repeats the style selectors.
     files: ["src/components/**/*.{ts,tsx}", "src/app/**/*.tsx"],
     rules: {
       "no-restricted-syntax": [
         "error",
-        ...TYPE_SCALE,
+        ...STYLE_RULES,
         {
           selector: "CallExpression[callee.property.name=/^(from|rpc)$/]:not([callee.object.name=/Array$/])",
           message: "Query the database through a src/lib/data module, not from UI code.",

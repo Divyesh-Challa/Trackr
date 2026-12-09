@@ -25,7 +25,7 @@ export default function ExtensionPage() {
         <p className="mt-4 text-lg text-slate-600">
           The extension fills application forms from your profile and apply kit, including your résumé file. It never submits for you.
         </p>
-        <p className="mt-4 inline-block rounded border border-slate-300 px-3 py-1.5 font-mono text-xs text-slate-700">
+        <p className="mt-4 inline-block rounded-lg shadow-sm px-3 py-1.5 font-mono text-xs text-slate-700">
           Coming to the Chrome Web Store
         </p>
       </header>
@@ -35,7 +35,7 @@ export default function ExtensionPage() {
           <h2 id="boards" className="text-lg font-medium text-slate-900">Supported boards</h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {BOARDS.map((b) => (
-              <li key={b} className="rounded border border-slate-300 px-3 py-1 text-sm text-slate-800">{b}</li>
+              <li key={b} className="rounded-lg shadow-sm px-3 py-1 text-sm text-slate-800">{b}</li>
             ))}
           </ul>
           <p className="mt-4 text-sm text-slate-600">

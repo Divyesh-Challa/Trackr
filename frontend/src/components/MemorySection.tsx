@@ -58,7 +58,7 @@ export default function MemorySection() {
       </div>
 
       {items && items.length > 0 && (
-        <ul aria-label="Your memories" className="divide-y divide-slate-200 rounded-xl border border-slate-200">
+        <ul aria-label="Your memories" className="divide-y divide-slate-200 rounded-xl shadow-sm">
           {items.map((m) => (
             <li key={m.id} className="flex items-center gap-2 px-3 py-2 text-sm">
               {editing?.id === m.id ? (

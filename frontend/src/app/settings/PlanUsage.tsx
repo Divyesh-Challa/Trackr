@@ -34,7 +34,7 @@ export default function PlanUsage() {
         </div>
         {ai.pro ? (
           <form action="/api/billing/portal" method="post">
-            <button type="submit" className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">
+            <button type="submit" className="rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">
               Manage billing
             </button>
           </form>

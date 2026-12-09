@@ -30,9 +30,9 @@ export default function ScoutComposer() {
         setText("");
       }}
       data-tour="scout"
-      className="sticky bottom-4 z-30 mx-auto mb-4 hidden w-[min(640px,calc(100%-2rem))] items-center gap-2 rounded-2xl bg-surface py-1.5 pl-3.5 pr-1.5 shadow-xl ring-1 ring-slate-300 md:flex"
+      className="sticky bottom-4 z-30 mx-auto mb-4 hidden w-[min(640px,calc(100%-2rem))] items-center gap-2 rounded-xl bg-surface py-1.5 pl-3.5 pr-1.5 shadow-xl ring-1 ring-slate-300 md:flex"
     >
-      <Sparkles className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+      <Sparkles className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
       <label htmlFor="scout-composer" className="sr-only">Ask Scout</label>
       <input
         id="scout-composer"

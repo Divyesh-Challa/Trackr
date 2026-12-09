@@ -82,7 +82,7 @@ export function Menu({
       </button>
       {open && (
           <div
-            className={`pop-in absolute top-full z-30 mt-2 w-max min-w-52 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-surface p-3 shadow-lg ${
+            className={`pop-in absolute top-full z-30 mt-2 w-max min-w-52 max-w-[calc(100vw-2rem)] rounded-xl bg-surface p-3 shadow-lg ${
               align === "right" ? "right-0" : "left-0"
             }`}
           >

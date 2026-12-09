@@ -70,7 +70,7 @@ export default function InsightsView({ apps }: { apps: Application[] }) {
           {insights.perWeek.map((w) => (
             <div key={w.weekStart} role="listitem" className="flex flex-1 flex-col items-center gap-1" aria-label={`Week of ${w.weekStart}: ${w.count}`}>
               <span className="text-xs tabular-nums text-slate-600">{w.count || ""}</span>
-              <span className="draw-y w-full rounded-t bg-slate-900" style={{ height: `${(w.count / maxWeek) * 100}px` }} />
+              <span className="draw-y w-full rounded-t-lg bg-slate-900" style={{ height: `${(w.count / maxWeek) * 100}px` }} />
               <span className="text-xs text-slate-500">
                 {new Date(`${w.weekStart}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
               </span>

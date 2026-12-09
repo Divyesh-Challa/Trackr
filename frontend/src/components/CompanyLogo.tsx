@@ -20,7 +20,7 @@ export function CompanyLogo({ name, domain, className = "h-9 w-9" }: { name: str
         decoding="async"
         onLoad={(e) => check(e.currentTarget)}
         onError={() => setFailed(true)}
-        className={`${className} shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1.5`}
+        className={`${className} shrink-0 rounded-xl shadow-sm bg-white object-contain p-1.5`}
       />
     );
   }

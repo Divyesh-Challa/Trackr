@@ -206,7 +206,7 @@ export default function ProfileForm() {
                 key={p.code}
                 className={`cursor-pointer rounded-xl border px-3 py-1.5 text-sm ${
  checked
- ? "border-accent bg-blue-50 text-accent"
+ ? "border-slate-950 bg-slate-950 text-slate-50"
  : "border-slate-300 text-slate-700 hover:bg-slate-50"
  }`}
               >

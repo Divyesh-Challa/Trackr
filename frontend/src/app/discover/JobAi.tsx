@@ -8,7 +8,7 @@ import { useAiStatus } from "@/lib/use-ai-status";
 import { AiFreeTierNotice } from "@/components/tracker/AiTab";
 
 const btn =
-  "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60";
+  "inline-flex items-center gap-1.5 rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60";
 
 /** AI help for one job in the feed: a fit review of the resume against the posting, and questions about it. */
 export default function JobAi({ jobId }: { jobId: string }) {

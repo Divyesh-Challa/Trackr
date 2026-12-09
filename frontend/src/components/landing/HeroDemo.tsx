@@ -33,7 +33,7 @@ export function HeroDemo() {
       <figcaption className="sr-only">
         A sample Trackr workspace. Choose a role to see its skill match, then preview an honest resume rewrite.
       </figcaption>
-      <div className="overflow-hidden rounded-2xl bg-surface shadow-xl">
+      <div className="overflow-hidden rounded-xl bg-surface shadow-xl">
         {/* Window bar */}
         <div className="flex h-10 items-center gap-3 border-b border-white/[0.08] px-4">
           <span className="flex gap-1.5" aria-hidden>
@@ -180,7 +180,7 @@ export function HeroDemo() {
                           exit={{ opacity: 0 }}
                           transition={{ duration: 0.4, ease: EASE }}
                         >
-                          <p className="mt-2 rounded-md bg-emerald-500/10 px-2 py-1 text-emerald-700">{role.after}</p>
+                          <p className="mt-2 rounded-lg bg-emerald-500/10 px-2 py-1 text-emerald-700">{role.after}</p>
                           <p className="mt-2 text-xs text-slate-500">Same facts, the job&apos;s words. Nothing added you haven&apos;t done.</p>
                         </motion.div>
                       )}

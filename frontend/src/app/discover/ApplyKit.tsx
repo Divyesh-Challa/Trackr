@@ -14,7 +14,7 @@ import { useToast } from "@/components/ui/Toast";
 import { TailorPanel } from "@/components/TailorPanel";
 
 const btn =
-  "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60";
+  "inline-flex items-center gap-1.5 rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60";
 const primary =
   "inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60";
 const field =
@@ -161,7 +161,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
         {stages.map((s) => (
           <li key={s.label} className="flex items-start gap-2">
             {s.state === "running" ? (
-              <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-accent" aria-hidden />
+              <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-slate-500" aria-hidden />
             ) : s.state === "done" ? (
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
             ) : (
@@ -197,7 +197,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${tab === id ? "border-accent text-slate-900" : "border-transparent text-slate-600 hover:text-slate-900"}`}
+                className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${tab === id ? "border-slate-950 text-slate-950" : "border-transparent text-slate-600 hover:text-slate-900"}`}
               >
                 {label}
               </button>
@@ -217,7 +217,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
                   <legend className="mb-1 text-sm font-semibold uppercase tracking-wide text-slate-500">{section}</legend>
                   {answers.map((a, i) =>
                     a.section !== section ? null : (
-                      <div key={`${a.label}-${i}`} className="rounded-lg border border-slate-200 bg-surface p-2.5">
+                      <div key={`${a.label}-${i}`} className="rounded-lg shadow-sm bg-surface p-2.5">
                         <div className="mb-1 flex items-start justify-between gap-2">
                           <label htmlFor={`kit-${i}`} className="text-sm font-medium text-slate-800">
                             {a.label}

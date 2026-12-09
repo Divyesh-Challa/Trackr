@@ -93,7 +93,7 @@ export default function ListView({
                 <tr key={a.id} className="hover:bg-slate-50">
                   <td className="px-3 py-2.5">
                     <button type="button" onClick={() => onOpen(a.id)} className="text-left">
-                      <span className="block font-medium text-slate-950 hover:text-accent">{a.role_title}</span>
+                      <span className="block font-medium text-slate-950 hover:text-slate-600">{a.role_title}</span>
                       <span className="text-sm text-slate-600">{a.company_name}</span>
                     </button>
                     {receiptIds.has(a.id) && (

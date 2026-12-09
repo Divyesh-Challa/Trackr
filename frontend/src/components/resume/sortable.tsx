@@ -53,7 +53,7 @@ export function GripHandle({ grip, label, className }: { grip: Grip; label: stri
       aria-label={label}
       {...grip.attributes}
       {...grip.listeners}
-      className={`cursor-grab touch-none rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing ${className ?? ""}`}
+      className={`cursor-grab touch-none rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing ${className ?? ""}`}
     >
       <GripVertical className="h-4 w-4" aria-hidden />
     </button>

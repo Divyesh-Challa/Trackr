@@ -66,7 +66,7 @@ export default function GuidePage() {
         A referral won&apos;t get an unqualified person hired, but it often gets a qualified one read. Ask people you have
         something in common with (same school, club or city), keep it short, and always include the posting.
       </p>
-      <div className="relative my-4 rounded-xl border border-slate-200 bg-slate-50 p-4 pr-24 text-sm whitespace-pre-line text-slate-800">
+      <div className="relative my-4 rounded-xl shadow-sm bg-slate-50 p-4 pr-24 text-sm whitespace-pre-line text-slate-800">
         {REFERRAL}
         <div className="absolute right-3 top-3">
           <CopyButton text={REFERRAL} />

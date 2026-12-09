@@ -69,10 +69,10 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
   }
   if (!status.allowed) {
     return (
-      <div className="rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
+      <div className="rounded-xl bg-slate-100 p-4 text-sm text-slate-800">
         <p className="font-medium">AI tools are part of Pro.</p>
         <p className="mt-1">Tailor your resume to this posting, draft a cover letter from your own experience, and practise interview answers with feedback.</p>
-        <Link href="/pricing" className="mt-3 inline-block font-medium text-accent underline">See Pro</Link>
+        <Link href="/pricing" className="mt-3 inline-block font-medium text-slate-950 underline underline-offset-2">See Pro</Link>
       </div>
     );
   }
@@ -111,7 +111,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
               setTool(t.id);
               setError(null);
             }}
-            className={`rounded-xl border px-3 py-1.5 text-sm font-medium ${tool === t.id ? "border-accent bg-blue-50 text-accent" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
+            className={`rounded-xl border px-3 py-1.5 text-sm font-medium ${tool === t.id ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
           >
             {t.label} <span className="text-slate-500">· {t.left} left</span>
           </button>
@@ -124,7 +124,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
         <div className="space-y-4">
           <p className="text-sm text-slate-600">Picks and rewrites your most relevant bullets for this posting. Each one links back to what you wrote.</p>
           {jobId && (
-            <Link href={`/resume/tailor?job=${jobId}`} className="inline-block text-sm font-medium text-accent hover:underline">
+            <Link href={`/resume/tailor?job=${jobId}`} className="inline-block text-sm font-medium text-slate-950 underline-offset-2 hover:underline">
               Open in the tailor studio
             </Link>
           )}
@@ -143,7 +143,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
                     } catch {}
                     router.push("/resume?tailored=1");
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg shadow-sm px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden /> Open as a tailored resume
                 </button>
@@ -166,7 +166,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
             <div className="space-y-3">
               <div className="flex justify-end"><CopyButton text={letter.paragraphs.map((p) => p.text).join("\n\n")} /></div>
               {letter.paragraphs.map((p, i) => (
-                <div key={i} className="rounded-xl border border-slate-200 p-3">
+                <div key={i} className="rounded-xl shadow-sm p-3">
                   <p className="whitespace-pre-wrap text-sm text-slate-800">{p.text}</p>
                   {p.sources.length > 0 && (
                     <p className="mt-2 text-xs text-slate-500">Based on: {p.sources.map((s) => `“${s.content}”`).join(" · ")}</p>
@@ -216,7 +216,7 @@ export default function AiTab({ appId, jobId, label }: { appId: string; jobId?: 
             </form>
           )}
           {feedback && (
-            <div className="space-y-3 rounded-xl border border-slate-200 p-4">
+            <div className="space-y-3 rounded-xl shadow-sm p-4">
               <p className="text-sm font-semibold text-slate-900">Overall {feedback.overall}/5</p>
               <dl className="grid grid-cols-4 gap-2 text-center">
                 {(["situation", "task", "action", "result"] as const).map((k) => (

@@ -36,7 +36,7 @@ export function ReportDialog({ job, open, onClose }: { job: DiscoveredJob; open:
             <label
               key={r.code}
               className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-sm transition ${
- reason === r.code ? "border-accent bg-blue-50 text-slate-900" : "border-slate-200 text-slate-700 hover:bg-slate-50"
+ reason === r.code ? "border-slate-950 bg-slate-950 text-slate-50" : "border-slate-200 text-slate-700 hover:bg-slate-50"
  }`}
             >
               <input

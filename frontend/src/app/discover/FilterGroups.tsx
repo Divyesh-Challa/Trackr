@@ -133,7 +133,7 @@ export function buildFilterGroups(filters: FeedFilters, terms: string[], toggle:
                 close();
               }}
               className={`flex items-center justify-between gap-6 rounded-lg px-2.5 py-1.5 text-left text-sm ${
- filters.postedWithin === p.days ? "bg-blue-50 font-medium text-accent" : "text-slate-700 hover:bg-slate-50"
+ filters.postedWithin === p.days ? "bg-slate-100 font-medium text-slate-950" : "text-slate-700 hover:bg-slate-50"
  }`}
             >
               {p.label}

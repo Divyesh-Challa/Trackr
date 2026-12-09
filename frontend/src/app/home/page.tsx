@@ -120,7 +120,7 @@ export default async function HomePage() {
             </div>
             <div className="mt-4 flex h-24 items-end gap-[3px]" role="img" aria-label={`${total} roles first seen in the last 24 hours, by hour`}>
               {bars.map((n, i) => (
-                <div key={i} className="flex-1 rounded-sm bg-accent" style={{ height: `${Math.max(n ? 4 : 1, (n / max) * 100)}%`, opacity: n ? 1 : 0.2 }} />
+                <div key={i} className="flex-1 rounded-lg bg-accent" style={{ height: `${Math.max(n ? 4 : 1, (n / max) * 100)}%`, opacity: n ? 1 : 0.2 }} />
               ))}
             </div>
             <div className="mt-1 flex justify-between font-mono text-xs text-slate-500" aria-hidden><span>24h ago</span><span>now</span></div>
@@ -174,7 +174,7 @@ export default async function HomePage() {
             <section aria-labelledby="top-matches" className="space-y-2">
               <div className="flex items-baseline justify-between">
                 <h2 id="top-matches" className={h2}>Top matches for you</h2>
-                <Link href="/discover" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+                <Link href="/discover" className="inline-flex items-center gap-1 text-sm font-medium text-slate-950 underline-offset-2 hover:underline">
                   All jobs <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </Link>
               </div>
@@ -190,7 +190,7 @@ export default async function HomePage() {
               {loop.map(({ stage, count, hint }) => (
                 <li key={stage.id}>
                   <Link href={stage.tools[0].href} className="flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-slate-900/[0.04]">
-                    <stage.icon className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+                    <stage.icon className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium text-slate-900">{stage.label}</span>
                       <span className="block text-xs text-slate-500">{hint}</span>
@@ -203,7 +203,7 @@ export default async function HomePage() {
           </section>
 
           <section aria-labelledby="streak-heading" className={card}>
-            <h2 id="streak-heading" className={`${h2} flex items-center gap-2`}><Flame className="h-4 w-4 text-accent" aria-hidden /> Streak</h2>
+            <h2 id="streak-heading" className={`${h2} flex items-center gap-2`}><Flame className="h-4 w-4 text-slate-500" aria-hidden /> Streak</h2>
             <p className="mt-2 font-mono text-title font-medium tabular-nums text-slate-950">
               {s.current_days} <span className="font-sans text-base font-normal text-slate-600">{s.current_days === 1 ? "day" : "days"}</span>
             </p>
@@ -221,11 +221,11 @@ export default async function HomePage() {
           </section>
 
           <section aria-labelledby="board-heading" className={card}>
-            <h2 id="board-heading" className={`${h2} flex items-center gap-2`}><Trophy className="h-4 w-4 text-accent" aria-hidden /> This week</h2>
+            <h2 id="board-heading" className={`${h2} flex items-center gap-2`}><Trophy className="h-4 w-4 text-slate-500" aria-hidden /> This week</h2>
             {top.length ? (
               <ol className="mt-2 space-y-1 text-sm">
                 {top.map((r) => (
-                  <li key={r.handle} className={`flex items-center gap-3 rounded-md px-2 py-1 ${r.is_me ? "bg-slate-900/[0.05] font-medium" : ""}`}>
+                  <li key={r.handle} className={`flex items-center gap-3 rounded-lg px-2 py-1 ${r.is_me ? "bg-slate-900/[0.05] font-medium" : ""}`}>
                     <span className="w-5 font-mono tabular-nums text-slate-500">{r.rank}</span>
                     <span className="min-w-0 flex-1 truncate text-slate-900">@{r.handle}</span>
                     <span className="font-mono text-xs tabular-nums text-slate-600">{r.applied} applied · {r.answers} practised</span>
@@ -238,7 +238,7 @@ export default async function HomePage() {
             {me && me.rank > 5 && <p className="mt-2 text-xs text-slate-600">You&apos;re #{me.rank} this week.</p>}
             {!me && (
               <p className="mt-2 text-xs text-slate-600">
-                <Link href="/settings/leaderboard" className="text-accent hover:underline">Pick a handle</Link> to join. Only your handle and counts show.
+                <Link href="/settings/leaderboard" className="text-slate-950 underline-offset-2 hover:underline">Pick a handle</Link> to join. Only your handle and counts show.
               </p>
             )}
           </section>
@@ -248,16 +248,16 @@ export default async function HomePage() {
               <h2 id="practice-q" className={h2}>Practice question</h2>
               <p className="mt-2 text-xs font-medium uppercase tracking-wide text-slate-500">{question.category}</p>
               <p className="mt-1 text-sm text-slate-900">{question.prompt}</p>
-              <Link href="/practice" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+              <Link href="/practice" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-slate-950 underline-offset-2 hover:underline">
                 Answer it <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </Link>
             </section>
           )}
 
           <nav aria-label="More" className={`${card} flex flex-col gap-2 text-sm`}>
-            {report && <Link href={`/blog/reports/${monthSlug(report.month)}`} className="text-accent hover:underline">Latest monthly report</Link>}
-            <Link href="/settings/referrals" className="text-accent hover:underline">Invite a friend</Link>
-            <Link href="/blog" className="text-accent hover:underline">Guides</Link>
+            {report && <Link href={`/blog/reports/${monthSlug(report.month)}`} className="text-slate-950 underline-offset-2 hover:underline">Latest monthly report</Link>}
+            <Link href="/settings/referrals" className="text-slate-950 underline-offset-2 hover:underline">Invite a friend</Link>
+            <Link href="/blog" className="text-slate-950 underline-offset-2 hover:underline">Guides</Link>
           </nav>
         </div>
       </div>

@@ -167,7 +167,7 @@ function TailoringPanel({ tailoring, on, shown, reworded, onToggle, onDiscard }:
     <div data-print-hidden="true" role="status" className="mb-5 rounded-xl bg-surface p-4 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="flex items-center gap-2 text-sm text-slate-800">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-700">
             <Wand2 className="h-3.5 w-3.5" aria-hidden />
           </span>
           {on ? (
@@ -198,7 +198,7 @@ function TailoringPanel({ tailoring, on, shown, reworded, onToggle, onDiscard }:
             ))
           ) : (
             <li className="flex items-center gap-2 text-slate-600">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" aria-hidden />
               Placing your chosen bullets, {shown} of {total}
             </li>
           )}

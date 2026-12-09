@@ -99,7 +99,7 @@ export default function CommandPalette({ links, signedIn }: { links: PaletteLink
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
-            className="pop-in w-full max-w-xl overflow-hidden rounded-2xl bg-surface shadow-2xl"
+            className="pop-in w-full max-w-xl overflow-hidden rounded-xl bg-surface shadow-2xl"
             onKeyDown={onKeyDown}
           >
             <div className="flex items-center gap-3 border-b border-slate-200 px-4">
@@ -117,7 +117,7 @@ export default function CommandPalette({ links, signedIn }: { links: PaletteLink
                 aria-activedescendant={items[active] ? `palette-${items[active].id}` : undefined}
                 className="h-14 w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500 focus-visible:outline-none"
               />
-              <kbd className="hidden rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600 sm:block">Esc</kbd>
+              <kbd className="hidden rounded-lg bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600 sm:block">Esc</kbd>
             </div>
             <ul id="palette-list" role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto p-2">
               {items.map((it, i) => (

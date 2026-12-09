@@ -9,12 +9,12 @@ import { EXTRAS, HOME, STAGES, activeTool, isActive, stageFor, type Badge } from
 const tab = "relative flex h-full items-center gap-1.5 whitespace-nowrap px-2 text-sm transition-colors";
 
 export function BadgeTag({ badge }: { badge: Badge }) {
-  const tone = badge === "AI" ? "bg-blue-50 text-accent" : badge === "Pro" ? "text-amber-700 ring-1 ring-inset ring-amber-600/40" : "text-slate-600 ring-1 ring-inset ring-slate-300";
-  return <span className={`rounded px-1 py-px font-mono text-xs font-medium uppercase tracking-wide ${tone}`}>{badge}</span>;
+  const tone = badge === "AI" ? "bg-slate-100 text-slate-700" : badge === "Pro" ? "text-amber-700 ring-1 ring-inset ring-amber-600/40" : "text-slate-600 ring-1 ring-inset ring-slate-300";
+  return <span className={`rounded-lg px-1 py-px font-mono text-xs font-medium uppercase tracking-wide ${tone}`}>{badge}</span>;
 }
 
 function Underline() {
-  return <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent" />;
+  return <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-slate-950" />;
 }
 
 /** The loop as navigation: Home · Find → Prep → Apply → Track, each with the user's own count. */

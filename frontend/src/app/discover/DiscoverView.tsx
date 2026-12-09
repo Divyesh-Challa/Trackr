@@ -264,10 +264,10 @@ export default function DiscoverView({
                         close();
                       }}
                       className={`rounded-lg px-2.5 py-2 text-left ${
-                        filters.sort === s.code ? "bg-blue-50" : "hover:bg-slate-50"
+                        filters.sort === s.code ? "bg-slate-100" : "hover:bg-slate-50"
                       }`}
                     >
-                      <span className={`flex items-center justify-between text-sm font-medium ${filters.sort === s.code ? "text-accent" : "text-slate-900"}`}>
+                      <span className={`flex items-center justify-between text-sm font-medium ${filters.sort === s.code ? "text-slate-950" : "text-slate-700"}`}>
                         {s.label}
                         {filters.sort === s.code && <Check className="h-4 w-4" aria-hidden />}
                       </span>
@@ -288,7 +288,7 @@ export default function DiscoverView({
                 type="button"
                 onClick={c.remove}
                 aria-label={`Remove filter ${c.label}`}
-                className="inline-flex items-center gap-1 rounded-full bg-blue-50 py-1 pl-2.5 pr-1.5 text-xs font-medium text-accent transition hover:bg-blue-100"
+                className="inline-flex items-center gap-1 rounded-full bg-slate-100 py-1 pl-2.5 pr-1.5 text-xs font-medium text-slate-950 transition hover:bg-slate-200"
               >
                 {c.label} <X className="h-3 w-3" aria-hidden />
               </button>
@@ -364,13 +364,13 @@ export default function DiscoverView({
       {signedIn && !filters.hidden && visible.length > 0 && visible.every((j) => j.match_percent == null) && (
         <p className="rounded-xl border border-dashed border-slate-300 bg-surface px-4 py-2.5 text-sm text-slate-600">
           Want skill match scores and a feed ranked for you? Add a skills line to your{" "}
-          <Link href="/resume" className="font-medium text-accent hover:underline">resume</Link> and set target roles and provinces in your{" "}
-          <Link href="/settings/account" className="font-medium text-accent hover:underline">settings</Link>.
+          <Link href="/resume" className="font-medium text-slate-950 underline-offset-2 hover:underline">resume</Link> and set target roles and provinces in your{" "}
+          <Link href="/settings/account" className="font-medium text-slate-950 underline-offset-2 hover:underline">settings</Link>.
         </p>
       )}
 
       <div className={`grid grid-cols-1 items-start gap-4 lg:grid-cols-12`}>
-        <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl bg-surface shadow-sm lg:col-span-5" aria-label="Job results">
+        <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl bg-surface shadow-sm lg:col-span-5" aria-label="Job results">
           {isPending && <FeedSkeleton />}
           {!isPending && visible.length === 0 && (
             <li className="p-8 text-center text-sm text-slate-600">
@@ -414,7 +414,7 @@ export default function DiscoverView({
                 type="button"
                 disabled={filters.page <= 1}
                 onClick={() => apply({ page: filters.page - 1 })}
-                className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
+                className="rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
               >
                 Previous
               </button>
@@ -425,7 +425,7 @@ export default function DiscoverView({
                 type="button"
                 disabled={filters.page >= pages}
                 onClick={() => apply({ page: filters.page + 1 })}
-                className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
+                className="rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm disabled:opacity-40"
               >
                 Next
               </button>

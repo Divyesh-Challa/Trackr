@@ -21,7 +21,7 @@ export default async function CompaniesPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-10">
       <header className="space-y-3">
-        <p className="text-sm font-medium text-accent">{open.length.toLocaleString()} companies with open roles</p>
+        <p className="text-sm font-medium text-slate-950 underline-offset-2 hover:underline">{open.length.toLocaleString()} companies with open roles</p>
         <h1 className="font-display text-headline text-slate-900">Companies hiring in Canada</h1>
         <p className="max-w-2xl text-lg text-slate-600">Each page shows a company&rsquo;s open roles, how often it posts, and how fast Trackr found its last postings.</p>
       </header>
@@ -53,7 +53,7 @@ export default async function CompaniesPage() {
             <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((c) => (
                 <li key={c.slug}>
-                  <Link href={`/companies/${c.slug}`} className="flex justify-between gap-2 rounded-md py-1 text-sm text-slate-700 hover:text-slate-900">
+                  <Link href={`/companies/${c.slug}`} className="flex justify-between gap-2 rounded-lg py-1 text-sm text-slate-700 hover:text-slate-900">
                     <span className="truncate">{c.name}</span>
                     <span className="font-mono text-xs text-slate-500">{c.open_count}</span>
                   </Link>

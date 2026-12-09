@@ -17,7 +17,7 @@ const SHEET_WIDTH = 8.5 * 96;
 const SHEET_HEIGHT = 11 * 96;
 const heading = "text-xs font-semibold uppercase tracking-wider text-slate-500";
 const primary = "inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60";
-const secondary = "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60";
+const secondary = "inline-flex items-center gap-1.5 rounded-lg shadow-sm px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60";
 
 type Job = { id: string; role: string; company: string; skills: string[] };
 
@@ -131,7 +131,7 @@ export default function TailorStudio({ job, trackedId }: { job: Job; trackedId: 
       role="tab"
       aria-selected={view === id}
       onClick={() => setView(id)}
-      className={`rounded-md px-3 py-1 text-sm font-medium ${view === id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+      className={`rounded-lg px-3 py-1 text-sm font-medium ${view === id ? "bg-surface text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
     >
       {text}
     </button>
@@ -160,7 +160,7 @@ export default function TailorStudio({ job, trackedId }: { job: Job; trackedId: 
         <div className="flex flex-wrap gap-2">
           {appId ? (
             <span className={`${secondary} cursor-default text-slate-600 hover:bg-transparent`}>
-              <Check className="h-4 w-4 text-accent" aria-hidden /> Tracked
+              <Check className="h-4 w-4 text-slate-500" aria-hidden /> Tracked
             </span>
           ) : (
             <button type="button" onClick={track} disabled={busy} className={secondary}>
@@ -211,7 +211,7 @@ export default function TailorStudio({ job, trackedId }: { job: Job; trackedId: 
               </p>
             )}
             {limitHit && (
-              <p className="rounded-xl bg-blue-50 p-3 text-sm text-blue-900">
+              <p className="rounded-xl bg-slate-100 p-3 text-sm text-slate-800">
                 {status?.pro ? "You've used this month's tailoring." : "You've used this month's free tailoring."}{" "}
                 {!status?.pro && <Link href="/pricing" className="font-medium underline">See Pro</Link>}
               </p>
@@ -226,7 +226,7 @@ export default function TailorStudio({ job, trackedId }: { job: Job; trackedId: 
                 {diff.changes.length ? (
                   <ul className="space-y-2">
                     {diff.changes.map((b) => (
-                      <li key={b.bullet_id} className="rounded-lg border border-slate-200 p-3 text-sm">
+                      <li key={b.bullet_id} className="rounded-lg shadow-sm p-3 text-sm">
                         <p className="text-slate-500 line-through decoration-slate-300">{b.source.content}</p>
                         <p className="mt-1 font-medium text-slate-900">{b.text}</p>
                         <p className="mt-1 text-slate-600">{b.why}</p>

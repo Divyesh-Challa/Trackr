@@ -98,7 +98,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <div className="flex min-w-0 flex-1 flex-col bg-surface md:rounded-xl md:shadow-sm">
             <header className="glass sticky top-0 z-40 border-b border-slate-200 bg-surface/85 backdrop-blur-xl backdrop-saturate-150 md:top-2 md:rounded-t-xl">
               <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
-                <Link href={user ? "/home" : "/"} aria-label="Trackr home" className="font-wordmark text-lg font-semibold text-slate-900 transition-colors hover:text-accent">
+                <Link href={user ? "/home" : "/"} aria-label="Trackr home" className="font-wordmark text-lg font-semibold text-slate-900 transition-colors hover:text-slate-600">
                   trackr
                 </Link>
                 <StageTabs signedIn={Boolean(user)} counts={counts} />
@@ -112,7 +112,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                     <Search className="h-4 w-4" aria-hidden />
                     <span className="hidden flex-1 text-left lg:inline">Search or jump to…</span>
                     <span className="sr-only lg:hidden">Search or jump to</span>
-                    <kbd className="hidden rounded-md bg-slate-100 px-1.5 text-xs font-medium text-slate-600 lg:inline">⌘K</kbd>
+                    <kbd className="hidden rounded-lg bg-slate-100 px-1.5 text-xs font-medium text-slate-600 lg:inline">⌘K</kbd>
                   </button>
                   <ThemeToggle />
                   {scout && (
@@ -123,7 +123,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                       data-tour="scout"
                       aria-label="Ask Scout"
                       title="Ask Scout (⌘J)"
-                      className="grid h-9 w-9 place-items-center rounded-lg text-accent transition hover:bg-slate-100 md:hidden"
+                      className="grid h-9 w-9 place-items-center rounded-lg text-slate-700 transition hover:bg-slate-100 md:hidden"
                     >
                       <Sparkles className="h-4 w-4" aria-hidden />
                     </button>
@@ -168,7 +168,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               id="tab-bar"
               aria-label="Sections"
               data-compact={compact}
-              className="glass group fixed inset-x-3 bottom-3 z-40 rounded-2xl bg-surface/75 p-1.5 shadow-xl ring-1 ring-slate-900/5 backdrop-blur-xl backdrop-saturate-150 md:hidden"
+              className="glass group fixed inset-x-3 bottom-3 z-40 rounded-xl bg-surface/75 p-1.5 shadow-xl ring-1 ring-slate-900/5 backdrop-blur-xl backdrop-saturate-150 md:hidden"
             >
               <ul className="grid grid-cols-5">
                 {tabs.map(({ href, label, icon: Icon, ...t }) => {
@@ -180,7 +180,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                           href={href}
                           data-tour={"id" in t ? t.id : undefined}
                           aria-current={active ? "page" : undefined}
-                          className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-xs font-medium ${active ? "text-accent" : "text-slate-600"}`}
+                          className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-xs font-medium ${active ? "text-slate-950" : "text-slate-600"}`}
                         >
                           {active && <span className="absolute inset-0 -z-10 rounded-xl bg-slate-100" />}
                           <Icon className="h-5 w-5" aria-hidden />

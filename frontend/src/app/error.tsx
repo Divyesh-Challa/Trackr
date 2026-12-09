@@ -12,7 +12,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
 
   return (
     <div role="alert" className="mx-auto max-w-md py-24 text-center">
-      <p className="text-sm font-semibold text-accent">Something went wrong</p>
+      <p className="text-sm font-semibold text-slate-500">Something went wrong</p>
       <h1 className="mt-2 font-display text-title text-slate-900">This page didn&apos;t load</h1>
       <p className="mt-3 text-sm text-slate-600">It&apos;s usually a brief hiccup. Your tracker and saved data are safe.</p>
       <div className="mt-6 flex justify-center gap-3">
@@ -23,7 +23,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
         >
           Try again
         </button>
-        <Link href="/discover" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        <Link href="/discover" className="rounded-xl shadow-sm px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
           Browse jobs
         </Link>
       </div>
