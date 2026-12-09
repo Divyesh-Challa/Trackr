@@ -250,11 +250,13 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
             Step {step + 1} of {STEPS.length}
           </p>
           <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1} className="h-1.5 overflow-hidden rounded-full bg-slate-200">
-            <div className="h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+            <div className="h-full rounded-full bg-slate-950 transition-[width] duration-slow ease-spring motion-reduce:transition-none" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
           </div>
           <h1 id="step-title" className="font-display text-title text-slate-900">{name}</h1>
         </div>
 
+        {/* Each step after the first rises in on the shared curve; the first renders still. */}
+        <div key={step} className={step > 0 ? "rise-in" : undefined}>
         {name === "Resume" && (
           <div className="space-y-4">
             {imported != null ? (
@@ -478,6 +480,7 @@ export default function OnboardingWizard({ next, answers }: { next: string; answ
         <p className="font-mono text-xs text-slate-500">
           <kbd>Enter</kbd> to continue · saved when you continue, so leaving halfway keeps your answers
         </p>
+        </div>
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <button type="button" onClick={() => advance(-1)} disabled={step === 0 || saving} className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 disabled:invisible">
             <ArrowLeft className="h-4 w-4" aria-hidden /> Back
