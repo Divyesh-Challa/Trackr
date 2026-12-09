@@ -70,7 +70,9 @@ function History({ appId }: { appId: string }) {
                 ? <>Moved from {STATUS_LABEL[h.from_status as ApplicationStatus]} to <strong>{STATUS_LABEL[h.to_status as ApplicationStatus]}</strong></>
                 : <>Added to <strong>{STATUS_LABEL[h.to_status as ApplicationStatus]}</strong></>}
             </p>
-            <p className="text-xs text-slate-500">{new Date(h.transitioned_at).toLocaleString()}</p>
+            <p className="text-xs text-slate-500">
+              {new Date(h.transitioned_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+            </p>
           </li>
         ))}
       </ol>
@@ -91,7 +93,11 @@ export default function OverviewTab({ app, onDeleted }: { app: Application; onDe
   }, [app.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
-  const edit = (s: Section) => () => setEditing(s);
+  // Re-seed from the live row: a status move since opening may have stamped applied_at, and a stale form would erase it.
+  const edit = (s: Section) => () => {
+    setForm(toForm(app));
+    setEditing(s);
+  };
   const cancel = () => {
     setForm(toForm(app));
     setEditing(null);

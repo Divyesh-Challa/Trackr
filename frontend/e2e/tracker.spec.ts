@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { column, serviceGet, signIn } from "./helpers";
+import { column, serviceGet, signIn, userIdFor } from "./helpers";
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -107,6 +107,24 @@ test.describe("tracker", () => {
     await drawer.getByRole("button", { name: "Save", exact: true }).click();
     await expect(drawer.getByLabel("Location", { exact: true })).toHaveCount(0);
     await expect(drawer.getByRole("button", { name: "Waterloo, ON" })).toBeVisible();
+  });
+
+  test("editing a fact after a status move keeps the applied date", async ({ page }, info) => {
+    const email = `e2e-stale-${Date.now()}@test.local`;
+    await signIn(page, email);
+    await page.locator('input[type="file"]').setInputFiles({ name: "a.csv", mimeType: "text/csv", buffer: Buffer.from("company,role,status\nAcme,Stale Intern,wishlist\n") });
+    if (info.project.name !== "desktop") await page.getByRole("tab", { name: /^Wishlist/ }).click();
+    await page.getByRole("button", { name: /Stale Intern/ }).first().click();
+    const drawer = page.getByRole("dialog");
+    await drawer.getByRole("button", { name: "Status" }).click();
+    await drawer.getByRole("option", { name: "Applied" }).click();
+    await expect(page.getByText("Moved to Applied")).toBeVisible();
+    await drawer.getByRole("button", { name: "Add location" }).click();
+    await drawer.getByLabel("Location", { exact: true }).fill("Waterloo, ON");
+    await drawer.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(drawer.getByRole("button", { name: "Waterloo, ON" })).toBeVisible();
+    const [row] = await serviceGet(`applications?select=applied_at&role_title=eq.Stale%20Intern&user_id=eq.${await userIdFor(email)}`);
+    expect(row.applied_at).not.toBeNull();
   });
 
   test("unsupported links don't fetch anything and keep the link", async ({ page }) => {
