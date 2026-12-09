@@ -7,6 +7,7 @@ import { WORK_MODELS, WorkModelField, type WorkModel } from "../FieldMenus";
 import { ListState } from "./shared";
 import { COLUMNS, STATUS_LABEL, shortDate } from "@/lib/board";
 import { useDeleteApplication, useHistory, useUpdateApplication } from "@/lib/tracker-hooks";
+import type { ApplicationPatch } from "@/lib/api";
 import type { Application, ApplicationStatus } from "@/types";
 
 type Section = "role" | "dates" | "description";
@@ -102,26 +103,23 @@ export default function OverviewTab({ app, onDeleted }: { app: Application; onDe
     setForm(toForm(app));
     setEditing(null);
   };
+  // Each section saves only its own fields, so a save never overwrites data it didn't show.
   const save = (e: React.FormEvent) => {
     e.preventDefault();
-    update.mutate(
-      {
-        id: app.id,
-        patch: {
-          company_name: form.company_name.trim(),
-          role_title: form.role_title.trim(),
-          location: form.location.trim() || null,
-          work_model: (form.work_model || null) as "REMOTE" | "HYBRID" | "ONSITE" | null,
-          salary_text: form.salary_text.trim() || null,
-          job_url: form.job_url.trim() || null,
-          applied_at: form.applied_at || null,
-          deadline_at: form.deadline_at || null,
-          follow_up_at: form.follow_up_at || null,
-          description: form.description || null,
-        },
+    const fields: Record<Section, ApplicationPatch> = {
+      role: {
+        company_name: form.company_name.trim(),
+        role_title: form.role_title.trim(),
+        location: form.location.trim() || null,
+        work_model: (form.work_model || null) as "REMOTE" | "HYBRID" | "ONSITE" | null,
+        salary_text: form.salary_text.trim() || null,
+        job_url: form.job_url.trim() || null,
       },
-      { onSuccess: () => setEditing(null) },
-    );
+      dates: { applied_at: form.applied_at || null, deadline_at: form.deadline_at || null, follow_up_at: form.follow_up_at || null },
+      description: { description: form.description || null },
+    };
+    if (!editing) return;
+    update.mutate({ id: app.id, patch: fields[editing] }, { onSuccess: () => setEditing(null) });
   };
 
   const actions = (

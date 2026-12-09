@@ -38,16 +38,19 @@ export default function Menu<T extends string>({
 }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const [up, setUp] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const id = useId();
 
   const show = () => {
-    if (fixed && trigger.current) {
+    if (trigger.current) {
       const r = trigger.current.getBoundingClientRect();
       const h = options.length * 36 + 12;
-      setPos({ top: r.bottom + h > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4, left: r.left });
+      // 80px keeps the list clear of the phone tab bar; flip up only when there is room above.
+      setUp(r.bottom + h > window.innerHeight - 80 && r.top > h + 8);
+      if (fixed) setPos({ top: r.bottom + h > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4, left: r.left });
     }
     setOpen(true);
   };
@@ -60,9 +63,19 @@ export default function Menu<T extends string>({
     if (!open) return;
     list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
     const onDown = (e: MouseEvent) => root.current && !root.current.contains(e.target as Node) && setOpen(false);
+    // A viewport-fixed list can't follow its trigger, so it closes when anything scrolls or resizes.
+    const onMove = (e: Event) => !(e.target instanceof Node && list.current?.contains(e.target)) && setOpen(false);
     document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
+    if (fixed) {
+      window.addEventListener("scroll", onMove, true);
+      window.addEventListener("resize", onMove);
+    }
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("scroll", onMove, true);
+      window.removeEventListener("resize", onMove);
+    };
+  }, [open, fixed]);
 
   const onKey = (e: React.KeyboardEvent) => {
     const items = Array.from(list.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? []);
@@ -116,7 +129,7 @@ export default function Menu<T extends string>({
           role="listbox"
           aria-label={ariaLabel}
           style={fixed && pos ? { position: "fixed", top: pos.top, left: pos.left } : undefined}
-          className={`pop-in z-50 min-w-44 rounded-xl bg-surface p-1.5 shadow-xl ${fixed ? "" : `absolute top-full mt-1 ${align === "right" ? "right-0 origin-top-right" : "left-0 origin-top-left"}`}`}
+          className={`pop-in z-50 min-w-44 rounded-xl bg-surface p-1.5 shadow-xl ${fixed ? "" : `absolute ${up ? "bottom-full mb-1" : "top-full mt-1"} ${align === "right" ? "right-0 origin-top-right" : "left-0 origin-top-left"}`}`}
         >
           {options.map((o) => (
             <div

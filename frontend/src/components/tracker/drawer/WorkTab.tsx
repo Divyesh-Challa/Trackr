@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Field, inputClass } from "../AddApplicationDialog";
 import { ListState, formatDate } from "./shared";
 import { useContactMutations, useContacts, useNoteMutations, useNotes, useTaskMutations, useTasks } from "@/lib/tracker-hooks";
@@ -51,11 +51,20 @@ function Tasks({ appId }: { appId: string }) {
   );
 }
 
+function AddButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950">
+      <Plus className="h-4 w-4" aria-hidden /> {children}
+    </button>
+  );
+}
+
 function Contacts({ appId }: { appId: string }) {
   const { data: contacts = [], isLoading, error } = useContacts(appId);
   const m = useContactMutations(appId);
   const blank = { name: "", role_title: "", email: "", linkedin_url: "", notes: "" };
   const [c, setC] = useState(blank);
+  const [adding, setAdding] = useState(false);
   return (
     <div className="space-y-4">
       <ListState loading={isLoading} error={error} empty={!contacts.length} emptyText="No contacts yet. Add recruiters, referrers or interviewers." />
@@ -78,28 +87,33 @@ function Contacts({ appId }: { appId: string }) {
           </li>
         ))}
       </ul>
+      {!adding ? (
+        <AddButton onClick={() => setAdding(true)}>Add a contact</AddButton>
+      ) : (
       <form
         onSubmit={(e) => {
           e.preventDefault();
           m.add.mutate(
             Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v.trim() || undefined])) as { name: string },
-            { onSuccess: () => setC(blank) }
+            { onSuccess: () => { setC(blank); setAdding(false); } }
           );
         }}
         className="space-y-3 rounded-xl bg-slate-50 p-3"
       >
         <p className="text-sm font-medium text-slate-700">Add a contact</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Name" htmlFor="c-name"><input id="c-name" required maxLength={120} value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} className={inputClass} /></Field>
+          <Field label="Name" htmlFor="c-name"><input id="c-name" required autoFocus maxLength={120} value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} className={inputClass} /></Field>
           <Field label="Role" htmlFor="c-role"><input id="c-role" maxLength={120} value={c.role_title} onChange={(e) => setC({ ...c, role_title: e.target.value })} className={inputClass} /></Field>
           <Field label="Email" htmlFor="c-email"><input id="c-email" type="email" maxLength={255} value={c.email} onChange={(e) => setC({ ...c, email: e.target.value })} className={inputClass} /></Field>
           <Field label="LinkedIn URL" htmlFor="c-li"><input id="c-li" type="url" maxLength={2048} value={c.linkedin_url} onChange={(e) => setC({ ...c, linkedin_url: e.target.value })} className={inputClass} /></Field>
         </div>
         <Field label="Notes" htmlFor="c-notes"><textarea id="c-notes" rows={2} maxLength={10000} value={c.notes} onChange={(e) => setC({ ...c, notes: e.target.value })} className={inputClass} /></Field>
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={() => { setC(blank); setAdding(false); }} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Cancel</button>
           <button type="submit" disabled={m.add.isPending} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60">Add contact</button>
         </div>
       </form>
+      )}
     </div>
   );
 }
@@ -109,23 +123,30 @@ function Notes({ appId }: { appId: string }) {
   const m = useNoteMutations(appId);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [adding, setAdding] = useState(false);
+  const reset = () => { setTitle(""); setContent(""); setAdding(false); };
   return (
     <div className="space-y-4">
+      {!adding ? (
+        <AddButton onClick={() => setAdding(true)}>Add a note</AddButton>
+      ) : (
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          m.add.mutate({ title: title.trim(), content: content.trim() }, { onSuccess: () => { setTitle(""); setContent(""); } });
+          m.add.mutate({ title: title.trim(), content: content.trim() }, { onSuccess: reset });
         }}
         className="space-y-2"
       >
         <label htmlFor="note-title" className="sr-only">Note title</label>
         <input id="note-title" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title (optional)" className={inputClass} />
         <label htmlFor="note-body" className="sr-only">Note</label>
-        <textarea id="note-body" required rows={4} maxLength={50000} value={content} onChange={(e) => setContent(e.target.value)} placeholder="Interview questions, what you talked about, salary notes…" className={inputClass} />
-        <div className="flex justify-end">
+        <textarea id="note-body" required autoFocus rows={4} maxLength={50000} value={content} onChange={(e) => setContent(e.target.value)} placeholder="Interview questions, what you talked about, salary notes…" className={inputClass} />
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={reset} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Cancel</button>
           <button type="submit" disabled={m.add.isPending} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60">Add note</button>
         </div>
       </form>
+      )}
       <ListState loading={isLoading} error={error} empty={!notes.length} emptyText="No notes yet." />
       <ul className="space-y-2">
         {notes.map((n) => (
