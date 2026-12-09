@@ -90,7 +90,7 @@ export default function ListView({
             {rows.map((a) => {
               const due = nextDue(a, new Date(), 3650);
               return (
-                <tr key={a.id} className="hover:bg-slate-50">
+                <tr key={a.id} data-glide data-app-id={a.id} data-status={a.status} className="hover:bg-slate-50">
                   <td className="px-3 py-2.5">
                     <button type="button" onClick={() => onOpen(a.id)} className="text-left">
                       <span className="block font-medium text-slate-950 hover:text-slate-600">{a.role_title}</span>

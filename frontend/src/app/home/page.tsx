@@ -1,55 +1,55 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { ArrowRight, Flame, Trophy } from "lucide-react";
+import { ArrowRight, BellRing, CalendarClock, FileText, Flame, MailQuestion, Plug, Search, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { listHomeApplications } from "@/lib/data/applications";
 import { aiUsageSince, countApiTokens, countPushSubscriptions, countResumeBullets, leaderboardWeek, myStreak } from "@/lib/data/home";
-import { jobsSeenSince, latestArrivals } from "@/lib/data/jobs";
+import { countJobsSince, latestArrivals } from "@/lib/data/jobs";
 import { answeredQuestionIds, practiceAnswerTimes, questionPrompts } from "@/lib/data/practice";
 import { profileFullName } from "@/lib/data/profiles";
-import { latestReportMonth } from "@/lib/data/reports";
-import { feedPulse, parseFeedParams, queryFeed, SEEN_COOKIE } from "@/lib/feed";
-import { hourlyCounts, nextMoves, weekDots } from "@/lib/next-moves";
-import { formatSeenAfter } from "@/lib/speed";
-import { PulseLine } from "@/components/PulseLine";
+import { parseFeedParams, queryFeed, SEEN_COOKIE } from "@/lib/feed";
+import { nextMoves, weekDots, type Move } from "@/lib/next-moves";
 import { JobRows } from "@/components/JobRows";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { MatchPill } from "@/components/MatchBadge";
-import { STAGES } from "@/components/shell/nav";
-import { monthSlug } from "@/lib/reports";
 import TrialNotice from "../board/TrialNotice";
 
 export const metadata: Metadata = { title: "Home | Trackr" };
 
 const DAY = 86_400_000;
-const card = "rounded-xl bg-surface p-4 shadow-sm sm:p-5";
+const HOUR = 3_600_000;
+const quiet = "space-y-2 border-t border-slate-200 pt-4";
 const h2 = "text-sm font-semibold text-slate-900";
+const row = "flex items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent";
 
 function timeAgo(iso: string) {
   const mins = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60_000));
-  return mins < 60 ? `${mins} min ago` : `${Math.floor(mins / 60)}h ago`;
+  return mins < 1 ? "just now" : mins < 60 ? `${mins} min ago` : mins < 1440 ? `${Math.floor(mins / 60)}h ago` : `${Math.floor(mins / 1440)}d ago`;
 }
 
-/** The signed-in hub: what's live, what to do next, and where the user is in the loop. */
+const MOVE_ICON: Record<string, typeof Search> = { resume: FileText, save: Search, alerts: BellRing, autofill: Plug };
+const moveIcon = (m: Move) => (m.id.startsWith("due-") ? CalendarClock : m.id.startsWith("quiet-") ? MailQuestion : MOVE_ICON[m.id] ?? ArrowRight);
+
+/** The signed-in hub: one list of what needs the user today, most urgent first; streak and practice sit quietly beside it. */
 export default async function HomePage() {
   const supabase = await createClient();
-  const seenAt = (await cookies()).get(SEEN_COOKIE)?.value ?? null;
+  const seenCookie = (await cookies()).get(SEEN_COOKIE)?.value ?? null;
   const now = Date.now();
-  const dayAgo = new Date(now - DAY).toISOString();
-  const weekAgo = new Date(now - 7 * DAY).toISOString();
+  // New since the user last opened the feed, or the last hour when we don't know.
+  const lastVisit = seenCookie && !Number.isNaN(Date.parse(seenCookie)) ? new Date(seenCookie).toISOString() : null;
+  const since = lastVisit ?? new Date(now - HOUR).toISOString();
   const eightAgo = new Date(now - 8 * DAY).toISOString();
 
   const [
-    { data: profile }, { data: apps }, pulse, { data: seen }, { data: arrivals },
+    { data: profile }, { data: apps }, { count: freshCount }, { data: arrivals },
     { count: bullets }, { data: recentAnswers }, { count: pushes }, { count: tokens },
-    { data: streak }, { data: usage }, { data: questions }, { data: answered }, { data: report }, { jobs }, { data: board },
+    { data: streak }, { data: usage }, { data: questions }, { data: answered }, { jobs }, { data: board },
   ] = await Promise.all([
     profileFullName(supabase),
     listHomeApplications(supabase),
-    feedPulse(supabase, seenAt),
-    jobsSeenSince(supabase, dayAgo),
-    latestArrivals(supabase),
+    countJobsSince(supabase, since),
+    latestArrivals(supabase, since),
     countResumeBullets(supabase),
     practiceAnswerTimes(supabase, eightAgo),
     countPushSubscriptions(supabase),
@@ -58,7 +58,6 @@ export default async function HomePage() {
     aiUsageSince(supabase, eightAgo),
     questionPrompts(supabase),
     answeredQuestionIds(supabase),
-    latestReportMonth(supabase),
     queryFeed(supabase, parseFeedParams({})),
     leaderboardWeek(supabase),
   ]);
@@ -68,19 +67,15 @@ export default async function HomePage() {
   const me = boardRows.find((r) => r.is_me);
   const top = boardRows.slice(0, 5);
   const firstName = profile?.full_name?.trim().split(/\s+/)[0];
-  const bars = hourlyCounts((seen ?? []).map((r) => r.first_seen_at));
-  const total = bars.reduce((a, b) => a + b, 0);
-  const max = Math.max(...bars, 1);
-  const moves = nextMoves({
-    apps: rows,
-    hasResume: (bullets ?? 0) > 0,
-    practisedThisWeek: (recentAnswers ?? []).some((a) => a.created_at > weekAgo),
-    alertsOn: (pushes ?? 0) > 0,
-    hasToken: (tokens ?? 0) > 0,
-  });
-
   const tracked = new Set(rows.map((a) => a.job_id));
-  const picks = jobs.filter((j) => !tracked.has(j.id)).slice(0, 3);
+  const fresh = (arrivals ?? []).filter((j) => !tracked.has(j.id));
+  const moves = nextMoves(
+    { apps: rows, hasResume: (bullets ?? 0) > 0, alertsOn: (pushes ?? 0) > 0, hasToken: (tokens ?? 0) > 0 },
+    4,
+  );
+  const freshIds = new Set(fresh.map((j) => j.id));
+  const picks = jobs.filter((j) => !tracked.has(j.id) && !freshIds.has(j.id)).slice(0, 3);
+  const needs = fresh.length + moves.length;
 
   const dots = weekDots([
     ...rows.flatMap((a) => [a.created_at, a.applied_at].filter((d): d is string => !!d)),
@@ -93,14 +88,6 @@ export default async function HomePage() {
   const open = (questions ?? []).filter((q) => !answeredIds.has(q.id));
   const question = open.length ? open[Math.floor(now / DAY) % open.length] : null;
 
-  const step = (id: string) => STAGES.find((x) => x.id === id)!;
-  const loop = [
-    { stage: step("find"), count: pulse.newToday, hint: "new roles today" },
-    { stage: step("prep"), count: bullets ?? 0, hint: "résumé bullets" },
-    { stage: step("apply"), count: rows.filter((a) => a.status === "wishlist").length, hint: "saved to apply" },
-    { stage: step("track"), count: rows.filter((a) => ["applied", "oa", "interviewing", "offer"].includes(a.status)).length, hint: "in play" },
-  ];
-
   return (
     <div className="space-y-6">
       <TrialNotice />
@@ -108,65 +95,62 @@ export default async function HomePage() {
         <h1 className="font-display text-title text-slate-950">
           {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
         </h1>
-        <PulseLine pulse={pulse} />
+        <p className="text-sm text-slate-600">
+          {needs ? `${needs} ${needs === 1 ? "thing needs" : "things need"} you today.` : "Nothing needs you right now."}
+        </p>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <div className="min-w-0 space-y-4">
-          <section aria-labelledby="live-today" className={card}>
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 id="live-today" className={h2}>Live today</h2>
-              <p className="font-mono text-xs tabular-nums text-slate-600">{total.toLocaleString()} roles in the last 24 hours</p>
-            </div>
-            <div className="mt-4 flex h-24 items-end gap-[3px]" role="img" aria-label={`${total} roles first seen in the last 24 hours, by hour`}>
-              {bars.map((n, i) => (
-                <div key={i} className="flex-1 rounded-lg bg-accent" style={{ height: `${Math.max(n ? 4 : 1, (n / max) * 100)}%`, opacity: n ? 1 : 0.2 }} />
-              ))}
-            </div>
-            <div className="mt-1 flex justify-between font-mono text-xs text-slate-500" aria-hidden><span>24h ago</span><span>now</span></div>
-            {pulse.speedMedianMin != null && pulse.speedSamples >= 20 && (
-              <p className="mt-3 text-sm text-slate-600">
-                Median <span className="font-mono font-medium tabular-nums text-slate-900">{formatSeenAfter(pulse.speedMedianMin)}</span> from posting to your feed.
-              </p>
-            )}
-            {(arrivals ?? []).length > 0 && (
-              <ul className="mt-3 divide-y divide-slate-100 border-t border-slate-100">
-                {(arrivals ?? []).map((j) => (
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0 space-y-8">
+          <section aria-labelledby="needs-you" className="overflow-hidden rounded-xl bg-surface shadow-sm">
+            <h2 id="needs-you" className="sr-only">Needs you today</h2>
+            {needs ? (
+              <ol className="divide-y divide-slate-100">
+                {fresh.map((j) => (
                   <li key={j.id}>
-                    <Link href={`/discover/${j.id}`} className="flex items-center gap-3 py-2.5 transition hover:bg-slate-50">
-                      <CompanyLogo name={j.company_name ?? ""} domain={j.company_domain} className="h-8 w-8" />
+                    <Link href={`/discover/${j.id}`} className={row}>
+                      <CompanyLogo name={j.company_name ?? ""} domain={j.company_domain} className="h-9 w-9" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-slate-900">{j.title}</span>
-                        <span className="block truncate text-sm text-slate-600">{j.company_name}</span>
+                        <span className="block truncate text-sm font-medium text-slate-950">{j.title}</span>
+                        <span className="block truncate text-sm text-slate-600">
+                          {j.company_name}
+                          <span className="font-medium text-accent"> · New {j.first_seen_at ? timeAgo(j.first_seen_at) : ""}</span>
+                        </span>
                       </span>
                       {j.match_percent != null && <MatchPill percent={j.match_percent} />}
-                      <span className="hidden shrink-0 font-mono text-xs tabular-nums text-slate-500 sm:block">{j.first_seen_at ? timeAgo(j.first_seen_at) : ""}</span>
                     </Link>
                   </li>
                 ))}
-              </ul>
-            )}
-          </section>
-
-          <section aria-labelledby="next-moves" className={card}>
-            <h2 id="next-moves" className={h2}>Next moves</h2>
-            {moves.length ? (
-              <ol className="mt-3 divide-y divide-slate-100">
-                {moves.map((m, i) => (
-                  <li key={m.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900/[0.06] font-mono text-xs tabular-nums text-slate-700">{i + 1}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-slate-900">{m.title}</span>
-                      <span className="block text-sm text-slate-600">{m.why}</span>
-                    </span>
-                    <Link href={m.href} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white transition hover:opacity-90">
-                      {m.cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                    </Link>
-                  </li>
-                ))}
+                {moves.map((m) => {
+                  const Icon = moveIcon(m);
+                  return (
+                    <li key={m.id}>
+                      <Link href={m.href} className={row}>
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+                          <Icon className="h-4 w-4" aria-hidden />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium text-slate-950">{m.title}</span>
+                          <span className="block text-sm text-slate-600">{m.why}</span>
+                        </span>
+                        <span className="hidden shrink-0 items-center gap-1 text-sm font-medium text-slate-950 sm:inline-flex">
+                          {m.cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ol>
             ) : (
-              <p className="mt-2 text-sm text-slate-600">You&apos;re all caught up. Check back when new roles land.</p>
+              <p className="px-4 py-6 text-sm text-slate-600">You&apos;re caught up. New roles will show here as they land.</p>
+            )}
+            {(freshCount ?? 0) > fresh.length && (
+              <Link href="/discover" className="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-950">
+                <span>
+                  <span className="font-mono tabular-nums text-slate-950">{(freshCount ?? 0).toLocaleString()}</span> new {lastVisit ? "since you last opened the feed" : "in the last hour"}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
             )}
           </section>
 
@@ -183,26 +167,8 @@ export default async function HomePage() {
           )}
         </div>
 
-        <div className="min-w-0 space-y-4">
-          <section aria-labelledby="your-loop" className={card}>
-            <h2 id="your-loop" className={h2}>Your loop</h2>
-            <ol className="mt-3 space-y-1">
-              {loop.map(({ stage, count, hint }) => (
-                <li key={stage.id}>
-                  <Link href={stage.tools[0].href} className="flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-slate-900/[0.04]">
-                    <stage.icon className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-slate-900">{stage.label}</span>
-                      <span className="block text-xs text-slate-500">{hint}</span>
-                    </span>
-                    <span className="font-mono text-lg font-medium tabular-nums text-slate-900">{count.toLocaleString()}</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section aria-labelledby="streak-heading" className={card}>
+        <aside aria-label="Your week" className="min-w-0 space-y-6">
+          <section aria-labelledby="streak-heading" className={quiet}>
             <h2 id="streak-heading" className={`${h2} flex items-center gap-2`}><Flame className="h-4 w-4 text-slate-500" aria-hidden /> Streak</h2>
             <p className="mt-2 font-mono text-title font-medium tabular-nums text-slate-950">
               {s.current_days} <span className="font-sans text-base font-normal text-slate-600">{s.current_days === 1 ? "day" : "days"}</span>
@@ -220,7 +186,7 @@ export default async function HomePage() {
             </p>
           </section>
 
-          <section aria-labelledby="board-heading" className={card}>
+          <section aria-labelledby="board-heading" className={quiet}>
             <h2 id="board-heading" className={`${h2} flex items-center gap-2`}><Trophy className="h-4 w-4 text-slate-500" aria-hidden /> This week</h2>
             {top.length ? (
               <ol className="mt-2 space-y-1 text-sm">
@@ -244,7 +210,7 @@ export default async function HomePage() {
           </section>
 
           {question && (
-            <section aria-labelledby="practice-q" className={card}>
+            <section aria-labelledby="practice-q" className={quiet}>
               <h2 id="practice-q" className={h2}>Practice question</h2>
               <p className="mt-2 text-xs font-medium uppercase tracking-wide text-slate-500">{question.category}</p>
               <p className="mt-1 text-sm text-slate-900">{question.prompt}</p>
@@ -254,12 +220,7 @@ export default async function HomePage() {
             </section>
           )}
 
-          <nav aria-label="More" className={`${card} flex flex-col gap-2 text-sm`}>
-            {report && <Link href={`/blog/reports/${monthSlug(report.month)}`} className="text-slate-950 underline-offset-2 hover:underline">Latest monthly report</Link>}
-            <Link href="/settings/referrals" className="text-slate-950 underline-offset-2 hover:underline">Invite a friend</Link>
-            <Link href="/blog" className="text-slate-950 underline-offset-2 hover:underline">Guides</Link>
-          </nav>
-        </div>
+        </aside>
       </div>
     </div>
   );

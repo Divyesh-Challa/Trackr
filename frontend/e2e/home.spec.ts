@@ -7,9 +7,11 @@ test("signed-in visitors land on Home with their numbers and top matches", async
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.getByRole("heading", { level: 1, name: /Welcome back/ })).toBeVisible();
 
-  await expect(page.getByRole("region", { name: "Live today" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Next moves" }).getByText("Add your résumé")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Your loop" })).toBeVisible();
+  // One prioritised list; counts live in the nav and the feed, not repeated here.
+  await expect(page.getByRole("region", { name: "Needs you today" }).getByText("Add your résumé")).toBeVisible();
+  await expect(page.getByText(/things? needs? you today|Nothing needs you/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Your loop" })).toHaveCount(0);
+  await expect(page.getByRole("complementary", { name: "Your week" }).getByText("Streak")).toBeVisible();
   await expect(page.getByRole("region", { name: "Top matches for you" }).getByRole("listitem").first()).toBeVisible();
 
   if (info.project.name === "desktop") {

@@ -143,7 +143,7 @@ export function JobDetail({
             </p>
           </div>
         </div>
-        <TitleTag className="font-display text-title text-slate-900">{job.role_title}</TitleTag>
+        <TitleTag data-morph="job-title" className="font-display text-title text-slate-900">{job.role_title}</TitleTag>
 
         {(flags.length > 0 || job.is_repost) && (
           <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Eligibility">

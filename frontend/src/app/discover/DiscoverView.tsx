@@ -21,6 +21,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { PulseLine } from "@/components/PulseLine";
+import { morphFrom } from "@/lib/view-transition";
 import { createApplication, hideJob, unhideJob, updateProfile } from "@/lib/api";
 import {
   PAGE_SIZE,
@@ -101,6 +102,23 @@ export default function DiscoverView({
   useEffect(() => setQuery(filters.q), [filters.q]);
   useEffect(() => setTracked(new Set(trackedJobIds)), [trackedJobIds]);
   useEffect(() => setRemoved(new Set()), [jobs]);
+
+  // Every 5 minutes while the tab is visible, re-read the feed; roles that arrived since slide in once.
+  const [autoRefresh, setAutoRefresh] = useState(false);
+  const [arrivals, setArrivals] = useState({ jobs, ids: new Set<string>() });
+  if (arrivals.jobs !== jobs) {
+    const before = new Set(arrivals.jobs.map((j) => j.id));
+    setArrivals({ jobs, ids: autoRefresh ? new Set(jobs.filter((j) => !before.has(j.id)).map((j) => j.id)) : new Set() });
+    setAutoRefresh(false);
+  }
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      setAutoRefresh(true);
+      router.refresh();
+    }, 5 * 60_000);
+    return () => clearInterval(id);
+  }, [router]);
 
   const visible = jobs.filter((j) => !removed.has(j.id));
   const selected = visible.find((j) => j.id === selectedId) ?? visible[0] ?? null;
@@ -382,16 +400,21 @@ export default function DiscoverView({
             </li>
           )}
           {(isPending ? [] : visible).map((job) => (
-              <li key={job.id} className="group relative">
+              <li key={job.id} className={`group relative ${arrivals.ids.has(job.id) ? "rise-in" : ""}`}>
                 <JobCard
                   job={job}
                   selected={selected?.id === job.id}
                   tracked={tracked.has(job.id)}
                   signedIn={signedIn}
                   onTrack={() => trackMutation.mutate({ job, status: "WISHLIST" })}
-                  onSelect={() => {
-                    setSelectedId(job.id);
-                    setMobileDetailOpen(true);
+                  onSelect={(e) => {
+                    const show = () => {
+                      setSelectedId(job.id);
+                      setMobileDetailOpen(true);
+                    };
+                    // The row's title glides into the job panel; reselecting the open row just shows it.
+                    if (selected?.id === job.id) show();
+                    else morphFrom(e.currentTarget.querySelector("h2"), "job-title", show);
                   }}
                 />
                 {signedIn && !filters.tracked && (

@@ -7,10 +7,8 @@ test("the loop tabs navigate, light the stage on every tool in it and show its t
 
   const main = page.getByRole("navigation", { name: "Main" });
   await expect(main.getByRole("link", { name: /^Track/ })).toHaveAttribute("aria-current", "page");
-  const trackTools = page.getByRole("navigation", { name: "Track tools" });
-  await trackTools.getByRole("link", { name: "Insights" }).click();
-  await expect(page).toHaveURL(/view=insights/);
-  await expect(trackTools.getByRole("link", { name: "Insights" })).toHaveAttribute("aria-current", "page");
+  // Track has one tool, so no tool row; its views are the tracker's own Board / List / Insights tabs.
+  await expect(page.getByRole("navigation", { name: "Track tools" })).toHaveCount(0);
 
   await main.getByRole("link", { name: /^Find/ }).click();
   await expect(page).toHaveURL(/\/discover/);

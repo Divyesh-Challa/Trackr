@@ -18,7 +18,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "/practice": "Practise interview questions and get feedback on your answers.",
   "/apply": "Your wishlist, soonest deadline first, with an apply kit for each role.",
   "/board": "Kanban and list views with deadlines, follow-ups, contacts and notes.",
-  "/board?view=insights": "Your applications by stage and over time, from your own tracker.",
   [AUTOFILL.href]: "Fills Greenhouse, Lever and Ashby forms from your profile. You press Submit.",
   [MCP.href]: "Search jobs and update your tracker from Claude and other AI assistants.",
 };
@@ -41,7 +40,10 @@ const EXTRA: Record<string, Item[]> = {
     { label: AUTOFILL.label, text: DESCRIPTIONS[AUTOFILL.href], href: "/extension" },
     { label: "AI assistants (MCP)", text: DESCRIPTIONS[MCP.href], href: MCP.href },
   ],
-  track: [{ label: "Streaks and leaderboard", text: "Count the days you stay on top of your search. The leaderboard is opt-in." }],
+  track: [
+    { label: "Insights", text: "Your applications by stage and over time, from your own tracker.", href: "/board?view=insights" },
+    { label: "Streaks and leaderboard", text: "Count the days you stay on top of your search. The leaderboard is opt-in." },
+  ],
 };
 
 const AI_ROWS: [string, keyof typeof MONTHLY_LIMITS][] = [

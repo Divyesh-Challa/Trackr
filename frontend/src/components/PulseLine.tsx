@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import type { FeedPulse } from "@/lib/feed";
 import { formatSeenAfter } from "@/lib/speed";
+import { Tick } from "./ui/Tick";
 
 function minutesAgo(iso: string, now: number) {
   const mins = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
@@ -22,7 +23,7 @@ export function PulseLine({ pulse }: { pulse: FeedPulse }) {
 
   const parts = [
     pulse.lastRefresh && `Updated ${minutesAgo(pulse.lastRefresh, now)}`,
-    pulse.newToday > 0 && `${pulse.newToday.toLocaleString()} new today`,
+    pulse.newToday > 0 && <><Tick value={pulse.newToday} /> new today</>,
     // A handful of students reads as an empty room, so only show it once it's a crowd.
     pulse.trackersWeek >= 5 && `${pulse.trackersWeek.toLocaleString()} students tracked roles this week`,
     // A median of a few postings isn't a claim we can stand behind.
@@ -33,14 +34,12 @@ export function PulseLine({ pulse }: { pulse: FeedPulse }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
       <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
-        <span className="relative flex h-2 w-2" aria-hidden>
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-        </span>
+        {/* Static: the feed's new rows are the motion, not a looping dot. */}
+        <span aria-hidden className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
         Live
       </span>
-      {parts.map((p) => (
-        <React.Fragment key={String(p)}>
+      {parts.map((p, i) => (
+        <React.Fragment key={i}>
           <span aria-hidden className="text-slate-300">
             ·
           </span>

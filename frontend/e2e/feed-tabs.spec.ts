@@ -74,7 +74,7 @@ test("card actions: Tailor links to the tailor page, Ask Scout asks about the jo
   }
 });
 
-test("a card shows required and nice-to-have bars only once the match is known", async ({ page }, info) => {
+test("a row shows one match pill; the breakdown lives in the job panel", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one pass is enough");
   const stamp = Date.now();
   const company = `Bars Fixture ${stamp}`;
@@ -92,14 +92,15 @@ test("a card shows required and nice-to-have bars only once the match is known",
   await page.goto(`/discover?all=1&q=${encodeURIComponent(company)}`);
   const row = results(page).getByRole("listitem").filter({ hasText: company });
   await expect(row).toBeVisible();
-  await expect(row.getByRole("group", { name: "Skill match" })).toHaveCount(0);
+  await expect(row.getByText(/% match/)).toHaveCount(0);
 
   await servicePost("resume_bullets", { user_id: await userIdFor(email), section: "skills", heading: "Skills", content: "Python, Docker" });
   await page.reload();
-  const bars = row.getByRole("group", { name: "Skill match" });
-  await expect(bars).toContainText("Required");
-  await expect(bars).toContainText("Nice to have");
-  await expect(bars).toContainText("50%");
+  await expect(row.getByText(/% match/)).toBeVisible();
+  await row.getByRole("button").first().click();
+  const panel = page.getByRole("region", { name: "How you match" });
+  await expect(panel.getByText("Required · 1 of 2 on your resume")).toBeVisible();
+  await expect(panel.getByText("Nice to have · 1 of 2 on your resume")).toBeVisible();
 });
 
 test("a bare /discover still opens on the saved feed defaults", async ({ page }, info) => {
