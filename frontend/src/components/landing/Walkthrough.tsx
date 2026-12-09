@@ -1,55 +1,54 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Check, FileText, Sparkles } from "lucide-react";
-import { CompanyLogo } from "@/components/CompanyLogo";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
+import { Apply, Find, Tailor, Track } from "./WalkScenes";
 
-/** Sample data for the landing mock only; the signed-in app only ever shows real rows. */
-const ROLES = [
-  { id: "shopify", company: "Shopify", domain: "shopify.com", title: "Backend Developer Intern", mins: 4 },
-  { id: "wealthsimple", company: "Wealthsimple", domain: "wealthsimple.com", title: "Software Developer Co-op", mins: 11 },
-  { id: "rivian", company: "Rivian and Volkswagen Group Technologies", domain: "rivian.com", title: "Embedded Software Intern", mins: 26 },
-  { id: "l3harris", company: "L3Harris", domain: "l3harris.com", title: "Software Engineering Intern", mins: 48 },
-] as const;
-type Role = (typeof ROLES)[number];
-const NEW = ROLES[0];
+/** One beat: how long it holds, where the cursor sits (a data-at target in the scene), and whether it clicks there. */
+type Beat = { ms: number; at: string; click?: boolean };
+type Step = { id: "find" | "tailor" | "apply" | "track"; label: string; title: string; path: string; beats: Beat[] };
 
-const BEFORE = "Helped make the club website faster. Used Go and PostgreSQL, added indexes, and page loads went from 2.1s to 0.6s.";
-const AFTER = "Cut page loads from 2.1s to 0.6s by indexing PostgreSQL queries behind the club site's Go API.";
-const FIELDS = [
-  ["Full name", "Alex Chen"],
-  ["Email", "alex.chen@example.ca"],
-  ["Legally allowed to work in Canada?", "Yes"],
-  ["Résumé", "alex-chen-shopify.pdf"],
-] as const;
+export const STEPS: Step[] = [
+  {
+    id: "find", label: "Find", title: "A role goes live. You see it minutes later.", path: "feed",
+    beats: [{ ms: 500, at: "rest" }, { ms: 1300, at: "rest" }, { ms: 800, at: "save" }, { ms: 1600, at: "save", click: true }],
+  },
+  {
+    id: "tailor", label: "Tailor", title: "Your own bullets, in the job's words.", path: "resume",
+    beats: [{ ms: 800, at: "tailor" }, { ms: 1000, at: "tailor", click: true }, { ms: 1400, at: "use" }, { ms: 1800, at: "use", click: true }],
+  },
+  {
+    id: "apply", label: "Apply", title: "The form fills from your profile. You press Submit.", path: "apply",
+    beats: [{ ms: 800, at: "fill" }, { ms: 1500, at: "fill", click: true }, { ms: 800, at: "submit" }, { ms: 1700, at: "submit", click: true }],
+  },
+  {
+    id: "track", label: "Track", title: "The card moves to Applied by itself.", path: "tracker",
+    beats: [{ ms: 800, at: "card" }, { ms: 1000, at: "card", click: true }, { ms: 2200, at: "card" }],
+  },
+];
 
-export const STEPS = [
-  { id: "find", label: "Find", title: "A role goes live. You see it minutes later.", path: "feed" },
-  { id: "tailor", label: "Tailor", title: "Your own bullets, in the job's words.", path: "resume" },
-  { id: "apply", label: "Apply", title: "The form fills from your profile. You press Submit.", path: "apply" },
-  { id: "track", label: "Track", title: "The card moves to Applied by itself.", path: "tracker" },
-] as const;
+const last = (i: number) => STEPS[i].beats.length - 1;
+const stepMs = (i: number) => STEPS[i].beats.reduce((n, x) => n + x.ms, 0);
 
-/** Beats per step: 0 is the still opening frame, LAST the finished one; the step holds a little after LAST. */
-const LAST = 4;
-const BEAT_MS = 900;
-const HOLD = 2;
-
-/** Staged walkthrough of one student's loop. Plays while visible, holds a step on hover or focus, static under reduced motion. */
+/** Staged walkthrough of one student's loop: a cursor works through Find, Tailor, Apply and Track on a loop.
+ *  Plays while on screen, has a Pause button, and is static (each step's finished frame) under reduced motion. */
 export function Walkthrough() {
   const [step, setStep] = useState(0);
   const [beat, setBeat] = useState(0);
+  const [prev, setPrev] = useState(-1);
   const [still, setStill] = useState(false);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setStill(mq.matches);
     sync();
     mq.addEventListener("change", sync);
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.2 });
     if (ref.current) io.observe(ref.current);
     return () => {
       mq.removeEventListener("change", sync);
@@ -57,32 +56,46 @@ export function Walkthrough() {
     };
   }, []);
 
-  // Hover or focus holds the current step: its beats still finish, it just doesn't move on.
-  const running = !still && visible && !(paused && beat >= LAST);
-  const playing = running && !paused;
+  const playing = !still && visible && !paused;
   useEffect(() => {
-    if (!running) return;
+    if (!playing) return;
     const id = setTimeout(() => {
-      if (beat < LAST + HOLD) return setBeat(beat + 1);
-      setStep((s) => (s + 1) % STEPS.length);
+      if (beat < last(step)) return setBeat(beat + 1);
+      setPrev(step);
+      setStep((step + 1) % STEPS.length);
       setBeat(0);
-    }, BEAT_MS);
+    }, STEPS[step].beats[beat].ms);
     return () => clearTimeout(id);
-  }, [running, beat]);
+  }, [playing, step, beat]);
 
-  const b = still ? LAST : beat;
+  // The cursor glides to the current beat's target, measured from the live scene so it lands right at any width.
+  const at = STEPS[step].beats[beat].at;
+  useLayoutEffect(() => {
+    const box = panel.current;
+    if (!box) return;
+    const place = () => {
+      const el = box.querySelector<HTMLElement>(`[data-scene="${step}"] [data-at="${at}"]`);
+      if (!el) return;
+      // Offsets ignore transforms, so the scene's fade and the tracker card's FLIP don't throw the aim off.
+      let x = 0;
+      let y = 0;
+      for (let n: HTMLElement | null = el; n && n !== box; n = n.offsetParent as HTMLElement | null) {
+        x += n.offsetLeft;
+        y += n.offsetTop;
+      }
+      setCursor({ x: x + el.offsetWidth * 0.6, y: y + el.offsetHeight * 0.6 });
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [step, at, beat]);
+
+  const click = !still && STEPS[step].beats[beat].click;
   const s = STEPS[step];
 
   return (
-    <div
-      ref={ref}
-      id="how"
-      className="scroll-mt-20"
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPaused(false)}
-    >
+    <div ref={ref} id="how" className="scroll-mt-20">
       <div className="glow overflow-hidden rounded-xl bg-surface text-left shadow-xl">
         <div className="flex h-10 items-center gap-3 border-b border-slate-200 px-4">
           <span className="flex gap-1.5" aria-hidden>
@@ -92,12 +105,39 @@ export function Walkthrough() {
           </span>
           <span className="font-mono text-xs text-slate-500">trackr / {s.path}</span>
           <span className="ml-auto text-xs text-slate-500">Sample data</span>
+          {!still && (
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? "Play walkthrough" : "Pause walkthrough"}
+              className="press -mr-2 grid h-7 w-7 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-950"
+            >
+              {paused ? <Play className="h-3.5 w-3.5" aria-hidden /> : <Pause className="h-3.5 w-3.5" aria-hidden />}
+            </button>
+          )}
         </div>
-        <div role="tabpanel" id="walk-panel" aria-labelledby={`walk-${s.id}`} className="relative h-[26rem] overflow-hidden p-4 sm:p-6">
-          {s.id === "find" && <Find b={b} />}
-          {s.id === "tailor" && <Tailor b={b} />}
-          {s.id === "apply" && <Apply b={b} />}
-          {s.id === "track" && <Track b={b} />}
+        <div ref={panel} role="tabpanel" id="walk-panel" aria-labelledby={`walk-${s.id}`} className="relative h-[27rem] overflow-hidden sm:h-[24rem]">
+          {STEPS.map((t, i) => {
+            const on = i === step;
+            // The outgoing scene fades out on its finished frame; the rest wait, reset, on their first.
+            const b = still ? last(i) : on ? beat : i === prev ? last(i) : 0;
+            return (
+              <div key={t.id} data-scene={i} inert={!on} className={`walk-scene absolute inset-0 p-4 sm:p-6 ${on ? "" : "walk-scene-off"}`}>
+                {t.id === "find" && <Find b={b} />}
+                {t.id === "tailor" && <Tailor b={b} />}
+                {t.id === "apply" && <Apply b={b} />}
+                {t.id === "track" && <Track b={b} />}
+              </div>
+            );
+          })}
+          {!still && cursor && (
+            <span aria-hidden className="walk-cursor" style={{ transform: `translate3d(${cursor.x}px, ${cursor.y}px, 0)` }}>
+              {click && <span key={`${step}-${beat}`} className="walk-click" />}
+              <svg width="18" height="20" viewBox="0 0 18 20" className={click ? "walk-press" : undefined} key={`p${step}-${beat}`}>
+                <path d="M1.5 1.5v14.2l3.9-3.6 2.6 6 2.7-1.2-2.6-5.9h5.4z" fill="#0a0a0a" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+              </svg>
+            </span>
+          )}
         </div>
       </div>
 
@@ -113,6 +153,7 @@ export function Walkthrough() {
               aria-selected={on}
               aria-controls="walk-panel"
               onClick={() => {
+                if (i !== step) setPrev(step);
                 setStep(i);
                 setBeat(0);
               }}
@@ -128,178 +169,13 @@ export function Walkthrough() {
                   key={step}
                   aria-hidden
                   className="walk-bar absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent"
-                  style={{ animationDuration: `${(LAST + HOLD + 1) * BEAT_MS}ms`, animationPlayState: playing ? "running" : "paused" }}
+                  style={{ animationDuration: `${stepMs(i)}ms`, animationPlayState: playing ? "running" : "paused" }}
                 />
               )}
             </button>
           );
         })}
       </div>
-    </div>
-  );
-}
-
-function Row({ r, fresh, saved }: { r: Role; fresh?: boolean; saved?: boolean }) {
-  return (
-    <li className={`flex items-center gap-3 rounded-lg px-3 py-2.5 ${fresh ? "rise-in bg-slate-50" : ""}`}>
-      <CompanyLogo name={r.company} domain={r.domain} className="h-9 w-9" />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-slate-950">{r.title}</span>
-        <span className="flex items-center gap-1.5 text-xs text-slate-500">
-          <span className="truncate">{r.company}</span>
-          <span aria-hidden>·</span>
-          <span className="shrink-0 font-mono tabular-nums">{r.mins}m ago</span>
-        </span>
-        {fresh && (
-          <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-accent">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> Seen {r.mins} min after posting
-          </span>
-        )}
-      </span>
-      {fresh && (
-        <span
-          className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${saved ? "bg-slate-950 text-background" : "text-slate-700 shadow-sm"}`}
-        >
-          {saved ? "Saved" : "Save"}
-        </span>
-      )}
-    </li>
-  );
-}
-
-function Find({ b }: { b: number }) {
-  return (
-    <div className="h-full">
-      <p className="px-3 pb-2 text-xs text-slate-500">New for you</p>
-      <ul className="space-y-0.5">
-        {b >= 1 && <Row r={NEW} fresh saved={b >= 3} />}
-        {ROLES.slice(1).map((r) => (
-          <Row key={r.id} r={r} />
-        ))}
-      </ul>
-      {b >= 2 && (
-        <p className="pop-in absolute bottom-4 right-4 flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-xs text-slate-950 shadow-lg sm:bottom-6 sm:right-6">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> 1 new match: {NEW.company}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function Tailor({ b }: { b: number }) {
-  const skills = [
-    ["Go", true],
-    ["SQL", true],
-    ["PostgreSQL", true],
-    ["Docker", true],
-    ["Ruby", false],
-  ] as const;
-  return (
-    <div>
-      <p className="text-sm text-slate-600">{NEW.company}</p>
-      <p className="text-base font-medium text-slate-950">{NEW.title}</p>
-      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Required skills">
-        {skills.map(([name, have]) => (
-          <li
-            key={name}
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs ${have ? "bg-accent/[0.12] text-accent" : "text-slate-500 shadow-sm"}`}
-          >
-            {have && <Check className="h-3 w-3" strokeWidth={3} aria-hidden />}
-            {name}
-          </li>
-        ))}
-      </ul>
-      <div className="mt-5 rounded-xl bg-slate-50 p-4">
-        <p className="flex items-center gap-1.5 text-xs font-medium text-slate-950">
-          <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden /> Tailor this bullet
-        </p>
-        <div className="relative mt-3 text-sm leading-relaxed">
-          <span
-            aria-hidden
-            className="absolute inset-x-0 -top-1.5 h-px origin-left bg-accent transition-transform duration-slow"
-            style={{ transform: `scaleX(${b >= 1 ? 1 : 0})`, opacity: b === 1 ? 1 : 0 }}
-          />
-          <p className={`transition-colors duration-base ${b >= 2 ? "text-slate-500 line-through decoration-rose-600/70" : "text-slate-700"}`}>{BEFORE}</p>
-          {b >= 3 && <p className="rise-in mt-2 rounded-lg bg-emerald-500/10 px-2 py-1 text-emerald-700">{AFTER}</p>}
-          {b >= 4 && <p className="fade-in mt-2 text-xs text-slate-500">Same facts, the job&apos;s words. Nothing you haven&apos;t done.</p>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Apply({ b }: { b: number }) {
-  return (
-    <div className="mx-auto max-w-md">
-      <div className="flex items-center gap-3">
-        <CompanyLogo name={NEW.company} domain={NEW.domain} className="h-8 w-8" />
-        <p className="text-sm font-medium text-slate-950">Apply for {NEW.title}</p>
-      </div>
-      <dl className="mt-3 space-y-2">
-        {FIELDS.map(([label, value], i) => {
-          const filled = b > i;
-          return (
-            <div key={label}>
-              <dt className="text-xs text-slate-600">{label}</dt>
-              <dd
-                className={`mt-1 flex h-9 items-center gap-2 rounded-lg px-3 text-sm transition-shadow duration-base ${filled ? "shadow-sm ring-1 ring-inset ring-accent/40" : "shadow-sm"}`}
-              >
-                {filled && (
-                  <>
-                    {label === "Résumé" && <FileText className="h-3.5 w-3.5 text-slate-500" aria-hidden />}
-                    <span className="fade-in truncate text-slate-950">{value}</span>
-                    <span className="fade-in ml-auto shrink-0 text-xs text-slate-500">From your profile</span>
-                  </>
-                )}
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
-      <div className="mt-4 flex items-center gap-3">
-        <span className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-medium text-background">Submit application</span>
-        <span className="text-xs text-slate-500">You press it. Trackr never does.</span>
-      </div>
-    </div>
-  );
-}
-
-function Track({ b }: { b: number }) {
-  const moved = b >= 2;
-  const cols = [
-    { id: "wishlist", label: "Wishlist", cards: [...(moved ? [] : [NEW]), ROLES[2]] },
-    { id: "applied", label: "Applied", cards: [...(moved ? [NEW] : []), ROLES[1]] },
-    { id: "interview", label: "Interview", cards: [ROLES[3]] },
-  ];
-  return (
-    <div className="grid h-full grid-cols-3 gap-2 sm:gap-3">
-      {cols.map((c) => (
-        <div key={c.id} className="rounded-xl bg-slate-50 p-2">
-          <p className="flex items-center justify-between px-1 pb-2 text-xs font-medium uppercase tracking-wide text-slate-500">
-            {c.label}
-            <span className="font-mono tabular-nums">{c.cards.length}</span>
-          </p>
-          <ul className="space-y-2">
-            {c.cards.map((r) => {
-              const isNew = r.id === NEW.id && moved;
-              return (
-                <li key={r.id} className={`rounded-lg bg-surface p-2.5 shadow-sm ${isNew ? "rise-in" : ""}`}>
-                  <span className="flex items-center gap-2">
-                    <CompanyLogo name={r.company} domain={r.domain} className="h-6 w-6" />
-                    <span className="truncate text-xs text-slate-600">{r.company}</span>
-                  </span>
-                  <span className="mt-1.5 block text-xs font-medium leading-snug text-slate-950 sm:text-sm">{r.title}</span>
-                  {isNew && b >= 3 && (
-                    <span className="fade-in mt-1.5 flex items-center gap-1 text-xs text-accent">
-                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden /> Applied today · receipt saved
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
     </div>
   );
 }
