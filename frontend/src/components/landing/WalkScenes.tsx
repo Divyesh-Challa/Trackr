@@ -25,14 +25,14 @@ const FIELDS = [
 
 function Row({ r }: { r: Role }) {
   return (
-    <li className="flex items-center gap-3 rounded-lg px-3 py-2.5">
-      <CompanyLogo name={r.company} domain={r.domain} className="h-9 w-9" />
+    <li className="flex items-center gap-3.5 rounded-xl px-3 py-2.5">
+      <CompanyLogo name={r.company} domain={r.domain} className="h-10 w-10" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-slate-950">{r.title}</span>
-        <span className="flex items-center gap-1.5 text-xs text-slate-500">
+        <span className="block truncate text-base font-medium text-slate-950">{r.title}</span>
+        <span className="flex items-center gap-1.5 text-sm text-slate-500">
           <span className="truncate">{r.company}</span>
           <span aria-hidden>·</span>
-          <span className="shrink-0 font-mono tabular-nums">{r.mins}m ago</span>
+          <span className="shrink-0 tabular-nums">{r.mins} min ago</span>
         </span>
       </span>
     </li>
@@ -44,26 +44,25 @@ export function Find({ b }: { b: number }) {
   const saved = b >= 3;
   return (
     <div className="h-full">
-      <p className="px-3 pb-2 text-xs text-slate-500">New for you</p>
       {/* The new row opens its own height (0fr → 1fr), pushing the list down instead of jumping it. */}
       <div className="walk-open" data-open={shown}>
         <div className="overflow-hidden">
-          <div className={`walk-fade flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2.5 ${shown ? "" : "walk-fade-off"}`}>
-            <CompanyLogo name={NEW.company} domain={NEW.domain} className="h-9 w-9" />
+          <div className={`walk-fade flex items-center gap-3.5 rounded-xl bg-slate-50 px-3 py-3 ${shown ? "" : "walk-fade-off"}`}>
+            <CompanyLogo name={NEW.company} domain={NEW.domain} className="h-10 w-10" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-slate-950">{NEW.title}</span>
-              <span className="flex items-center gap-1.5 text-xs text-slate-500">
+              <span className="block truncate text-base font-medium text-slate-950">{NEW.title}</span>
+              <span className="flex items-center gap-1.5 text-sm text-slate-500">
                 <span className="truncate">{NEW.company}</span>
                 <span aria-hidden>·</span>
-                <span className="shrink-0 font-mono tabular-nums">{NEW.mins}m ago</span>
+                <span className="shrink-0 tabular-nums">{NEW.mins} min ago</span>
               </span>
-              <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-accent">
+              <span className="mt-1 inline-flex items-center gap-1.5 text-sm text-accent">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> Seen {NEW.mins} min after posting
               </span>
             </span>
             <span
               data-at="save"
-              className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-base ${saved ? "bg-slate-950 text-background" : "text-slate-700 shadow-sm"}`}
+              className={`shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors duration-base ${saved ? "bg-slate-950 text-background" : "text-slate-700 shadow-sm"}`}
             >
               {saved ? "Saved" : "Save"}
             </span>
@@ -77,7 +76,7 @@ export function Find({ b }: { b: number }) {
       </ul>
       <p
         data-at="rest"
-        className={`walk-fade absolute bottom-4 right-4 flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-xs text-slate-950 shadow-lg sm:bottom-6 sm:right-6 ${shown ? "" : "walk-fade-off"}`}
+        className={`walk-fade absolute bottom-5 right-5 flex items-center gap-2 rounded-full bg-slate-950 px-4 py-2.5 text-sm text-background shadow-lg sm:bottom-7 sm:right-7 ${shown ? "" : "walk-fade-off"}`}
       >
         <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> 1 new match: {NEW.company}
       </p>
@@ -98,29 +97,28 @@ export function Tailor({ b }: { b: number }) {
   const used = b >= 3;
   return (
     <div>
-      <p className="text-sm text-slate-600">{NEW.company}</p>
-      <p className="text-base font-medium text-slate-950">{NEW.title}</p>
-      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Required skills">
+      <p className="text-sm text-slate-600">{NEW.title}</p>
+      <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Required skills">
         {skills.map(([name, have]) => (
           <li
             key={name}
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs ${have ? "bg-accent/[0.12] text-accent" : "text-slate-500 shadow-sm"}`}
+            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm ${have ? "bg-accent/[0.12] text-accent" : "text-slate-500 shadow-sm"}`}
           >
             {have && <Check className="h-3 w-3" strokeWidth={3} aria-hidden />}
             {name}
           </li>
         ))}
       </ul>
-      <div className="mt-5 rounded-xl bg-slate-50 p-4">
+      <div className="mt-4 rounded-xl bg-slate-50 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-950">
-            <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden /> Tailor this bullet
+          <p className="flex items-center gap-1.5 text-sm font-medium text-slate-950">
+            <Sparkles className="h-4 w-4 text-accent" aria-hidden /> Tailor this bullet
           </p>
-          <span data-at="tailor" className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm">
+          <span data-at="tailor" className="rounded-lg bg-surface px-3.5 py-1.5 text-sm font-medium text-slate-700 shadow-sm">
             Tailor
           </span>
         </div>
-        <div className="relative mt-3 text-sm leading-relaxed">
+        <div className="relative mt-3 text-sm leading-relaxed sm:text-base">
           <span
             aria-hidden
             className="walk-scan absolute inset-x-0 -top-1.5 h-px origin-left bg-accent"
@@ -135,12 +133,12 @@ export function Tailor({ b }: { b: number }) {
           <div className="mt-3 flex items-center gap-3">
             <span
               data-at="use"
-              className={`walk-fade inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-base ${rewritten ? "" : "walk-fade-off"} ${used ? "bg-slate-950 text-background" : "text-slate-700 shadow-sm"}`}
+              className={`walk-fade inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors duration-base ${rewritten ? "" : "walk-fade-off"} ${used ? "bg-slate-950 text-background" : "bg-surface text-slate-700 shadow-sm"}`}
             >
               {used && <Check className="h-3 w-3" strokeWidth={3} aria-hidden />}
               {used ? "Using it" : "Use this"}
             </span>
-            <span className={`walk-fade text-xs text-slate-500 ${used ? "" : "walk-fade-off"}`}>Same facts, the job&apos;s words. Nothing you haven&apos;t done.</span>
+            <span className={`walk-fade text-sm text-slate-500 ${used ? "" : "walk-fade-off"}`}>Same facts, the job&apos;s words. Nothing you haven&apos;t done.</span>
           </div>
         </div>
       </div>
@@ -152,37 +150,37 @@ export function Apply({ b }: { b: number }) {
   const filled = b >= 1;
   const sent = b >= 3;
   return (
-    <div className="mx-auto max-w-md">
+    <div>
       <div className="flex items-center gap-3">
         <CompanyLogo name={NEW.company} domain={NEW.domain} className="h-8 w-8" />
-        <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-950">Apply for {NEW.title}</p>
-        <span data-at="fill" className="shrink-0 rounded-lg bg-accent/[0.12] px-2.5 py-1 text-xs font-medium text-accent">
+        <p className="min-w-0 flex-1 truncate text-sm text-slate-600">{NEW.title}</p>
+        <span data-at="fill" className="shrink-0 rounded-lg bg-accent/[0.12] px-3.5 py-1.5 text-sm font-medium text-accent">
           Fill with Trackr
         </span>
       </div>
-      <dl className="mt-3 space-y-2">
+      <dl className="mt-3 grid gap-x-4 gap-y-2.5 sm:grid-cols-2">
         {FIELDS.map(([label, value], i) => (
           <div key={label}>
-            <dt className="text-xs text-slate-600">{label}</dt>
+            <dt className="truncate text-sm text-slate-600">{label}</dt>
             <dd
-              className={`mt-1 flex h-9 items-center gap-2 rounded-lg px-3 text-sm shadow-sm ring-1 ring-inset transition-[box-shadow] duration-slow ${filled ? "ring-accent/40" : "ring-transparent"}`}
+              className={`mt-1 flex h-10 items-center gap-2 rounded-lg px-3 text-base shadow-sm ring-1 ring-inset transition-[box-shadow] duration-slow ${filled ? "ring-accent/40" : "ring-transparent"}`}
               style={{ transitionDelay: filled ? `${i * 120}ms` : "0ms" }}
             >
               <span className={`walk-fade flex min-w-0 flex-1 items-center gap-2 ${filled ? "" : "walk-fade-off"}`} style={{ transitionDelay: filled ? `${i * 120}ms` : "0ms" }}>
                 {label === "Résumé" && <FileText className="h-3.5 w-3.5 text-slate-500" aria-hidden />}
                 <span className="truncate text-slate-950">{value}</span>
-                <span className="ml-auto shrink-0 text-xs text-slate-500">From your profile</span>
+                <Check className="ml-auto h-4 w-4 shrink-0 text-accent" strokeWidth={2.5} aria-label="From your profile" />
               </span>
             </dd>
           </div>
         ))}
       </dl>
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mt-5 flex items-center gap-3">
         <span data-at="submit" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-950 px-4 py-2 text-sm font-medium text-background">
           {sent && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />}
           {sent ? "Submitted" : "Submit application"}
         </span>
-        <span className="text-xs text-slate-500">You press it. Trackr never does.</span>
+        <span className="text-sm text-slate-500">You press it. Trackr never does.</span>
       </div>
     </div>
   );
@@ -218,9 +216,9 @@ export function Track({ b }: { b: number }) {
     <div ref={box} className="grid h-full grid-cols-3 gap-2 sm:gap-3">
       {cols.map((c) => (
         <div key={c.id} className="rounded-xl bg-slate-50 p-2">
-          <p className="flex items-center justify-between px-1 pb-2 text-xs font-medium uppercase tracking-wide text-slate-500">
+          <p className="flex items-center gap-1.5 px-1 pb-2 text-sm font-medium text-slate-700">
             {c.label}
-            <span className="font-mono tabular-nums">{c.cards.length}</span>
+            <span className="tabular-nums font-normal text-slate-400">{c.cards.length}</span>
           </p>
           <ul className="space-y-2">
             {c.cards.map((r) => {
@@ -229,15 +227,15 @@ export function Track({ b }: { b: number }) {
                 <li
                   key={r.id}
                   data-at={isNew ? "card" : undefined}
-                  className={`relative rounded-lg bg-surface p-2.5 shadow-sm ${isNew && b === 1 ? "z-10 shadow-lg" : ""}`}
+                  className={`relative rounded-lg bg-surface p-3 shadow-sm ${isNew && b === 1 ? "z-10 shadow-lg" : ""}`}
                 >
                   <span className="flex items-center gap-2">
                     <CompanyLogo name={r.company} domain={r.domain} className="h-6 w-6" />
-                    <span className="truncate text-xs text-slate-600">{r.company}</span>
+                    <span className="truncate text-sm text-slate-600">{r.company}</span>
                   </span>
-                  <span className="mt-1.5 block text-xs font-medium leading-snug text-slate-950 sm:text-sm">{r.title}</span>
+                  <span className="mt-1.5 block text-sm font-medium leading-snug text-slate-950 sm:text-base">{r.title}</span>
                   {isNew && moved && (
-                    <span className="fade-in mt-1.5 flex items-center gap-1 text-xs text-accent">
+                    <span className="fade-in mt-1.5 flex items-center gap-1 text-sm text-accent">
                       <Check className="h-3 w-3" strokeWidth={3} aria-hidden /> Applied today · receipt saved
                     </span>
                   )}

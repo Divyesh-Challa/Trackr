@@ -308,7 +308,7 @@ export default function Landing({
               </a>
             </div>
           </div>
-          <div className="mx-auto mt-10 max-w-[1080px]">
+          <div className="mx-auto mt-10 max-w-[880px]">
             <Walkthrough />
             <p className="mt-4 text-center text-sm text-slate-600">
               That&apos;s the loop. <Link href="/features" className="font-medium text-slate-950 underline-offset-4 hover:underline">See every feature</Link>

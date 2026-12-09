@@ -6,23 +6,23 @@ import { Apply, Find, Tailor, Track } from "./WalkScenes";
 
 /** One beat: how long it holds, where the cursor sits (a data-at target in the scene), and whether it clicks there. */
 type Beat = { ms: number; at: string; click?: boolean };
-type Step = { id: "find" | "tailor" | "apply" | "track"; label: string; title: string; path: string; beats: Beat[] };
+type Step = { id: "find" | "tailor" | "apply" | "track"; label: string; title: string; heading: string; beats: Beat[] };
 
 export const STEPS: Step[] = [
   {
-    id: "find", label: "Find", title: "A role goes live. You see it minutes later.", path: "feed",
+    id: "find", label: "Find", title: "A role goes live. You see it minutes later.", heading: "New for you",
     beats: [{ ms: 500, at: "rest" }, { ms: 1300, at: "rest" }, { ms: 800, at: "save" }, { ms: 1600, at: "save", click: true }],
   },
   {
-    id: "tailor", label: "Tailor", title: "Your own bullets, in the job's words.", path: "resume",
+    id: "tailor", label: "Tailor", title: "Your own bullets, in the job's words.", heading: "Tailor for Shopify",
     beats: [{ ms: 800, at: "tailor" }, { ms: 1000, at: "tailor", click: true }, { ms: 1400, at: "use" }, { ms: 1800, at: "use", click: true }],
   },
   {
-    id: "apply", label: "Apply", title: "The form fills from your profile. You press Submit.", path: "apply",
+    id: "apply", label: "Apply", title: "The form fills from your profile. You press Submit.", heading: "Apply at Shopify",
     beats: [{ ms: 800, at: "fill" }, { ms: 1500, at: "fill", click: true }, { ms: 800, at: "submit" }, { ms: 1700, at: "submit", click: true }],
   },
   {
-    id: "track", label: "Track", title: "The card moves to Applied by itself.", path: "tracker",
+    id: "track", label: "Track", title: "The card moves to Applied by itself.", heading: "Your tracker",
     beats: [{ ms: 800, at: "card" }, { ms: 1000, at: "card", click: true }, { ms: 2200, at: "card" }],
   },
 ];
@@ -97,14 +97,9 @@ export function Walkthrough() {
   return (
     <div ref={ref} id="how" className="scroll-mt-20">
       <div className="glow overflow-hidden rounded-xl bg-surface text-left shadow-xl">
-        <div className="flex h-10 items-center gap-3 border-b border-slate-200 px-4">
-          <span className="flex gap-1.5" aria-hidden>
-            {[0, 1, 2].map((i) => (
-              <span key={i} className="h-2.5 w-2.5 rounded-full bg-slate-200" />
-            ))}
-          </span>
-          <span className="font-mono text-xs text-slate-500">trackr / {s.path}</span>
-          <span className="ml-auto text-xs text-slate-500">Sample data</span>
+        <div className="flex items-center gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
+          <p key={s.id} className="fade-in font-display text-lg font-bold tracking-tight text-slate-950">{s.heading}</p>
+          <span className="ml-auto text-sm text-slate-500">Sample data</span>
           {!still && (
             <button
               type="button"
@@ -116,13 +111,13 @@ export function Walkthrough() {
             </button>
           )}
         </div>
-        <div ref={panel} role="tabpanel" id="walk-panel" aria-labelledby={`walk-${s.id}`} className="relative h-[27rem] overflow-hidden sm:h-[24rem]">
+        <div ref={panel} role="tabpanel" id="walk-panel" aria-labelledby={`walk-${s.id}`} className="relative h-[31rem] overflow-hidden sm:h-[22rem]">
           {STEPS.map((t, i) => {
             const on = i === step;
             // The outgoing scene fades out on its finished frame; the rest wait, reset, on their first.
             const b = still ? last(i) : on ? beat : i === prev ? last(i) : 0;
             return (
-              <div key={t.id} data-scene={i} inert={!on} className={`walk-scene absolute inset-0 p-4 sm:p-6 ${on ? "" : "walk-scene-off"}`}>
+              <div key={t.id} data-scene={i} inert={!on} className={`walk-scene absolute inset-0 px-5 pb-5 pt-4 sm:px-7 sm:pb-7 ${on ? "" : "walk-scene-off"}`}>
                 {t.id === "find" && <Find b={b} />}
                 {t.id === "tailor" && <Tailor b={b} />}
                 {t.id === "apply" && <Apply b={b} />}
@@ -159,11 +154,11 @@ export function Walkthrough() {
               }}
               className={`press relative flex flex-col justify-start overflow-hidden rounded-lg px-3 py-3 text-left transition-colors ${on ? "bg-surface shadow-sm" : "hover:bg-slate-100"}`}
             >
-              <span className={`block text-sm font-medium ${on ? "text-slate-950" : "text-slate-600"}`}>
-                <span className="mr-2 font-mono text-xs tabular-nums text-slate-500">{i + 1}</span>
+              <span className={`block text-base font-medium ${on ? "text-slate-950" : "text-slate-600"}`}>
+                <span className="mr-2 tabular-nums text-slate-400">{i + 1}</span>
                 {t.label}
               </span>
-              <span className="mt-1 hidden text-xs leading-snug text-slate-600 sm:block">{t.title}</span>
+              <span className="mt-1 hidden text-sm leading-snug text-slate-600 sm:block">{t.title}</span>
               {on && !still && (
                 <span
                   key={step}
