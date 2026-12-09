@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SITE_URL } from "@/lib/site";
 
 export const alt = "Trackr: Canadian tech internships, co-ops and new grad roles, with a tracker for every application";
 export const size = { width: 1200, height: 630 };
@@ -29,7 +30,7 @@ export default function OpengraphImage() {
           </div>
           <div style={{ fontSize: 34, color: "#55534e" }}>New roles within minutes, with a tracker for every application.</div>
         </div>
-        <div style={{ fontSize: 28, color: "#55534e" }}>trackr-portal.vercel.app</div>
+        <div style={{ fontSize: 28, color: "#55534e" }}>{new URL(SITE_URL).host}</div>
       </div>
     ),
     size,

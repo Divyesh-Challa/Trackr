@@ -65,8 +65,13 @@ export default function RootLayout({
         <Providers>
           <Shell>{children}</Shell>
         </Providers>
-        <Analytics />
-        <SpeedInsights />
+        {/* Vercel-only; they 404 on other hosts. */}
+        {process.env.VERCEL && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </body>
     </html>
   );
