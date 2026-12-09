@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useTransition } from "react";
 import { Link2, Loader2 } from "lucide-react";
 import Dialog from "../ui/Dialog";
-import { COLUMNS } from "@/lib/board";
+import { StatusField, WorkModelField } from "./FieldMenus";
 import { useCreateApplication } from "@/lib/tracker-hooks";
 import { lookupJobUrl, type JobPrefill } from "@/app/actions/job-url";
 import type { ApplicationStatus } from "@/types";
@@ -174,21 +174,10 @@ export default function AddApplicationDialog({
               <input id="add-role" required maxLength={200} value={form.role_title} onChange={(e) => set("role_title", e.target.value)} className={inputClass} />
             </Field>
             <Field label="Status" htmlFor="add-status">
-              <select id="add-status" value={form.status} onChange={(e) => set("status", e.target.value as ApplicationStatus)} className={inputClass}>
-                {COLUMNS.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
+              <StatusField id="add-status" value={form.status} onChange={(v) => set("status", v)} className={inputClass} />
             </Field>
             <Field label="Work model" htmlFor="add-model">
-              <select id="add-model" value={form.work_model} onChange={(e) => set("work_model", e.target.value as Form["work_model"])} className={inputClass}>
-                <option value="">Not sure</option>
-                <option value="ONSITE">On-site</option>
-                <option value="HYBRID">Hybrid</option>
-                <option value="REMOTE">Remote</option>
-              </select>
+              <WorkModelField id="add-model" value={form.work_model} onChange={(v) => set("work_model", v)} className={inputClass} />
             </Field>
             <Field label="Location" htmlFor="add-location">
               <input id="add-location" maxLength={200} value={form.job_location} onChange={(e) => set("job_location", e.target.value)} className={inputClass} />

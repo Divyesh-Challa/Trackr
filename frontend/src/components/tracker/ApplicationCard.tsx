@@ -6,7 +6,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { CalendarClock, CheckSquare, FileText, GripVertical, Users } from "lucide-react";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { ReceiptBadge } from "./ReceiptBadge";
-import { COLUMNS, appliedAgo, nextDue } from "@/lib/board";
+import StatusMenu from "./StatusMenu";
+import { appliedAgo, nextDue } from "@/lib/board";
 import type { Application, ApplicationStatus } from "@/types";
 
 function CardBody({ app, dragHandle, receipt }: { app: Application; dragHandle?: React.ReactNode; receipt?: React.ReactNode }) {
@@ -137,20 +138,10 @@ export function StaticCard({
           <ReceiptBadge label={`${app.role_title} at ${app.company_name}`} onOpen={() => onOpen(app.id, "receipts")} />
         </div>
       )}
-      <label className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+      <div className="mt-2 flex items-center gap-2 text-sm text-slate-600">
         Move to
-        <select
-          value={app.status}
-          onChange={(e) => onMove(e.target.value as ApplicationStatus)}
-          className="flex-1 rounded-lg border border-slate-200 bg-surface px-2 py-1.5 text-sm text-slate-800"
-        >
-          {COLUMNS.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
-        </select>
-      </label>
+        <div className="flex-1 [&>div]:flex"><StatusMenu block status={app.status} onChange={onMove} ariaLabel="Move to" /></div>
+      </div>
     </li>
   );
 }

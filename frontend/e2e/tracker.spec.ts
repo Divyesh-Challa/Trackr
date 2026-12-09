@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { column, serviceGet, signIn } from "./helpers";
+import { column, serviceGet, signIn, userIdFor } from "./helpers";
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -52,12 +52,11 @@ test.describe("tracker", () => {
     await page.reload();
     await expect(column(page, "Online assessment")).toContainText(role);
 
-    // Enter opens the drawer; history shows exactly the three real events.
+    // Enter opens the drawer; the Overview history shows exactly the three real events.
     await card.focus();
     await page.keyboard.press("Enter");
     const drawer = page.getByRole("dialog");
     await expect(drawer.getByRole("heading", { name: role })).toBeVisible();
-    await drawer.getByRole("tab", { name: "History" }).click();
     await expect(drawer.locator("ol li")).toHaveCount(3);
 
     const users = await serviceGet(`applications?select=id,status,applied_at,user_id&role_title=eq.${encodeURIComponent(role)}&order=created_at.desc&limit=1`);
@@ -85,7 +84,7 @@ test.describe("tracker", () => {
       await page.getByRole("button", { name: new RegExp(escapeRe(job.title)) }).first().click();
     }
     const drawer = page.getByRole("dialog");
-    await drawer.getByRole("tab", { name: "Tasks" }).click();
+    await drawer.getByRole("tab", { name: /Tasks & notes/ }).click();
     const tomorrow = new Date(Date.now() + 86_400_000).toLocaleDateString("en-CA"); // local YYYY-MM-DD, like the date input
     await drawer.getByLabel("New task").fill("Finish the OA");
     await drawer.getByLabel("Due date").fill(tomorrow);
@@ -94,6 +93,38 @@ test.describe("tracker", () => {
     await drawer.getByRole("button", { name: "Close" }).click();
 
     await expect(page.getByText("Task due tomorrow").first()).toBeVisible();
+  });
+
+  test("drawer opens to a read view and edits a fact in place", async ({ page }) => {
+    await signIn(page, `e2e-read-${Date.now()}@test.local`);
+    await page.locator('input[type="file"]').setInputFiles({ name: "a.csv", mimeType: "text/csv", buffer: Buffer.from("company,role,status\nAcme,Read Intern,applied\n") });
+    await page.getByRole("button", { name: /Read Intern/ }).first().click();
+    const drawer = page.getByRole("dialog");
+    await expect(drawer.getByRole("tab", { name: "Overview" })).toHaveAttribute("aria-selected", "true");
+    await expect(drawer.getByLabel("Location", { exact: true })).toHaveCount(0); // facts are text, not inputs
+    await drawer.getByRole("button", { name: "Add location" }).click();
+    await drawer.getByLabel("Location", { exact: true }).fill("Waterloo, ON");
+    await drawer.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(drawer.getByLabel("Location", { exact: true })).toHaveCount(0);
+    await expect(drawer.getByRole("button", { name: "Waterloo, ON" })).toBeVisible();
+  });
+
+  test("editing a fact after a status move keeps the applied date", async ({ page }, info) => {
+    const email = `e2e-stale-${Date.now()}@test.local`;
+    await signIn(page, email);
+    await page.locator('input[type="file"]').setInputFiles({ name: "a.csv", mimeType: "text/csv", buffer: Buffer.from("company,role,status\nAcme,Stale Intern,wishlist\n") });
+    if (info.project.name !== "desktop") await page.getByRole("tab", { name: /^Wishlist/ }).click();
+    await page.getByRole("button", { name: /Stale Intern/ }).first().click();
+    const drawer = page.getByRole("dialog");
+    await drawer.getByRole("button", { name: "Status" }).click();
+    await drawer.getByRole("option", { name: "Applied" }).click();
+    await expect(page.getByText("Moved to Applied")).toBeVisible();
+    await drawer.getByRole("button", { name: "Add location" }).click();
+    await drawer.getByLabel("Location", { exact: true }).fill("Waterloo, ON");
+    await drawer.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(drawer.getByRole("button", { name: "Waterloo, ON" })).toBeVisible();
+    const [row] = await serviceGet(`applications?select=applied_at&role_title=eq.Stale%20Intern&user_id=eq.${await userIdFor(email)}`);
+    expect(row.applied_at).not.toBeNull();
   });
 
   test("unsupported links don't fetch anything and keep the link", async ({ page }) => {
@@ -136,7 +167,8 @@ test.describe("tracker", () => {
     await page.getByRole("tab", { name: "List" }).click();
     const stages = page.getByRole("tablist", { name: "Stages" });
     await expect(stages.getByRole("tab", { name: "Applied 2" })).toBeVisible();
-    await page.getByRole("combobox", { name: "Status of Dev Intern at Shopify" }).selectOption("INTERVIEWING");
+    await page.getByRole("button", { name: "Status of Dev Intern at Shopify" }).click();
+    await page.getByRole("option", { name: "Interviewing" }).click();
     await expect(stages.getByRole("tab", { name: "Interviewing 1" })).toBeVisible();
     await stages.getByRole("tab", { name: "Interviewing 1" }).click();
     await expect(page.getByRole("table")).toContainText("Dev Intern");
@@ -148,7 +180,8 @@ test.describe("tracker", () => {
     await signIn(page, `e2e-mobile-${Date.now()}@test.local`);
     await page.locator('input[type="file"]').setInputFiles({ name: "a.csv", mimeType: "text/csv", buffer: Buffer.from("company,role,status\nAcme,Mobile Intern,applied\n") });
     await expect(page.getByText("Mobile Intern")).toBeVisible();
-    await page.getByLabel("Move to").selectOption({ label: "Interviewing" });
+    await page.getByRole("button", { name: "Move to" }).click();
+    await page.getByRole("option", { name: "Interviewing" }).click();
     await expect(page.getByText("Moved to Interviewing")).toBeVisible();
     await page.getByRole("tab", { name: /Interviewing/ }).click();
     await expect(page.getByText("Mobile Intern")).toBeVisible();
