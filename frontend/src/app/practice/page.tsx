@@ -19,7 +19,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
       <h1 className="font-display text-title text-slate-950">Interview practice</h1>
-      <p className="mt-1 text-sm text-slate-600">Answer out loud first, then write it down. Your answers stay private to you.</p>
+      <p className="mt-1 text-sm text-slate-600">Say it out loud, then write it down. Only you see your answers.</p>
       <PracticeView
         questions={questions ?? []}
         answers={answers ?? []}

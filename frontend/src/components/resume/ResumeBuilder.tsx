@@ -329,7 +329,7 @@ export default function ResumeBuilder() {
         <div>
           <h1 className="font-display text-title text-slate-950">Resume</h1>
           <p className="mt-1 max-w-xl text-sm text-slate-600">
-            Built on Jake&apos;s Resume, the one-page LaTeX template recruiters know. Changes save as you go. The AI tools only work from what you write here.
+            One page, on the Jake&apos;s Resume template. Changes save as you go, and the AI only uses what you write here.
           </p>
         </div>
         {model && (
