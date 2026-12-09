@@ -2,7 +2,7 @@ import { CITIES, ROLES } from "../collections";
 import { describe, expect, it } from "vitest";
 import { parseJobUrl } from "../job-url";
 import { importCsv, parseCsv, toCsv } from "../csv";
-import { appliedAgo, nextDue, positionBetween, relativeDay, stageCounts } from "../board";
+import { appliedAgo, nextDue, positionBetween, relativeDay, shortDate, stageCounts } from "../board";
 import { statusToDb, statusToUi, toApplication } from "../mappers";
 import { companySlug, feedDefaults, feedSearchParams, parseFeedParams, upcomingTerms } from "../feed";
 import type { Application } from "../../types";
@@ -338,4 +338,10 @@ describe("relative dates on the board", () => {
     expect(appliedAgo(app({ status: "INTERVIEWING", applied_date: "2026-11-24" }), today)).toBeNull();
     expect(appliedAgo(app({ status: "APPLIED", applied_date: "2026-12-02" }), today)).toBeNull();
   });
+});
+
+describe("shortDate", () => {
+  const today = new Date(2026, 11, 9);
+  it("reads the calendar day, not UTC", () => expect(shortDate("2026-11-28", today)).toBe("Nov 28"));
+  it("adds the year for other years", () => expect(shortDate("2025-01-03", today)).toBe("Jan 3, 2025"));
 });
