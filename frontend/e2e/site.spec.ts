@@ -5,7 +5,7 @@ test("signed-out visitors get the landing page with live numbers", async ({ page
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Every Canadian tech co");
   await expect(page.getByText(/from \d[\d,]* company job\s+boards/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "From the minute it posts to the offer." })).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "How it works" })).toBeVisible();
   await page.getByRole("link", { name: "Browse live roles" }).click();
   await expect(page).toHaveURL(/\/discover$/);
 });
@@ -72,10 +72,8 @@ test("the guide and the landing's demos work without an account", async ({ page 
   await page.goto("/guide");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Landing a tech internship in Canada");
   await page.goto("/");
-  await page.getByRole("button", { name: /Software Developer Co-op/ }).click();
-  await expect(page.getByRole("heading", { name: "Software Developer Co-op" })).toBeVisible();
-  await page.getByRole("button", { name: "Preview tailor" }).click();
-  await expect(page.getByText("Same facts, the job's words.", { exact: false })).toBeVisible();
+  await page.getByRole("tab", { name: /Tailor/ }).click();
+  await expect(page.getByText("Same facts, the job's words.", { exact: false })).toBeVisible({ timeout: 8000 });
   // The closing quick filter lands in the feed with both filters applied.
   await page.getByText("Data & ML", { exact: true }).click();
   await page.getByRole("button", { name: "Show roles" }).click();
