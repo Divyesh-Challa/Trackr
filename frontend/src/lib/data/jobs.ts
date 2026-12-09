@@ -6,11 +6,12 @@ type Db = SupabaseClient<Database>;
 
 export const countActiveJobs = (db: Db) => db.from("jobs").select("id", { count: "exact", head: true }).eq("is_active", true);
 export const activeJobCompanies = (db: Db) => db.from("jobs").select("company_name, company_domain").eq("is_active", true).limit(5000);
-export const jobsSeenSince = (db: Db, since: string) =>
-  db.from("jobs").select("first_seen_at").eq("is_active", true).gt("first_seen_at", since);
-export const latestArrivals = (db: Db) =>
+export const countJobsSince = (db: Db, since: string) =>
+  db.from("jobs").select("id", { count: "exact", head: true }).eq("is_active", true).gt("first_seen_at", since);
+export const latestArrivals = (db: Db, since: string, limit = 5) =>
   db.from("job_feed")
     .select("id, title, company_name, company_domain, first_seen_at, match_percent")
     .eq("is_active", true)
+    .gt("first_seen_at", since)
     .order("first_seen_at", { ascending: false })
-    .limit(3);
+    .limit(limit);

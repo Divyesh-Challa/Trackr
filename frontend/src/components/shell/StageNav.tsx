@@ -2,8 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { LoopCounts } from "@/app/actions/loop";
+import { Tick } from "../ui/Tick";
 import { EXTRAS, HOME, STAGES, activeTool, isActive, stageFor, type Badge } from "./nav";
 
 const tab = "relative flex h-full items-center gap-1.5 whitespace-nowrap px-2 text-sm transition-colors";
@@ -55,7 +56,7 @@ export function StageTabs({ signedIn, counts }: { signedIn: boolean; counts: Loo
             <span aria-hidden className="self-center px-0.5 text-xs text-slate-300">{i ? "→" : "·"}</span>
             <Link href={s.tools[0].href} data-tour={s.id} aria-current={on ? "page" : undefined} className={`${tab} ${on ? "font-medium text-slate-950" : "text-slate-600 hover:text-slate-950"}`}>
               {s.label}
-              {n ? <span className="font-mono text-xs font-medium tabular-nums text-slate-500">{n}</span> : null}
+              {n ? <Tick value={n} className="font-mono text-xs font-medium tabular-nums text-slate-500" /> : null}
               {on && <Underline />}
             </Link>
           </React.Fragment>
@@ -68,10 +69,9 @@ export function StageTabs({ signedIn, counts }: { signedIn: boolean; counts: Loo
 /** The current stage's tools, in a thin row under the tabs. Stages with one tool don't need the row. */
 export function ToolRow() {
   const pathname = usePathname();
-  const search = useSearchParams().toString();
   const stage = stageFor(pathname);
   if (!stage || stage.tools.length < 2) return null;
-  const on = activeTool(stage, pathname, search);
+  const on = activeTool(stage, pathname);
   return (
     <nav aria-label={`${stage.label} tools`} className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50/60 px-4 py-1.5 sm:px-6">
       {stage.tools.map((t) => {

@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { Check, FileText, Flame, Plus, RotateCcw, ShieldAlert, Sparkles, Zap } from "lucide-react";
-import { matchBars } from "@/lib/match-bars";
 import { useAiStatus } from "@/lib/use-ai-status";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { MatchPill } from "@/components/MatchBadge";
@@ -61,14 +60,13 @@ export function JobCard({
   job: DiscoveredJob;
   selected: boolean;
   tracked: boolean;
-  onSelect: () => void;
+  onSelect: (e: React.MouseEvent<HTMLButtonElement>) => void;
   signedIn?: boolean;
   /** Adds the job to the tracker's wishlist. */
   onTrack?: () => void;
 }) {
   const flags = eligibilityFlags(job);
   const fresh = isNew(job.posted_at);
-  const bars = matchBars(job.skills, job.skills_preferred, job.match_have);
   const { data: ai } = useAiStatus(signedIn);
   const label = `${job.role_title} at ${job.company_name}`;
   const act =
@@ -138,12 +136,6 @@ export function JobCard({
               </span>
             )}
           </p>
-          {bars && (
-            <div className="mt-2 flex max-w-xs gap-4" role="group" aria-label="Skill match">
-              <Bar label="Required" value={bars.required} />
-              <Bar label="Nice to have" value={bars.nice} />
-            </div>
-          )}
         </div>
       </div>
     </button>
@@ -171,22 +163,6 @@ export function JobCard({
         )}
       </div>
     )}
-    </div>
-  );
-}
-
-function Bar({ label, value }: { label: string; value: number | null }) {
-  if (value == null) return null;
-  const pct = Math.round(value * 100);
-  return (
-    <div className="min-w-0 flex-1">
-      <div className="flex items-baseline justify-between gap-2 text-xs text-slate-500">
-        <span className="truncate">{label}</span>
-        <span className="font-mono">{pct}%</span>
-      </div>
-      <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-slate-200">
-        <div className="h-full rounded-full bg-slate-900" style={{ width: `${pct}%` }} />
-      </div>
     </div>
   );
 }

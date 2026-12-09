@@ -10,11 +10,10 @@ describe("loop nav", () => {
     expect(stageFor("/home")).toBeUndefined();
   });
 
-  it("marks Insights only when its query is present", () => {
-    const track = STAGES.find((s) => s.id === "track")!;
-    expect(activeTool(track, "/board", "")?.label).toBe("Tracker");
-    expect(activeTool(track, "/board", "open=1")?.label).toBe("Tracker");
-    expect(activeTool(track, "/board", "view=insights")?.label).toBe("Insights");
+  it("marks the tool the page belongs to", () => {
+    const find = STAGES.find((s) => s.id === "find")!;
+    expect(activeTool(find, "/discover")?.href).toBe("/discover");
+    expect(activeTool(find, "/companies/acme")?.href).toBe("/companies");
   });
 
   it("puts every route a stage links to inside the app shell", () => {

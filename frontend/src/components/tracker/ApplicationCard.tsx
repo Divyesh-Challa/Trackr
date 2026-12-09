@@ -14,14 +14,13 @@ function CardBody({ app, dragHandle, receipt }: { app: Application; dragHandle?:
   const waiting = due ? null : appliedAgo(app);
   return (
     <>
-      <div className="flex items-start gap-2.5">
-        <CompanyLogo name={app.company_name} domain={app.company_domain} className="h-8 w-8" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-slate-700">{app.company_name}</p>
-          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-950">{app.role_title}</h3>
-        </div>
+      {/* Company on one line with the logo, so the role title gets the lane's full width. */}
+      <div className="flex items-center gap-2">
+        <CompanyLogo name={app.company_name} domain={app.company_domain} className="h-6 w-6" />
+        <p className="min-w-0 flex-1 truncate text-sm text-slate-600">{app.company_name}</p>
         {dragHandle}
       </div>
+      <h3 className="mt-1.5 line-clamp-2 text-sm font-medium leading-snug text-slate-950">{app.role_title}</h3>
       {app.job_location && (
         <p className="mt-1.5 flex items-center gap-1 text-sm text-slate-600">
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -132,7 +131,7 @@ export function StaticCard({
   onMove: (status: ApplicationStatus) => void;
 }) {
   return (
-    <li className={cardClass}>
+    <li data-glide data-app-id={app.id} data-status={app.status} className={cardClass}>
       <button type="button" onClick={() => onOpen(app.id)} className="block w-full text-left">
         <CardBody app={app} />
       </button>

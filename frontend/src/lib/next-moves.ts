@@ -7,7 +7,6 @@ type App = { id: string; job_id: string | null; company_name: string; role_title
 export type MoveState = {
   apps: App[];
   hasResume: boolean;
-  practisedThisWeek: boolean;
   alertsOn: boolean;
   hasToken: boolean;
   today?: Date;
@@ -15,7 +14,7 @@ export type MoveState = {
 
 const DAY = 86_400_000;
 
-/** Up to three things worth doing next, most urgent first, each from the user's own data. */
+/** Things worth doing next, most urgent first, each from the user's own data. Practice lives in Home's side column. */
 export function nextMoves(s: MoveState, limit = 3): Move[] {
   const today = s.today ?? new Date();
   const t = today.getTime();
@@ -50,25 +49,12 @@ export function nextMoves(s: MoveState, limit = 3): Move[] {
 
   if (!s.apps.length)
     moves.push({ id: "save", title: "Save your first role", why: "Saved roles line up in Apply with their deadlines.", href: "/discover", cta: "Browse the feed" });
-  if (!s.practisedThisWeek)
-    moves.push({ id: "practice", title: "Practise one interview answer", why: "Nothing practised this week yet.", href: "/practice", cta: "Answer one" });
   if (!s.alertsOn)
     moves.push({ id: "alerts", title: "Turn on instant alerts", why: "Hear about new matching roles minutes after they post.", href: "/settings/alerts#alerts-heading", cta: "Turn on" });
   if (!s.hasToken)
     moves.push({ id: "autofill", title: "Set up autofill", why: "Fill Greenhouse, Lever and Ashby forms from your kit.", href: "/settings/extension#api-tokens-heading", cta: "Set up" });
 
   return moves.slice(0, limit);
-}
-
-/** Roles first seen in each of the last 24 hours, oldest hour first. */
-export function hourlyCounts(firstSeen: string[], now = new Date(), hours = 24): number[] {
-  const out = new Array<number>(hours).fill(0);
-  const end = now.getTime();
-  for (const iso of firstSeen) {
-    const ago = Math.floor((end - new Date(iso).getTime()) / 3_600_000);
-    if (ago >= 0 && ago < hours) out[hours - 1 - ago]++;
-  }
-  return out;
 }
 
 /** The last seven Toronto days (oldest first) and whether any activity fell on each. */

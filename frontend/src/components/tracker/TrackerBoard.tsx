@@ -25,7 +25,6 @@ import {
   List,
   Loader2,
   Plus,
-  Search,
   Upload,
 } from "lucide-react";
 import { COLUMNS, STATUS_LABEL, matchesSearch, positionBetween } from "@/lib/board";
@@ -38,6 +37,8 @@ import AddApplicationDialog from "./AddApplicationDialog";
 import ApplicationDrawer, { type Tab } from "./ApplicationDrawer";
 import InsightsView from "./InsightsView";
 import ListView from "./ListView";
+import BoardFilters, { type WorkModel } from "./BoardFilters";
+import { glide } from "@/lib/view-transition";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ApplicationStatus } from "@/types";
 
@@ -51,6 +52,7 @@ import {
 } from "./BoardColumn";
 
 
+
 export default function TrackerBoard({
   initialOpenId = null,
   initialView = "board",
@@ -59,11 +61,20 @@ export default function TrackerBoard({
   const move = useMoveApplication();
   const toast = useToast();
   const qc = useQueryClient();
+  // A move from a status menu (list or phone card) glides the card out of its old spot; drags animate themselves.
+  const moveCard = (id: string, status: ApplicationStatus) => {
+    const from = byId.get(id)?.status;
+    const card = () => document.querySelector(`[data-app-id="${id}"]`);
+    glide(
+      () => move.mutate({ id, status, position: positionBetween(undefined, byId.get(groupIds(apps)[status][0] ?? "")?.position) }),
+      () => card()?.getAttribute("data-status") !== from,
+    );
+  };
   const desktop = useIsDesktop();
 
   const [view, setView] = useState<"board" | "list" | "insights">(initialView);
   const [search, setSearch] = useState("");
-  const [workModel, setWorkModel] = useState<"ALL" | "REMOTE" | "HYBRID" | "ONSITE">("ALL");
+  const [workModel, setWorkModel] = useState<WorkModel>("ALL");
   const [openId, setOpenId] = useState<string | null>(initialOpenId);
   const [openTab, setOpenTab] = useState<Tab | undefined>();
   const receiptIds = useReceiptIds();
@@ -301,36 +312,7 @@ export default function TrackerBoard({
       </header>
 
       {view !== "insights" && apps.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative w-full sm:w-72">
-            <label htmlFor="board-search" className="sr-only">
-              Search applications
-            </label>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
-            <input
-              id="board-search"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search company, role, city"
-              className="w-full rounded-lg border border-slate-300 bg-surface py-2 pl-9 pr-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-            />
-          </div>
-          <label className="sr-only" htmlFor="work-model">
-            Work model
-          </label>
-          <select
-            id="work-model"
-            value={workModel}
-            onChange={(e) => setWorkModel(e.target.value as typeof workModel)}
-            className="rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-700"
-          >
-            <option value="ALL">Any work model</option>
-            <option value="REMOTE">Remote</option>
-            <option value="HYBRID">Hybrid</option>
-            <option value="ONSITE">On-site</option>
-          </select>
-        </div>
+        <BoardFilters search={search} onSearch={setSearch} workModel={workModel} onWorkModel={setWorkModel} />
       )}
 
       {!isLoading && !isError && apps.length === 0 && (
@@ -393,7 +375,7 @@ export default function TrackerBoard({
           apps={visible}
           onOpen={open}
           receiptIds={receiptIds}
-          onMove={(id, status) => move.mutate({ id, status, position: positionBetween(undefined, byId.get(groupIds(apps)[status][0] ?? "")?.position) })}
+          onMove={moveCard}
         />
       ) : desktop ? (
         <DndContext
@@ -453,7 +435,7 @@ export default function TrackerBoard({
                   app={app}
                   onOpen={open}
                   hasReceipt={receiptIds.has(id)}
-                  onMove={(status) => move.mutate({ id, status, position: positionBetween(undefined, byId.get(groupIds(apps)[status][0] ?? "")?.position) })}
+                  onMove={(status) => moveCard(id, status)}
                 />
               );
             })}

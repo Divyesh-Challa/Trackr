@@ -163,6 +163,9 @@ body:has(.lp) { background: rgb(10 11 14); }
   animation-duration: var(--dur-slow);
   animation-timing-function: var(--ease-out);
 }
+/* Shared-element moves (lib/view-transition.ts): a feed row's title into the job panel, a tracker card into its new column. */
+:root[data-gliding] [data-glide] { view-transition-name: match-element; }
+::view-transition-group(*) { animation-duration: var(--dur); animation-timing-function: var(--ease-out); }
 
 /* Hover lift only where there is a real pointer, so taps never leave a card stuck raised. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -186,6 +189,11 @@ body:has(.lp) { background: rgb(10 11 14); }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
 /* A row the user just added, or real data that just arrived. */
 @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+/* A count that changed rolls up into place (components/ui/Tick.tsx). */
+@keyframes tick { from { opacity: 0; transform: translateY(45%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .tick { display: inline-block; animation: tick var(--dur) var(--ease-spring) both; }
+}
 .fade-in { animation: fade-in var(--dur) var(--ease-out) both; }
 .pop-in, .rise-in { animation: fade-in var(--dur-fast) var(--ease-out) both; }
 @media (prefers-reduced-motion: no-preference) {

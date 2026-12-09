@@ -62,7 +62,6 @@ export const STAGES: Stage[] = [
     icon: Layers,
     tools: [
       { href: "/board", label: "Tracker", icon: Layers },
-      { href: "/board?view=insights", label: "Insights", icon: BarChart3 },
     ],
   },
 ];
@@ -79,6 +78,8 @@ export const EXTRAS: PaletteLink[] = [
   { href: "/guide", label: "How Trackr works", icon: BookOpen },
   { href: "/pricing", label: "Pricing", icon: Sparkles },
 ];
+// Insights is a tab inside the tracker (one view switcher), so it is in ⌘K but not the tool row.
+export const INSIGHTS: PaletteLink = { href: "/board?view=insights", label: "Insights", icon: BarChart3 };
 export const FEEDBACK: PaletteLink = { href: "/feedback", label: "Feedback", icon: MessageSquare };
 
 /** Routes that render inside the app shell (stage tabs + working panel) instead of the marketing header and footer. */
@@ -93,15 +94,12 @@ export const isActive = (pathname: string, href: string) => {
 /** The stage a page belongs to, so its tab stays lit on every tool in it (and on job pages under /discover). */
 export const stageFor = (pathname: string) => STAGES.find((s) => s.tools.some((t) => isActive(pathname, t.href)));
 
-/** The tool row marks one tool: a query-string tool (Insights) wins only when its query is present. */
-export function activeTool(stage: Stage, pathname: string, search: string) {
-  const exact = stage.tools.find((t) => t.href.includes("?") && t.href === `${pathname}?${search}`);
-  return exact ?? stage.tools.find((t) => !t.href.includes("?") && isActive(pathname, t.href));
-}
+/** The tool the tool row marks for this page. */
+export const activeTool = (stage: Stage, pathname: string) => stage.tools.find((t) => isActive(pathname, t.href));
 
 /** Everything ⌘K can jump to, for signed-in and signed-out visitors. */
 export function paletteLinks(signedIn: boolean): PaletteLink[] {
   const tools = STAGES.flatMap((s) => s.tools);
   if (!signedIn) return [...STAGES[0].tools, ...EXTRAS];
-  return [HOME, ...tools, AUTOFILL, MCP, PROFILE, ...EXTRAS, FEEDBACK];
+  return [HOME, ...tools, INSIGHTS, AUTOFILL, MCP, PROFILE, ...EXTRAS, FEEDBACK];
 }
