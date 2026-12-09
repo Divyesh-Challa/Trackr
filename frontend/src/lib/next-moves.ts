@@ -21,7 +21,7 @@ export function nextMoves(s: MoveState, limit = 3): Move[] {
   const moves: Move[] = [];
 
   if (!s.hasResume)
-    moves.push({ id: "resume", title: "Add your résumé", why: "Match scores and apply kits read it.", href: "/resume", cta: "Add résumé" });
+    moves.push({ id: "resume", title: "Add your résumé", why: "Your match scores and apply kits read it.", href: "/resume", cta: "Add résumé" });
 
   const due = s.apps
     .filter((a) => a.status === "wishlist" && a.deadline_at && new Date(a.deadline_at).getTime() >= t - DAY && new Date(a.deadline_at).getTime() <= t + 7 * DAY)
@@ -50,7 +50,7 @@ export function nextMoves(s: MoveState, limit = 3): Move[] {
   if (!s.apps.length)
     moves.push({ id: "save", title: "Save your first role", why: "Saved roles line up in Apply with their deadlines.", href: "/discover", cta: "Browse the feed" });
   if (!s.alertsOn)
-    moves.push({ id: "alerts", title: "Turn on instant alerts", why: "Hear about new matching roles minutes after they post.", href: "/settings/alerts#alerts-heading", cta: "Turn on" });
+    moves.push({ id: "alerts", title: "Turn on instant alerts", why: "Get a push when a matching role posts.", href: "/settings/alerts#alerts-heading", cta: "Turn on" });
   if (!s.hasToken)
     moves.push({ id: "autofill", title: "Set up autofill", why: "Fill Greenhouse, Lever and Ashby forms from your kit.", href: "/settings/extension#api-tokens-heading", cta: "Set up" });
 

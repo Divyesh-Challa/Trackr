@@ -232,7 +232,7 @@ export default function DiscoverView({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Role or company"
+              placeholder="Search roles or companies"
               className="w-full rounded-lg border border-slate-300 bg-surface py-2.5 pl-9 pr-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </form>
@@ -329,7 +329,7 @@ export default function DiscoverView({
                 onClick={async () => {
                   try {
                     await updateProfile({ feed_defaults: feedSearchParams({ ...filters, page: 1, hidden: false, tracked: null }).toString() || null });
-                    toast("Saved. Feed now opens with these filters.", "success");
+                    toast("Saved. Your feed opens with these filters now.", "success");
                   } catch {
                     toast("Couldn't save your default feed. Try again.", "error");
                   }
@@ -393,10 +393,10 @@ export default function DiscoverView({
           {!isPending && visible.length === 0 && (
             <li className="p-8 text-center text-sm text-slate-600">
               {filters.hidden
-                ? "You haven't hidden any listings."
+                ? "Nothing hidden. Roles you hide wait here in case you want them back."
                 : filters.tracked
                   ? `Nothing ${filters.tracked === "saved" ? "saved" : "applied"} yet${filters.q || otherFilterCount ? " that matches these filters" : ""}.`
-                  : "No open roles match these filters."}
+                  : "No open roles match these filters. Clear one to see more."}
             </li>
           )}
           {(isPending ? [] : visible).map((job) => (

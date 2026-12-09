@@ -9,7 +9,7 @@ import Dialog from "../ui/Dialog";
 
 /** Each stop points at an element tagged data-tour in the shell; one that isn't on screen (phones) falls back to a centred card. */
 const STOPS = [
-  { id: "find", title: "Find", body: "A fresh feed of Canadian internships, co-ops and new-grad roles, refreshed all day. Filter it, then save what you like." },
+  { id: "find", title: "Find", body: "Every Canadian tech internship, co-op and new-grad role, checked every hour. Filter it and save what you like." },
   { id: "prep", title: "Prep", body: "Build your resume, tailor it to a posting and practise interview questions before you apply." },
   { id: "apply", title: "Apply", body: "Your wishlist, soonest deadline first. Open the apply kit, check the answers and press Submit yourself." },
   { id: "track", title: "Track", body: "Every application on one board, from wishlist to offer, with the follow-ups that need you." },

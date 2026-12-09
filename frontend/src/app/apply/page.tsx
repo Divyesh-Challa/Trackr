@@ -19,7 +19,7 @@ export default async function ApplyPage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h1 className="font-display text-title text-slate-950">Ready to apply</h1>
-        <p className="text-sm text-slate-600">Roles on your wishlist. Open one to build its apply kit; you always press Submit yourself.</p>
+        <p className="text-sm text-slate-600">Your wishlist, soonest deadline first. Open one to build its apply kit. You press Submit.</p>
       </header>
 
       {rows.length ? (
