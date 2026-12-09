@@ -93,7 +93,7 @@ export function Walkthrough() {
           <span className="font-mono text-xs text-slate-500">trackr / {s.path}</span>
           <span className="ml-auto text-xs text-slate-500">Sample data</span>
         </div>
-        <div role="tabpanel" id="walk-panel" aria-labelledby={`walk-${s.id}`} className="relative h-96 overflow-hidden p-4 sm:p-6">
+        <div role="tabpanel" id="walk-panel" aria-labelledby={`walk-${s.id}`} className="relative h-[26rem] overflow-hidden p-4 sm:p-6">
           {s.id === "find" && <Find b={b} />}
           {s.id === "tailor" && <Tailor b={b} />}
           {s.id === "apply" && <Apply b={b} />}
@@ -116,7 +116,7 @@ export function Walkthrough() {
                 setStep(i);
                 setBeat(0);
               }}
-              className={`press relative overflow-hidden rounded-lg px-3 py-3 text-left transition-colors ${on ? "bg-surface shadow-sm" : "hover:bg-slate-100"}`}
+              className={`press relative flex flex-col justify-start overflow-hidden rounded-lg px-3 py-3 text-left transition-colors ${on ? "bg-surface shadow-sm" : "hover:bg-slate-100"}`}
             >
               <span className={`block text-sm font-medium ${on ? "text-slate-950" : "text-slate-600"}`}>
                 <span className="mr-2 font-mono text-xs tabular-nums text-slate-500">{i + 1}</span>
@@ -235,7 +235,7 @@ function Apply({ b }: { b: number }) {
         <CompanyLogo name={NEW.company} domain={NEW.domain} className="h-8 w-8" />
         <p className="text-sm font-medium text-slate-950">Apply for {NEW.title}</p>
       </div>
-      <dl className="mt-4 space-y-2.5">
+      <dl className="mt-3 space-y-2">
         {FIELDS.map(([label, value], i) => {
           const filled = b > i;
           return (
