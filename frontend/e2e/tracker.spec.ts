@@ -44,6 +44,10 @@ test.describe("tracker", () => {
     await card.focus();
     await page.keyboard.press("Space");
     await expect(card).toHaveAttribute("aria-pressed", "true");
+    // dnd-kit measures the columns after the pick-up, and a key pressed before that is swallowed
+    // by the coordinate getter. "Over Applied" is announced once measuring and the board's drag
+    // state are both ready, so wait for it before moving.
+    await expect(page.getByRole("status").filter({ hasText: "Over Applied" })).toBeAttached();
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("status").filter({ hasText: "Over Online assessment" })).toBeAttached();
     await page.keyboard.press("Space");

@@ -62,15 +62,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install TeX Live (Jake's Resume packages)
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended
-      - name: Render and compile a sample resume
+      - name: Render a sample resume
+        working-directory: frontend
+        run: node --experimental-strip-types scripts/render-sample-resume.mts sample.tex
+      # A pinned TeX Live image (one pull from ghcr) instead of hundreds of MB of apt
+      # packages from a mirror, which sometimes stalled past the job timeout.
+      - name: Compile it with pdflatex
         working-directory: frontend
         run: |
-          node --experimental-strip-types scripts/render-sample-resume.mts sample.tex
-          pdflatex -interaction=nonstopmode -halt-on-error sample.tex
+          docker run --rm -v "$PWD:/work" -w /work \
+            ghcr.io/xu-cheng/texlive-small:20261001@sha256:37f96f5d6fb86a80adbf1bbc31276801beec02513a0307458ecf27ab1bb87b17 \
+            pdflatex -interaction=nonstopmode -halt-on-error sample.tex
           test -s sample.pdf
 
   ingest:
