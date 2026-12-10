@@ -15,7 +15,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "/discover": "Every Canadian tech internship, co-op and new-grad role, refreshed every few minutes, with pay and eligibility read from the posting.",
   "/companies": "Who is hiring now, with each company's open roles.",
   "/resume": "Build a résumé and download it as a PDF. Import an existing PDF to start.",
-  "/practice": "Practise interview questions and get feedback on your answers.",
   "/apply": "Your wishlist, soonest deadline first, with an apply kit for each role.",
   "/board": "Kanban and list views with deadlines, follow-ups, contacts and notes.",
   [AUTOFILL.href]: "Fills Greenhouse, Lever and Ashby forms from your profile. You press Submit.",
@@ -40,18 +39,13 @@ const EXTRA: Record<string, Item[]> = {
     { label: AUTOFILL.label, text: DESCRIPTIONS[AUTOFILL.href], href: "/extension" },
     { label: "AI assistants (MCP)", text: DESCRIPTIONS[MCP.href], href: MCP.href },
   ],
-  track: [
-    { label: "Insights", text: "Your applications by stage and over time, from your own tracker.", href: "/board?view=insights" },
-    { label: "Streaks and leaderboard", text: "Count the days you stay on top of your search. The leaderboard is opt-in." },
-  ],
+  track: [],
 };
 
 const AI_ROWS: [string, keyof typeof MONTHLY_LIMITS][] = [
   ["Résumé tailoring", "tailor"],
   ["Cover letters", "cover_letter"],
   ["Form answers", "screener_answers"],
-  ["Scout messages", "assistant"],
-  ["Interview practice feedback", "practice_feedback"],
   ["Job fit reviews", "job_match"],
   ["Résumé PDF imports", "resume_parse"],
 ];

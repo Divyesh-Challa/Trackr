@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("features page lists every stage and the footer links both pages", async ({ page }) => {
   await page.goto("/features");
   for (const s of ["Find", "Prep", "Apply", "Track"]) await expect(page.getByRole("heading", { name: s, level: 2, exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Interview practice" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Interview practice" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Autofill extension" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "What each plan includes" })).toBeVisible();
   const footer = page.locator("footer");

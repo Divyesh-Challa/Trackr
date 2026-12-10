@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { serviceGet, servicePost, signIn, userIdFor } from "./helpers";
 
-test("receipt badge opens the Receipts tab; Insights tab shows the applied count", async ({ page }, info) => {
+test("receipt badge opens the Receipts tab; the Insights view still opens by URL", async ({ page }, info) => {
   const email = `e2e-polish-${Date.now()}@test.local`;
   await signIn(page, email);
   const csv = "Company Name,Job Title,Stage,Date Applied\nShopify,Polish Intern,applied,2026-09-30\nRBC,Plain Co-op,interviewing,2026-10-02\nCohere,Saved Role,wishlist,\n";
@@ -21,10 +21,8 @@ test("receipt badge opens the Receipts tab; Insights tab shows the applied count
   await expect(drawer.getByRole("tab", { name: "Receipts" })).toHaveAttribute("aria-selected", "true");
 
   await page.keyboard.press("Escape");
-  // Two of the three rows have left the wishlist.
-  await page.getByRole("tab", { name: "Insights, 2 applied" }).click();
-  await expect(page.getByText("How far your applications got")).toBeVisible();
-
+  // The Insights tab is hidden, but the view still opens by URL.
+  await expect(page.getByRole("tab", { name: /^Insights/ })).toHaveCount(0);
   await page.goto("/board?view=insights");
-  await expect(page.getByRole("tab", { name: "Insights, 2 applied" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("How far your applications got")).toBeVisible();
 });

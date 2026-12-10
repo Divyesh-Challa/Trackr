@@ -7,7 +7,7 @@ test("the loop tabs navigate, light the stage on every tool in it and show its t
 
   const main = page.getByRole("navigation", { name: "Main" });
   await expect(main.getByRole("link", { name: /^Track/ })).toHaveAttribute("aria-current", "page");
-  // Track has one tool, so no tool row; its views are the tracker's own Board / List / Insights tabs.
+  // Track has one tool, so no tool row; its views are the tracker's own Board / List tabs.
   await expect(page.getByRole("navigation", { name: "Track tools" })).toHaveCount(0);
 
   await main.getByRole("link", { name: /^Find/ }).click();
@@ -30,7 +30,7 @@ test("⌘K lists every feature, including the ones outside the tabs", async ({ p
   await signIn(page, `palette-${Date.now()}@example.com`);
   await page.keyboard.press("ControlOrMeta+k");
   const list = page.getByRole("listbox", { name: "Results" });
-  for (const name of ["Interview practice", "Companies", "Insights", "Autofill extension", "Use Trackr in your AI assistant", "Guides & reports"]) {
+  for (const name of ["Companies", "Autofill extension", "Use Trackr in your AI assistant", "Guides & reports"]) {
     await expect(list.getByRole("option", { name: new RegExp(name) })).toBeVisible();
   }
 });

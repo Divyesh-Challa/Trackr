@@ -8,7 +8,6 @@ import DigestSection from "@/components/DigestSection";
 import MemorySection from "@/components/MemorySection";
 import ApiTokensSection from "@/components/ApiTokensSection";
 import ReferralSection from "@/components/ReferralSection";
-import LeaderboardSection from "@/components/LeaderboardSection";
 import PlanUsage from "../PlanUsage";
 import { SECTIONS } from "../sections";
 
@@ -56,8 +55,6 @@ function Body({ slug }: { slug: string }) {
       );
     case "referrals":
       return <ReferralSection />;
-    case "leaderboard":
-      return <LeaderboardSection />;
     default:
       return <PlanUsage />;
   }

@@ -1,5 +1,4 @@
 import {
-  BarChart3,
   BookOpen,
   Building2,
   Compass,
@@ -8,7 +7,6 @@ import {
   Layers,
   ListChecks,
   MessageSquare,
-  MessagesSquare,
   MapPin,
   Newspaper,
   Plug,
@@ -44,7 +42,6 @@ export const STAGES: Stage[] = [
     icon: FileText,
     tools: [
       { href: "/resume", label: "Résumé", icon: FileText },
-      { href: "/practice", label: "Interview practice", icon: MessagesSquare, badge: "New" },
     ],
   },
   {
@@ -78,8 +75,6 @@ export const EXTRAS: PaletteLink[] = [
   { href: "/guide", label: "How Trackr works", icon: BookOpen },
   { href: "/pricing", label: "Pricing", icon: Sparkles },
 ];
-// Insights is a tab inside the tracker (one view switcher), so it is in ⌘K but not the tool row.
-export const INSIGHTS: PaletteLink = { href: "/board?view=insights", label: "Insights", icon: BarChart3 };
 export const FEEDBACK: PaletteLink = { href: "/feedback", label: "Feedback", icon: MessageSquare };
 
 /** Routes that render inside the app shell (stage tabs + working panel) instead of the marketing header and footer. */
@@ -101,5 +96,5 @@ export const activeTool = (stage: Stage, pathname: string) => stage.tools.find((
 export function paletteLinks(signedIn: boolean): PaletteLink[] {
   const tools = STAGES.flatMap((s) => s.tools);
   if (!signedIn) return [...STAGES[0].tools, ...EXTRAS];
-  return [HOME, ...tools, INSIGHTS, AUTOFILL, MCP, PROFILE, ...EXTRAS, FEEDBACK];
+  return [HOME, ...tools, AUTOFILL, MCP, PROFILE, ...EXTRAS, FEEDBACK];
 }

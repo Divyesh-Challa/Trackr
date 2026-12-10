@@ -30,7 +30,7 @@ test("first-run setup by keyboard, then the welcome tour shows once", async ({ p
   await welcome.getByRole("button", { name: "Show me around" }).click();
   const tour = page.getByRole("dialog", { name: "Find" });
   await expect(tour).toBeVisible();
-  await expect(tour).toContainText("1 of 6");
+  await expect(tour).toContainText("1 of 5");
   await tour.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Prep" })).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();

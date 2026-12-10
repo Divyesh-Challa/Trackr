@@ -11,7 +11,7 @@ test("signed-in visitors land on Home with their numbers and top matches", async
   await expect(page.getByRole("region", { name: "Needs you today" }).getByText("Add your résumé")).toBeVisible();
   await expect(page.getByText(/things? needs? you today|Nothing needs you/)).toBeVisible();
   await expect(page.getByRole("region", { name: "Your loop" })).toHaveCount(0);
-  await expect(page.getByRole("complementary", { name: "Your week" }).getByText("Streak")).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Your week" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Top matches for you" }).getByRole("listitem").first()).toBeVisible();
 
   if (info.project.name === "desktop") {
