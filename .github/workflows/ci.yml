@@ -108,6 +108,28 @@ jobs:
       - run: pip install -r ingest/requirements.txt
       - run: python -m pytest ingest/tests -q
 
+  ingest-ts:
+    # The TypeScript port of ingest/ (supabase/functions/_shared/ingest) must match the Python one.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: "2.9.9"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ingest/requirements.txt
+      - run: pip install -r ingest/requirements.txt
+      - name: Type check and unit tests
+        run: |
+          deno check supabase/functions/_shared/ingest/mod.ts scripts/ingest-parity/ts_entry.ts
+          deno test --allow-read supabase/functions/_shared/ingest
+      - name: Parity with the Python ingest on recorded fixtures
+        run: python scripts/ingest-parity/run.py
+
   database-and-e2e:
     # Playwright 1.55 doesn't support Ubuntu 26.04 (ubuntu-latest) yet.
     runs-on: ubuntu-24.04

@@ -1,0 +1,66 @@
+{
+  "titles": [
+    "Stagiaire en développement logiciel (Été 2027)", "Stage – Génie logiciel (Hiver 2027)", "Stagiaire, Données & IA (automne 2027)",
+    "Développeur junior", "Étudiant(e) – Analyste de données", "Stagiairé", "Coop Student, Software (Winter 2027)",
+    "Software Engineer Intern (Summer 2027)", "Ingénieur(e) logiciel – Nouveau diplômé", "Intern – Early Stage Ventures",
+    "Co-op/Intern Électronique", "Apprenti(e) développeur", "Senior Student Success Lead", "Student Success Manager",
+    "Summer Analyst - Toronto", "ÉTUDIANT COOP – TÉLÉCOM", "Entry-Level Électricien", "Work-Term Software Developer May 2027",
+    "Research Scientist Intern (ML)", "Quant Trader Intern – Hiver 2027", "Hardware Co-op (FPGA / ASIC), Fall 2027",
+    "Stagiaire - UX/UI designer (Printemps 2027)", "Cybersécurité – stagiaire", "New Grad Software Engineer (2027)",
+    "Recent Graduate Program – Analyst", "Intern", "  Intern   with   spaces  ", "Internal Tools Engineer", "Sr. Intern Coordinator"
+  ],
+  "locations": [
+    "Montréal, QC", "Montréal (télétravail)", "Québec, QC", "Québec City, Québec, Canada", "Laval, Québec", "Gatineau, QC",
+    "Sherbrooke, Québec", "Nouvelle-Écosse", "Moncton, Nouveau-Brunswick", "Colombie-Britannique", "Vancouver, BC; Remote",
+    "Toronto, ON | Ottawa, ON", "Toronto or Remote - Canada", "Paris, France", "Remote - UK", "Anywhere", "Télétravail Canada",
+    "Hybrid - Toronto", "Hybride - Montréal", "Kitchener / Waterloo, ON", "St. John's, NL", "Richmond, BC", "Richmond, VA",
+    "Victoria", "Victoria, BC", "London, ON", "London, England", "Canada", "CAN", "Remote, CAN", "Burnaby, B.C.",
+    "Oakville,ON", "Ottawa (Kanata), Ontario", "Édmonton, Alberta", "Toronto, Ontario, Canada\nRemote"
+  ],
+  "pay": [
+    "Salary range: $60,000 - $80,000 CAD per year", "Rémunération: $25 à $30 CAD l'heure", "pay: C$28-C$35/hr",
+    "stipend $4,000 – $5,000 monthly", "$90k to $110k annually", "wage $22.50 - $27.75 hourly", "The rate is $50 - $70",
+    "compensation is $1,000 - $2,000 per month", "Pay range\n\n$54,600.00 - $103,350.00 USD", "USD 20 - 30 per hour"
+  ],
+  "urls": [
+    "https://job-boards.greenhouse.io/acme/jobs/123?gh_src=abc&utm_source=x", "https://acme.com/careers/job?gh_jid=77&ref=y",
+    "https://jobs.lever.co/acme/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/apply", "https://apply.workable.com/acme/j/ABC123DEF4/",
+    "https://rbc.wd3.myworkdayjobs.com/en-US/rbcglobal1/job/TORONTO/Intern_R-123456-1?src=1",
+    "https://careers.example.com/jobs/Étudiant?q=é&b=a b&a=1", "https://x.recruitee.com/o/software-intern/c/new",
+    "HTTPS://WWW.Example.COM/Path/Apply/", "mailto:someone@example.com", "not a url", "//cdn.example.com/x?y=1#frag",
+    "https://boards.greenhouse.io/embed/job_app?for=Acme&token=123", "https://example.com/a?utm_source=x&&b=2&=3&c",
+    "https://www.google.com/about/careers/applications/jobs/results/1", "https://jobs.example.co.uk/1", "https://x.com/p?x=1&x=2&y=&z", "https://x.com/p?b=2&a=1&B=3", "https://x.com/p;params?q=1#f", "https://user:pw@x.com:8080/p?q=1"
+  ],
+  "html": [
+    "<p>Plain paragraph with <b>bold</b>, <i>italic</i> and <code>code</code> text that is long enough to keep.</p>",
+    "<h1>Title</h1><h2>Sub</h2><h3>Third</h3><p>Body text goes here, long enough to pass the length filter ok.</p>",
+    "<ul><li>One<ul><li>Two<ul><li>Three</li></ul></li></ul></li><li>Four</li></ul><p>After the list is a paragraph of text.</p>",
+    "<ol><li>First</li><li>Second<ol><li>Inner</li></ol></li></ol><p>And then a closing paragraph of reasonable length.</p>",
+    "<p>Cr&eacute;er des outils pour les &eacute;tudiants canadiens &mdash; &laquo;&nbsp;stage&nbsp;&raquo; &amp; plus encore, &copy; 2026.</p>",
+    "<p>Text with &#8217;smart&#8217; quotes &#x201C;hex&#x201D; and &#147;windows&#148; refs and bad &#xZZ; &unknown; &amp</p>",
+    "<div>Div one<div>nested div</div>tail text in outer div with many words to pass the filter</div><div>second</div>",
+    "<p>Line one<br>Line two<br/>Line three<br />Line four, with enough words after it to pass the filter.</p>",
+    "<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table><p>Table above and a paragraph below it.</p>",
+    "<table><thead><tr><th>Skill</th></tr></thead><tbody><tr><td>Python</td></tr></tbody></table><p>More text after the table here.</p>",
+    "<pre>  code line 1\n    code line 2\n</pre><p>A paragraph follows the preformatted block of code.</p>",
+    "<p>Snake_case and *stars* and `ticks` and under__scores__ and 1. numbers and # hashes in a paragraph of text.</p>",
+    "<p>Unclosed <b>bold and <i>italic text that never closes properly but is long enough to be kept as a description",
+    "<p>One</p></p></div><p>Stray end tags are ignored by the parser, and this text is long enough to keep.</p>",
+    "<!-- a comment --><p>After a comment, this text should still come through as a normal paragraph of words.</p><!DOCTYPE html>",
+    "<script>var a = '<p>not html</p>';</script><style>p { color: red }</style><p>Visible text after script and style blocks, long enough.</p>",
+    "<p>Link <a href=\"https://example.com/a_b\">https://example.com/a_b</a> and <a href=\"/rel\">relative</a> and <a>no href</a> and <a href=\"\">empty</a> text.</p>",
+    "<p>An image <img src=\"x.png\" alt=\"Logo\"> and iframe <iframe src=\"y\">inside</iframe> follow, then more words to fill space.</p>",
+    "<blockquote>Quoted text<p>inside para</p></blockquote><p>After the quote there is a normal paragraph of text.</p>",
+    "<dl><dt>Term</dt><dd>Definition text here</dd></dl><p>After the definition list, a paragraph with words in it.</p>",
+    "<p>  Leading   and   trailing   spaces  and\n\nnewlines\n   inside   a   paragraph   of   text   that   is   long.  </p>",
+    "<strong> bold with spaces </strong><em> em with spaces </em> and some more words after to fill the minimum length.",
+    "<h2>About us</h2>\n<p>We are a Canadian company.</p>\n\n\n\n<p>We build things for students all over the country.</p>",
+    "<p>Mixed <b>bold <i>and italic</i></b> and <u>underline</u> and <s>strike</s> and <sub>sub</sub> and <sup>sup</sup> text.</p>",
+    "&lt;p&gt;Escaped &amp;amp; html from greenhouse, long enough to pass the filter for sure.&lt;/p&gt;",
+    "<li>List item without a list parent</li><li>Another orphan item</li><p>And a paragraph after these orphans, ok.</p>",
+    "<p>Attributes <span class=a data-x='1' hidden>unquoted and single quoted</span> <br/> done with enough text to keep it.</p>",
+    "<p>Tag-like text 1 < 2 and 3 > 2 and a <3 heart and a&b ampersand and AT&T and R&D here for good measure.</p>",
+    "<![CDATA[ some cdata ]]><p>Paragraph after cdata with plenty of words to keep it around for the test.</p><?php echo 1 ?>",
+    "<P>UPPER CASE TAGS <B>BOLD</B> and <BR> breaks here with enough text to pass the minimum length filter.</P>"
+  ]
+}
