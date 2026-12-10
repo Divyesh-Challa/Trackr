@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Download, Loader2, LogOut, Trash2 } from "lucide-react";
 import { exportMyData } from "@/lib/api";
+import { localIsoDate } from "@/lib/application-lifecycle";
 import { deleteAccount } from "@/app/actions/account";
 import { useToast } from "./ui/Toast";
 import Dialog from "./ui/Dialog";
@@ -21,7 +22,7 @@ export default function AccountSection() {
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = `trackr-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `trackr-my-data-${localIsoDate()}.json`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {

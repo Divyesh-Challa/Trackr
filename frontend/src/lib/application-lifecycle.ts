@@ -16,6 +16,11 @@ export function todayIn(timeZone?: string | null, now = new Date()): string {
   }
 }
 
+/** A Date as YYYY-MM-DD in the runtime's own timezone (the browser's, in client code). */
+export function localIsoDate(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 /**
  * A date a client says is its local today. Clients are untrusted, so it must be a real
  * YYYY-MM-DD within a day of now (every timezone on Earth is); otherwise use the fallback zone.

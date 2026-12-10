@@ -12,7 +12,20 @@ const TYPE_SCALE = [
 // Three radii: rounded-lg for controls, rounded-xl for cards and panels, rounded-full for pills and avatars.
 const SHAPE_MESSAGE = "Use the radius scale: rounded-lg (controls), rounded-xl (cards, panels, menus) or rounded-full (pills).";
 const SHAPE_RE = "/(^|[ :])rounded(-[tblrse]{1,2})?(-(sm|md|2xl|3xl|[[][^\\]]*[\\]]))?( |$)/";
+// The user's "day I did it" is their local date, never the UTC date from toISOString.
+const DATE_MESSAGE = "Use the user's local date: localIsoDate() in browser code, userToday() on the server (lib/application-lifecycle.ts).";
+const DATE_RULES = [
+  {
+    selector: "CallExpression[callee.property.name='slice'][callee.object.callee.property.name='toISOString'][arguments.0.value=0][arguments.1.value=10]",
+    message: DATE_MESSAGE,
+  },
+  {
+    selector: "MemberExpression[computed=true][property.value=0][object.callee.property.name='split'][object.arguments.0.value='T'][object.callee.object.callee.property.name='toISOString']",
+    message: DATE_MESSAGE,
+  },
+];
 const STYLE_RULES = [
+  ...DATE_RULES,
   ...TYPE_SCALE,
   { selector: `Literal[value=${SHAPE_RE}]`, message: SHAPE_MESSAGE },
   { selector: `TemplateElement[value.raw=${SHAPE_RE}]`, message: SHAPE_MESSAGE },
@@ -45,6 +58,23 @@ const config = [
         },
       ],
     },
+  },
+  {
+    // Files stay under ~400 lines; split by job (filters, detail, dialog, list).
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/lib/supabase/database.types.ts", "src/content/**"],
+    rules: { "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }] },
+  },
+  {
+    // split pending: remove a file from this list when it is split under 400 lines.
+    files: [
+      "src/app/Landing.tsx",
+      "src/app/discover/DiscoverView.tsx",
+      "src/app/onboarding/OnboardingWizard.tsx",
+      "src/components/tracker/TrackerBoard.tsx",
+      "src/lib/api.ts",
+    ],
+    rules: { "max-lines": "off" },
   },
 ];
 

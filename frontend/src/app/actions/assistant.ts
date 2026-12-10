@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { runStructured, type AiResult } from "@/lib/ai";
+import { todayIn } from "@/lib/application-lifecycle";
 import { memoryBlock } from "@/lib/memory";
 import { DISCIPLINES, feedSearchParams, JOB_TYPES, parseFeedParams, PROVINCES, queryFeed, termLabel, upcomingTerms, WORK_MODELS } from "@/lib/feed";
 import type { DiscoveredJob } from "@/types";
@@ -55,7 +56,7 @@ export async function askAssistant(history: ChatMessage[]): Promise<AiResult<Ass
     queryFeed(supabase, parseFeedParams({ sort: "recommended" })),
     queryFeed(supabase, parseFeedParams({ sort: "recent" })),
     supabase.from("applications").select("company_name, role_title, status, applied_at, deadline_at, follow_up_at, updated_at").order("updated_at", { ascending: false }).limit(60),
-    supabase.from("profiles").select("school, grad_term, target_roles, target_provinces, location").eq("id", auth.user.id).maybeSingle(),
+    supabase.from("profiles").select("school, grad_term, target_roles, target_provinces, location, timezone").eq("id", auth.user.id).maybeSingle(),
     supabase.from("resume_bullets").select("heading, content").limit(200),
     memoryBlock(supabase),
   ]);
@@ -69,7 +70,7 @@ export async function askAssistant(history: ChatMessage[]): Promise<AiResult<Ass
     schema: ReplySchema,
     effort: "low",
     maxTokens: 3000,
-    system: SYSTEM.replace("{TODAY}", new Date().toISOString().slice(0, 10)),
+    system: SYSTEM.replace("{TODAY}", todayIn(p?.timezone)),
     prompt: [
       `<profile>\nSchool: ${p?.school || "not set"} | Graduates: ${p?.grad_term || "not set"} | Target roles: ${p?.target_roles?.join(", ") || "not set"} | Target provinces: ${p?.target_provinces?.join(", ") || "not set"}\nResume skills: ${skills?.join(", ") || "none listed"}\n</profile>`,
       memory,

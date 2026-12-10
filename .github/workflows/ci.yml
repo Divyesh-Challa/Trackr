@@ -36,6 +36,28 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
 
+  # Standing rules as checks: no markdown files committed, and every new table has a pgTAP test.
+  repo-rules:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: No markdown files in the PR
+        run: |
+          md=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" | grep -E '\.md$' || true)
+          if [ -n "$md" ]; then
+            echo "::error::This repo never commits markdown files. Remove from the PR:"
+            echo "$md"
+            exit 1
+          fi
+      - name: New tables have pgTAP coverage
+        run: scripts/check-rls-tests.sh
+        env:
+          BASE_REF: ${{ github.base_ref }}
+
   extension:
     runs-on: ubuntu-latest
     timeout-minutes: 10
