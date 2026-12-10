@@ -39,6 +39,7 @@ const EXTRA: Record<string, Item[]> = {
     { label: AUTOFILL.label, text: DESCRIPTIONS[AUTOFILL.href], href: "/extension" },
     { label: "AI assistants (MCP)", text: DESCRIPTIONS[MCP.href], href: MCP.href },
   ],
+  track: [],
 };
 
 const AI_ROWS: [string, keyof typeof MONTHLY_LIMITS][] = [
