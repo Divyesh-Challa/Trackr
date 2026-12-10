@@ -217,6 +217,54 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"events": {
+                  Row: {
+                    "created_at": string,"id": number,"name": string,"props": NonNullable<Json>,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"name": string,"props"?: NonNullable<Json>,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"name"?: string,"props"?: NonNullable<Json>,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"feature_flag_overrides": {
+                  Row: {
+                    "enabled": boolean,"key": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enabled": boolean,"key": string,"user_id": string
+                  }
+                  Update: {
+                    "enabled"?: boolean,"key"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feature_flag_overrides_key_fkey"
+      columns: ["key"]
+isOneToOne: false
+      referencedRelation: "feature_flags"
+      referencedColumns: ["key"]
+    }
+                  ]
+                },"feature_flags": {
+                  Row: {
+                    "enabled": boolean,"key": string,"note": string | null,"rollout_percent": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enabled"?: boolean,"key": string,"note"?: string | null,"rollout_percent"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "enabled"?: boolean,"key"?: string,"note"?: string | null,"rollout_percent"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"feedback": {
                   Row: {
                     "created_at": string,"id": string,"kind": string,"message": string,"user_id": string,"wants_reply": boolean
