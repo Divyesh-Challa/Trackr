@@ -71,7 +71,7 @@ jobs:
         working-directory: frontend
         run: |
           docker run --rm -v "$PWD:/work" -w /work \
-            ghcr.io/xu-cheng/texlive-small:20261001@sha256:37f96f5d6fb86a80adbf1bbc31276801beec02513a0307458ecf27ab1bb87b17 \
+            texlive/texlive:latest-medium@sha256:30fe2ba10175996c10d72832a65e40efab83e97b622b2dec9a6bd769928b4608 \
             pdflatex -interaction=nonstopmode -halt-on-error sample.tex
           test -s sample.pdf
 
