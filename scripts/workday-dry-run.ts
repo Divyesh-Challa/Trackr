@@ -53,7 +53,7 @@ for (const b of boards) {
     total.errors++;
   }
   const secs = ((performance.now() - start) / 1000).toFixed(1);
-  console.log(`${pad(b.company, 34)}${pad(b.site, 32)}${pad(returned, 9)}${pad(tracked, 8)}${pad(kept, 6)}${pad(nLoc, 6)}${pad(secs, 6)}${error}`);
+  console.log(`${pad(b.company, 34)}${pad(b.site ?? "", 32)}${pad(returned, 9)}${pad(tracked, 8)}${pad(kept, 6)}${pad(nLoc, 6)}${pad(secs, 6)}${error}`);
   total.returned += returned;
   total.tracked += tracked;
   total.kept += kept;
