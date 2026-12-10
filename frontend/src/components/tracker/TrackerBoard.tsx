@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { COLUMNS, STATUS_LABEL, matchesSearch, positionBetween } from "@/lib/board";
 import { importCsv, toCsv } from "@/lib/csv";
+import { localIsoDate } from "@/lib/application-lifecycle";
 import { importApplications } from "@/lib/api";
 import { useApplications, useMoveApplication, useReceiptIds, keys } from "@/lib/tracker-hooks";
 import { useToast } from "../ui/Toast";
@@ -199,7 +200,7 @@ export default function TrackerBoard({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `trackr-applications-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `trackr-applications-${localIsoDate()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

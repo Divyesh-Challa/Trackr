@@ -3,6 +3,7 @@ import "server-only";
 // function takes a client that acts as the user, so RLS scopes every query.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./supabase/database.types";
+import { todayIn } from "./application-lifecycle";
 import { getAtsJson } from "./ats-fetch";
 import { parseJobUrl } from "./job-url";
 import { loadProfileFacts } from "./profile-facts";
@@ -51,7 +52,7 @@ export async function startKit(supabase: SupabaseClient<Database>, jobId: string
     await supabase.from("applications").update({ description: job.description_md.slice(0, 100000) }).eq("id", app.id);
   }
 
-  const since = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
+  const since = todayIn(null, new Date(Date.now() - 30 * 86_400_000));
   const { count } = await supabase
     .from("applications")
     .select("id", { count: "exact", head: true })

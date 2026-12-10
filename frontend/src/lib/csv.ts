@@ -1,4 +1,5 @@
 // CSV import/export for the tracker, so people can move over from a spreadsheet.
+import { localIsoDate } from "./application-lifecycle";
 import type { Application, ApplicationStatus } from "../types";
 
 export const CSV_COLUMNS = [
@@ -122,7 +123,7 @@ function toIsoDate(value: string): string | undefined {
   if (!v) return undefined;
   if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
   const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10);
+  return Number.isNaN(d.getTime()) ? undefined : localIsoDate(d);
 }
 
 function unescapeCell(v: string): string {
