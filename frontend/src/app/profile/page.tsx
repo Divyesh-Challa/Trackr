@@ -8,7 +8,6 @@ const TARGETS: Record<string, string> = {
   "alerts-heading": "alerts",
   "digest-heading": "alerts",
   "referral-heading": "referrals",
-  "leaderboard-heading": "leaderboard",
   "memory-heading": "memory",
   "api-tokens-heading": "extension",
   "account-heading": "account",

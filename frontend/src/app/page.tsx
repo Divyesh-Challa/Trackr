@@ -11,8 +11,6 @@ const LIMIT_ROWS: [string, keyof typeof MONTHLY_LIMITS][] = [
   ["Résumé tailoring", "tailor"],
   ["Cover letters", "cover_letter"],
   ["Form answers", "screener_answers"],
-  ["Scout messages", "assistant"],
-  ["Interview practice feedback", "practice_feedback"],
   ["Job fit reviews", "job_match"],
 ];
 

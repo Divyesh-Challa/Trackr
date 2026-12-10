@@ -8,7 +8,6 @@ const SECTIONS = [
   ["What Trackr remembers", "memory"],
   ["Extension & API", "extension"],
   ["Referrals", "referrals"],
-  ["Leaderboard", "leaderboard"],
   ["Plan & usage", "plan"],
 ] as const;
 

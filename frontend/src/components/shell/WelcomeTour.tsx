@@ -10,11 +10,10 @@ import Dialog from "../ui/Dialog";
 /** Each stop points at an element tagged data-tour in the shell; one that isn't on screen (phones) falls back to a centred card. */
 const STOPS = [
   { id: "find", title: "Find", body: "Every Canadian tech internship, co-op and new-grad role, checked every hour. Filter it and save what you like." },
-  { id: "prep", title: "Prep", body: "Build your resume, tailor it to a posting and practise interview questions before you apply." },
+  { id: "prep", title: "Prep", body: "Build your resume and tailor it to a posting before you apply." },
   { id: "apply", title: "Apply", body: "Your wishlist, soonest deadline first. Open the apply kit, check the answers and press Submit yourself." },
   { id: "track", title: "Track", body: "Every application on one board, from wishlist to offer, with the follow-ups that need you." },
   { id: "search", title: "Search and jump", body: "Press ⌘K (Ctrl+K on Windows) to search roles or jump to any page." },
-  { id: "scout", title: "Ask Scout", body: "Ask about your search in plain words. Scout answers from your own resume and tracker." },
 ];
 
 function targetRect(id: string): DOMRect | null {
@@ -54,7 +53,6 @@ function Welcome({ ai, onStart, onClose }: { ai: ReturnType<typeof useAiStatus>[
     <Dialog open onClose={onClose} title="Welcome to Trackr" description={`You're on the ${ai?.pro ? "Pro" : "Free"} plan.`}>
       <ul className="list-disc space-y-1.5 pl-5 text-sm text-slate-700">
         <li>The full job feed, the tracker, the resume builder and the daily digest.</li>
-        {aiOn && ai && <li>Scout: {ai.limits.assistant} messages a month.</li>}
         {aiOn && ai && <li>Apply kits (tailored resume and cover letter): {ai.limits.tailor} a month.</li>}
         <li>You always press Submit yourself.</li>
       </ul>

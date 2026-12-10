@@ -1,10 +1,10 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Flame, LogIn, Search, Sparkles } from "lucide-react";
+import { LogIn, Search } from "lucide-react";
 import { useAiStatus } from "@/lib/use-ai-status";
 import { useUser } from "@/lib/use-user";
 import Navbar from "../Navbar";
@@ -15,7 +15,6 @@ import { Assistant } from "../Assistant";
 import { loopCounts } from "@/app/actions/loop";
 import { saveTimezone } from "@/lib/api";
 import AccountMenu from "./AccountMenu";
-import ScoutComposer from "./ScoutComposer";
 import WelcomeTour from "./WelcomeTour";
 import { StageTabs, ToolRow } from "./StageNav";
 import { HOME, STAGES, isAppRoute, isActive, paletteLinks, stageFor } from "./nav";
@@ -33,7 +32,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   const { data: ai } = useAiStatus(Boolean(user));
   const scout = Boolean(user && ai?.enabled && ai.allowed);
-  const toggleScout = useCallback(() => setScoutOpen((o) => !o), []);
 
   // Phones: the tab bar folds to icons while reading down and opens again on any scroll up.
   const [compact, setCompact] = useState(false);
@@ -115,26 +113,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                     <kbd className="hidden rounded-lg bg-slate-100 px-1.5 text-xs font-medium text-slate-600 lg:inline">⌘K</kbd>
                   </button>
                   <ThemeToggle />
-                  {scout && (
-                    <button
-                      type="button"
-                      onClick={toggleScout}
-                      aria-pressed={scoutOpen}
-                      data-tour="scout"
-                      aria-label="Ask Scout"
-                      title="Ask Scout (⌘J)"
-                      className="grid h-9 w-9 place-items-center rounded-lg text-slate-700 transition hover:bg-slate-100 md:hidden"
-                    >
-                      <Sparkles className="h-4 w-4" aria-hidden />
-                    </button>
-                  )}
-                  {counts?.streak ? (
-                    <span title={`${counts.streak}-day streak`} className="inline-flex items-center gap-1 px-1.5 font-mono text-xs font-medium tabular-nums text-slate-700">
-                      <Flame className="h-4 w-4 text-amber-600" aria-hidden />
-                      {counts.streak}
-                      <span className="sr-only">day streak</span>
-                    </span>
-                  ) : null}
                   {user ? (
                     <AccountMenu user={user} pro={Boolean(ai?.pro)} />
                   ) : (
@@ -158,7 +136,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 <div className="w-full flex-1">{children}</div>
               </div>
             </main>
-            {scout && <ScoutComposer />}
           </div>
           {user && <WelcomeTour userId={user.id} />}
 

@@ -19,7 +19,6 @@ import {
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import {
   AlertCircle,
-  BarChart3,
   LayoutGrid,
   List,
   Plus,
@@ -269,7 +268,6 @@ export default function TrackerBoard({
           <div role="tablist" aria-label="View" className="flex rounded-lg bg-slate-100 p-1">
             {tabButton("board", "Board", LayoutGrid)}
             {tabButton("list", "List", List)}
-            {tabButton("insights", "Insights", BarChart3, appliedCount)}
           </div>
           <input
             ref={fileRef}
