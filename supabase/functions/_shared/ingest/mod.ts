@@ -11,4 +11,5 @@ export * from "./run.ts";
 export * from "./store.ts";
 export * from "./sources/ats.ts";
 export * from "./sources/lists.ts";
+export * from "./sources/workday.ts";
 export * from "./pydt.ts";

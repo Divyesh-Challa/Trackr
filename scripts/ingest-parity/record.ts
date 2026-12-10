@@ -35,6 +35,9 @@ class Recorder implements HttpClient {
     this.responses[fixtureKey(url, opts?.params)] = body;
     return body;
   }
+  postJson(): Promise<Json> {
+    return Promise.reject(new Error("POST boards are recorded by record-workday.ts"));
+  }
   resolve(url: string) {
     return this.inner.resolve(url);
   }
@@ -117,7 +120,8 @@ if (import.meta.main) {
   const boards = loadBoards(await Deno.readTextFile(new URL("../../ingest/boards.yaml", import.meta.url)));
   // SmartRecruiters boards come from list links in production; boards.yaml has none, so name a few.
   const extra = ["Ubisoft2", "BoschGroup", "Visa"].map((slug) => board({ company: slug, ats: "smartrecruiters", slug }));
-  for (const ats of Object.keys(FETCHERS)) {
+  // Workday has no Python twin; its fixtures come from record-workday.ts.
+  for (const ats of Object.keys(FETCHERS).filter((a) => a in SHAPES)) {
     const pool = [...boards, ...extra].filter((b) => b.ats === ats).slice(0, CANDIDATES_PER_ATS);
     console.log(`${ats}: probing ${pool.length} boards`);
     const scored: [Board, number][] = [];

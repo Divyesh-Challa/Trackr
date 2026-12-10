@@ -30,6 +30,9 @@ class FixtureClient implements HttpClient {
   getText(url: string, opts?: GetOptions) {
     return Promise.resolve(String(this.lookup(url, opts)));
   }
+  postJson(): Promise<Json> {
+    return Promise.reject(new Error("POST is not recorded for the Python parity fixtures"));
+  }
   resolve(url: string) {
     return Promise.resolve(url);
   }

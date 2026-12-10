@@ -150,9 +150,10 @@ Deno.test("enrich budget defers slow sites and keeps finished ones", async () =>
       return { jobPostingInfo: { jobDescription: "<p>" + "Build tools for our co-op team. ".repeat(3) + "</p>" } };
     },
     getText: () => Promise.reject(new Error("unused")),
+    postJson: () => Promise.reject(new Error("unused")),
     resolve: (u) => Promise.resolve(u),
   };
-  const rec = (tenant: string, key: string) => ({
+  const rec =(tenant: string, key: string) => ({
     title: "Software Intern", description_md: null, salary_source: null, posted_at: null,
     job_url: `https://${tenant}.wd3.myworkdayjobs.com/site/job/Toronto/Intern_${key}`, job_url_canonical: key,
   });
