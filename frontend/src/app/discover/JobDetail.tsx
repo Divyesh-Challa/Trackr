@@ -18,6 +18,7 @@ import {
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { formatSeenAfter } from "@/lib/speed";
 import { createApplication } from "@/lib/api";
+import { logApplyClick } from "@/lib/events";
 import { fetchJobDescription } from "@/lib/data/job-description";
 import { companySlug, termLabel } from "@/lib/feed";
 import type { DiscoveredJob } from "@/types";
@@ -197,6 +198,7 @@ export function JobDetail({
           )}
           <a
             href={job.job_url}
+            onClick={() => signedIn && logApplyClick(job)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
@@ -309,6 +311,7 @@ export function JobDetail({
             )}
             <a
               href={job.job_url}
+              onClick={() => signedIn && logApplyClick(job)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 py-2 text-sm font-medium text-slate-50 hover:bg-slate-800"

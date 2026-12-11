@@ -372,7 +372,7 @@ export async function exportMyData() {
     data: { user },
   } = await client.auth.getUser();
   if (!user) throw new Error("Not signed in");
-  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory, practice] = await Promise.all([
+  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory, practice, flagOverrides, events] = await Promise.all([
     client.from("profiles").select("*").maybeSingle(),
     client.from("applications").select("*").order("created_at"),
     client.from("application_tasks").select("*").order("created_at"),
@@ -395,8 +395,10 @@ export async function exportMyData() {
     client.from("user_activity").select("day").order("day"),
     client.from("user_memory").select("fact, source, created_at").order("created_at"),
     client.from("practice_answers").select("answer, feedback, created_at, practice_questions(prompt)").order("created_at"),
+    client.from("feature_flag_overrides").select("key, enabled"),
+    client.from("events").select("name, props, created_at").order("created_at"),
   ]);
-  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory, practice]) {
+  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory, practice, flagOverrides, events]) {
     if (r.error) throw new Error(`Export failed: ${r.error.message}`);
   }
   return {
@@ -424,6 +426,8 @@ export async function exportMyData() {
     active_days: activity.data?.map((a) => a.day),
     ai_memory: memory.data,
     practice_answers: practice.data,
+    feature_flag_overrides: flagOverrides.data,
+    events: events.data,
   };
 }
 
