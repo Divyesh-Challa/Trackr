@@ -8,6 +8,7 @@ recorded responses. The TypeScript twin is ts_entry.ts; run.py diffs the two out
 
 import asyncio
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -114,6 +115,17 @@ async def main():
         "pay": [[t, salary_row(parse_stated_pay(t))] for t in synthetic["pay"] + mds],
         "requirements": [[h, requirements(m)] for h, m in zip(htmls, mds)],
     }
+    # Stored postings (PARITY_STORED: a JSON list of jobs rows) re-parsed from their title, URL, places
+    # and description_md. Locations come back formatted ("Toronto, ON"), so they parse as places again.
+    if os.environ.get("PARITY_STORED"):
+        rows = json.loads(Path(os.environ["PARITY_STORED"]).read_text())
+        sweeps["stored"] = [[
+            r["key"], is_student_role(r["title"]), is_new_grad_role(r["title"]), is_tracked_role(r["title"]),
+            job_type(r["title"], r["description_md"] or ""), disciplines(r["title"]), extract_terms(r["title"]),
+            canonical_key(r["job_url"]), loc_rows(parse_locations(r["locations"] or [])),
+            salary_row(parse_stated_pay(r["description_md"])), requirements(r["description_md"] or ""),
+            extract_terms((r["description_md"] or "")[:4000]),
+        ] for r in rows]
     print(json.dumps({"postings": len(postings), "closed_keys": sorted(out.closed_keys), "records": records,
                       "sweeps": sweeps}))
 

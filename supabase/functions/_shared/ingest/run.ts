@@ -32,6 +32,15 @@ export interface CollectOptions {
   /** Postings already stored: no detail fetch for them. */
   skipKeys?: Set<string>;
   today?: PyDate;
+  /** Scan only the boards of companies in this shard (see shardOf), so a sweep can be split across calls. */
+  shard?: { index: number; count: number };
+}
+
+/** A company's shard out of `count`: FNV-1a of its normalized name, so every board of one company lands together. */
+export function shardOf(company: string, count: number): number {
+  let h = 0x811c9dc5;
+  for (const ch of new TextEncoder().encode(companyKey(company))) h = Math.imul(h ^ ch, 0x01000193) >>> 0;
+  return h % count;
 }
 
 /** Fetch every source. */
@@ -74,6 +83,8 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
     })
   );
   let boards = mergeBoards(loadBoards(config.boardsYaml), boardsFromPostings(postings), boardsFromPostings(known));
+  const shard = opts.shard;
+  if (shard && shard.count > 1) boards = boards.filter((b) => shardOf(b.company, shard.count) === shard.index);
   if (opts.maxBoards) boards = boards.slice(0, opts.maxBoards);
   stats.boards.total = boards.length;
 
@@ -127,6 +138,17 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
   return { postings, stats };
 }
 
+/**
+ * Which records the fast lane inserts. Updates, closures and list data stay with the hourly full run.
+ * A role already shown under another requisition id is a repost the full run would collapse, so it
+ * isn't new either.
+ */
+export function fastLaneFilter(stored: KnownPosting[]): (r: JobRecord) => boolean {
+  const knownKeys = new Set(stored.map((r) => r.key));
+  const shown = new Set(stored.filter((r) => r.is_active).map(listingIdentityKey));
+  return (r) => !knownKeys.has(r.job_url_canonical) && !shown.has(listingIdentityKey(r));
+}
+
 export interface RunOptions {
   client: HttpClient;
   config: BoardConfig;
@@ -173,10 +195,8 @@ export async function runIngest(opts: RunOptions): Promise<RunResult> {
     stats.mode = opts.fast ? "fast" : "full";
     const result = normalize(postings, opts.today);
     if (opts.fast) {
-      // Updates, closures and list data stay with the hourly full run. A role already shown under
-      // another requisition id is a repost the full run would collapse, so it isn't new either.
-      const shown = new Set(stored.filter((r) => r.is_active).map(listingIdentityKey));
-      result.records = result.records.filter((r) => !knownKeys.has(r.job_url_canonical) && !shown.has(listingIdentityKey(r)));
+      const isNew = fastLaneFilter(stored);
+      result.records = result.records.filter(isNew);
     }
     stats.kept_by_source = result.kept_by_source;
     stats.kept = result.records.length;

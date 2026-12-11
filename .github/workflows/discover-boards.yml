@@ -25,7 +25,9 @@ jobs:
       - run: pip install -r ingest/requirements.txt
 
       - name: Re-scan seeds.yaml and Canadian YC companies
-        run: python -m ingest.discover
+        run: |
+          python -m ingest.discover
+          python scripts/gen_ingest_config.py
 
       # PRs opened with GITHUB_TOKEN don't trigger CI, so check here before opening one.
       - name: Tests
@@ -44,6 +46,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
+          git add supabase/functions/ingest-fast/config.gen.ts
           git commit -am "chore(ingest): refresh discovered job boards (+$added)"
           git push -u origin "$branch"
           gh pr create --base main --head "$branch" \
