@@ -29,6 +29,23 @@ export interface AlertRow {
   place: string;
 }
 
+/** One posting a shadow run kept: its key, a hash of the record it would write, and whether it was new. */
+export interface ShadowKey {
+  key: string;
+  source: string;
+  company_name: string;
+  title: string;
+  hash: string;
+  is_new: boolean;
+}
+
+/** What the Edge Function's dry-run fast lane needs: read stored postings, record a run. Writes no jobs. */
+export interface ShadowStore {
+  knownPostings(): Promise<KnownPosting[]>;
+  shadowStart(shard: number, shards: number): Promise<string>;
+  shadowFinish(runId: string, status: string, stats: RunStats, keys: ShadowKey[]): Promise<void>;
+}
+
 export interface RunStats {
   // deno-lint-ignore no-explicit-any
   [key: string]: any;
@@ -56,8 +73,10 @@ export interface IngestStore {
 
 export const UPSERT_BATCH = 250;
 export const DEACTIVATE_BATCH = 500;
-// PostgREST returns at most this many rows per request unless the call is paged.
-const PAGE = 1000;
+// PostgREST returns at most 1,000 rows per request, so row-returning calls are paged below that.
+export const PAGE = 1000;
+// Postings one alert claim takes; its rows are these times their matching subscriptions.
+export const ALERT_CLAIM_JOBS = 50;
 
 // The part of a supabase-js client the store uses (`createClient(...)` satisfies it), kept
 // structural so this module needs no import of the library.
@@ -66,16 +85,13 @@ interface RpcResult {
   data: any;
   error: { message: string } | null;
 }
-interface RpcBuilder extends PromiseLike<RpcResult> {
-  range(from: number, to: number): PromiseLike<RpcResult>;
-}
 export interface RpcClient {
   // deno-lint-ignore no-explicit-any
-  rpc(fn: string, args?: Record<string, any>): RpcBuilder;
+  rpc(fn: string, args?: Record<string, any>): PromiseLike<RpcResult>;
 }
 
 /** Calls the same SQL RPCs as ingest/store.py. */
-export class SupabaseStore implements IngestStore {
+export class SupabaseStore implements IngestStore, ShadowStore {
   constructor(private db: RpcClient) {}
 
   // deno-lint-ignore no-explicit-any
@@ -85,14 +101,19 @@ export class SupabaseStore implements IngestStore {
     return data;
   }
 
+  /**
+   * Every row of a key-ordered ingest function, a page at a time. The cursor is the last key read, so
+   * rows inserted or deleted between pages can't shift later pages into repeats or gaps.
+   */
   // deno-lint-ignore no-explicit-any
   private async rows(fn: string): Promise<any[]> {
     const out = [];
-    for (let from = 0;; from += PAGE) {
-      const { data, error } = await this.db.rpc(fn).range(from, from + PAGE - 1);
-      if (error) throw new Error(`${fn}: ${error.message}`);
+    let after: string | null = null;
+    for (;;) {
+      const data = await this.call(fn, { p_after: after, p_limit: PAGE });
       out.push(...data);
       if (data.length < PAGE) return out;
+      after = data[data.length - 1].key;
     }
   }
 
@@ -134,8 +155,9 @@ export class SupabaseStore implements IngestStore {
     }));
   }
 
+  /** Claims as a side effect, so it is one bounded call, never paged. */
   async claimAlerts(): Promise<AlertRow[]> {
-    return await this.call("ingest_claim_alerts");
+    return await this.call("ingest_claim_alerts", { p_max_jobs: ALERT_CLAIM_JOBS });
   }
 
   async dropPush(endpoint: string) {
@@ -169,5 +191,14 @@ export class SupabaseStore implements IngestStore {
 
   async expire(): Promise<number> {
     return await this.call("ingest_expire");
+  }
+
+  async shadowStart(shard: number, shards: number): Promise<string> {
+    const [row] = await this.call("ingest_shadow_start", { p_shard: shard, p_shards: shards });
+    return String(row.id);
+  }
+
+  async shadowFinish(runId: string, status: string, stats: RunStats, keys: ShadowKey[]) {
+    await this.call("ingest_shadow_finish", { p_id: runId, p_status: status, p_stats: stats, p_keys: keys });
   }
 }

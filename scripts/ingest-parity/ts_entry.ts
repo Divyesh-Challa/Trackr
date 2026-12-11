@@ -103,4 +103,18 @@ const sweeps = {
   requirements: htmls.map((h) => [h, requirements(htmlToMarkdown(h) ?? "")]),
 };
 
+// Stored postings (PARITY_STORED: a JSON list of jobs rows), re-parsed like py_entry.py does.
+const storedPath = Deno.env.get("PARITY_STORED");
+if (storedPath) {
+  const rows: Json[] = JSON.parse(await Deno.readTextFile(storedPath));
+  // deno-lint-ignore no-explicit-any
+  (sweeps as any).stored = rows.map((r) => [
+    r.key, isStudentRole(r.title), isNewGradRole(r.title), isTrackedRole(r.title),
+    jobType(r.title, r.description_md ?? ""), disciplines(r.title), extractTerms(r.title),
+    canonicalKey(r.job_url), parseLocations(r.locations ?? []).map((x) => [x.city, x.province, x.remote, x.hybrid]),
+    parseStatedPay(r.description_md), requirements(r.description_md ?? ""),
+    extractTerms((r.description_md ?? "").slice(0, 4000)),
+  ]);
+}
+
 console.log(JSON.stringify({ postings: postings.length, closed_keys: [...out.closed_keys].sort(), records, sweeps }));

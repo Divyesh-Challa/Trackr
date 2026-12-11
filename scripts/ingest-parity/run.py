@@ -7,12 +7,16 @@ Runs py_entry.py and ts_entry.ts (needs deno), then compares field by field:
   * sweeps over every raw title, location, URL, description and pay text, plus synthetic
     French and edge-case samples in fixtures/synthetic.json
 
+With --stored FILE (a JSON list of hosted `jobs` rows: key, title, job_url, locations, description_md),
+both ingests also re-parse every stored posting and the `stored.*` fields are compared.
+
 Pass mark: 100% on keys and student classification, at least 99.5% on every other field.
 Exits 1 when a field falls below it.
 """
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -20,7 +24,10 @@ from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STRICT = {"keys.records", "keys.urls", "titles.is_student", "titles.is_new_grad", "titles.is_tracked"}
+STRICT = {"keys.records", "keys.urls", "titles.is_student", "titles.is_new_grad", "titles.is_tracked",
+          "stored.is_student", "stored.is_new_grad", "stored.is_tracked", "stored.key"}
+STORED = ["is_student", "is_new_grad", "is_tracked", "job_type", "disciplines", "title_terms", "key", "locations",
+          "pay", "requirements", "description_terms"]
 BAR = 0.995
 
 
@@ -68,12 +75,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--examples", type=int, default=3)
     ap.add_argument("--keep", help="write the two raw outputs into this directory")
+    ap.add_argument("--stored", help="JSON list of stored jobs rows to re-parse with both ingests")
     args = ap.parse_args()
+    if args.stored:
+        os.environ["PARITY_STORED"] = str(Path(args.stored).resolve())
 
     tmp = Path(args.keep) if args.keep else Path(tempfile.mkdtemp())
     tmp.mkdir(parents=True, exist_ok=True)
     py = run([sys.executable, str(HERE / "py_entry.py")], tmp / "py.json")
-    ts = run(["deno", "run", "--allow-read", str(HERE / "ts_entry.ts")], tmp / "ts.json")
+    ts = run(["deno", "run", "--allow-read", "--allow-env=PARITY_STORED", str(HERE / "ts_entry.ts")], tmp / "ts.json")
 
     t = Tally(args.examples)
 
@@ -110,6 +120,9 @@ def main() -> int:
         t.check("pay", a[1], b[1], a[0][:80])
     for a, b in zip(s_py["requirements"], s_ts["requirements"]):
         t.check("requirements", a[1], b[1], a[0][:80])
+    for a, b in zip(s_py.get("stored", []), s_ts.get("stored", [])):
+        for i, n in enumerate(STORED, 1):
+            t.check(f"stored.{n}", a[i], b[i], a[0])
     for sweep in s_py:
         t.check(f"sweep size {sweep}", len(s_py[sweep]), len(s_ts[sweep]), sweep)
 
