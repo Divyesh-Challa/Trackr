@@ -1,0 +1,65 @@
+-- Run with: supabase test db
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(17);
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000a1', 'pager@test.local'),
+  ('00000000-0000-0000-0000-0000000000a2', 'other@test.local');
+insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values
+  ('00000000-0000-0000-0000-0000000000a1', 'https://push.test/pager', 'k', 'a'),
+  ('00000000-0000-0000-0000-0000000000a2', 'https://push.test/other', 'k', 'a');
+insert into public.feature_flag_overrides (key, user_id, enabled) values
+  ('ops_pager', '00000000-0000-0000-0000-0000000000a1', true);
+
+-- Only the service role sees or runs any of it.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+select throws_ok($$ select * from public.monitors $$, '42501', null, 'users cannot read monitors');
+select throws_ok($$ select * from public.monitor_incidents $$, '42501', null, 'users cannot read incidents');
+select throws_ok($$ insert into public.monitor_errors (source, message) values ('stripe_webhook', 'x') $$, '42501', null, 'users cannot write errors');
+select throws_ok($$ select * from public.monitor_tick() $$, '42501', null, 'users cannot tick');
+select throws_ok($$ select * from public.monitor_pager_subscriptions() $$, '42501', null, 'users cannot list pager devices');
+reset role;
+set local role service_role;
+
+-- The test monitor: open once, quiet while it stays breached, resolved when switched off.
+-- (Other checks may breach on local data, so each assertion looks only at its own key.)
+update public.monitors set enabled = true where key = 'test';
+select is((select kind from public.monitor_tick() where key = 'test'), 'open', 'enabling test opens an incident');
+select is((select count(*)::int from public.monitor_tick() where key = 'test'), 0, 'a still-open incident is not re-paged early');
+update public.monitor_incidents set last_paged_at = now() - interval '7 hours' where key = 'test' and resolved_at is null;
+select is((select kind from public.monitor_tick() where key = 'test'), 'repage', 're-paged after 6 hours');
+update public.monitors set enabled = false where key = 'test';
+select is((select kind from public.monitor_tick() where key = 'test'), 'resolved', 'disabling test resolves it');
+
+-- Stripe webhook failures.
+insert into public.monitor_errors (source, message) values ('stripe_webhook', 'customer.subscription.updated: no user');
+select ok((select breached from public.monitor_checks() where key = 'stripe_webhook_errors'), 'a webhook failure breaches');
+
+-- A source whose last 3 runs kept far fewer postings than its 7-day median.
+insert into public.ingest_runs (started_at, finished_at, status, stats)
+select now() - make_interval(hours => g), now() - make_interval(hours => g), 'succeeded',
+       jsonb_build_object('mode', 'fast', 'kept_by_source', jsonb_build_object('zz-test', 40))
+from generate_series(4, 20) g;
+insert into public.ingest_runs (started_at, finished_at, status, stats)
+select now() - make_interval(mins => g), now() - make_interval(mins => g), 'succeeded',
+       jsonb_build_object('mode', 'fast', 'kept_by_source', '{}'::jsonb)
+from generate_series(1, 3) g;
+select ok((select breached from public.monitor_checks() where key = 'source_drop:fast:zz-test'), 'a source that vanished from recent runs breaches');
+select ok(not (select breached from public.monitor_checks() where key = 'ingest_fast_stale'), 'a fast run a minute ago is fresh');
+
+-- A lane that stopped starting runs, and muting just that subject.
+insert into public.ingest_shadow_runs (lane, started_at, status) values ('zz-lane', now() - interval '40 minutes', 'failed');
+select ok((select breached from public.monitor_checks() where key = 'edge_heartbeat:zz-lane'), 'an idle lane breaches');
+insert into public.monitors (key, enabled, threshold, note) values ('edge_heartbeat:zz-lane', false, 0, 'muted');
+select is((select count(*)::int from public.monitor_checks() where key = 'edge_heartbeat:zz-lane'), 0, 'a disabled subject row mutes it');
+select is((select value from public.monitor_checks() where key = 'edge_failures:zz-lane'), 1::numeric, 'a failure in the last hour counts');
+
+-- Pages go only to devices of users with the ops_pager override.
+select is((select array_agg(endpoint) from public.monitor_pager_subscriptions()), array['https://push.test/pager'], 'only pager devices');
+reset role;
+select is((select count(*)::int from public.monitor_incidents where key = 'test' and resolved_at is not null), 1, 'the resolved incident is kept');
+
+select * from finish();
+rollback;
