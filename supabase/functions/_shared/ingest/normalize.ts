@@ -147,6 +147,14 @@ export function cleanUrl(url: string): string {
  * ATS job ids are globally unique, so "greenhouse:123" matches whether the link is to
  * boards.greenhouse.io, job-boards.greenhouse.io, or a company page with ?gh_jid=123.
  */
+// Career sites whose URLs get a posting-id key. Only these hosts: other sites share the path shape
+// but were keyed by host and path, and re-keying them would duplicate their stored postings. Keep in
+// step with ingest/employer_sources.yaml (a test checks it) and with ingest/normalize.py.
+export const SUCCESSFACTORS_HOSTS = new Set([
+  "jobs.scotiabank.com", "jobs.rogers.com", "careers.bankofcanada.ca", "jobs.hydroone.com", "jobs.opg.com",
+]);
+export const PHENOM_HOSTS = new Set(["jobs.bell.ca", "careers.opentext.com", "careers.aircanada.com"]);
+
 export function canonicalKey(url: string): string {
   const parts = urlsplit(pyStrip(url));
   const host = removePrefix(parts.netloc.toLowerCase(), "www.");
@@ -173,9 +181,9 @@ export function canonicalKey(url: string): string {
     return `workday:${m[1].toLowerCase()}:${m[2].toLowerCase()}`;
   }
   // SuccessFactors career sites (Scotiabank, Rogers...): /job/{City-Title-PROV}/{numeric id} (some employers add a sub-site prefix such as /MD); the id is stable, the slug is not.
-  if ((m = pyre("^(?:/[A-Za-z0-9_-]+)?/job/[^/]+/(\\d{6,})$").exec(path))) return `successfactors:${host}:${m[1]}`;
+  if (SUCCESSFACTORS_HOSTS.has(host) && (m = pyre("^(?:/[A-Za-z0-9_-]+)?/job/[^/]+/(\\d{6,})$").exec(path))) return `successfactors:${host}:${m[1]}`;
   // Phenom career sites (Bell, Air Canada...): /{country}/{lang}/job/{JOBSEQ}/{title slug}.
-  if ((m = pyre("^/[a-z]{2}/[a-z]{2}/job/([A-Za-z0-9]+)(?:/[^/]*)?$").exec(path))) return `phenom:${host}:${m[1].toUpperCase()}`;
+  if (PHENOM_HOSTS.has(host) && (m = pyre("^/[a-z]{2}/[a-z]{2}/job/([A-Za-z0-9]+)(?:/[^/]*)?$").exec(path))) return `phenom:${host}:${m[1].toUpperCase()}`;
   if (host.endsWith("recruitee.com") && (m = pyre("/o/([^/]+)").exec(path))) {
     return `recruitee:${host.split(".")[0]}:${m[1].toLowerCase()}`;
   }

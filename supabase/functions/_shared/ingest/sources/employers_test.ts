@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1";
 import { detailApiUrl } from "../enrich.ts";
 import { type HttpClient, HOST_PACING, paceKey } from "../http.ts";
-import { canonicalKey, domainFromUrl } from "../normalize.ts";
+import { canonicalKey, domainFromUrl, PHENOM_HOSTS, SUCCESSFACTORS_HOSTS } from "../normalize.ts";
 import {
   decodeEntities, employerBoard, loadEmployerSources, parseSuccessFactorsFeed, phenom, PHENOM_MAX_REQUESTS, phenomJobUrl,
   phenomPathLocale, phenomQueries, sfLocation, successfactors,
@@ -115,6 +115,9 @@ Deno.test("canonical keys come from the posting id, not the slug", () => {
   );
   // The same posting through Workday's own host name gives the same key.
   assertEquals(canonicalKey("https://magna.wd3.myworkdayjobs.com/Magna/job/Pune-IN/Intern_R00249640"), "workday:magna:r00249640");
+  // The same path shapes on a host that is not in the registry keep their host-and-path key.
+  assertEquals(canonicalKey("https://careers.example.com/job/Ajax-Mortgage-Specialist-ON/601823617/"), "careers.example.com/job/Ajax-Mortgage-Specialist-ON/601823617");
+  assertEquals(canonicalKey("https://careers.example.com/ca/en/job/ABC123/Some-Title"), "careers.example.com/ca/en/job/ABC123/Some-Title");
   // Short numbers and other paths are not mistaken for either.
   assertEquals(canonicalKey("https://example.com/job/some-title/123"), "example.com/job/some-title/123");
 });
@@ -140,4 +143,11 @@ Deno.test("the registry loads, every adapter host is paced, and unsupported syst
   }
   assertEquals(boards.filter((b) => b.ats === "phenom").every((b) => b.lang === "en_ca"), true);
   assertEquals(loadEmployerSources("employers:\n- {name: X, system: taleo, host: x.example.com}\n"), []);
+});
+
+Deno.test("the hosts that get a posting-id key are exactly the registry's SuccessFactors and Phenom hosts", async () => {
+  const yaml = await Deno.readTextFile(new URL("../../../../../ingest/employer_sources.yaml", import.meta.url));
+  const boards = loadEmployerSources(yaml);
+  assertEquals(new Set(boards.filter((b) => b.ats === "successfactors").map((b) => b.host)), SUCCESSFACTORS_HOSTS);
+  assertEquals(new Set(boards.filter((b) => b.ats === "phenom").map((b) => b.host)), PHENOM_HOSTS);
 });
