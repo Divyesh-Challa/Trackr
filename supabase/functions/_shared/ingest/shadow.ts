@@ -8,7 +8,7 @@ import type { JobRecord } from "./models.ts";
 import { normalize } from "./pipeline.ts";
 import type { PyDate } from "./pydt.ts";
 import { collect, fastLaneFilter } from "./run.ts";
-import type { RunStats, ShadowKey, ShadowRunInfo, ShadowStore } from "./store.ts";
+import type { RunStats, ShadowKey, ShadowRunInfo, ShadowStore, WorkdayQueue } from "./store.ts";
 
 export interface ShadowOptions {
   client: HttpClient;
@@ -26,6 +26,9 @@ export interface ShadowOptions {
    * stored, so their one-off detail fetches aren't repeated every sweep, as the live lane would skip them.
    */
   boards?: Board[];
+  /** Each board's own sweep number (see CollectOptions.sweepOf). */
+  sweepOf?: (b: Board) => number | undefined;
+  placeMax?: number;
 }
 
 export interface ShadowResult {
@@ -66,7 +69,7 @@ export async function runShadow(opts: ShadowOptions): Promise<ShadowResult> {
     const { postings, stats } = await collect({
       client: opts.client, config: opts.config, known: stored, fast: true, maxBoards: opts.maxBoards,
       skipKeys, today: opts.today, shard, boards: opts.boards,
-      sweep: Math.floor(Date.now() / (periodMin * 60_000)),
+      sweep: Math.floor(Date.now() / (periodMin * 60_000)), sweepOf: opts.sweepOf, placeMax: opts.placeMax,
     });
     stats.mode = "shadow-fast";
     stats.lane = info.lane;
@@ -87,5 +90,43 @@ export async function runShadow(opts: ShadowOptions): Promise<ShadowResult> {
     const stats = { mode: "shadow-fast", fatal: repr(exc).slice(0, 1000) };
     await store.shadowFinish(runId, "failed", stats, []).catch(() => {});
     throw exc;
+  }
+}
+
+/** Minutes between sweeps of one Workday tenant, by tier. */
+export const WORKDAY_PERIOD_MIN: Record<string, number> = { hot: 5, warm: 15, cold: 60 };
+
+/**
+ * One Workday call's share of the queue. Workday rate-limits every tenant together by the caller's
+ * address and all Edge Function calls share one, so only one call sweeps at a time (paced at one request
+ * per 2 s, about 3 s a request with the response). 8 tenants are 16 searches, plus 2 detail fetches:
+ * under a minute, so the next minute's call usually finds the lease free. That is 480 tenant sweeps an
+ * hour against the 392 the tiers need (21 hot x 12, 31 warm x 4, 16 cold).
+ */
+export const WORKDAY_LANE = { tenants: 8, places: 2, leaseS: 150 };
+
+export interface WorkdayLaneOptions extends Omit<ShadowOptions, "store" | "lane" | "periodMin" | "boards" | "sweepOf"> {
+  store: ShadowStore & WorkdayQueue;
+  /** Every Workday tenant; those without a known tier are never swept. */
+  tenants: Board[];
+}
+
+/** Claim the most overdue tenants and shadow-sweep them. Null when the lease is held or nothing is due. */
+export async function runWorkdayLane(opts: WorkdayLaneOptions): Promise<ShadowResult | null> {
+  const { store } = opts;
+  const queued = opts.tenants.filter((b) => Object.hasOwn(WORKDAY_PERIOD_MIN, b.tier ?? ""));
+  const claims = await store.workdayClaim(
+    queued.map((b) => ({ slug: b.slug, tier: b.tier!, period_min: WORKDAY_PERIOD_MIN[b.tier!] })),
+    WORKDAY_LANE.tenants, WORKDAY_LANE.leaseS,
+  );
+  if (!claims.length) return null;
+  try {
+    const sweeps = new Map(claims.map((c) => [c.slug, c.sweeps]));
+    return await runShadow({
+      ...opts, lane: "workday", periodMin: 1, boards: queued.filter((b) => sweeps.has(b.slug)),
+      sweepOf: (b) => sweeps.get(b.slug), placeMax: opts.placeMax ?? WORKDAY_LANE.places,
+    });
+  } finally {
+    await store.workdayRelease();
   }
 }

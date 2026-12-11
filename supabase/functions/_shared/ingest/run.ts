@@ -43,6 +43,10 @@ export interface CollectOptions {
   boards?: Board[];
   /** This sweep's number in its lane, for the keyword rotation of Workday and Phenom. */
   sweep?: number;
+  /** A board's own sweep number, where boards are swept on their own schedules (the Workday queue). */
+  sweepOf?: (b: Board) => number | undefined;
+  /** At most this many Workday detail fetches for multi-site postings. Default WORKDAY_PLACE_MAX. */
+  placeMax?: number;
 }
 
 /** A company's shard out of `count`: FNV-1a of its normalized name, so every board of one company lands together. */
@@ -103,7 +107,7 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
   // The board's size is read from its full count first.
   const runBoard = async (b: Board): Promise<[Board, RawPosting[], number, unknown]> => {
     try {
-      const found = await FETCHERS[b.ats](client, b, { sweep: opts.sweep });
+      const found = await FETCHERS[b.ats](client, b, { sweep: opts.sweepOf?.(b) ?? opts.sweep });
       if (b.size === null) {
         const size = sizeFromOpenings(b, found.length);
         for (const p of found) p.company_size = size;
@@ -136,7 +140,7 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
   // Workday names a multi-site posting only as "7 Locations"; its detail names the places. Fetched for
   // student titles not stored yet (the rest are already filtered out), a bounded number per sweep.
   const unplaced = postings.filter((p) => p.active && needsPlaces(p) && !skipKeys.has(canonicalKey(p.job_url)))
-    .slice(0, WORKDAY_PLACE_MAX);
+    .slice(0, opts.placeMax ?? WORKDAY_PLACE_MAX);
   if (unplaced.length) {
     const placed = await Promise.allSettled(unplaced.map((p) => placeFromDetail(client, p)));
     const failed = placed.filter((r): r is PromiseRejectedResult => r.status === "rejected");

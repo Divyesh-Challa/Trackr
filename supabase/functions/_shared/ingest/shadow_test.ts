@@ -3,8 +3,11 @@ import type { GetOptions, HttpClient } from "./http.ts";
 import { dateOf } from "./pydt.ts";
 import { collect, shardOf } from "./run.ts";
 import { sweepQueries, workdayBoard } from "./sources/workday.ts";
-import { recordHash, runShadow } from "./shadow.ts";
-import { type KnownPosting, type RpcClient, type RunStats, type ShadowKey, type ShadowStore, SupabaseStore } from "./store.ts";
+import { recordHash, runShadow, runWorkdayLane, WORKDAY_LANE } from "./shadow.ts";
+import {
+  type KnownPosting, type RpcClient, type RunStats, type ShadowKey, type ShadowStore, SupabaseStore, type WorkdayClaim,
+  type WorkdayTenant,
+} from "./store.ts";
 
 const TODAY = dateOf(2026, 12, 10);
 const BOARDS = `boards:\n- company: Acme\n  ats: greenhouse\n  slug: acme\n`;
@@ -240,4 +243,61 @@ Deno.test("the lane's period sets the Workday keyword rotation", async () => {
   };
   const sweep = Math.floor(Date.now() / 3_600_000);
   assertEquals(await terms(60), sweepQueries({ sweep }));
+});
+
+class QueueStore extends FakeStore {
+  asked: { tenants: WorkdayTenant[]; max: number } | null = null;
+  released = 0;
+  constructor(private claims: WorkdayClaim[], known: KnownPosting[] | Error = []) {
+    super(known);
+  }
+  workdayClaim(tenants: WorkdayTenant[], max: number) {
+    this.asked = { tenants, max };
+    return Promise.resolve(this.claims);
+  }
+  workdayRelease() {
+    this.released += 1;
+    return Promise.resolve();
+  }
+}
+
+const BETA_WD = workdayBoard({ name: "Beta Co", host: "beta.wd5.myworkdayjobs.com", tenant: "beta", site: "Jobs", tier: "cold" });
+const UNTIERED = workdayBoard({ name: "Gamma", host: "gamma.wd1.myworkdayjobs.com", tenant: "gamma", site: "Ext" });
+
+Deno.test("the Workday queue sweeps only the claimed tenants, each on its own keyword rotation", async () => {
+  const client = new WorkdayClient([], {});
+  const store = new QueueStore([{ slug: "beta/Jobs", sweeps: 1 }]);
+  const res = await runWorkdayLane({ client, config: {}, store, today: TODAY, tenants: [ACME_WD, BETA_WD, UNTIERED] });
+  assertEquals(store.asked, {
+    tenants: [{ slug: "acme/Campus", tier: "hot", period_min: 5 }, { slug: "beta/Jobs", tier: "cold", period_min: 60 }],
+    max: WORKDAY_LANE.tenants,
+  }, "every tiered tenant is offered with its period; untiered ones are not");
+  assertEquals(res?.status, "succeeded");
+  assertEquals(store.lane, "workday");
+  assert(client.posts.every((p) => p.url.includes("beta.wd5")), "only the claimed tenant is searched");
+  assertEquals(client.posts.map((p) => p.body.searchText), sweepQueries({ sweep: 1 }));
+  assertEquals(store.released, 1);
+});
+
+Deno.test("with nothing claimed the queue starts no run", async () => {
+  const client = new WorkdayClient([], {});
+  const store = new QueueStore([]);
+  assertEquals(await runWorkdayLane({ client, config: {}, store, tenants: [ACME_WD] }), null);
+  assertEquals(store.started, null);
+  assertEquals(client.posts.length, 0);
+});
+
+Deno.test("the queue releases its lease when the run fails", async () => {
+  const store = new QueueStore([{ slug: "acme/Campus", sweeps: 0 }], new Error("db down"));
+  await assertRejects(() => runWorkdayLane({ client: new WorkdayClient([], {}), config: {}, store, tenants: [ACME_WD] }));
+  assertEquals(store.released, 1);
+  assertEquals(store.finished?.status, "failed");
+});
+
+Deno.test("the queue caps detail fetches per call", async () => {
+  const jobs = Array.from({ length: 5 }, (_, i) => wdJob(`R${i}`, `Data Analyst Co-op ${i}`, "2 Locations"));
+  const client = new WorkdayClient(jobs, {});
+  const store = new QueueStore([{ slug: "acme/Campus", sweeps: 0 }]);
+  const res = await runWorkdayLane({ client, config: {}, store, today: TODAY, tenants: [ACME_WD] });
+  assertEquals(res?.stats.workday_places.asked, WORKDAY_LANE.places);
 });
