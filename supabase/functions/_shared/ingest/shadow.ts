@@ -2,12 +2,13 @@
 // the live 5-minute run does, then record what it would have written. It never writes to `jobs`.
 
 import type { BoardConfig } from "./boards.ts";
+import type { Board } from "./models.ts";
 import type { HttpClient } from "./http.ts";
 import type { JobRecord } from "./models.ts";
 import { normalize } from "./pipeline.ts";
 import type { PyDate } from "./pydt.ts";
 import { collect, fastLaneFilter } from "./run.ts";
-import type { RunStats, ShadowKey, ShadowStore } from "./store.ts";
+import type { RunStats, ShadowKey, ShadowRunInfo, ShadowStore } from "./store.ts";
 
 export interface ShadowOptions {
   client: HttpClient;
@@ -17,6 +18,14 @@ export interface ShadowOptions {
   today?: PyDate;
   /** This call's slice of the boards; a sweep is `count` calls, one per index. Default: the whole sweep. */
   shard?: { index: number; count: number };
+  /** Lane name and cadence, recorded on the run. Default: the fast lane ("boards", every 5 minutes). */
+  lane?: string;
+  periodMin?: number;
+  /**
+   * A source lane (a Workday tier): scan exactly these boards. Postings the shadow already kept count as
+   * stored, so their one-off detail fetches aren't repeated every sweep, as the live lane would skip them.
+   */
+  boards?: Board[];
 }
 
 export interface ShadowResult {
@@ -45,15 +54,22 @@ export async function recordHash(r: JobRecord): Promise<string> {
 export async function runShadow(opts: ShadowOptions): Promise<ShadowResult> {
   const { store } = opts;
   const shard = opts.shard ?? { index: 0, count: 1 };
-  const runId = await store.shadowStart(shard.index, shard.count);
+  const periodMin = opts.periodMin ?? 5;
+  const info: ShadowRunInfo = { lane: opts.lane ?? "boards", periodMin, shard: shard.index, shards: shard.count };
+  const runId = await store.shadowStart(info);
   try {
-    // Same inputs as the live fast run: every stored posting's board, no aggregator lists.
+    // The fast lane's inputs: every stored posting's board, no aggregator lists. A source lane scans
+    // only its own boards.
     const stored = await store.knownPostings();
+    const skipKeys = new Set(stored.map((r) => r.key));
+    if (opts.boards) for (const k of await store.shadowKeys()) skipKeys.add(k);
     const { postings, stats } = await collect({
       client: opts.client, config: opts.config, known: stored, fast: true, maxBoards: opts.maxBoards,
-      skipKeys: new Set(stored.map((r) => r.key)), today: opts.today, shard,
+      skipKeys, today: opts.today, shard, boards: opts.boards,
+      sweep: Math.floor(Date.now() / (periodMin * 60_000)),
     });
     stats.mode = "shadow-fast";
+    stats.lane = info.lane;
     stats.known = stored.length;
     const result = normalize(postings, opts.today);
     const isNew = fastLaneFilter(stored);

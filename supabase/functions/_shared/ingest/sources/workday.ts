@@ -7,6 +7,7 @@
 // posting, so only postings that are new to the database cost a second request.
 
 import { parse as parseYaml } from "jsr:@std/yaml@1.0.5";
+import { detailApiUrl, parseDetail } from "../enrich.ts";
 import type { HttpClient } from "../http.ts";
 import { type Board, board, type RawPosting, rawPosting } from "../models.ts";
 import { type PyDate, type PyDateTime, todayUtc } from "../pydt.ts";
@@ -74,6 +75,34 @@ export function workdayJobUrl(host: string, site: string, externalPath: string, 
     return `https://${host}/en-US/recruiting/${tenant}/${site}${externalPath.startsWith("/") ? "" : "/"}${externalPath}`;
   }
   return `https://${host}/${site}${externalPath.startsWith("/") ? "" : "/"}${externalPath}`;
+}
+
+/** Detail fetches per sweep for multi-site postings (see placeFromDetail). */
+export const WORKDAY_PLACE_MAX = 20;
+const N_LOCATIONS = /^\d+ locations?$/i;
+
+/** A search result for a multi-site posting says only "7 Locations"; its detail names the places. */
+export function needsPlaces(p: RawPosting): boolean {
+  return p.source === "workday" && p.locations.length === 1 && N_LOCATIONS.test(p.locations[0].trim());
+}
+
+/** The places a Workday detail response names: its primary location, then any additional ones. */
+export function placesFromDetail(data: Json): string[] {
+  const info = data?.jobPostingInfo ?? {};
+  const places = [info.location, ...(Array.isArray(info.additionalLocations) ? info.additionalLocations : [])];
+  return [...new Set(places.filter((x): x is string => typeof x === "string" && x.trim() !== ""))];
+}
+
+/** Fill a multi-site posting's places, description and date from its detail. */
+export async function placeFromDetail(client: HttpClient, p: RawPosting): Promise<void> {
+  const api = detailApiUrl(p.job_url);
+  if (!api) return;
+  const data = await client.getJson(api, { attempts: 1 });
+  const places = placesFromDetail(data);
+  if (places.length) p.locations = places;
+  const [html, posted] = parseDetail(data);
+  p.description_html = p.description_html ?? html;
+  p.posted_at = p.posted_at ?? posted;
 }
 
 /** Fetch one tenant's student-role search results, deduplicated across the sweep's queries. */

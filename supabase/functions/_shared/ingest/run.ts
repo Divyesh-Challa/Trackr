@@ -11,6 +11,7 @@ import { pyStrip } from "./pyre.ts";
 import { listingIdentityKey, normalize, toRecord } from "./pipeline.ts";
 import { type PyDate, todayUtc } from "./pydt.ts";
 import { FETCHERS, smartrecruitersDetail } from "./sources/ats.ts";
+import { needsPlaces, placeFromDetail, WORKDAY_PLACE_MAX } from "./sources/workday.ts";
 
 // Sources whose sweep is not the whole board, so a posting missing from it may still be open.
 const PARTIAL_SOURCES = new Set(["workday", "phenom", "successfactors"]);
@@ -38,6 +39,10 @@ export interface CollectOptions {
   today?: PyDate;
   /** Scan only the boards of companies in this shard (see shardOf), so a sweep can be split across calls. */
   shard?: { index: number; count: number };
+  /** Scan exactly these boards instead of boards.yaml plus known companies (a Workday tier, say). */
+  boards?: Board[];
+  /** This sweep's number in its lane, for the keyword rotation of Workday and Phenom. */
+  sweep?: number;
 }
 
 /** A company's shard out of `count`: FNV-1a of its normalized name, so every board of one company lands together. */
@@ -86,7 +91,8 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
       company_size: r.company_size ?? null,
     })
   );
-  let boards = mergeBoards(loadBoards(config.boardsYaml), boardsFromPostings(postings), boardsFromPostings(known));
+  let boards = opts.boards ??
+    mergeBoards(loadBoards(config.boardsYaml), boardsFromPostings(postings), boardsFromPostings(known));
   const shard = opts.shard;
   if (shard && shard.count > 1) boards = boards.filter((b) => shardOf(b.company, shard.count) === shard.index);
   if (opts.maxBoards) boards = boards.slice(0, opts.maxBoards);
@@ -97,7 +103,7 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
   // The board's size is read from its full count first.
   const runBoard = async (b: Board): Promise<[Board, RawPosting[], number, unknown]> => {
     try {
-      const found = await FETCHERS[b.ats](client, b);
+      const found = await FETCHERS[b.ats](client, b, { sweep: opts.sweep });
       if (b.size === null) {
         const size = sizeFromOpenings(b, found.length);
         for (const p of found) p.company_size = size;
@@ -126,6 +132,15 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
     }
   }
   stats.boards.postings_by_ats = byAts;
+
+  // Workday names a multi-site posting only as "7 Locations"; its detail names the places. Fetched for
+  // student titles not stored yet (the rest are already filtered out), a bounded number per sweep.
+  const unplaced = postings.filter((p) => p.active && needsPlaces(p) && !skipKeys.has(canonicalKey(p.job_url)))
+    .slice(0, WORKDAY_PLACE_MAX);
+  if (unplaced.length) {
+    const placed = await Promise.allSettled(unplaced.map((p) => placeFromDetail(client, p)));
+    stats.workday_places = { asked: unplaced.length, failed: placed.filter((r) => r.status === "rejected").length };
+  }
 
   // SmartRecruiters lists omit descriptions; fetch them only for postings we'd keep.
   const needsDetail = postings.filter((p) => p.detail_ref && !skipKeys.has(canonicalKey(p.job_url)) && toRecord(p, today));

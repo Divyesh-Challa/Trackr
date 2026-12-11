@@ -2,6 +2,7 @@ import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1";
 import type { GetOptions, HttpClient } from "./http.ts";
 import { dateOf } from "./pydt.ts";
 import { collect, shardOf } from "./run.ts";
+import { sweepQueries, workdayBoard } from "./sources/workday.ts";
 import { recordHash, runShadow } from "./shadow.ts";
 import { type KnownPosting, type RpcClient, type RunStats, type ShadowKey, type ShadowStore, SupabaseStore } from "./store.ts";
 
@@ -38,9 +39,15 @@ class FakeStore implements ShadowStore {
     return this.known instanceof Error ? Promise.reject(this.known) : Promise.resolve(this.known);
   }
   started: [number, number] | null = null;
-  shadowStart(shard: number, shards: number) {
-    this.started = [shard, shards];
+  lane: string | null = null;
+  shadow = new Set<string>();
+  shadowStart(run: { lane: string; shard: number; shards: number }) {
+    this.started = [run.shard, run.shards];
+    this.lane = run.lane;
     return Promise.resolve("run-1");
+  }
+  shadowKeys() {
+    return Promise.resolve(this.shadow);
   }
   shadowFinish(_id: string, status: string, stats: RunStats, keys: ShadowKey[]) {
     this.finished = { status, stats, keys };
@@ -165,4 +172,65 @@ Deno.test("non-student postings are dropped per board, after the board's size an
   assertEquals(postings.length, 1, "only the student posting is held");
   assertEquals(stats.boards.postings_by_ats, { greenhouse: 31 }, "the board's full count is still reported");
   assertEquals(postings[0].company_size, "mid", "size comes from all 31 openings");
+});
+
+// A Workday tenant: search results by POST, posting details by GET.
+class WorkdayClient implements HttpClient {
+  posts: { url: string; body: Json }[] = [];
+  gets: string[] = [];
+  constructor(private results: Json[], private details: Record<string, Json>) {}
+  getJson(url: string) {
+    this.gets.push(url);
+    const d = Object.entries(this.details).find(([k]) => url.endsWith(k));
+    return d ? Promise.resolve(d[1]) : Promise.reject(new Error(`no detail for ${url}`));
+  }
+  getText() {
+    return Promise.reject(new Error("unused"));
+  }
+  postJson(url: string, body: Json) {
+    this.posts.push({ url, body });
+    return Promise.resolve({ jobPostings: this.results });
+  }
+  resolve(url: string) {
+    return Promise.resolve(url);
+  }
+}
+// deno-lint-ignore no-explicit-any
+type Json = any;
+
+const ACME_WD = workdayBoard({ name: "Acme Bank", host: "acme.wd3.myworkdayjobs.com", tenant: "acme", site: "Campus", tier: "hot" });
+const wdJob = (req: string, title: string, where: string) => ({
+  title, externalPath: `/job/Toronto/${title.replace(/\W+/g, "-")}_${req}`, locationsText: where, postedOn: "Posted Today",
+  bulletFields: [req],
+});
+
+Deno.test("a Workday lane places multi-site postings from their detail, once", async () => {
+  const client = new WorkdayClient(
+    [wdJob("R1", "Software Developer Intern", "Toronto, Ontario, Canada"), wdJob("R2", "Data Analyst Co-op", "3 Locations"),
+      wdJob("R3", "Senior Manager", "2 Locations")],
+    { "_R2": { jobPostingInfo: { location: "Toronto, Ontario, Canada", additionalLocations: ["Montreal, Quebec, Canada", "Austin, Texas, United States of America"], jobDescription: "<p>Summer 2027 co-op.</p>" } } },
+  );
+  const store = new FakeStore();
+  const res = await runShadow({ client, config: {}, store, today: TODAY, lane: "workday-hot", boards: [ACME_WD] });
+  assertEquals(store.lane, "workday-hot");
+  assertEquals(res.keys.length, 2, "the placed co-op is kept beside the single-site intern role");
+  assertEquals(client.gets.length, 1, "only the student posting without places got a detail fetch");
+  assertEquals(res.stats.workday_places, { asked: 1, failed: 0 });
+
+  // Next sweep: the shadow already kept it, so no second detail fetch.
+  const again = new WorkdayClient(client["results"], client["details"]);
+  const store2 = new FakeStore();
+  store2.shadow = new Set(res.keys.map((k) => k.key));
+  await runShadow({ client: again, config: {}, store: store2, today: TODAY, lane: "workday-hot", boards: [ACME_WD] });
+  assertEquals(again.gets.length, 0);
+});
+
+Deno.test("the lane's period sets the Workday keyword rotation", async () => {
+  const terms = async (periodMin: number) => {
+    const client = new WorkdayClient([], {});
+    await runShadow({ client, config: {}, store: new FakeStore(), lane: "workday-cold", periodMin, boards: [ACME_WD] });
+    return client.posts.map((p) => p.body.searchText);
+  };
+  const sweep = Math.floor(Date.now() / 3_600_000);
+  assertEquals(await terms(60), sweepQueries({ sweep }));
 });
