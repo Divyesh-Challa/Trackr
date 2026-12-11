@@ -4,6 +4,12 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: "Regenerate the visual baselines and upload them as the visual-baselines artifact"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -173,5 +179,134 @@ jobs:
         if: failure()
         with:
           name: playwright-report
+          path: frontend/test-results
+          retention-days: 7
+
+  # Which UI changed? Gates the screenshot job so back-end-only PRs don't pay for it.
+  changes:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ui: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.ui == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            ui:
+              - 'frontend/src/**'
+              - 'frontend/e2e/evidence.spec.ts'
+              - 'frontend/playwright.config.ts'
+
+  # Screenshot evidence for UI pull requests (frontend/e2e/evidence.spec.ts, EVIDENCE=1 projects).
+  # The evidence step gives reviewers pictures; the visual step compares 1280 light shots with the
+  # baselines in frontend/e2e/__screenshots__ and is report-only until it has proven stable.
+  evidence:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Start local Supabase
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api
+      - name: Load fixture jobs
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f frontend/e2e/fixtures/jobs.sql
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install and build
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          eval "$(supabase status -o env | sed 's/^/export /')"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "SUPABASE_JWT_SECRET=$JWT_SECRET"
+            echo "CRON_SECRET=e2e-cron-secret"
+          } >> "$GITHUB_ENV"
+          NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY" npm run build
+      - name: Capture evidence screenshots
+        working-directory: frontend
+        env:
+          EVIDENCE: "1"
+        run: npx playwright test --project=evidence --retries=0
+      - uses: actions/upload-artifact@v4
+        id: upload
+        with:
+          name: evidence
+          path: frontend/test-results/evidence
+          retention-days: 14
+      # Before the visual step: Playwright clears test-results when it starts.
+      - name: Comment on the pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        with:
+          script: |
+            const fs = require("fs");
+            const dir = "frontend/test-results/evidence";
+            const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".png")).sort() : [];
+            const pages = [...new Set(files.map((f) => f.replace(/-\d+-(light|dark)\.png$/, "")))];
+            const marker = "<!-- trackr-evidence -->";
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              marker,
+              "### Screenshot evidence",
+              `${files.length} screenshots (${pages.length} pages, 390 and 1280 wide, light and dark) for commit ${context.sha.slice(0, 7)}.`,
+              "",
+              `Download the **evidence** artifact: ${process.env.ARTIFACT_URL || run}`,
+              "",
+              "Pages: " + pages.map((p) => "`" + p + "`").join(", "),
+              "",
+              "Files are named `<page>-<width>-<theme>.png`. Times and relative dates are masked.",
+            ].join("\n");
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+      - name: Visual check against baselines (report-only)
+        if: ${{ !inputs.update_baselines }}
+        continue-on-error: true
+        working-directory: frontend
+        env:
+          EVIDENCE: "1"
+        run: npx playwright test --project=visual --retries=0
+      - name: Regenerate visual baselines
+        if: ${{ inputs.update_baselines }}
+        working-directory: frontend
+        env:
+          EVIDENCE: "1"
+        run: npx playwright test --project=visual --retries=0 --update-snapshots
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.update_baselines }}
+        with:
+          name: visual-baselines
+          path: frontend/e2e/__screenshots__
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: evidence-failure
           path: frontend/test-results
           retention-days: 7
