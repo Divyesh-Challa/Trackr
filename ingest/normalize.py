@@ -29,6 +29,15 @@ def clean_url(url: str) -> str:
     return urlunsplit((parts.scheme or "https", parts.netloc, parts.path, urlencode(query), ""))
 
 
+# Career sites whose URLs get a posting-id key. Only these hosts: other sites share the path shape
+# but were keyed by host and path, and re-keying them would duplicate their stored postings. Keep in
+# step with ingest/employer_sources.yaml and supabase/functions/_shared/ingest/normalize.ts.
+SUCCESSFACTORS_HOSTS = {
+    "jobs.scotiabank.com", "jobs.rogers.com", "careers.bankofcanada.ca", "jobs.hydroone.com", "jobs.opg.com",
+}
+PHENOM_HOSTS = {"jobs.bell.ca", "careers.opentext.com", "careers.aircanada.com"}
+
+
 def canonical_key(url: str) -> str:
     """A stable identity for a posting, shared by every source that links to it.
 
@@ -59,6 +68,16 @@ def canonical_key(url: str) -> str:
     if host.endswith("myworkdayjobs.com") and (m := re.search(r"_([A-Za-z0-9-]+)$", path)):
         tenant = host.split(".")[0]
         return f"workday:{tenant}:{m.group(1).lower()}"
+    if host.endswith("myworkdaysite.com") and (
+        m := re.search(r"^/(?:[a-z]{2}-[A-Z]{2}/)?recruiting/([^/]+)/[^/]+/job/.*_([A-Za-z0-9-]+)$", path)
+    ):
+        return f"workday:{m.group(1).lower()}:{m.group(2).lower()}"
+    # SuccessFactors career sites (Scotiabank, Rogers...): /job/{City-Title-PROV}/{numeric id} (some employers add a sub-site prefix such as /MD); the id is stable, the slug is not.
+    if host in SUCCESSFACTORS_HOSTS and (m := re.search(r"^(?:/[A-Za-z0-9_-]+)?/job/[^/]+/(\d{6,})$", path)):
+        return f"successfactors:{host}:{m.group(1)}"
+    # Phenom career sites (Bell, Air Canada...): /{country}/{lang}/job/{JOBSEQ}/{title slug}.
+    if host in PHENOM_HOSTS and (m := re.search(r"^/[a-z]{2}/[a-z]{2}/job/([A-Za-z0-9]+)(?:/[^/]*)?$", path)):
+        return f"phenom:{host}:{m.group(1).upper()}"
     if host.endswith("recruitee.com") and (m := re.search(r"/o/([^/]+)", path)):
         return f"recruitee:{host.split('.')[0]}:{m.group(1).lower()}"
 
@@ -70,7 +89,7 @@ def canonical_key(url: str) -> str:
 # Hosts that serve many companies' job boards, so they say nothing about the employer.
 SHARED_HOSTS = (
     "greenhouse.io", "lever.co", "ashbyhq.com", "smartrecruiters.com", "workable.com", "recruitee.com",
-    "eightfold.ai", "icims.com", "bamboohr.com", "avature.net", "rippling.com", "careerpuck.com",
+    "eightfold.ai", "myworkdaysite.com", "icims.com", "bamboohr.com", "avature.net", "rippling.com", "careerpuck.com",
     "jobvite.com", "taleo.net", "successfactors.com", "oraclecloud.com", "breezy.hr", "linkedin.com",
     "indeed.com", "github.com", "forms.gle", "notion.site", "wellfound.com",
 )

@@ -10,6 +10,9 @@ import { canonicalKey, urlsplit } from "./normalize.ts";
 import { listingIdentityKey, normalize, toRecord } from "./pipeline.ts";
 import { type PyDate, todayUtc } from "./pydt.ts";
 import { FETCHERS, smartrecruitersDetail } from "./sources/ats.ts";
+
+// Sources whose sweep is not the whole board, so a posting missing from it may still be open.
+const PARTIAL_SOURCES = new Set(["workday", "phenom", "successfactors"]);
 import { fetchList, LISTS } from "./sources/lists.ts";
 import type { ActivePosting, IngestStore, KnownPosting, RunStats } from "./store.ts";
 
@@ -95,9 +98,10 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
         for (const p of found) p.company_size = size;
       }
       stats.boards.ok += 1;
-      // A Workday sweep sees only a keyword search's first page, so absence from it says nothing
-      // about whether a posting is still open: never let it close postings.
-      if (b.ats !== "workday") okSources.add(b.ats);
+      // A Workday or Phenom sweep sees only a keyword search's first page, and a SuccessFactors feed
+      // is cut to student titles, so absence from them says nothing about whether a posting is
+      // still open: never let them close postings.
+      if (!PARTIAL_SOURCES.has(b.ats)) okSources.add(b.ats);
       byAts[b.ats] = (byAts[b.ats] ?? 0) + found.length;
       postings = postings.concat(found);
     }

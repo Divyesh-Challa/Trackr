@@ -1,0 +1,165 @@
+{
+ "board": {
+  "size": null,
+  "domain": "bell.ca",
+  "company": "Bell",
+  "ats": "phenom",
+  "slug": "jobs.bell.ca",
+  "host": "jobs.bell.ca",
+  "lang": "en_ca",
+  "tier": "warm"
+ },
+ "today": 20798,
+ "queries": [
+  "internship",
+  "co-op",
+  "student",
+  "new graduate"
+ ],
+ "recorded_at": "2026-12-11T00:20:08.321Z",
+ "responses": {
+  "POST https://jobs.bell.ca/widgets {\"lang\":\"en_ca\",\"deviceType\":\"desktop\",\"country\":\"ca\",\"pageName\":\"search-results\",\"ddoKey\":\"refineSearch\",\"sortBy\":\"\",\"subsearch\":\"\",\"from\":0,\"jobs\":true,\"counts\":false,\"all_fields\":[\"category\",\"country\",\"state\",\"city\",\"type\"],\"size\":20,\"clearAll\":false,\"jdsource\":\"facets\",\"isSliderEnable\":false,\"pageId\":\"page11\",\"siteType\":\"external\",\"keywords\":\"internship\",\"global\":true,\"selected_fields\":{},\"locationData\":{}}": {
+   "refineSearch": {
+    "status": 200,
+    "hits": 0,
+    "totalHits": 0,
+    "data": {
+     "jobs": []
+    }
+   }
+  },
+  "POST https://jobs.bell.ca/widgets {\"lang\":\"en_ca\",\"deviceType\":\"desktop\",\"country\":\"ca\",\"pageName\":\"search-results\",\"ddoKey\":\"refineSearch\",\"sortBy\":\"\",\"subsearch\":\"\",\"from\":0,\"jobs\":true,\"counts\":false,\"all_fields\":[\"category\",\"country\",\"state\",\"city\",\"type\"],\"size\":20,\"clearAll\":false,\"jdsource\":\"facets\",\"isSliderEnable\":false,\"pageId\":\"page11\",\"siteType\":\"external\",\"keywords\":\"co-op\",\"global\":true,\"selected_fields\":{},\"locationData\":{}}": {
+   "refineSearch": {
+    "status": 200,
+    "hits": 1,
+    "totalHits": 1,
+    "data": {
+     "jobs": [
+      {
+       "title": "2027 Graduate Program - Enterprise Sales (Montreal)",
+       "location": "Montreal, Quebec",
+       "multi_location": [
+        "Montreal, Quebec"
+       ],
+       "country": "Canada",
+       "locale": "en_CA",
+       "jobSeqNo": "BECACA432591EXTERNALENCA",
+       "jobId": "432591",
+       "reqId": "432591",
+       "postedDate": "2026-11-23T00:00:00.000+0000",
+       "dateCreated": "2026-09-11T17:12:56.344+0000",
+       "description": "<p><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\"><strong> ​Req Id: <strong>432591</strong></strong></span></span></p><p> </p><p><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\">Connection is everything. It drives us to innovate, explore, and stay close to what matters to us most. At Bell, we’re building a more connected future through world-class networks, AI-powered solutions, and digital experiences that elevate how people live, work, and play every day.  </span><br><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\"> </span><br><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\">We believe in empowering people. That’s why we equip our teams with cutting-edge technology, AI tools, and a collaborative environment that supports creativity and growth. Want to be part of a diverse team where your work makes a real impact? If you’re inspired by innovation that advances how people connect and transforms what’s possible, you belong on #TeamBell. </span></p><p> </p><p><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\">Launch your career at Bell and join the best-in-"
+      }
+     ]
+    }
+   }
+  },
+  "POST https://jobs.bell.ca/widgets {\"lang\":\"en_ca\",\"deviceType\":\"desktop\",\"country\":\"ca\",\"pageName\":\"search-results\",\"ddoKey\":\"refineSearch\",\"sortBy\":\"\",\"subsearch\":\"\",\"from\":0,\"jobs\":true,\"counts\":false,\"all_fields\":[\"category\",\"country\",\"state\",\"city\",\"type\"],\"size\":20,\"clearAll\":false,\"jdsource\":\"facets\",\"isSliderEnable\":false,\"pageId\":\"page11\",\"siteType\":\"external\",\"keywords\":\"student\",\"global\":true,\"selected_fields\":{},\"locationData\":{}}": {
+   "refineSearch": {
+    "status": 200,
+    "hits": 1,
+    "totalHits": 1,
+    "data": {
+     "jobs": [
+      {
+       "title": "2027 Graduate Program - Enterprise Sales (Montreal)",
+       "location": "Montreal, Quebec",
+       "multi_location": [
+        "Montreal, Quebec"
+       ],
+       "country": "Canada",
+       "locale": "en_CA",
+       "jobSeqNo": "BECACA432591EXTERNALENCA",
+       "jobId": "432591",
+       "reqId": "432591",
+       "postedDate": "2026-11-23T00:00:00.000+0000",
+       "dateCreated": "2026-09-11T17:12:56.344+0000",
+       "description": "<p><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\"><strong> ​Req Id: <strong>432591</strong></strong></span></span></p><p> </p><p><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\">Connection is everything. It drives us to innovate, explore, and stay close to what matters to us most. At Bell, we’re building a more connected future through world-class networks, AI-powered solutions, and digital experiences that elevate how people live, work, and play every day.  </span><br><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\"> </span><br><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\">We believe in empowering people. That’s why we equip our teams with cutting-edge technology, AI tools, and a collaborative environment that supports creativity and growth. Want to be part of a diverse team where your work makes a real impact? If you’re inspired by innovation that advances how people connect and transforms what’s possible, you belong on #TeamBell. </span></p><p> </p><p><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\">Launch your career at Bell and join the best-in-"
+      }
+     ]
+    }
+   }
+  },
+  "POST https://jobs.bell.ca/widgets {\"lang\":\"en_ca\",\"deviceType\":\"desktop\",\"country\":\"ca\",\"pageName\":\"search-results\",\"ddoKey\":\"refineSearch\",\"sortBy\":\"\",\"subsearch\":\"\",\"from\":0,\"jobs\":true,\"counts\":false,\"all_fields\":[\"category\",\"country\",\"state\",\"city\",\"type\"],\"size\":20,\"clearAll\":false,\"jdsource\":\"facets\",\"isSliderEnable\":false,\"pageId\":\"page11\",\"siteType\":\"external\",\"keywords\":\"new graduate\",\"global\":true,\"selected_fields\":{},\"locationData\":{}}": {
+   "refineSearch": {
+    "status": 200,
+    "hits": 20,
+    "totalHits": 27,
+    "data": {
+     "jobs": [
+      {
+       "title": "2027 Graduate Program - Enterprise Sales (Montreal)",
+       "location": "Montreal, Quebec",
+       "multi_location": [
+        "Montreal, Quebec"
+       ],
+       "country": "Canada",
+       "locale": "en_CA",
+       "jobSeqNo": "BECACA432591EXTERNALENCA",
+       "jobId": "432591",
+       "reqId": "432591",
+       "postedDate": "2026-11-23T00:00:00.000+0000",
+       "dateCreated": "2026-09-11T17:12:56.344+0000",
+       "description": "<p><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\"><strong> ​Req Id: <strong>432591</strong></strong></span></span></p><p> </p><p><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\">Connection is everything. It drives us to innovate, explore, and stay close to what matters to us most. At Bell, we’re building a more connected future through world-class networks, AI-powered solutions, and digital experiences that elevate how people live, work, and play every day.  </span><br><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\"> </span><br><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\">We believe in empowering people. That’s why we equip our teams with cutting-edge technology, AI tools, and a collaborative environment that supports creativity and growth. Want to be part of a diverse team where your work makes a real impact? If you’re inspired by innovation that advances how people connect and transforms what’s possible, you belong on #TeamBell. </span></p><p> </p><p><span style=\"font-family:arial, helvetica, sans-serif;font-size:12.0pt\">Launch your career at Bell and join the best-in-"
+      },
+      {
+       "title": "Implementation Manager",
+       "location": "Fredericton, New Brunswick",
+       "multi_location": [
+        "Sydney, Nova Scotia",
+        "Fredericton, New Brunswick"
+       ],
+       "country": "Canada",
+       "locale": "en_CA",
+       "jobSeqNo": "BECACA433384EXTERNALENCA",
+       "jobId": "433384",
+       "reqId": "433384",
+       "postedDate": "2026-11-18T00:00:00.000+0000",
+       "dateCreated": "2026-11-19T09:06:31.542+0000",
+       "description": "<p><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\"><strong>Req Id: 433384</strong></span></span></p><p> </p><p><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\">​Connection is everything. It drives us to innovate, explore, and stay close to what matters to us most. At Bell, we’re building a more connected future through world-class networks, AI-powered solutions, and digital experiences that elevate how people live, work, and play every day. </span></span></p><p><br><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\">We believe in empowering people. That’s why we equip our teams with cutting-edge technology, AI tools, and a collaborative environment that supports creativity and growth. Want to be part of a diverse team where your work makes a real impact? If you’re inspired by innovation that advances how people connect and transforms what’s possible, you belong on #TeamBell. </span></span></p><p> </p><p><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\">Be at the forefront of shaping the best digital connections and next-generation technolo"
+      },
+      {
+       "title": "Senior Consultant, Delivery & Service Design",
+       "location": "Toronto, Ontario",
+       "multi_location": [
+        "Halifax, Nova Scotia",
+        "Ottawa, Ontario",
+        "Montreal, Quebec",
+        "Fredericton, New Brunswick",
+        "Moncton, New Brunswick",
+        "Saint John, New Brunswick",
+        "Mississauga, Ontario",
+        "Toronto, Ontario"
+       ],
+       "country": "Canada",
+       "locale": "en_CA",
+       "jobSeqNo": "BECACA430400EXTERNALENCA",
+       "jobId": "430400",
+       "reqId": "430400",
+       "postedDate": "2026-12-01T00:00:00.000+0000",
+       "dateCreated": "2026-06-29T15:12:27.095+0000",
+       "description": "<p align=\"left\"><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\">Req Id: 430400 </span></span></p><p align=\"left\"> </p><p><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\">At Bell, our purpose is to advance how Canadians connect with each other and the world. We achieve this by providing consumers and businesses with the best network technologies in the world, innovative digital solutions and seamless customer experiences. It’s all developed and delivered by the members of #TeamBell and we’re always on the lookout for people with great skills and experiences. </span></span></p><p> </p><p><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\">We value diversity and provide a supportive, inclusive community where all team members can succeed. And through our commitment to environmental, social and governance initiatives, you will feel good about the greater impact you will have – making every day better for people as they connect, work, learn and play. </span></span></p><p> </p><p><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\">Join us. You bel"
+      },
+      {
+       "title": "Senior Specialist Advisor - Observability & Automation",
+       "location": "Toronto, Ontario",
+       "multi_location": [
+        "Montreal, Quebec",
+        "Saint John, New Brunswick",
+        "Toronto, Ontario"
+       ],
+       "country": "Canada",
+       "locale": "en_CA",
+       "jobSeqNo": "BECACA433698EXTERNALENCA",
+       "jobId": "433698",
+       "reqId": "433698",
+       "postedDate": "2026-12-03T00:00:00.000+0000",
+       "dateCreated": "2026-12-03T23:05:31.569+0000",
+       "description": "<p><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\"><strong><span id=\"cke_bm_2406S\" style=\"display:none\"> </span>Req Id: </strong><span style=\"font-size:16.0px\"><span style=\"font-family:Arial, Helvetica, sans-serif\">433698</span></span></span></span></p><p> </p><p><span style=\"font-family:Arial, Helvetica, sans-serif\"><span style=\"font-size:16.0px\">Connection is everything. It drives us to innovate, explore, and stay close to what matters to us most. At Bell, we’re building a more connected future through world-class networks, AI-powered solutions, and digital experiences that elevate how people live, work, and play every day. </span></span></p><p> </p><p><span style=\"font-family:Arial, Helvetica, sans-serif\"><span style=\"font-size:16.0px\">We believe in empowering people. That’s why we equip our teams with cutting-edge technology, AI tools, and a collaborative environment that supports creativity and growth. Want to be part of a diverse team where your work makes a real impact? If you’re inspired by innovation that advances how people connect and transforms what’s possible, you belong on #TeamBell.</span></span></p><p> </p><p> </p><div><div styl"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -68,7 +68,11 @@ export function parsePostedOn(text: string | null | undefined, today: PyDate = t
 }
 
 /** The public page for a posting. `normalize.canonicalKey` turns it into `workday:{host label}:{requisition}`. */
-export function workdayJobUrl(host: string, site: string, externalPath: string): string {
+export function workdayJobUrl(host: string, site: string, externalPath: string, tenant?: string): string {
+  // Workday's other host (Magna) puts the page under /recruiting/{tenant}/{site}.
+  if (host.endsWith(".myworkdaysite.com") && tenant) {
+    return `https://${host}/en-US/recruiting/${tenant}/${site}${externalPath.startsWith("/") ? "" : "/"}${externalPath}`;
+  }
   return `https://${host}/${site}${externalPath.startsWith("/") ? "" : "/"}${externalPath}`;
 }
 
@@ -99,7 +103,7 @@ export async function workday(
         company_size: b.size,
         company_domain: b.domain,
         title: j.title ?? "",
-        job_url: workdayJobUrl(b.host, b.site, path),
+        job_url: workdayJobUrl(b.host, b.site, path, b.tenant),
         locations: [j.locationsText ?? ""],
         posted_at: parsePostedOn(j.postedOn, today),
       }));

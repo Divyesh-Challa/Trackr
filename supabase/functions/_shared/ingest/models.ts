@@ -10,6 +10,8 @@ export const SOURCE_PRIORITY: Record<string, number> = {
   smartrecruiters: 3,
   recruitee: 3,
   workday: 3,
+  successfactors: 3,
+  phenom: 3,
   simplify: 2,
   "canadian-tech-internships": 1,
   "canadian-internship-list": 1,
@@ -70,8 +72,10 @@ export interface Board {
   host?: string;
   tenant?: string;
   site?: string;
-  /** Workday only: how often to poll (hot | warm | cold). */
+  /** Workday and other registry boards: how often to poll (hot | warm | cold). */
   tier?: string;
+  /** Phenom only: the `lang` its search widget takes for this site, e.g. en_ca. */
+  lang?: string;
 }
 
 export function board(b: Pick<Board, "company" | "ats" | "slug"> & Partial<Board>): Board {

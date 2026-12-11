@@ -407,3 +407,20 @@ def test_alerts_group_per_device():
     assert [p["url"].rsplit("/", 1)[1] for p in e1] == ["1", "2"]  # few matches: one push each
     assert len(e2) == 1 and e2[0]["title"] == "3 new postings match you"  # many: one summary
     assert e2[0]["body"] == "Co3, Co4, Co5"
+
+
+def test_posting_id_keys_only_apply_to_registry_hosts():
+    from pathlib import Path
+
+    import yaml
+
+    from ingest.normalize import PHENOM_HOSTS, SUCCESSFACTORS_HOSTS
+
+    employers = yaml.safe_load((Path(__file__).parents[1] / "employer_sources.yaml").read_text())["employers"]
+    assert {e["host"] for e in employers if e["system"] == "successfactors"} == SUCCESSFACTORS_HOSTS
+    assert {e["host"] for e in employers if e["system"] == "phenom"} == PHENOM_HOSTS
+    assert canonical_key("https://jobs.scotiabank.com/job/Ajax-X-ON/601823617/") == "successfactors:jobs.scotiabank.com:601823617"
+    assert canonical_key("https://jobs.bell.ca/ca/en/job/abc123/T") == "phenom:jobs.bell.ca:ABC123"
+    # The same path shapes on any other host keep the host-and-path key.
+    assert canonical_key("https://careers.example.com/job/Ajax-X-ON/601823617/") == "careers.example.com/job/Ajax-X-ON/601823617"
+    assert canonical_key("https://careers.example.com/ca/en/job/ABC123/T") == "careers.example.com/ca/en/job/ABC123/T"

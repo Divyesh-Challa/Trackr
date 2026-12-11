@@ -28,6 +28,14 @@ export function detailApiUrl(url: string): string | null {
     }
     return null;
   }
+  if (host.endsWith(".myworkdaysite.com")) {
+    // https://wd3.myworkdaysite.com/en-US/recruiting/{tenant}/{site}/job/{place}/{title}_{req}
+    if (segs.length && LOCALE.test(segs[0])) segs = segs.slice(1);
+    if (segs.length >= 5 && segs[0] === "recruiting" && segs[3] === "job") {
+      return `https://${host}/wday/cxs/${segs[1]}/${segs[2]}/${segs.slice(3).join("/")}`;
+    }
+    return null;
+  }
   const m = pyre(String.raw`/careers/job/(\d{12})$`).exec(parts.path.replace(/\/+$/, ""));
   if (!m) return null;
   let apiHost: string;
