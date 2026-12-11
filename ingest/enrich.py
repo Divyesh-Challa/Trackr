@@ -37,6 +37,13 @@ def detail_api_url(url: str) -> str | None:
             tenant = host.split(".")[0]
             return f"https://{host}/wday/cxs/{tenant}/{segs[0]}/{'/'.join(segs[1:])}"
         return None
+    if host.endswith(".myworkdaysite.com"):
+        # https://wd3.myworkdaysite.com/en-US/recruiting/{tenant}/{site}/job/{place}/{title}_{req}
+        if segs and LOCALE.match(segs[0]):
+            segs = segs[1:]
+        if len(segs) >= 5 and segs[0] == "recruiting" and segs[3] == "job":
+            return f"https://{host}/wday/cxs/{segs[1]}/{segs[2]}/{'/'.join(segs[3:])}"
+        return None
     m = re.search(r"/careers/job/(\d{12})$", parts.path.rstrip("/"))
     if not m:
         return None

@@ -1,0 +1,68 @@
+# Canadian employers whose own career site publishes a public listing, for
+# supabase/functions/_shared/ingest/sources/employers.ts (and workday.ts / ats.ts for the two rows
+# that reuse an existing adapter). Each entry was checked with one live 200 call on 2026-12-10.
+#
+# system:
+#   successfactors  SAP SuccessFactors job feed, GET https://{host}/sitemap.xml (RSS with g:location)
+#   phenom          Phenom search widget, POST https://{host}/widgets (lang = the widget's `lang`)
+#   workday         existing adapter; Magna lives on Workday's other host (see workday_tenants.yaml)
+#   workable        existing adapter; slug is the apply.workable.com account
+# tier: hot = every 5 min lane, warm = every 15 min, cold = hourly. A SuccessFactors feed is one
+# request but large (Scotiabank 11 MB compressed, 34 MB of XML), so keep it cold.
+# Not wired into boards.yaml yet.
+employers:
+- name: "Scotiabank"
+  domain: scotiabank.com
+  system: successfactors
+  host: jobs.scotiabank.com
+  tier: cold
+- name: "Rogers"
+  domain: rogers.com
+  system: successfactors
+  host: jobs.rogers.com
+  tier: warm
+- name: "Bank of Canada"
+  domain: bankofcanada.ca
+  system: successfactors
+  host: careers.bankofcanada.ca
+  tier: cold
+- name: "Hydro One"
+  domain: hydroone.com
+  system: successfactors
+  host: jobs.hydroone.com
+  tier: cold
+- name: "Ontario Power Generation"
+  domain: opg.com
+  system: successfactors
+  host: jobs.opg.com
+  tier: cold
+- name: "Bell"
+  domain: bell.ca
+  system: phenom
+  host: jobs.bell.ca
+  lang: en_ca
+  tier: warm
+- name: "OpenText"
+  domain: opentext.com
+  system: phenom
+  host: careers.opentext.com
+  lang: en_ca
+  tier: cold
+- name: "Air Canada"
+  domain: aircanada.com
+  system: phenom
+  host: careers.aircanada.com
+  lang: en_ca
+  tier: warm
+- name: "Magna International"
+  domain: magna.com
+  system: workday
+  host: wd3.myworkdaysite.com
+  tenant: magna
+  site: Magna
+  tier: warm
+- name: "Export Development Canada"
+  domain: edc.ca
+  system: workable
+  slug: export-development-canada
+  tier: cold

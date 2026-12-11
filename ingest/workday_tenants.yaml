@@ -404,3 +404,9 @@ tenants:
   tenant: marvell
   site: MarvellCareers
   tier: warm
+- name: "Magna International"
+  domain: magna.com
+  host: wd3.myworkdaysite.com
+  tenant: magna
+  site: Magna
+  tier: warm

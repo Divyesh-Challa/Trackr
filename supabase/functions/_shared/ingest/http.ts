@@ -6,10 +6,21 @@ export const HOST_PACING: Map<string, [number, number]> = new Map([
   ["api.smartrecruiters.com", [2, 0.3]],
   ["qualcomm.eightfold.ai", [1, 1.0]], // 429s quickly
   ["myworkdayjobs.com", [1, 2.0]], // one limit across every tenant
+  ["myworkdaysite.com", [1, 2.0]], // Workday's other host (Magna)
+  // Employer career sites in ingest/employer_sources.yaml: one request at a time, two seconds apart.
+  ["jobs.scotiabank.com", [1, 2.0]],
+  ["jobs.rogers.com", [1, 2.0]],
+  ["careers.bankofcanada.ca", [1, 2.0]],
+  ["jobs.hydroone.com", [1, 2.0]],
+  ["jobs.opg.com", [1, 2.0]],
+  ["jobs.bell.ca", [1, 2.0]],
+  ["careers.opentext.com", [1, 2.0]],
+  ["careers.aircanada.com", [1, 2.0]],
 ]);
 
 export function paceKey(host: string): string {
-  return host.endsWith(".myworkdayjobs.com") ? "myworkdayjobs.com" : host;
+  if (host.endsWith(".myworkdayjobs.com")) return "myworkdayjobs.com";
+  return host.endsWith(".myworkdaysite.com") ? "myworkdaysite.com" : host;
 }
 
 export class NotFound extends Error {
@@ -29,6 +40,8 @@ export class HttpStatusError extends Error {
 export interface GetOptions {
   params?: Record<string, string | number>;
   attempts?: number;
+  /** Overrides the client timeout for one request (a 30 MB feed needs longer than a search). */
+  timeoutMs?: number;
 }
 
 /** Options for a JSON POST; same retry and pacing rules as a GET. */
@@ -99,7 +112,7 @@ export class PoliteClient implements HttpClient {
     return s;
   }
 
-  private request(url: string, method: string, params?: GetOptions["params"], body?: unknown): Promise<Response> {
+  private request(url: string, method: string, params?: GetOptions["params"], body?: unknown, timeoutMs?: number): Promise<Response> {
     let target = url;
     if (params && Object.keys(params).length) {
       const q = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString();
@@ -110,7 +123,7 @@ export class PoliteClient implements HttpClient {
       headers: body === undefined ? this.headers : { ...this.headers, "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
       redirect: "follow",
-      signal: AbortSignal.timeout(this.timeoutMs),
+      signal: AbortSignal.timeout(timeoutMs ?? this.timeoutMs),
     });
   }
 
@@ -133,7 +146,7 @@ export class PoliteClient implements HttpClient {
       for (let attempt = 0; attempt < attempts; attempt++) {
         let resp: Response;
         try {
-          resp = await this.request(url, method, opts.params, body);
+          resp = await this.request(url, method, opts.params, body, opts.timeoutMs);
         } catch (err) {
           if (attempt === attempts - 1) throw err;
           await this.sleep(2 ** attempt);

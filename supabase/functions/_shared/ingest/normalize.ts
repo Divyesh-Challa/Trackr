@@ -169,6 +169,13 @@ export function canonicalKey(url: string): string {
   if (host.endsWith("myworkdayjobs.com") && (m = pyre("_([A-Za-z0-9-]+)$").exec(path))) {
     return `workday:${host.split(".")[0]}:${m[1].toLowerCase()}`;
   }
+  if (host.endsWith("myworkdaysite.com") && (m = pyre("^/(?:[a-z]{2}-[A-Z]{2}/)?recruiting/([^/]+)/[^/]+/job/.*_([A-Za-z0-9-]+)$").exec(path))) {
+    return `workday:${m[1].toLowerCase()}:${m[2].toLowerCase()}`;
+  }
+  // SuccessFactors career sites (Scotiabank, Rogers...): /job/{City-Title-PROV}/{numeric id} (some employers add a sub-site prefix such as /MD); the id is stable, the slug is not.
+  if ((m = pyre("^(?:/[A-Za-z0-9_-]+)?/job/[^/]+/(\\d{6,})$").exec(path))) return `successfactors:${host}:${m[1]}`;
+  // Phenom career sites (Bell, Air Canada...): /{country}/{lang}/job/{JOBSEQ}/{title slug}.
+  if ((m = pyre("^/[a-z]{2}/[a-z]{2}/job/([A-Za-z0-9]+)(?:/[^/]*)?$").exec(path))) return `phenom:${host}:${m[1].toUpperCase()}`;
   if (host.endsWith("recruitee.com") && (m = pyre("/o/([^/]+)").exec(path))) {
     return `recruitee:${host.split(".")[0]}:${m[1].toLowerCase()}`;
   }
@@ -182,7 +189,7 @@ export function canonicalKey(url: string): string {
 // Hosts that serve many companies' job boards, so they say nothing about the employer.
 const SHARED_HOSTS = [
   "greenhouse.io", "lever.co", "ashbyhq.com", "smartrecruiters.com", "workable.com", "recruitee.com",
-  "eightfold.ai", "icims.com", "bamboohr.com", "avature.net", "rippling.com", "careerpuck.com",
+  "eightfold.ai", "myworkdaysite.com", "icims.com", "bamboohr.com", "avature.net", "rippling.com", "careerpuck.com",
   "jobvite.com", "taleo.net", "successfactors.com", "oraclecloud.com", "breezy.hr", "linkedin.com",
   "indeed.com", "github.com", "forms.gle", "notion.site", "wellfound.com",
 ];
