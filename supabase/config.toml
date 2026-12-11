@@ -429,3 +429,7 @@ verify_jwt = false
 # The Workday queue (shadow mode), also called by pg_cron with its own secret.
 [functions.ingest-workday]
 verify_jwt = false
+
+# Monitors (pages the operator), called by pg_cron every 5 minutes with the same secret.
+[functions.monitor]
+verify_jwt = false
