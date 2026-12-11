@@ -248,12 +248,20 @@ export async function recruitee(client: HttpClient, board: Board): Promise<RawPo
   return out;
 }
 
-export type Fetcher = (client: HttpClient, board: Board) => Promise<RawPosting[]>;
+/** `sweep` numbers consecutive sweeps of one lane, so keyword searches rotate across them. */
+export interface FetchContext {
+  sweep?: number;
+}
 
-// Workday rotates its search terms every 5 minutes (the fast lane's period), two per sweep.
-const workdaySweep: Fetcher = (client, b) => workday(client, b, { sweep: Math.floor(Date.now() / 300_000) });
+export type Fetcher = (client: HttpClient, board: Board, ctx?: FetchContext) => Promise<RawPosting[]>;
 
-const phenomSweep: Fetcher = (client, b) => phenom(client, b, { sweep: Math.floor(Date.now() / 300_000) });
+// Workday and Phenom rotate their search terms, two per sweep. Without a sweep number the period is
+// 5 minutes (the fast lane's); a lane on another period passes its own count, or an hourly lane would
+// always land on the same half of the terms.
+const sweepOf = (ctx?: FetchContext) => ctx?.sweep ?? Math.floor(Date.now() / 300_000);
+const workdaySweep: Fetcher = (client, b, ctx) => workday(client, b, { sweep: sweepOf(ctx) });
+
+const phenomSweep: Fetcher = (client, b, ctx) => phenom(client, b, { sweep: sweepOf(ctx) });
 
 export const FETCHERS: Record<string, Fetcher> = {
   greenhouse, lever, ashby, workable, smartrecruiters, recruitee, workday: workdaySweep, successfactors, phenom: phenomSweep,

@@ -1,9 +1,11 @@
 -- Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(25);
 
 delete from public.jobs where job_url_canonical like 'shadow:%';
+delete from public.ingest_shadow_keys;
+delete from public.ingest_shadow_runs;
 insert into public.jobs (source, company_name, title, job_url, job_url_canonical, first_seen_at, description_md) values
   ('greenhouse', 'Acme', 'SWE Intern', 'https://x/s1', 'shadow:1', now() - interval '1 hour', 'd'),
   ('lever', 'Beta', 'Data Intern', 'https://x/s2', 'shadow:2', now() - interval '2 hours', 'd'),
@@ -80,18 +82,32 @@ select is((select edge_lead_s from public.ingest_shadow_diff where key = 'shadow
 
 -- Backdate the first run so the health view has finished 5-minute slots to check.
 update public.ingest_shadow_runs set started_at = now() - interval '12 minutes' where id = (select id from run);
-select ok((select sum(runs) from public.ingest_shadow_health) = 2, 'health counts runs');
-select ok((select sum(missed_slots) from public.ingest_shadow_health) >= 1
-  and (select sum(slots) - sum(missed_slots) from public.ingest_shadow_health) = 1,
+select ok((select sum(runs) from public.ingest_shadow_health where lane = 'boards') = 2, 'health counts runs');
+select ok((select sum(missed_slots) from public.ingest_shadow_health where lane = 'boards') >= 1
+  and (select sum(slots) - sum(missed_slots) from public.ingest_shadow_health where lane = 'boards') = 1,
   'health counts slots with and without a run');
 
 -- A sharded sweep: a slot counts only when every shard ran.
 select public.ingest_shadow_start(0, 2);
 update public.ingest_shadow_runs set started_at = now() - interval '22 minutes' where shards = 2;
-select ok((select sum(missed_slots) from public.ingest_shadow_health) >= 2
-  and (select sum(slots) - sum(missed_slots) from public.ingest_shadow_health) = 1,
+select ok((select sum(missed_slots) from public.ingest_shadow_health where lane = 'boards') >= 2
+  and (select sum(slots) - sum(missed_slots) from public.ingest_shadow_health where lane = 'boards') = 1,
   'a slot with only some shards is missed');
 select throws_ok($$ select public.ingest_shadow_start(2, 2) $$, '23514', null, 'a shard must be below the shard count');
+
+-- Lanes: a Workday tier reports on its own cadence, and kept keys can be read back by cursor.
+select public.ingest_shadow_start(0, 1, 'workday-cold', 60);
+update public.ingest_shadow_runs set started_at = now() - interval '61 minutes' where lane = 'workday-cold';
+select results_eq(
+  $$ select lane, runs::int from public.ingest_shadow_health where lane = 'workday-cold' $$,
+  $$ values ('workday-cold', 1) $$,
+  'each lane has its own health rows');
+select ok((select sum(slots) from public.ingest_shadow_health where lane = 'workday-cold') between 1 and 2,
+  'an hourly lane has hourly slots');
+select results_eq(
+  $$ select key from public.ingest_shadow_known_keys('shadow:', 1) $$,
+  $$ values ('shadow:1') $$,
+  'kept keys page by cursor');
 
 -- Service role only.
 set local role anon;

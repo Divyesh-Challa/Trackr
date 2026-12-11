@@ -39,10 +39,20 @@ export interface ShadowKey {
   is_new: boolean;
 }
 
+/** Which lane a shadow call belongs to: its name, its cadence, and its shard of the sweep. */
+export interface ShadowRunInfo {
+  lane: string;
+  periodMin: number;
+  shard: number;
+  shards: number;
+}
+
 /** What the Edge Function's dry-run fast lane needs: read stored postings, record a run. Writes no jobs. */
 export interface ShadowStore {
   knownPostings(): Promise<KnownPosting[]>;
-  shadowStart(shard: number, shards: number): Promise<string>;
+  shadowStart(run: ShadowRunInfo): Promise<string>;
+  /** Every key the shadow lane has kept before. */
+  shadowKeys(): Promise<Set<string>>;
   shadowFinish(runId: string, status: string, stats: RunStats, keys: ShadowKey[]): Promise<void>;
 }
 
@@ -193,9 +203,15 @@ export class SupabaseStore implements IngestStore, ShadowStore {
     return await this.call("ingest_expire");
   }
 
-  async shadowStart(shard: number, shards: number): Promise<string> {
-    const [row] = await this.call("ingest_shadow_start", { p_shard: shard, p_shards: shards });
+  async shadowStart(run: ShadowRunInfo): Promise<string> {
+    const [row] = await this.call("ingest_shadow_start", {
+      p_shard: run.shard, p_shards: run.shards, p_lane: run.lane, p_period_min: run.periodMin,
+    });
     return String(row.id);
+  }
+
+  async shadowKeys(): Promise<Set<string>> {
+    return new Set((await this.rows("ingest_shadow_known_keys")).map((r) => r.key as string));
   }
 
   async shadowFinish(runId: string, status: string, stats: RunStats, keys: ShadowKey[]) {

@@ -1,9 +1,9 @@
-"""Embed ingest/boards.yaml and seeds.yaml in the ingest-fast Edge Function, which has no repo checkout.
+"""Embed ingest/boards.yaml, seeds.yaml and workday_tenants.yaml in the ingest-fast Edge Function, which has no repo checkout.
 
     python scripts/gen_ingest_config.py          # rewrite supabase/functions/ingest-fast/config.gen.ts
     python scripts/gen_ingest_config.py --check  # exit 1 if it is out of date
 
-Run it after editing either YAML file. CI runs --check; the weekly board discovery runs it before its PR.
+Run it after editing any of them. CI runs --check; the weekly board discovery runs it before its PR.
 """
 
 import json
@@ -12,7 +12,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "supabase/functions/ingest-fast/config.gen.ts"
-FILES = {"BOARDS_YAML": "ingest/boards.yaml", "SEEDS_YAML": "ingest/seeds.yaml"}
+FILES = {
+    "BOARDS_YAML": "ingest/boards.yaml",
+    "SEEDS_YAML": "ingest/seeds.yaml",
+    "WORKDAY_TENANTS_YAML": "ingest/workday_tenants.yaml",
+}
 
 
 def render() -> str:
