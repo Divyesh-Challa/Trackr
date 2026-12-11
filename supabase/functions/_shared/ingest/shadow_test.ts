@@ -225,6 +225,13 @@ Deno.test("a Workday lane places multi-site postings from their detail, once", a
   assertEquals(again.gets.length, 0);
 });
 
+Deno.test("a failed detail fetch records why", async () => {
+  const client = new WorkdayClient([wdJob("R2", "Data Analyst Co-op", "3 Locations")], {});
+  const res = await runShadow({ client, config: {}, store: new FakeStore(), today: TODAY, lane: "workday-hot", boards: [ACME_WD] });
+  assertEquals(res.stats.workday_places.failed, 1);
+  assert(String(res.stats.workday_places.error).includes("no detail for"));
+});
+
 Deno.test("the lane's period sets the Workday keyword rotation", async () => {
   const terms = async (periodMin: number) => {
     const client = new WorkdayClient([], {});

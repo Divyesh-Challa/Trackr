@@ -139,7 +139,9 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
     .slice(0, WORKDAY_PLACE_MAX);
   if (unplaced.length) {
     const placed = await Promise.allSettled(unplaced.map((p) => placeFromDetail(client, p)));
-    stats.workday_places = { asked: unplaced.length, failed: placed.filter((r) => r.status === "rejected").length };
+    const failed = placed.filter((r): r is PromiseRejectedResult => r.status === "rejected");
+    stats.workday_places = { asked: unplaced.length, failed: failed.length };
+    if (failed.length) stats.workday_places.error = trunc(repr(failed[0].reason));
   }
 
   // SmartRecruiters lists omit descriptions; fetch them only for postings we'd keep.
