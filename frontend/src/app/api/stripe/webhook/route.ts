@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
@@ -57,8 +58,11 @@ export async function POST(request: NextRequest) {
         break;
     }
   } catch (err) {
-    // A 500 makes Stripe retry the event later.
-    return NextResponse.json({ error: (err as Error).message }, { status: 500 });
+    // The `stripe_webhook_errors` monitor pages on these. A 500 makes Stripe retry the event later.
+    const message = (err as Error).message;
+    Sentry.captureException(err);
+    await admin.from("monitor_errors").insert({ source: "stripe_webhook", message: `${event.type}: ${message}`.slice(0, 500) });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
   return NextResponse.json({ received: true });
 }

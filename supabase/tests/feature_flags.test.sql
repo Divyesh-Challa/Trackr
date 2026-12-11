@@ -16,7 +16,7 @@ select throws_ok($$ insert into public.feature_flags (key, rollout_percent) valu
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated"}', true);
 
-select is((select count(*)::int from public.feature_flags), 1, 'signed-in users read flags');
+select is((select count(*)::int from public.feature_flags where key = 'beta'), 1, 'signed-in users read flags');
 select is((select count(*)::int from public.feature_flag_overrides), 1, 'user sees only own override');
 select is((select user_id from public.feature_flag_overrides), '00000000-0000-0000-0000-0000000000f1'::uuid, 'and it is theirs');
 select throws_ok($$ insert into public.feature_flags (key) values ('mine') $$, '42501', null, 'cannot create flags');

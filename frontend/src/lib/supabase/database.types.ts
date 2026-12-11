@@ -293,6 +293,82 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"ingest_shadow_keys": {
+                  Row: {
+                    "company_name": string,"first_run_id": string | null,"first_seen_at": string,"hash": string,"hash_changed_at": string | null,"key": string,"last_seen_at": string,"new_when_seen": boolean,"source": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_name": string,"first_run_id"?: string | null,"first_seen_at"?: string,"hash": string,"hash_changed_at"?: string | null,"key": string,"last_seen_at"?: string,"new_when_seen": boolean,"source": string,"title": string
+                  }
+                  Update: {
+                    "company_name"?: string,"first_run_id"?: string | null,"first_seen_at"?: string,"hash"?: string,"hash_changed_at"?: string | null,"key"?: string,"last_seen_at"?: string,"new_when_seen"?: boolean,"source"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ingest_shadow_keys_first_run_id_fkey"
+      columns: ["first_run_id"]
+isOneToOne: false
+      referencedRelation: "ingest_shadow_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ingest_shadow_runs": {
+                  Row: {
+                    "finished_at": string | null,"id": string,"lane": string,"new_keys": number | null,"period_min": number,"seen": number | null,"shard": number,"shards": number,"started_at": string,"stats": NonNullable<Json>,"status": string,"wall_ms": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "finished_at"?: string | null,"id"?: string,"lane"?: string,"new_keys"?: number | null,"period_min"?: number,"seen"?: number | null,"shard"?: number,"shards"?: number,"started_at"?: string,"stats"?: NonNullable<Json>,"status"?: string,"wall_ms"?: number | null
+                  }
+                  Update: {
+                    "finished_at"?: string | null,"id"?: string,"lane"?: string,"new_keys"?: number | null,"period_min"?: number,"seen"?: number | null,"shard"?: number,"shards"?: number,"started_at"?: string,"stats"?: NonNullable<Json>,"status"?: string,"wall_ms"?: number | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ingest_workday_lease": {
+                  Row: {
+                    "held_until": string,"id": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "held_until"?: string,"id"?: boolean
+                  }
+                  Update: {
+                    "held_until"?: string,"id"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ingest_workday_sweeps": {
+                  Row: {
+                    "id": number,"period_min": number,"slug": string,"swept_at": string,"tier": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: never,"period_min": number,"slug": string,"swept_at"?: string,"tier": string
+                  }
+                  Update: {
+                    "id"?: never,"period_min"?: number,"slug"?: string,"swept_at"?: string,"tier"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ingest_workday_tenants": {
+                  Row: {
+                    "last_swept_at": string,"slug": string,"sweeps": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "last_swept_at": string,"slug": string,"sweeps"?: number
+                  }
+                  Update: {
+                    "last_swept_at"?: string,"slug"?: string,"sweeps"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"job_hides": {
                   Row: {
                     "created_at": string,"job_id": string,"user_id": string
@@ -355,6 +431,48 @@ isOneToOne: false
                   }
                   Update: {
                     "alerted_at"?: string | null,"citizenship_required"?: boolean,"city"?: string | null,"clearance_required"?: boolean,"company_domain"?: string | null,"company_name"?: string,"company_size"?: string | null,"created_at"?: string,"deadline_at"?: string | null,"description_md"?: string | null,"disciplines"?: (string)[],"first_seen_at"?: string,"id"?: string,"is_active"?: boolean,"is_repost"?: boolean,"job_type"?: Database["public"]['Enums']["job_type"] | null,"job_url"?: string,"job_url_canonical"?: string,"last_seen_at"?: string,"list_seen_at"?: string | null,"locations"?: (string)[],"min_gpa"?: number | null,"missed_runs"?: number,"posted_at"?: string | null,"province"?: string | null,"salary_currency"?: string,"salary_max"?: number | null,"salary_min"?: number | null,"salary_period"?: string | null,"salary_source"?: string | null,"search"?: never,"skills"?: (string)[],"skills_preferred"?: (string)[],"source"?: string,"source_id"?: string | null,"term"?: string | null,"terms"?: (string)[],"title"?: string,"updated_at"?: string,"work_model"?: Database["public"]['Enums']["work_model"] | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"monitor_errors": {
+                  Row: {
+                    "created_at": string,"id": number,"message": string,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"message": string,"source": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"message"?: string,"source"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"monitor_incidents": {
+                  Row: {
+                    "id": number,"key": string,"last_paged_at": string,"opened_at": string,"resolved_at": string | null,"summary": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: never,"key": string,"last_paged_at"?: string,"opened_at"?: string,"resolved_at"?: string | null,"summary": string
+                  }
+                  Update: {
+                    "id"?: never,"key"?: string,"last_paged_at"?: string,"opened_at"?: string,"resolved_at"?: string | null,"summary"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"monitors": {
+                  Row: {
+                    "enabled": boolean,"key": string,"note": string,"threshold": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enabled"?: boolean,"key": string,"note": string,"threshold": number
+                  }
+                  Update: {
+                    "enabled"?: boolean,"key"?: string,"note"?: string,"threshold"?: number
                   }
                   Relationships: [
                     
@@ -584,7 +702,31 @@ isOneToOne: false
                 }
           }
           Views: {
-            "job_feed": {
+            "ingest_shadow_diff": {
+                  Row: {
+                    "company_name": string | null,"edge_lead_s": number | null,"edge_seen_at": string | null,"found_by": string | null,"key": string | null,"python_seen_at": string | null,"source": string | null,"title": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"ingest_shadow_health": {
+                  Row: {
+                    "day": string | null,"failed": number | null,"finished": number | null,"killed": number | null,"lane": string,"max_wall_ms": number | null,"missed_slots": number | null,"p95_wall_ms": number | null,"partial": number | null,"runs": number | null,"slots": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"ingest_workday_tiers": {
+                  Row: {
+                    "day": string | null,"late": number | null,"max_gap_min": number | null,"median_gap_min": number | null,"p95_gap_min": number | null,"period_min": number | null,"sweeps": number | null,"tier": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"job_feed": {
                   Row: {
                     "alerted_at": string | null,"citizenship_required": boolean,"city": string | null,"clearance_required": boolean,"company_domain": string | null,"company_name": string,"company_size": string | null,"created_at": string,"deadline_at": string | null,"description_md": string | null,"disciplines": (string)[],"first_seen_at": string,"hidden": boolean | null,"id": string,"is_active": boolean,"is_repost": boolean,"job_type": Database["public"]['Enums']["job_type"] | null,"job_url": string,"job_url_canonical": string,"last_seen_at": string,"list_seen_at": string | null,"locations": (string)[],"match_have": (string)[] | null,"match_percent": number | null,"min_gpa": number | null,"missed_runs": number,"posted_at": string | null,"posted_sort": string | null,"province": string | null,"rank_score": number | null,"salary_currency": string,"salary_max": number | null,"salary_min": number | null,"salary_period": string | null,"salary_source": string | null,"search": unknown,"skills": (string)[],"skills_preferred": (string)[],"source": string,"source_id": string | null,"term": string | null,"terms": (string)[],"title": string,"trackers_week": number | null,"updated_at": string,"work_model": Database["public"]['Enums']["work_model"] | null
                   }
@@ -670,12 +812,12 @@ isOneToOne: false
 { Args: { "p_replace": boolean,"p_resume": Json }; Returns: number
                            },
 "ingest_active_ats_postings":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "company_name": string,"company_size": string,"job_url": string
+{ Args: { "p_after"?: string,"p_limit"?: number }; Returns: {
+              "company_name": string,"company_size": string,"job_url": string,"key": string
             }[]
                            },
 "ingest_claim_alerts":
-{ Args: Record<PropertyKey, never>; Returns: {
+{ Args: { "p_max_jobs"?: number }; Returns: {
               "auth": string,"company_name": string,"endpoint": string,"job_id": string,"p256dh": string,"place": string,"title": string
             }[]
                            },
@@ -683,7 +825,7 @@ isOneToOne: false
 { Args: { "p_canonical": (string)[] }; Returns: number
                            },
 "ingest_described_keys":
-{ Args: Record<PropertyKey, never>; Returns: {
+{ Args: { "p_after"?: string,"p_limit"?: number }; Returns: {
               "key": string
             }[]
                            },
@@ -697,12 +839,25 @@ isOneToOne: false
 { Args: { "p_deactivated"?: number,"p_id": string,"p_inserted"?: number,"p_stats"?: Json,"p_status": string,"p_updated"?: number }; Returns: undefined
                            },
 "ingest_known_postings":
-{ Args: Record<PropertyKey, never>; Returns: {
+{ Args: { "p_after"?: string,"p_limit"?: number }; Returns: {
               "city": string,"company_name": string,"is_active": boolean,"job_url": string,"key": string,"province": string,"title": string
             }[]
                            },
 "ingest_mark_missing":
 { Args: { "p_run_started": string,"p_skip_companies"?: (string)[],"p_sources": (string)[] }; Returns: number
+                           },
+"ingest_shadow_finish":
+{ Args: { "p_id": string,"p_keys": Json,"p_stats": Json,"p_status": string }; Returns: undefined
+                           },
+"ingest_shadow_known_keys":
+{ Args: { "p_after"?: string,"p_limit"?: number }; Returns: {
+              "key": string
+            }[]
+                           },
+"ingest_shadow_start":
+{ Args: { "p_lane"?: string,"p_period_min"?: number,"p_shard"?: number,"p_shards"?: number }; Returns: {
+              "id": string,"started_at": string
+            }[]
                            },
 "ingest_start_run":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -713,6 +868,14 @@ isOneToOne: false
 { Args: { "p_jobs": Json }; Returns: {
               "inserted": number,"updated": number
             }[]
+                           },
+"ingest_workday_claim":
+{ Args: { "p_budget": number,"p_lease_s": number,"p_tenants": Json }; Returns: {
+              "slug": string,"sweeps": number
+            }[]
+                           },
+"ingest_workday_release":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "is_pro":
 { Args: { "p_user"?: string }; Returns: boolean
@@ -728,6 +891,21 @@ isOneToOne: false
 "leaderboard_week":
 { Args: Record<PropertyKey, never>; Returns: {
               "answers": number,"applied": number,"handle": string,"is_me": boolean,"rank": number
+            }[]
+                           },
+"monitor_checks":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "breached": boolean,"key": string,"monitor": string,"summary": string,"threshold": number,"value": number
+            }[]
+                           },
+"monitor_pager_subscriptions":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "auth": string,"endpoint": string,"p256dh": string
+            }[]
+                           },
+"monitor_tick":
+{ Args: { "p_repage"?: string }; Returns: {
+              "key": string,"kind": string,"summary": string
             }[]
                            },
 "my_referral":
