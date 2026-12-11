@@ -9,6 +9,7 @@ export const SOURCE_PRIORITY: Record<string, number> = {
   workable: 3,
   smartrecruiters: 3,
   recruitee: 3,
+  workday: 3,
   simplify: 2,
   "canadian-tech-internships": 1,
   "canadian-internship-list": 1,
@@ -65,6 +66,12 @@ export interface Board {
   slug: string;
   size: string | null; // startup | mid | large
   domain: string | null;
+  /** Workday only: the career site's host, tenant and site name (the slug is `tenant/site`). */
+  host?: string;
+  tenant?: string;
+  site?: string;
+  /** Workday only: how often to poll (hot | warm | cold). */
+  tier?: string;
 }
 
 export function board(b: Pick<Board, "company" | "ats" | "slug"> & Partial<Board>): Board {

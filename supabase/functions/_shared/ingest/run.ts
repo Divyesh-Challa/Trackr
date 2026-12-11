@@ -95,7 +95,9 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
         for (const p of found) p.company_size = size;
       }
       stats.boards.ok += 1;
-      okSources.add(b.ats);
+      // A Workday sweep sees only a keyword search's first page, so absence from it says nothing
+      // about whether a posting is still open: never let it close postings.
+      if (b.ats !== "workday") okSources.add(b.ats);
       byAts[b.ats] = (byAts[b.ats] ?? 0) + found.length;
       postings = postings.concat(found);
     }

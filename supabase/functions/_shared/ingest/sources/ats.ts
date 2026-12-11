@@ -7,6 +7,7 @@ import type { HttpClient } from "../http.ts";
 import { type Board, type RawPosting, rawPosting, type Salary } from "../models.ts";
 import { fromIsoformat, fromTimestamp, type PyDateTime } from "../pydt.ts";
 import { pyRound } from "../pyre.ts";
+import { workday } from "./workday.ts";
 
 // deno-lint-ignore no-explicit-any
 type Json = any;
@@ -248,4 +249,9 @@ export async function recruitee(client: HttpClient, board: Board): Promise<RawPo
 
 export type Fetcher = (client: HttpClient, board: Board) => Promise<RawPosting[]>;
 
-export const FETCHERS: Record<string, Fetcher> = { greenhouse, lever, ashby, workable, smartrecruiters, recruitee };
+// Workday rotates its search terms every 5 minutes (the fast lane's period), two per sweep.
+const workdaySweep: Fetcher = (client, b) => workday(client, b, { sweep: Math.floor(Date.now() / 300_000) });
+
+export const FETCHERS: Record<string, Fetcher> = {
+  greenhouse, lever, ashby, workable, smartrecruiters, recruitee, workday: workdaySweep,
+};

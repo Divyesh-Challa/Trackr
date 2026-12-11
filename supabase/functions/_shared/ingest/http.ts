@@ -31,11 +31,17 @@ export interface GetOptions {
   attempts?: number;
 }
 
+/** Options for a JSON POST; same retry and pacing rules as a GET. */
+export type PostOptions = Pick<GetOptions, "attempts">;
+
 /** What the sources and enrichment need from an HTTP client; tests and the parity harness supply fakes. */
 export interface HttpClient {
   // deno-lint-ignore no-explicit-any
   getJson(url: string, opts?: GetOptions): Promise<any>;
   getText(url: string, opts?: GetOptions): Promise<string>;
+  /** POST a JSON body and read a JSON response (Workday's CXS search). */
+  // deno-lint-ignore no-explicit-any
+  postJson(url: string, body: unknown, opts?: PostOptions): Promise<any>;
   resolve(url: string): Promise<string>;
 }
 
@@ -93,7 +99,7 @@ export class PoliteClient implements HttpClient {
     return s;
   }
 
-  private request(url: string, method: string, params?: GetOptions["params"]): Promise<Response> {
+  private request(url: string, method: string, params?: GetOptions["params"], body?: unknown): Promise<Response> {
     let target = url;
     if (params && Object.keys(params).length) {
       const q = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString();
@@ -101,13 +107,23 @@ export class PoliteClient implements HttpClient {
     }
     return this.fetchFn(target, {
       method,
-      headers: this.headers,
+      headers: body === undefined ? this.headers : { ...this.headers, "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
       redirect: "follow",
       signal: AbortSignal.timeout(this.timeoutMs),
     });
   }
 
-  async get(url: string, opts: GetOptions = {}): Promise<Response> {
+  get(url: string, opts: GetOptions = {}): Promise<Response> {
+    return this.send(url, "GET", opts);
+  }
+
+  /** A read-only POST (a search query): retried on 429/5xx like a GET. */
+  post(url: string, body: unknown, opts: PostOptions = {}): Promise<Response> {
+    return this.send(url, "POST", opts, body);
+  }
+
+  private async send(url: string, method: string, opts: GetOptions, body?: unknown): Promise<Response> {
     const attempts = opts.attempts ?? 4;
     const host = paceKey(new URL(url).host);
     const spacing = HOST_PACING.get(host)?.[1] ?? 0;
@@ -117,7 +133,7 @@ export class PoliteClient implements HttpClient {
       for (let attempt = 0; attempt < attempts; attempt++) {
         let resp: Response;
         try {
-          resp = await this.request(url, "GET", opts.params);
+          resp = await this.request(url, method, opts.params, body);
         } catch (err) {
           if (attempt === attempts - 1) throw err;
           await this.sleep(2 ** attempt);
@@ -172,6 +188,11 @@ export class PoliteClient implements HttpClient {
   // deno-lint-ignore no-explicit-any
   async getJson(url: string, opts?: GetOptions): Promise<any> {
     return (await this.get(url, opts)).json();
+  }
+
+  // deno-lint-ignore no-explicit-any
+  async postJson(url: string, body: unknown, opts?: PostOptions): Promise<any> {
+    return (await this.post(url, body, opts)).json();
   }
 
   async getText(url: string, opts?: GetOptions): Promise<string> {

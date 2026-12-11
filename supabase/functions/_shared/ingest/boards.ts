@@ -53,7 +53,10 @@ type Yaml = any;
 export function loadBoards(yamlText: string | null | undefined): Board[] {
   if (!yamlText) return [];
   const data: Yaml = parseYaml(yamlText) ?? {};
-  return (data.boards ?? []).map((b: Yaml) => board({ size: null, domain: null, ...b }));
+  return (data.boards ?? []).map((b: Yaml) =>
+    // A Workday board is named by host, tenant and site; its slug is derived from them.
+    board({ size: null, domain: null, ...b, ...(b.ats === "workday" ? { slug: `${b.tenant}/${b.site}` } : {}) })
+  );
 }
 
 /** First occurrence wins, so curated entries keep their company name and size. */
@@ -105,7 +108,7 @@ export function knownDomains(cfg: BoardConfig): Map<string, string> {
  * company (intern-only boards, or SmartRecruiters, which we query for Canada only).
  */
 export function sizeFromOpenings(b: Board, count: number): string | null {
-  if (b.ats === "smartrecruiters" || SUB_BOARD.test(b.slug)) return null;
+  if (b.ats === "smartrecruiters" || b.ats === "workday" || SUB_BOARD.test(b.slug)) return null;
   return count <= 30 ? "startup" : count <= 300 ? "mid" : "large";
 }
 
