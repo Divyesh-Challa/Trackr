@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1";
 import type { GetOptions, HttpClient } from "./http.ts";
 import { dateOf } from "./pydt.ts";
-import { shardOf } from "./run.ts";
+import { collect, shardOf } from "./run.ts";
 import { recordHash, runShadow } from "./shadow.ts";
 import { type KnownPosting, type RpcClient, type RunStats, type ShadowKey, type ShadowStore, SupabaseStore } from "./store.ts";
 
@@ -155,4 +155,14 @@ Deno.test("alert claims are one bounded call", async () => {
   };
   await new SupabaseStore(db).claimAlerts();
   assertEquals(calls, [{ fn: "ingest_claim_alerts", p_max_jobs: 50 }]);
+});
+
+Deno.test("non-student postings are dropped per board, after the board's size and count are read", async () => {
+  const jobs = [gh(1, "Software Engineer Intern"), ...Array.from({ length: 30 }, (_, i) => gh(100 + i, `Senior Engineer ${i}`))];
+  const { postings, stats } = await collect({
+    client: new FakeClient(jobs), config: { boardsYaml: BOARDS }, known: [], fast: true, today: TODAY,
+  });
+  assertEquals(postings.length, 1, "only the student posting is held");
+  assertEquals(stats.boards.postings_by_ats, { greenhouse: 31 }, "the board's full count is still reported");
+  assertEquals(postings[0].company_size, "mid", "size comes from all 31 openings");
 });
