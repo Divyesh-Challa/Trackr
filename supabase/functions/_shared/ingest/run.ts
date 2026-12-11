@@ -6,7 +6,8 @@ import { enrich, type EnrichStats } from "./enrich.ts";
 import { type HttpClient, NotFound } from "./http.ts";
 import { parseLocations } from "./locations.ts";
 import { type Board, type JobRecord, type RawPosting, rawPosting } from "./models.ts";
-import { canonicalKey, urlsplit } from "./normalize.ts";
+import { canonicalKey, unescapeHtml, urlsplit } from "./normalize.ts";
+import { pyStrip } from "./pyre.ts";
 import { listingIdentityKey, normalize, toRecord } from "./pipeline.ts";
 import { type PyDate, todayUtc } from "./pydt.ts";
 import { FETCHERS, smartrecruitersDetail } from "./sources/ats.ts";
@@ -19,6 +20,9 @@ import type { ActivePosting, IngestStore, KnownPosting, RunStats } from "./store
 const SHORTENERS = new Set(["go.vansh.nyc", "bit.ly", "tinyurl.com", "t.co", "lnkd.in", "rb.gy"]);
 
 const trunc = (s: string, n = 300) => s.slice(0, n);
+
+/** False only for an open posting whose title toRecord would reject, so dropping it changes no output. */
+const mayKeep = (p: RawPosting): boolean => !p.active || isTrackedRole(pyStrip(unescapeHtml(p.title)));
 const repr = (e: unknown) => (e instanceof Error ? `${e.name}(${JSON.stringify(e.message)})` : String(e));
 
 export interface CollectOptions {
@@ -88,32 +92,36 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
   if (opts.maxBoards) boards = boards.slice(0, opts.maxBoards);
   stats.boards.total = boards.length;
 
-  const runBoard = async (b: Board): Promise<[Board, RawPosting[], unknown]> => {
+  // Each board's postings are cut to the ones normalize could keep as soon as they arrive (a closed
+  // posting still counts, for closures), so a sweep never holds every board's descriptions at once.
+  // The board's size is read from its full count first.
+  const runBoard = async (b: Board): Promise<[Board, RawPosting[], number, unknown]> => {
     try {
-      return [b, await FETCHERS[b.ats](client, b), null];
+      const found = await FETCHERS[b.ats](client, b);
+      if (b.size === null) {
+        const size = sizeFromOpenings(b, found.length);
+        for (const p of found) p.company_size = size;
+      }
+      return [b, found.filter(mayKeep), found.length, null];
     } catch (exc) { // one bad board must not sink the run
-      return [b, [], exc];
+      return [b, [], 0, exc];
     }
   };
 
   const byAts: Record<string, number> = {};
-  for (const [b, found, exc] of await Promise.all(boards.map(runBoard))) {
+  for (const [b, found, total, exc] of await Promise.all(boards.map(runBoard))) {
     if (exc instanceof NotFound) stats.boards.not_found += 1;
     else if (exc) {
       stats.boards.failed += 1;
       failedCompanies.add(b.company);
       stats.errors.push(trunc(`${b.ats}/${b.slug}: ${repr(exc)}`));
     } else {
-      if (b.size === null) {
-        const size = sizeFromOpenings(b, found.length);
-        for (const p of found) p.company_size = size;
-      }
       stats.boards.ok += 1;
       // A Workday or Phenom sweep sees only a keyword search's first page, and a SuccessFactors feed
       // is cut to student titles, so absence from them says nothing about whether a posting is
       // still open: never let them close postings.
       if (!PARTIAL_SOURCES.has(b.ats)) okSources.add(b.ats);
-      byAts[b.ats] = (byAts[b.ats] ?? 0) + found.length;
+      byAts[b.ats] = (byAts[b.ats] ?? 0) + total;
       postings = postings.concat(found);
     }
   }
