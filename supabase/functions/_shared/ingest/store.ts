@@ -47,6 +47,26 @@ export interface ShadowRunInfo {
   shards: number;
 }
 
+/** A Workday tenant the queue knows: its board slug, tier and how often the tier is swept. */
+export interface WorkdayTenant {
+  slug: string;
+  tier: string;
+  period_min: number;
+}
+
+/** A tenant claimed for this call, and how many sweeps it has had (its keyword rotation). */
+export interface WorkdayClaim {
+  slug: string;
+  sweeps: number;
+}
+
+/** The Workday queue: one call at a time holds the lease and sweeps the most overdue tenants. */
+export interface WorkdayQueue {
+  /** Nothing when another call holds the lease or no tenant is due. */
+  workdayClaim(tenants: WorkdayTenant[], max: number, leaseS: number): Promise<WorkdayClaim[]>;
+  workdayRelease(): Promise<void>;
+}
+
 /** What the Edge Function's dry-run fast lane needs: read stored postings, record a run. Writes no jobs. */
 export interface ShadowStore {
   knownPostings(): Promise<KnownPosting[]>;
@@ -101,7 +121,7 @@ export interface RpcClient {
 }
 
 /** Calls the same SQL RPCs as ingest/store.py. */
-export class SupabaseStore implements IngestStore, ShadowStore {
+export class SupabaseStore implements IngestStore, ShadowStore, WorkdayQueue {
   constructor(private db: RpcClient) {}
 
   // deno-lint-ignore no-explicit-any
@@ -216,5 +236,14 @@ export class SupabaseStore implements IngestStore, ShadowStore {
 
   async shadowFinish(runId: string, status: string, stats: RunStats, keys: ShadowKey[]) {
     await this.call("ingest_shadow_finish", { p_id: runId, p_status: status, p_stats: stats, p_keys: keys });
+  }
+
+  async workdayClaim(tenants: WorkdayTenant[], max: number, leaseS: number): Promise<WorkdayClaim[]> {
+    const rows = await this.call("ingest_workday_claim", { p_tenants: tenants, p_max: max, p_lease_s: leaseS });
+    return (rows ?? []).map((r: WorkdayClaim) => ({ slug: r.slug, sweeps: Number(r.sweeps) }));
+  }
+
+  async workdayRelease(): Promise<void> {
+    await this.call("ingest_workday_release");
   }
 }
