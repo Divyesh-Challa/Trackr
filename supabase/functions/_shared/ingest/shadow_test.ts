@@ -2,7 +2,7 @@ import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1";
 import type { GetOptions, HttpClient } from "./http.ts";
 import { dateOf } from "./pydt.ts";
 import { collect, shardOf } from "./run.ts";
-import { sweepQueries, workdayBoard } from "./sources/workday.ts";
+import { sweepQueries, tierQueries, WORKDAY_QUERIES, workdayBoard } from "./sources/workday.ts";
 import { recordHash, runShadow, runWorkdayLane, WORKDAY_LANE } from "./shadow.ts";
 import {
   type KnownPosting, type RpcClient, type RunStats, type ShadowKey, type ShadowStore, SupabaseStore, type WorkdayClaim,
@@ -242,17 +242,17 @@ Deno.test("the lane's period sets the Workday keyword rotation", async () => {
     return client.posts.map((p) => p.body.searchText);
   };
   const sweep = Math.floor(Date.now() / 3_600_000);
-  assertEquals(await terms(60), sweepQueries({ sweep }));
+  assertEquals(await terms(60), tierQueries("hot", sweep));
 });
 
 class QueueStore extends FakeStore {
-  asked: { tenants: WorkdayTenant[]; max: number } | null = null;
+  asked: { tenants: WorkdayTenant[]; budget: number; leaseS: number } | null = null;
   released = 0;
   constructor(private claims: WorkdayClaim[], known: KnownPosting[] | Error = []) {
     super(known);
   }
-  workdayClaim(tenants: WorkdayTenant[], max: number) {
-    this.asked = { tenants, max };
+  workdayClaim(tenants: WorkdayTenant[], budget: number, leaseS: number) {
+    this.asked = { tenants, budget, leaseS };
     return Promise.resolve(this.claims);
   }
   workdayRelease() {
@@ -267,29 +267,29 @@ const UNTIERED = workdayBoard({ name: "Gamma", host: "gamma.wd1.myworkdayjobs.co
 Deno.test("the Workday queue sweeps only the claimed tenants, each on its own keyword rotation", async () => {
   const client = new WorkdayClient([], {});
   const store = new QueueStore([{ slug: "beta/Jobs", sweeps: 1 }]);
-  const res = await runWorkdayLane({ client, config: {}, store, today: TODAY, tenants: [ACME_WD, BETA_WD, UNTIERED] });
+  const res = await runWorkdayLane({ client, config: {}, store, today: TODAY, tenants: [ACME_WD, BETA_WD, UNTIERED], budgetMs: 100_000 });
   assertEquals(store.asked, {
-    tenants: [{ slug: "acme/Campus", tier: "hot", period_min: 5 }, { slug: "beta/Jobs", tier: "cold", period_min: 60 }],
-    max: WORKDAY_LANE.tenants,
-  }, "every tiered tenant is offered with its period; untiered ones are not");
+    tenants: [{ slug: "acme/Campus", tier: "hot", period_min: 5, cost: 1 }, { slug: "beta/Jobs", tier: "cold", period_min: 60, cost: 2 }],
+    budget: 100_000 / WORKDAY_LANE.requestMs - WORKDAY_LANE.places, leaseS: 100,
+  }, "every tiered tenant is offered with its period and cost; untiered ones are not");
   assertEquals(res?.status, "succeeded");
   assertEquals(store.lane, "workday");
   assert(client.posts.every((p) => p.url.includes("beta.wd5")), "only the claimed tenant is searched");
-  assertEquals(client.posts.map((p) => p.body.searchText), sweepQueries({ sweep: 1 }));
+  assertEquals(client.posts.map((p) => p.body.searchText), tierQueries("cold", 1));
   assertEquals(store.released, 1);
 });
 
 Deno.test("with nothing claimed the queue starts no run", async () => {
   const client = new WorkdayClient([], {});
   const store = new QueueStore([]);
-  assertEquals(await runWorkdayLane({ client, config: {}, store, tenants: [ACME_WD] }), null);
+  assertEquals(await runWorkdayLane({ client, config: {}, store, tenants: [ACME_WD], budgetMs: 100_000 }), null);
   assertEquals(store.started, null);
   assertEquals(client.posts.length, 0);
 });
 
 Deno.test("the queue releases its lease when the run fails", async () => {
   const store = new QueueStore([{ slug: "acme/Campus", sweeps: 0 }], new Error("db down"));
-  await assertRejects(() => runWorkdayLane({ client: new WorkdayClient([], {}), config: {}, store, tenants: [ACME_WD] }));
+  await assertRejects(() => runWorkdayLane({ client: new WorkdayClient([], {}), config: {}, store, tenants: [ACME_WD], budgetMs: 100_000 }));
   assertEquals(store.released, 1);
   assertEquals(store.finished?.status, "failed");
 });
@@ -298,6 +298,20 @@ Deno.test("the queue caps detail fetches per call", async () => {
   const jobs = Array.from({ length: 5 }, (_, i) => wdJob(`R${i}`, `Data Analyst Co-op ${i}`, "2 Locations"));
   const client = new WorkdayClient(jobs, {});
   const store = new QueueStore([{ slug: "acme/Campus", sweeps: 0 }]);
-  const res = await runWorkdayLane({ client, config: {}, store, today: TODAY, tenants: [ACME_WD] });
+  const res = await runWorkdayLane({ client, config: {}, store, today: TODAY, tenants: [ACME_WD], budgetMs: 100_000 });
   assertEquals(res?.stats.workday_places.asked, WORKDAY_LANE.places);
+});
+
+Deno.test("a call too near its worker's end claims nothing", async () => {
+  const store = new QueueStore([{ slug: "acme/Campus", sweeps: 0 }]);
+  assertEquals(await runWorkdayLane({ client: new WorkdayClient([], {}), config: {}, store, tenants: [ACME_WD], budgetMs: 8_000 }), null);
+  assertEquals(store.asked, null);
+});
+
+Deno.test("hot tenants run one search a sweep, internship every other sweep", () => {
+  const seq = Array.from({ length: 8 }, (_, i) => tierQueries("hot", i));
+  assert(seq.every((q) => q.length === 1));
+  assertEquals(seq.map((q) => q[0]), ["internship", "coop", "internship", "student", "internship", "new graduate", "internship", "coop"]);
+  assertEquals(tierQueries("warm", 3), sweepQueries({ sweep: 3 }));
+  assertEquals(new Set(seq.flat()), new Set(WORKDAY_QUERIES));
 });

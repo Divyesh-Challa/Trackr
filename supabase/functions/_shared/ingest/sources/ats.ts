@@ -8,7 +8,7 @@ import { type Board, type RawPosting, rawPosting, type Salary } from "../models.
 import { fromIsoformat, fromTimestamp, type PyDateTime } from "../pydt.ts";
 import { pyRound } from "../pyre.ts";
 import { phenom, successfactors } from "./employers.ts";
-import { workday } from "./workday.ts";
+import { tierQueries, workday } from "./workday.ts";
 
 // deno-lint-ignore no-explicit-any
 type Json = any;
@@ -259,7 +259,7 @@ export type Fetcher = (client: HttpClient, board: Board, ctx?: FetchContext) => 
 // 5 minutes (the fast lane's); a lane on another period passes its own count, or an hourly lane would
 // always land on the same half of the terms.
 const sweepOf = (ctx?: FetchContext) => ctx?.sweep ?? Math.floor(Date.now() / 300_000);
-const workdaySweep: Fetcher = (client, b, ctx) => workday(client, b, { sweep: sweepOf(ctx) });
+const workdaySweep: Fetcher = (client, b, ctx) => workday(client, b, { queries: tierQueries(b.tier, sweepOf(ctx)) });
 
 const phenomSweep: Fetcher = (client, b, ctx) => phenom(client, b, { sweep: sweepOf(ctx) });
 

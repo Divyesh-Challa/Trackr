@@ -8,6 +8,7 @@ import type { JobRecord } from "./models.ts";
 import { normalize } from "./pipeline.ts";
 import type { PyDate } from "./pydt.ts";
 import { collect, fastLaneFilter } from "./run.ts";
+import { tierQueries } from "./sources/workday.ts";
 import type { RunStats, ShadowKey, ShadowRunInfo, ShadowStore, WorkdayQueue } from "./store.ts";
 
 export interface ShadowOptions {
@@ -97,34 +98,41 @@ export async function runShadow(opts: ShadowOptions): Promise<ShadowResult> {
 export const WORKDAY_PERIOD_MIN: Record<string, number> = { hot: 5, warm: 15, cold: 60 };
 
 /**
- * One Workday call's share of the queue. Workday rate-limits every tenant together by the caller's
- * address and all Edge Function calls share one, so only one call sweeps at a time (paced at one request
- * per 2 s, about 3 s a request with the response). 8 tenants are 16 searches, plus 2 detail fetches:
- * under a minute, so the next minute's call usually finds the lease free. That is 480 tenant sweeps an
- * hour against the 392 the tiers need (21 hot x 12, 31 warm x 4, 16 cold).
+ * Workday rate-limits every tenant together by the caller's address, and all Edge Function calls share
+ * one, so only one call sweeps at a time, paced at one request per 2 s (about 4 s a request on hosted with
+ * the response). A call claims as many requests as fit its time budget: hot tenants cost 1 search, the
+ * rest 2, and 2 requests are kept for detail fetches. The tiers need about 530 requests an hour.
  */
-export const WORKDAY_LANE = { tenants: 8, places: 2, leaseS: 150 };
+export const WORKDAY_LANE = { requestMs: 4_000, places: 2 };
+
+/** Searches a tenant of this tier costs per sweep. */
+export const workdayCost = (tier: string): number => tierQueries(tier, 0).length;
 
 export interface WorkdayLaneOptions extends Omit<ShadowOptions, "store" | "lane" | "periodMin" | "boards" | "sweepOf"> {
   store: ShadowStore & WorkdayQueue;
   /** Every Workday tenant; those without a known tier are never swept. */
   tenants: Board[];
+  /** How long this call may run. The lease is held that long, so a killed call frees it when it would have ended. */
+  budgetMs: number;
 }
 
-/** Claim the most overdue tenants and shadow-sweep them. Null when the lease is held or nothing is due. */
+/** Claim the most overdue tenants that fit the budget and shadow-sweep them. Null when nothing was claimed. */
 export async function runWorkdayLane(opts: WorkdayLaneOptions): Promise<ShadowResult | null> {
   const { store } = opts;
+  const places = opts.placeMax ?? WORKDAY_LANE.places;
+  const requests = Math.floor(opts.budgetMs / WORKDAY_LANE.requestMs) - places;
+  if (requests < 1) return null;
   const queued = opts.tenants.filter((b) => Object.hasOwn(WORKDAY_PERIOD_MIN, b.tier ?? ""));
   const claims = await store.workdayClaim(
-    queued.map((b) => ({ slug: b.slug, tier: b.tier!, period_min: WORKDAY_PERIOD_MIN[b.tier!] })),
-    WORKDAY_LANE.tenants, WORKDAY_LANE.leaseS,
+    queued.map((b) => ({ slug: b.slug, tier: b.tier!, period_min: WORKDAY_PERIOD_MIN[b.tier!], cost: workdayCost(b.tier!) })),
+    requests, Math.ceil(opts.budgetMs / 1000),
   );
   if (!claims.length) return null;
   try {
     const sweeps = new Map(claims.map((c) => [c.slug, c.sweeps]));
     return await runShadow({
       ...opts, lane: "workday", periodMin: 1, boards: queued.filter((b) => sweeps.has(b.slug)),
-      sweepOf: (b) => sweeps.get(b.slug), placeMax: opts.placeMax ?? WORKDAY_LANE.places,
+      sweepOf: (b) => sweeps.get(b.slug), placeMax: places,
     });
   } finally {
     await store.workdayRelease();
