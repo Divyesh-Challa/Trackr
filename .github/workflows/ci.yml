@@ -254,31 +254,7 @@ jobs:
           name: evidence
           path: frontend/test-results/evidence
           retention-days: 14
-      - name: Visual check against baselines (report-only)
-        if: ${{ !inputs.update_baselines }}
-        continue-on-error: true
-        working-directory: frontend
-        env:
-          EVIDENCE: "1"
-        run: npx playwright test --project=visual --retries=0
-      - name: Regenerate visual baselines
-        if: ${{ inputs.update_baselines }}
-        working-directory: frontend
-        env:
-          EVIDENCE: "1"
-        run: npx playwright test --project=visual --retries=0 --update-snapshots
-      - uses: actions/upload-artifact@v4
-        if: ${{ inputs.update_baselines }}
-        with:
-          name: visual-baselines
-          path: frontend/e2e/__screenshots__
-          retention-days: 7
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: evidence-failure
-          path: frontend/test-results
-          retention-days: 7
+      # Before the visual step: Playwright clears test-results when it starts.
       - name: Comment on the pull request
         if: github.event_name == 'pull_request'
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
@@ -309,3 +285,28 @@ jobs:
             const existing = comments.find((c) => c.body && c.body.includes(marker));
             if (existing) await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
             else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+      - name: Visual check against baselines (report-only)
+        if: ${{ !inputs.update_baselines }}
+        continue-on-error: true
+        working-directory: frontend
+        env:
+          EVIDENCE: "1"
+        run: npx playwright test --project=visual --retries=0
+      - name: Regenerate visual baselines
+        if: ${{ inputs.update_baselines }}
+        working-directory: frontend
+        env:
+          EVIDENCE: "1"
+        run: npx playwright test --project=visual --retries=0 --update-snapshots
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.update_baselines }}
+        with:
+          name: visual-baselines
+          path: frontend/e2e/__screenshots__
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: evidence-failure
+          path: frontend/test-results
+          retention-days: 7
