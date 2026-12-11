@@ -133,7 +133,7 @@ jobs:
       - run: pip install -r ingest/requirements.txt
       - name: Type check and unit tests
         run: |
-          deno check supabase/functions/_shared/ingest/mod.ts supabase/functions/ingest-fast/index.ts scripts/ingest-parity/ts_entry.ts scripts/ingest-parity/record-workday.ts scripts/ingest-parity/record-employers.ts scripts/workday-dry-run.ts scripts/employer-dry-run.ts
+          deno check supabase/functions/_shared/ingest/mod.ts supabase/functions/ingest-fast/index.ts supabase/functions/ingest-workday/index.ts scripts/ingest-parity/ts_entry.ts scripts/ingest-parity/record-workday.ts scripts/ingest-parity/record-employers.ts scripts/workday-dry-run.ts scripts/employer-dry-run.ts
           deno test --allow-read supabase/functions/_shared/ingest
       - name: The Edge Function's embedded boards and seeds match ingest/
         run: python scripts/gen_ingest_config.py --check

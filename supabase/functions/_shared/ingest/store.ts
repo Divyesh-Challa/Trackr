@@ -52,6 +52,8 @@ export interface WorkdayTenant {
   slug: string;
   tier: string;
   period_min: number;
+  /** Requests one sweep of it takes. */
+  cost: number;
 }
 
 /** A tenant claimed for this call, and how many sweeps it has had (its keyword rotation). */
@@ -62,8 +64,8 @@ export interface WorkdayClaim {
 
 /** The Workday queue: one call at a time holds the lease and sweeps the most overdue tenants. */
 export interface WorkdayQueue {
-  /** Nothing when another call holds the lease or no tenant is due. */
-  workdayClaim(tenants: WorkdayTenant[], max: number, leaseS: number): Promise<WorkdayClaim[]>;
+  /** The most overdue tenants whose costs fit `budget`; nothing when another call holds the lease or none is due. */
+  workdayClaim(tenants: WorkdayTenant[], budget: number, leaseS: number): Promise<WorkdayClaim[]>;
   workdayRelease(): Promise<void>;
 }
 
@@ -238,8 +240,8 @@ export class SupabaseStore implements IngestStore, ShadowStore, WorkdayQueue {
     await this.call("ingest_shadow_finish", { p_id: runId, p_status: status, p_stats: stats, p_keys: keys });
   }
 
-  async workdayClaim(tenants: WorkdayTenant[], max: number, leaseS: number): Promise<WorkdayClaim[]> {
-    const rows = await this.call("ingest_workday_claim", { p_tenants: tenants, p_max: max, p_lease_s: leaseS });
+  async workdayClaim(tenants: WorkdayTenant[], budget: number, leaseS: number): Promise<WorkdayClaim[]> {
+    const rows = await this.call("ingest_workday_claim", { p_tenants: tenants, p_budget: budget, p_lease_s: leaseS });
     return (rows ?? []).map((r: WorkdayClaim) => ({ slug: r.slug, sweeps: Number(r.sweeps) }));
   }
 

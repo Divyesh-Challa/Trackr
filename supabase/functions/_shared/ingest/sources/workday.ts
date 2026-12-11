@@ -53,6 +53,18 @@ export function sweepQueries(opts: WorkdayOptions = {}): string[] {
   return Array.from({ length: n }, (_, i) => queries[(start + i) % queries.length]);
 }
 
+/**
+ * The searches one tenant runs this sweep. Hot tenants are swept every 5 minutes, so they run one search
+ * a sweep to stay inside Workday's rate limit: "internship" every other sweep, the other terms in turn
+ * between. Other tiers run sweepQueries' two.
+ */
+export function tierQueries(tier: string | undefined, sweep: number): string[] {
+  if (tier !== "hot") return sweepQueries({ sweep });
+  if (sweep % 2 === 0) return [WORKDAY_QUERIES[0]];
+  const rest = WORKDAY_QUERIES.slice(1);
+  return [rest[Math.floor(sweep / 2) % rest.length]];
+}
+
 /** "Posted Today", "Posted 3 Days Ago": a date only (midnight UTC), null for "30+ Days Ago" or anything else. */
 export function parsePostedOn(text: string | null | undefined, today: PyDate = todayUtc()): PyDateTime | null {
   const t = (text ?? "").trim().toLowerCase();

@@ -1,7 +1,7 @@
 -- Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(15);
 
 delete from public.ingest_workday_sweeps;
 delete from public.ingest_workday_tenants;
@@ -48,6 +48,23 @@ update public.ingest_workday_lease set held_until = now() - interval '1 second';
 update public.ingest_workday_tenants set last_swept_at = now() - interval '1 hour';
 select is((select count(*)::int from public.ingest_workday_claim((select t from tenants), 5, 150)), 3,
   'an expired lease is taken again');
+
+-- Claims fit the request budget by cost, in overdue order.
+select public.ingest_workday_release();
+update public.ingest_workday_tenants set last_swept_at = now() - interval '2 hours';
+select results_eq(
+  $$ select slug from public.ingest_workday_claim($j$[
+    {"slug": "a/hot", "tier": "hot", "period_min": 5, "cost": 1},
+    {"slug": "b/warm", "tier": "warm", "period_min": 15, "cost": 2},
+    {"slug": "c/cold", "tier": "cold", "period_min": 60, "cost": 2}
+  ]$j$::jsonb, 3, 150) $$,
+  $$ values ('a/hot'), ('b/warm') $$,
+  'tenants are claimed while their summed cost fits the budget');
+select public.ingest_workday_release();
+update public.ingest_workday_tenants set last_swept_at = now() - interval '2 hours';
+select is_empty(
+  $$ select * from public.ingest_workday_claim($j$[{"slug": "b/warm", "tier": "warm", "period_min": 15, "cost": 2}]$j$::jsonb, 1, 150) $$,
+  'a tenant that costs more than the budget is not claimed');
 
 -- Tier health: gaps between one tenant's sweeps against its period.
 delete from public.ingest_workday_sweeps;

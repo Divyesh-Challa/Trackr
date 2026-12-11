@@ -425,3 +425,7 @@ skip_nonce_check = true
 # The Edge Function fast lane (shadow mode). pg_cron authenticates with its own secret, not a JWT.
 [functions.ingest-fast]
 verify_jwt = false
+
+# The Workday queue (shadow mode), also called by pg_cron with its own secret.
+[functions.ingest-workday]
+verify_jwt = false
