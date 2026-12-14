@@ -1,0 +1,74 @@
+name: Monthly backup restore test
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"   # 09:00 UTC on the 1st of each month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate required secrets
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_R2_ENDPOINT: ${{ secrets.BACKUP_R2_ENDPOINT }}
+          BACKUP_R2_BUCKET: ${{ secrets.BACKUP_R2_BUCKET }}
+          BACKUP_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+          BACKUP_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          for var in \
+            BACKUP_PASSPHRASE \
+            BACKUP_R2_ENDPOINT \
+            BACKUP_R2_BUCKET \
+            BACKUP_R2_ACCESS_KEY_ID \
+            BACKUP_R2_SECRET_ACCESS_KEY; do
+            if [ -z "${!var:-}" ]; then
+              echo "Error: required secret $var is missing." >&2
+              exit 1
+            fi
+          done
+
+      - name: Download latest encrypted backup from R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          BACKUP_R2_ENDPOINT: ${{ secrets.BACKUP_R2_ENDPOINT }}
+          BACKUP_R2_BUCKET: ${{ secrets.BACKUP_R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          latest_key="$(
+            aws s3api list-objects-v2 \
+              --bucket "$BACKUP_R2_BUCKET" \
+              --prefix "trackr-" \
+              --endpoint-url "$BACKUP_R2_ENDPOINT" \
+              --query 'sort_by(Contents[?ends_with(Key, `.dump.gpg`)], &LastModified)[-1].Key' \
+              --output text
+          )"
+          if [ -z "$latest_key" ] || [ "$latest_key" = "None" ]; then
+            echo "Error: no encrypted backup (.dump.gpg) found in bucket $BACKUP_R2_BUCKET." >&2
+            exit 1
+          fi
+          echo "Downloading latest backup: $latest_key"
+          aws s3 cp "s3://${BACKUP_R2_BUCKET}/${latest_key}" "./latest.dump.gpg" \
+            --endpoint-url "$BACKUP_R2_ENDPOINT"
+
+      - name: Decrypt and verify restore in Postgres 17
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          chmod +x ./scripts/restore-backup.sh
+          ./scripts/restore-backup.sh ./latest.dump.gpg
+
+      - name: Remove downloaded backup
+        if: always()
+        run: rm -f ./latest.dump.gpg
