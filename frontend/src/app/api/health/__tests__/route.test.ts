@@ -136,7 +136,9 @@ describe("GET /api/health unauthenticated uptime probe", () => {
       checks: { postgres: "error", auth: "error" },
     });
     expect(fetchSpy).not.toHaveBeenCalled();
+    expect(errorLog).toHaveBeenCalledWith("[health]", "config", "missing_env");
 
+    errorLog.mockClear();
     vi.unstubAllGlobals();
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "not-a-url");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", TEST_KEY);
@@ -147,6 +149,7 @@ describe("GET /api/health unauthenticated uptime probe", () => {
       status: "error",
       checks: { postgres: "error", auth: "error" },
     });
-    expect(errorLog).toHaveBeenCalled();
+    expect(errorLog).toHaveBeenCalledWith("[health]", "postgres", "error=TypeError");
+    expect(errorLog).toHaveBeenCalledWith("[health]", "auth", "error=TypeError");
   });
 });
