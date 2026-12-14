@@ -1,7 +1,7 @@
 -- Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(19);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'pager@test.local'),
@@ -48,6 +48,18 @@ select now() - make_interval(mins => g), now() - make_interval(mins => g), 'succ
 from generate_series(1, 3) g;
 select ok((select breached from public.monitor_checks() where key = 'source_drop:fast:zz-test'), 'a source that vanished from recent runs breaches');
 select ok(not (select breached from public.monitor_checks() where key = 'ingest_fast_stale'), 'a fast run a minute ago is fresh');
+
+-- Uneven fast shards compare only against their own shard history, never against other shards or whole sweeps.
+insert into public.ingest_runs (started_at, finished_at, status, stats)
+select now() - make_interval(hours => g), now() - make_interval(hours => g), 'succeeded',
+       jsonb_build_object('mode', 'fast', 'lane', 'boards', 'shard', '0/4', 'kept_by_source', jsonb_build_object('zz-shard', 50))
+from generate_series(1, 6) g;
+insert into public.ingest_runs (started_at, finished_at, status, stats)
+select now() - make_interval(mins => g), now() - make_interval(mins => g), 'succeeded',
+       jsonb_build_object('mode', 'fast', 'lane', 'boards', 'shard', '1/4', 'kept_by_source', jsonb_build_object('zz-shard', 12))
+from generate_series(1, 6) g;
+select ok(not (select breached from public.monitor_checks() where key = 'source_drop:fast:0/4:zz-shard'), 'shard 0/4 stays healthy against its own median');
+select ok(not (select breached from public.monitor_checks() where key = 'source_drop:fast:1/4:zz-shard'), 'smaller shard 1/4 does not falsely breach against larger shard 0/4');
 
 -- A live Edge lane that stopped starting runs, and muting just that subject.
 insert into public.ingest_runs (started_at, status, stats)

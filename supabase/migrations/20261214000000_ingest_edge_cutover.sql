@@ -7,7 +7,8 @@
 --    and ingest-full (hourly full pass at minute 19, a quiet minute in the 5-min shard cycle).
 -- 4. Update monitor_checks() to track live Edge lane health from public.ingest_runs.
 
--- 1. Optional initial stats on ingest_start_run (zero-arg callers keep working).
+-- 1. Optional initial stats on ingest_start_run (zero-arg callers keep working), plus indexes and
+--    30-day retention on ingest_runs (replacing ingest_shadow_runs's index and retention).
 drop function public.ingest_start_run();
 create function public.ingest_start_run(p_stats jsonb default '{}'::jsonb)
 returns table (id uuid, started_at timestamptz)
@@ -20,6 +21,33 @@ $$;
 
 revoke execute on function public.ingest_start_run(jsonb) from public, anon, authenticated;
 grant execute on function public.ingest_start_run(jsonb) to trackr_ingest, service_role;
+
+create index if not exists ingest_runs_started_idx on public.ingest_runs (started_at);
+create index if not exists ingest_runs_finished_ok_idx on public.ingest_runs (finished_at)
+  where status in ('succeeded', 'partial');
+
+create or replace function public.ingest_finish_run(
+  p_id uuid,
+  p_status text,
+  p_inserted integer default 0,
+  p_updated integer default 0,
+  p_deactivated integer default 0,
+  p_stats jsonb default '{}'::jsonb
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.ingest_runs
+  set finished_at = now(), status = p_status, inserted = p_inserted, updated = p_updated,
+      deactivated = p_deactivated, stats = p_stats
+  where id = p_id;
+
+  delete from public.ingest_runs where started_at < now() - interval '30 days';
+end;
+$$;
 
 -- 2. Unschedule GitHub-dispatch and shadow pg_cron jobs.
 select cron.unschedule(jobname)
@@ -88,20 +116,24 @@ as $$
     select mode, (extract(epoch from now() - max(finished_at)) / 60)::numeric as mins
     from finished where mode in ('fast', 'full') group by mode
   ),
-  -- Postings kept per source: last 3 runs of each mode against the 7-day median. A source missing
-  -- from a run's counts kept 0 there.
+  -- Postings kept per source: last 3 runs of each (mode, shard) against its 7-day median. Partitioning
+  -- by shard keeps quarter-size fast shards separate from historical whole-sweep runs and from each other.
   ranked as (
-    select f.*, row_number() over (partition by f.mode order by f.started_at desc) as rn
+    select f.*, coalesce(f.stats->>'shard', '') as shard,
+      row_number() over (partition by f.mode, coalesce(f.stats->>'shard', '') order by f.started_at desc) as rn
     from finished f where f.mode in ('fast', 'full') and f.stats->'kept_by_source' is not null
   ),
-  sources as (select distinct r.mode, s.source from ranked r, jsonb_object_keys(r.stats->'kept_by_source') as s (source)),
+  sources as (
+    select distinct r.mode, r.shard, s.source
+    from ranked r, jsonb_object_keys(r.stats->'kept_by_source') as s (source)
+  ),
   kept as (
-    select s.mode, s.source,
+    select s.mode, s.shard, s.source,
       (percentile_cont(0.5) within group (order by coalesce((r.stats->'kept_by_source'->>s.source)::numeric, 0)))::numeric as baseline,
       (percentile_cont(0.5) within group (order by coalesce((r.stats->'kept_by_source'->>s.source)::numeric, 0))
         filter (where r.rn <= 3))::numeric as recent
-    from sources s join ranked r on r.mode = s.mode
-    group by 1, 2
+    from sources s join ranked r on r.mode = s.mode and r.shard = s.shard
+    group by 1, 2, 3
   ),
   -- Speed, as in feed_pulse but over the last 24 hours, and like lib/speed.ts only gaps up to a day
   -- (a longer gap is an older posting we just started watching, not a slow sweep).
@@ -142,10 +174,17 @@ as $$
       format('The %s ingest last finished %s min ago', s.mode, round(s.mins))
     from stale s
     union all
-    select 'source_drop:' || k.mode || ':' || k.source, 'source_drop',
+    select case when k.shard <> '' then 'source_drop:' || k.mode || ':' || k.shard || ':' || k.source
+                else 'source_drop:' || k.mode || ':' || k.source end,
+      'source_drop',
       round(k.recent / k.baseline, 2),
-      format('%s (%s runs) kept %s postings in its last 3 runs, against a 7-day median of %s',
-        k.source, k.mode, k.recent, k.baseline)
+      case when k.shard <> '' then
+        format('%s (%s shard %s) kept %s postings in its last 3 runs, against a 7-day median of %s',
+          k.source, k.mode, k.shard, k.recent, k.baseline)
+      else
+        format('%s (%s runs) kept %s postings in its last 3 runs, against a 7-day median of %s',
+          k.source, k.mode, k.recent, k.baseline)
+      end
     from kept k where k.baseline >= 10
     union all
     select 'latency_p50', 'latency_p50', round(s.p50::numeric),

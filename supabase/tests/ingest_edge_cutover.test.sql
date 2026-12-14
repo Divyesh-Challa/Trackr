@@ -1,7 +1,7 @@
 -- Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(12);
 
 -- GitHub-dispatch and shadow pg_cron jobs are unscheduled.
 select is(
@@ -40,6 +40,19 @@ select is(
   (select stats from public.ingest_runs where id = (select id from r2)),
   '{}'::jsonb,
   'zero-arg ingest_start_run defaults stats to empty jsonb');
+
+-- ingest_runs indexes exist and ingest_finish_run prunes rows older than 30 days.
+select has_index('public', 'ingest_runs', 'ingest_runs_started_idx', 'ingest_runs has started_at index');
+select has_index('public', 'ingest_runs', 'ingest_runs_finished_ok_idx', 'ingest_runs has finished_at partial index');
+insert into public.ingest_runs (started_at, finished_at, status, stats)
+values (now() - interval '35 days', now() - interval '35 days', 'succeeded', '{"lane": "boards"}'::jsonb);
+set local role service_role;
+select public.ingest_finish_run((select id from r1), 'succeeded', 0, 0, 0, '{"lane": "boards", "mode": "fast"}'::jsonb);
+reset role;
+select is(
+  (select count(*)::int from public.ingest_runs where started_at < now() - interval '30 days'),
+  0,
+  'ingest_finish_run prunes runs older than 30 days');
 
 set local role anon;
 select throws_ok($$ select * from public.ingest_start_run() $$, '42501', null, 'anon cannot call ingest_start_run');
