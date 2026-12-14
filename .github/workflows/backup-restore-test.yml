@@ -64,10 +64,7 @@ jobs:
       - name: Decrypt and verify restore in Postgres 17
         env:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
-        run: |
-          set -euo pipefail
-          chmod +x ./scripts/restore-backup.sh
-          ./scripts/restore-backup.sh ./latest.dump.gpg
+        run: ./scripts/restore-backup.sh ./latest.dump.gpg
 
       - name: Remove downloaded backup
         if: always()

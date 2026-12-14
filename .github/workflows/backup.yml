@@ -66,7 +66,7 @@ jobs:
           rm -f "$BACKUP_FILE"
 
           # Prune backups older than 14 days in addition to the R2 bucket lifecycle rule.
-          cutoff="$(date -u -d '14 days ago' +%Y-%m-%d)"
+          cutoff="$(date -u -d '13 days ago' +%Y-%m-%d)"
           aws s3api list-objects-v2 \
             --bucket "$BACKUP_R2_BUCKET" \
             --prefix "trackr-" \

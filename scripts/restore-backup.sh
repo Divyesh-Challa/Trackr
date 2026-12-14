@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Decrypts a GPG-encrypted pg_dump archive (.dump.gpg) into an ephemeral Postgres 17
-# container and verifies that the public, auth, and legacy schemas restore with expected tables.
+# container (with pgvector) and verifies that the public, auth, and legacy schemas restore
+# with expected tables.
 #
 # Usage:
 #   BACKUP_PASSPHRASE="..." ./scripts/restore-backup.sh path/to/trackr-YYYY-MM-DD.dump.gpg
 set -euo pipefail
 
-backup_file="${1:-${BACKUP_FILE:-}}"
+backup_file="${1:-}"
 if [ -z "$backup_file" ]; then
   echo "Usage: BACKUP_PASSPHRASE=... $0 <backup-file.dump.gpg>" >&2
   exit 1
@@ -54,17 +55,17 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "Starting ephemeral postgres:17 container (${container_name})..."
+echo "Starting ephemeral pgvector/pgvector:pg17 container (${container_name})..."
 docker run -d \
   --name "$container_name" \
   -e POSTGRES_PASSWORD=postgres \
   -e POSTGRES_DB=postgres \
   -v "${tmp_dir}:/backup:ro" \
-  postgres:17 >/dev/null
+  pgvector/pgvector:pg17 >/dev/null
 
 ready=0
 for _ in $(seq 1 30); do
-  if docker exec "$container_name" pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+  if docker exec "$container_name" pg_isready -h 127.0.0.1 -U postgres -d postgres >/dev/null 2>&1; then
     ready=1
     break
   fi
@@ -75,32 +76,36 @@ if [ "$ready" -ne 1 ]; then
   exit 1
 fi
 
-# Pre-create Supabase and service roles referenced by RLS policies and grants in public/auth.
-docker exec -i "$container_name" psql -U postgres -d postgres -v ON_ERROR_STOP=1 >/dev/null <<'SQL'
-DO $$
+# Pre-create roles referenced by RLS policies (dump/restore both skip privileges),
+# and install pgvector in the schema referenced by legacy.resume_bullets / discovered_jobs.
+vec_schema="$(
+  docker exec "$container_name" sh -c \
+    "pg_restore --schema-only -f - /backup/trackr.dump 2>/dev/null | grep -oE '(extensions|public)\.(vector|vector_cosine_ops)' | head -n1 | cut -d. -f1 || true"
+)"
+vec_schema="${vec_schema:-extensions}"
+
+docker exec -i "$container_name" psql -U postgres -d postgres -v ON_ERROR_STOP=1 >/dev/null <<SQL
+DO \$\$
 DECLARE
   r text;
 BEGIN
-  FOREACH r IN ARRAY ARRAY[
-    'anon', 'authenticated', 'service_role', 'authenticator',
-    'supabase_admin', 'supabase_auth_admin', 'trackr_ingest', 'trackr_backup'
-  ] LOOP
+  FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
       EXECUTE format('CREATE ROLE %I NOLOGIN', r);
     END IF;
   END LOOP;
 END;
-$$;
-CREATE SCHEMA IF NOT EXISTS extensions;
+\$\$;
+CREATE SCHEMA IF NOT EXISTS ${vec_schema};
+CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA ${vec_schema};
 SQL
 
 echo "Restoring dump into postgres:17..."
-docker exec "$container_name" pg_restore \
-  --no-owner \
-  --no-privileges \
-  --exit-on-error \
-  --dbname=postgres \
-  /backup/trackr.dump
+# Skip CREATE SCHEMA public emitted when pg_dump selects --schema=public explicitly.
+docker exec "$container_name" sh -c '
+  pg_restore -l /backup/trackr.dump | grep -v " SCHEMA - public " > /tmp/restore.list
+  pg_restore -U postgres -d postgres --no-owner --no-privileges --exit-on-error -L /tmp/restore.list /backup/trackr.dump
+'
 
 echo "Verifying restored schemas and tables..."
 docker exec -i "$container_name" psql -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
