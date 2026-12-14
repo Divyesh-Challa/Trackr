@@ -58,7 +58,7 @@ export default function PrivacyPage() {
         <li>
           <strong>Google (Gemini API, paid tier):</strong> the AI tools, only for the text you send them. Trackr
           runs on Gemini&apos;s paid commercial tier, under which Google does not use your prompts or outputs to
-          train or improve its models. Google keeps them for a limited time only to detect abuse. The rest of
+          train or improve its models. Google keeps them for a limited time to detect abuse. The rest of
           Trackr works without the AI tools.
         </li>
         <li><strong>Google and GitHub:</strong> only if you choose to sign in with them.</li>
@@ -78,10 +78,9 @@ export default function PrivacyPage() {
 
       <h2>How long we keep it</h2>
       <p>
-        We keep your information until you delete your account. Nightly encrypted database dumps are kept in
-        private storage for 14 days, and any automatic database backups provided by Supabase are kept for up to
-        7 days, so deleted data disappears from all backups within 14 days. Error reports are kept for up to
-        90 days.
+        We keep your information until you delete your account. Nightly encrypted database dumps are kept for
+        14 days, and any automatic database backups provided by Supabase are kept for up to 7 days, so deleted
+        data disappears from all backups within 14 days. Error reports are kept for up to 90 days.
       </p>
 
       <h2>Your choices and rights</h2>
