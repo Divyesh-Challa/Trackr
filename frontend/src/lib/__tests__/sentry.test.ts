@@ -13,7 +13,7 @@ const EXPECTED_DATA_COLLECTION = {
   httpBodies: [],
 };
 
-describe("@sentry/nextjs initialization and PII scrubbing (TRL-8 part 3)", () => {
+describe("@sentry/nextjs client, server, and edge initialization and PII scrubbing", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.resetModules();

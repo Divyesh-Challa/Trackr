@@ -1,12 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET, dynamic, runtime } from "@/app/api/health/route";
-import { checkHealth } from "@/lib/health";
 import { config as middlewareConfig } from "@/middleware";
 
 const TEST_URL = "https://project-ref.supabase.co";
 const TEST_KEY = "sb_publishable_test_key_value";
 
-describe("GET /api/health (TRL-8 part 3: unauthenticated uptime probe)", () => {
+describe("GET /api/health unauthenticated uptime probe", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
@@ -24,7 +23,7 @@ describe("GET /api/health (TRL-8 part 3: unauthenticated uptime probe)", () => {
     expect(pattern.test("/api/billing/checkout")).toBe(true);
   });
 
-  it("returns 200 with Cache-Control: no-store and no secrets or PII when Postgres and Auth respond 200", async () => {
+  it("returns 200 with Cache-Control: no-store and no cookies when Postgres and Auth respond 200", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", `${TEST_URL}/`);
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", TEST_KEY);
 
@@ -45,30 +44,27 @@ describe("GET /api/health (TRL-8 part 3: unauthenticated uptime probe)", () => {
     );
 
     const res = await GET();
-    const rawBody = await res.text();
 
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("set-cookie")).toBeNull();
-    expect(JSON.parse(rawBody)).toEqual({
+    expect(await res.json()).toEqual({
       status: "ok",
       checks: { postgres: "ok", auth: "ok" },
     });
-    expect(rawBody).not.toContain(TEST_URL);
-    expect(rawBody).not.toContain(TEST_KEY);
-    expect(rawBody).not.toContain("GoTrue");
 
     expect(calls).toHaveLength(2);
     const pgCall = calls.find((c) => c.url.includes("/rest/v1/jobs"));
     const authCall = calls.find((c) => c.url.includes("/auth/v1/health"));
     expect(pgCall?.headers.get("apikey")).toBe(TEST_KEY);
-    expect(pgCall?.headers.get("authorization")).toBe(`Bearer ${TEST_KEY}`);
+    expect(pgCall?.headers.get("authorization")).toBeNull();
     expect(authCall?.headers.get("apikey")).toBe(TEST_KEY);
   });
 
-  it("returns 503 with Cache-Control: no-store when Postgres fails while Auth succeeds, without leaking upstream error text", async () => {
+  it("returns 503 with Cache-Control: no-store and logs status without URL or key when Postgres fails", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", TEST_URL);
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", TEST_KEY);
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
 
     vi.stubGlobal(
       "fetch",
@@ -82,23 +78,23 @@ describe("GET /api/health (TRL-8 part 3: unauthenticated uptime probe)", () => {
     );
 
     const res = await GET();
-    const rawBody = await res.text();
 
     expect(res.status).toBe(503);
     expect(res.headers.get("cache-control")).toBe("no-store");
-    expect(JSON.parse(rawBody)).toEqual({
+    expect(await res.json()).toEqual({
       status: "error",
       checks: { postgres: "error", auth: "ok" },
     });
-    expect(rawBody).not.toContain("FATAL");
-    expect(rawBody).not.toContain("password");
-    expect(rawBody).not.toContain(TEST_URL);
-    expect(rawBody).not.toContain(TEST_KEY);
+    expect(errorLog).toHaveBeenCalledWith("[health]", "postgres", "status=503");
+    const logged = JSON.stringify(errorLog.mock.calls);
+    expect(logged).not.toContain(TEST_URL);
+    expect(logged).not.toContain(TEST_KEY);
   });
 
-  it("returns 503 when Auth throws a network error or timeout, without leaking exception details", async () => {
+  it("returns 503 and logs only error name without URL or key when Auth throws a network error", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", TEST_URL);
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", TEST_KEY);
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
 
     vi.stubGlobal(
       "fetch",
@@ -107,24 +103,26 @@ describe("GET /api/health (TRL-8 part 3: unauthenticated uptime probe)", () => {
         if (url.includes("/rest/v1/jobs")) {
           return new Response(null, { status: 200 });
         }
-        throw new Error(`connect ECONNREFUSED ${TEST_URL}/auth/v1/health`);
+        throw new TypeError(`connect ECONNREFUSED ${TEST_URL}/auth/v1/health`);
       }),
     );
 
     const res = await GET();
-    const rawBody = await res.text();
 
     expect(res.status).toBe(503);
     expect(res.headers.get("cache-control")).toBe("no-store");
-    expect(JSON.parse(rawBody)).toEqual({
+    expect(await res.json()).toEqual({
       status: "error",
       checks: { postgres: "ok", auth: "error" },
     });
-    expect(rawBody).not.toContain("ECONNREFUSED");
-    expect(rawBody).not.toContain(TEST_URL);
+    expect(errorLog).toHaveBeenCalledWith("[health]", "auth", "error=TypeError");
+    const logged = JSON.stringify(errorLog.mock.calls);
+    expect(logged).not.toContain(TEST_URL);
+    expect(logged).not.toContain(TEST_KEY);
   });
 
-  it("returns 503 without calling fetch when Supabase env vars are missing or invalid", async () => {
+  it("returns 503 when Supabase env vars are missing or contain an invalid URL", async () => {
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
 
@@ -137,13 +135,18 @@ describe("GET /api/health (TRL-8 part 3: unauthenticated uptime probe)", () => {
       status: "error",
       checks: { postgres: "error", auth: "error" },
     });
-
-    const invalid = await checkHealth({
-      supabaseUrl: "not-a-url",
-      publishableKey: TEST_KEY,
-      fetchImpl: fetchSpy as unknown as typeof fetch,
-    });
-    expect(invalid).toEqual({ ok: false, checks: { postgres: "error", auth: "error" } });
     expect(fetchSpy).not.toHaveBeenCalled();
+
+    vi.unstubAllGlobals();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "not-a-url");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", TEST_KEY);
+    const invalid = await GET();
+    expect(invalid.status).toBe(503);
+    expect(invalid.headers.get("cache-control")).toBe("no-store");
+    expect(await invalid.json()).toEqual({
+      status: "error",
+      checks: { postgres: "error", auth: "error" },
+    });
+    expect(errorLog).toHaveBeenCalled();
   });
 });
