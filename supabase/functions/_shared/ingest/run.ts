@@ -11,12 +11,12 @@ import { pyStrip } from "./pyre.ts";
 import { listingIdentityKey, normalize, toRecord } from "./pipeline.ts";
 import { type PyDate, todayUtc } from "./pydt.ts";
 import { FETCHERS, smartrecruitersDetail } from "./sources/ats.ts";
-import { needsPlaces, placeFromDetail, WORKDAY_PLACE_MAX } from "./sources/workday.ts";
+import { needsPlaces, placeFromDetail, tierQueries, WORKDAY_PLACE_MAX } from "./sources/workday.ts";
 
 // Sources whose sweep is not the whole board, so a posting missing from it may still be open.
 const PARTIAL_SOURCES = new Set(["workday", "phenom", "successfactors"]);
 import { fetchList, LISTS } from "./sources/lists.ts";
-import type { ActivePosting, IngestStore, KnownPosting, RunStats } from "./store.ts";
+import type { ActivePosting, IngestStore, KnownPosting, RunStats, WorkdayQueue } from "./store.ts";
 
 const SHORTENERS = new Set(["go.vansh.nyc", "bit.ly", "tinyurl.com", "t.co", "lnkd.in", "rb.gy"]);
 
@@ -188,12 +188,28 @@ export interface RunOptions {
   noEnrich?: boolean;
   maxBoards?: number;
   today?: PyDate;
-  /** Push-alert sender (Web Push is not part of the core port); gets the store, returns stats. */
+  /** Push-alert sender; gets the store, returns stats. */
   alerts?: (store: IngestStore) => Promise<RunStats>;
-  enrichBudgetS?: number;
+  /** Enrichment time budget in seconds (number or callback evaluated right before enrichment). */
+  enrichBudgetS?: number | (() => number);
+  /** Scan only this shard of company boards (see shardOf). */
+  shard?: { index: number; count: number };
+  /** Scan exactly these boards instead of boards.yaml plus known companies (e.g. claimed Workday tenants). */
+  boards?: Board[];
+  /** Sweep number for keyword rotation of Workday and Phenom. */
+  sweep?: number;
+  /** Per-board sweep number for queued lanes (Workday). */
+  sweepOf?: (b: Board) => number | undefined;
+  /** Max Workday multi-site detail fetches in this run. */
+  placeMax?: number;
+  /** Edge lane name recorded on ingest_runs.stats at start and finish (e.g. "boards", "workday", "full"). */
+  lane?: string;
+  /** Override stats.mode (default: "fast" when fast is true, else "full"). */
+  mode?: string;
 }
 
 export interface RunResult {
+  runId: string;
   stats: RunStats;
   status: string;
   records: JobRecord[];
@@ -202,26 +218,43 @@ export interface RunResult {
   deactivated: number;
 }
 
+/** Parse WORKER_LIFE_MS (150_000 Free, 400_000 Pro); falls back when unset or invalid. */
+export function workerLifeMs(raw: string | undefined, fallback = 150_000): number {
+  if (!raw) return fallback;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 30_000) return fallback;
+  return Math.floor(parsed);
+}
+
 export async function runIngest(opts: RunOptions): Promise<RunResult> {
   const { client, config, store } = opts;
   if (!opts.dryRun && !store) throw new Error("a store is required unless dryRun is set");
+  const mode = opts.mode ?? (opts.fast ? "fast" : "full");
+  const startStats: RunStats = { mode };
+  if (opts.lane) startStats.lane = opts.lane;
+  if (opts.shard) startStats.shard = `${opts.shard.index}/${opts.shard.count}`;
   let runId = "";
   let runStarted = "";
   let known: { job_url: string; company_name: string; company_size?: string | null }[] = [];
   let stored: KnownPosting[] = [];
   if (!opts.dryRun && store) {
-    ({ id: runId, startedAt: runStarted } = await store.startRun());
-    // Fast runs watch every company that has ever had a posting here, list-sourced ones included.
-    if (opts.fast) known = stored = await store.knownPostings();
-    else known = (await store.activeAtsPostings()) as ActivePosting[];
+    ({ id: runId, startedAt: runStarted } = await store.startRun(startStats));
   }
 
   try {
+    if (!opts.dryRun && store) {
+      // Fast runs watch every company that has ever had a posting here, list-sourced ones included.
+      if (opts.fast) known = stored = await store.knownPostings();
+      else known = (await store.activeAtsPostings()) as ActivePosting[];
+    }
     const knownKeys = new Set(stored.map((r) => r.key));
     const { postings, stats } = await collect({
       client, config, known, maxBoards: opts.maxBoards, fast: opts.fast, skipKeys: knownKeys, today: opts.today,
+      shard: opts.shard, boards: opts.boards, sweep: opts.sweep, sweepOf: opts.sweepOf, placeMax: opts.placeMax,
     });
-    stats.mode = opts.fast ? "fast" : "full";
+    stats.mode = mode;
+    if (opts.lane) stats.lane = opts.lane;
+    if (opts.shard) stats.shard = `${opts.shard.index}/${opts.shard.count}`;
     const result = normalize(postings, opts.today);
     if (opts.fast) {
       const isNew = fastLaneFilter(stored);
@@ -232,13 +265,18 @@ export async function runIngest(opts: RunOptions): Promise<RunResult> {
     stats.closed_in_lists = result.closed_keys.size;
 
     if (!opts.noEnrich && !opts.fast) {
-      const described = store ? await store.describedKeys() : new Set<string>();
-      const enriched: EnrichStats = await enrich(client, result.records, described, { budgetS: opts.enrichBudgetS });
-      stats.enriched = enriched;
+      const budgetS = typeof opts.enrichBudgetS === "function" ? opts.enrichBudgetS() : opts.enrichBudgetS;
+      if (budgetS !== undefined && budgetS <= 0) {
+        stats.enriched = { filled: 0, deferred: result.records.length };
+      } else {
+        const described = store ? await store.describedKeys() : new Set<string>();
+        const enriched: EnrichStats = await enrich(client, result.records, described, { budgetS });
+        stats.enriched = enriched;
+      }
     }
 
     if (!store || opts.dryRun) {
-      return { stats, status: "dry-run", records: result.records, inserted: 0, updated: 0, deactivated: 0 };
+      return { runId, stats, status: "dry-run", records: result.records, inserted: 0, updated: 0, deactivated: 0 };
     }
 
     const [inserted, updated] = await store.upsert(result.records);
@@ -251,9 +289,70 @@ export async function runIngest(opts: RunOptions): Promise<RunResult> {
     }
     const status = stats.errors.length ? "partial" : "succeeded";
     await store.finishRun(runId, status, { inserted, updated, deactivated }, stats);
-    return { stats, status, records: result.records, inserted, updated, deactivated };
+    return { runId, stats, status, records: result.records, inserted, updated, deactivated };
   } catch (exc) {
-    if (store && !opts.dryRun) await store.finishRun(runId, "failed", {}, { fatal: trunc(repr(exc), 1000) });
+    if (store && !opts.dryRun) {
+      await store.finishRun(runId, "failed", {}, { ...startStats, fatal: trunc(repr(exc), 1000) });
+    }
     throw exc;
+  }
+}
+
+/** Minutes between sweeps of one Workday tenant, by tier. */
+export const WORKDAY_PERIOD_MIN: Record<string, number> = { hot: 5, warm: 15, cold: 60 };
+
+/**
+ * Workday rate-limits every tenant together by the caller's address, and all Edge Function calls share
+ * one, so only one call sweeps at a time, paced at one request per 2 s (about 4 s a request on hosted with
+ * the response). A call claims as many requests as fit its time budget: hot tenants cost 1 search, the
+ * rest 2, and 2 requests are kept for detail fetches. The tiers need about 530 requests an hour.
+ */
+export const WORKDAY_LANE = { requestMs: 4_000, places: 2 };
+
+/** Searches a tenant of this tier costs per sweep. */
+export const workdayCost = (tier: string): number => tierQueries(tier, 0).length;
+
+export interface WorkdayIngestOptions {
+  client: HttpClient;
+  config: BoardConfig;
+  store: IngestStore & WorkdayQueue;
+  /** Every Workday tenant; those without a known tier are never swept. */
+  tenants: Board[];
+  /** How long this call may run. The lease is held that long, so a killed call frees it when it would have ended. */
+  budgetMs: number;
+  today?: PyDate;
+  placeMax?: number;
+  alerts?: (store: IngestStore) => Promise<RunStats>;
+}
+
+/** Claim the most overdue Workday tenants that fit the budget and ingest them live. Null when nothing was claimed. */
+export async function runWorkdayIngest(opts: WorkdayIngestOptions): Promise<RunResult | null> {
+  const { store } = opts;
+  const places = opts.placeMax ?? WORKDAY_LANE.places;
+  const requests = Math.floor(opts.budgetMs / WORKDAY_LANE.requestMs) - places;
+  if (requests < 1) return null;
+  const queued = opts.tenants.filter((b) => Object.hasOwn(WORKDAY_PERIOD_MIN, b.tier ?? ""));
+  const claims = await store.workdayClaim(
+    queued.map((b) => ({ slug: b.slug, tier: b.tier!, period_min: WORKDAY_PERIOD_MIN[b.tier!], cost: workdayCost(b.tier!) })),
+    requests, Math.ceil(opts.budgetMs / 1000),
+  );
+  if (!claims.length) return null;
+  try {
+    const sweeps = new Map(claims.map((c) => [c.slug, c.sweeps]));
+    return await runIngest({
+      client: opts.client,
+      config: opts.config,
+      store,
+      fast: true,
+      mode: "workday",
+      lane: "workday",
+      boards: queued.filter((b) => sweeps.has(b.slug)),
+      sweepOf: (b) => sweeps.get(b.slug),
+      placeMax: places,
+      today: opts.today,
+      alerts: opts.alerts,
+    });
+  } finally {
+    await store.workdayRelease();
   }
 }

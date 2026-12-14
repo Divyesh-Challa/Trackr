@@ -1,4 +1,5 @@
 // Public surface of the TypeScript ingest port.
+export * from "./alerts.ts";
 export * from "./boards.ts";
 export * from "./classify.ts";
 export * from "./enrich.ts";

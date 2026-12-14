@@ -7,9 +7,10 @@ import type { HttpClient } from "./http.ts";
 import type { JobRecord } from "./models.ts";
 import { normalize } from "./pipeline.ts";
 import type { PyDate } from "./pydt.ts";
-import { collect, fastLaneFilter } from "./run.ts";
-import { tierQueries } from "./sources/workday.ts";
+import { collect, fastLaneFilter, WORKDAY_LANE, WORKDAY_PERIOD_MIN, workdayCost } from "./run.ts";
 import type { RunStats, ShadowKey, ShadowRunInfo, ShadowStore, WorkdayQueue } from "./store.ts";
+
+export { WORKDAY_LANE, WORKDAY_PERIOD_MIN, workdayCost };
 
 export interface ShadowOptions {
   client: HttpClient;
@@ -93,20 +94,6 @@ export async function runShadow(opts: ShadowOptions): Promise<ShadowResult> {
     throw exc;
   }
 }
-
-/** Minutes between sweeps of one Workday tenant, by tier. */
-export const WORKDAY_PERIOD_MIN: Record<string, number> = { hot: 5, warm: 15, cold: 60 };
-
-/**
- * Workday rate-limits every tenant together by the caller's address, and all Edge Function calls share
- * one, so only one call sweeps at a time, paced at one request per 2 s (about 4 s a request on hosted with
- * the response). A call claims as many requests as fit its time budget: hot tenants cost 1 search, the
- * rest 2, and 2 requests are kept for detail fetches. The tiers need about 530 requests an hour.
- */
-export const WORKDAY_LANE = { requestMs: 4_000, places: 2 };
-
-/** Searches a tenant of this tier costs per sweep. */
-export const workdayCost = (tier: string): number => tierQueries(tier, 0).length;
 
 export interface WorkdayLaneOptions extends Omit<ShadowOptions, "store" | "lane" | "periodMin" | "boards" | "sweepOf"> {
   store: ShadowStore & WorkdayQueue;

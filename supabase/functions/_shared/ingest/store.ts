@@ -85,7 +85,7 @@ export interface RunStats {
 
 /** Everything the ingest run needs from the database. Tests and dry runs use an in-memory fake. */
 export interface IngestStore {
-  startRun(): Promise<{ id: string; startedAt: string }>;
+  startRun(stats?: RunStats): Promise<{ id: string; startedAt: string }>;
   finishRun(
     runId: string,
     status: string,
@@ -149,8 +149,8 @@ export class SupabaseStore implements IngestStore, ShadowStore, WorkdayQueue {
     }
   }
 
-  async startRun() {
-    const [row] = await this.call("ingest_start_run");
+  async startRun(stats?: RunStats) {
+    const [row] = await this.call("ingest_start_run", stats ? { p_stats: stats } : undefined);
     return { id: String(row.id), startedAt: String(row.started_at) };
   }
 

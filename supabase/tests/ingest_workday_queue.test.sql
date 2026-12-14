@@ -81,8 +81,8 @@ select ok(not has_function_privilege('authenticated', 'public.ingest_workday_cla
 select ok(not has_table_privilege('authenticated', 'public.ingest_workday_tenants', 'select'),
   'signed-in users cannot read the tenant state');
 select is(
-  (select count(*)::int from cron.job where jobname like 'ingest-shadow-workday%'), 1,
-  'one Workday job replaces the per-tier jobs');
+  (select count(*)::int from cron.job where jobname = 'ingest-workday'), 1,
+  'one live Workday job replaces the shadow and per-tier jobs');
 
 select * from finish();
 rollback;
