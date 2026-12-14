@@ -12,55 +12,33 @@ export const runtime = "nodejs";
 type StripeClient = NonNullable<ReturnType<typeof getStripe>>;
 type AdminClient = NonNullable<ReturnType<typeof createAdminClient>>;
 
-async function resolveCustomerEmail(stripe: StripeClient, admin: AdminClient, sub: Stripe.Subscription): Promise<string | null> {
-  if (typeof sub.customer !== "string" && !("deleted" in sub.customer && sub.customer.deleted) && sub.customer.email) {
-    return sub.customer.email;
-  }
-  const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+async function resolveCustomerEmail(stripe: StripeClient, customerId: string): Promise<string | null> {
   const customer = await stripe.customers.retrieve(customerId);
-  if (!("deleted" in customer && customer.deleted) && customer.email) return customer.email;
-
-  let userId = sub.metadata?.user_id || null;
-  if (!userId) {
-    const { data } = await admin.from("subscriptions").select("user_id").eq("stripe_customer_id", customerId).maybeSingle();
-    userId = data?.user_id ?? null;
-  }
-  if (!userId) return null;
-  const { data } = await admin.auth.admin.getUserById(userId);
-  return data.user?.email ?? null;
+  if ("deleted" in customer && customer.deleted) return null;
+  return customer.email ?? null;
 }
 
 // Stripe's built-in 7-day reminder fires on day 0 of a 7-day trial, so we email on trial_will_end (3 days before charge).
 async function sendTrialEndingReminder(stripe: StripeClient, admin: AdminClient, sub: Stripe.Subscription) {
-  if (sub.cancel_at_period_end) return;
+  if (sub.cancel_at_period_end || !sub.trial_end) return;
   const { RESEND_API_KEY, DIGEST_FROM } = process.env;
-  if (!RESEND_API_KEY || !DIGEST_FROM) {
-    console.warn("trial_will_end email skipped: RESEND_API_KEY or DIGEST_FROM not configured");
-    return;
-  }
+  if (!RESEND_API_KEY || !DIGEST_FROM) throw new Error("email not configured");
 
   const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-  const email = await resolveCustomerEmail(stripe, admin, sub);
+  const email = await resolveCustomerEmail(stripe, customerId);
   if (!email) {
     console.warn(`trial_will_end email skipped: no email for customer ${customerId}`);
     return;
   }
 
-  const pricingUrl = `${SITE_URL}/pricing`;
-  let manageUrl = pricingUrl;
-  try {
-    const portal = await stripe.billingPortal.sessions.create({
-      customer: customerId,
-      return_url: pricingUrl,
-    });
-    manageUrl = portal.url;
-  } catch (err) {
-    console.warn("trial_will_end portal session failed; falling back to /pricing", err);
+  let timeZone: string | null = null;
+  if (sub.metadata?.user_id) {
+    const { data } = await admin.from("profiles").select("timezone").eq("id", sub.metadata.user_id).maybeSingle();
+    timeZone = data?.timezone ?? null;
   }
 
   const price = sub.items.data[0]?.price;
   const planLabel = planPriceLabel(
-    price?.lookup_key,
     price?.unit_amount,
     price?.currency,
     price?.recurring?.interval,
@@ -68,9 +46,9 @@ async function sendTrialEndingReminder(stripe: StripeClient, admin: AdminClient,
   );
   const { subject, text } = renderTrialEndingEmail({
     trialEnd: sub.trial_end,
+    timeZone,
     planLabel,
-    manageUrl,
-    pricingUrl,
+    pricingUrl: `${SITE_URL}/pricing`,
   });
 
   const res = await fetch("https://api.resend.com/emails", {
@@ -78,7 +56,7 @@ async function sendTrialEndingReminder(stripe: StripeClient, admin: AdminClient,
     headers: {
       Authorization: `Bearer ${RESEND_API_KEY}`,
       "Content-Type": "application/json",
-      "Idempotency-Key": `trial-will-end-${sub.id}-${sub.trial_end ?? "none"}`,
+      "Idempotency-Key": `trial-will-end-${sub.id}-${sub.trial_end}`,
     },
     body: JSON.stringify({
       from: DIGEST_FROM,

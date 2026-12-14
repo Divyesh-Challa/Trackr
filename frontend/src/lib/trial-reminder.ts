@@ -1,16 +1,12 @@
-const KNOWN_PLAN_LABELS: Record<string, string> = {
-  trackr_pro_monthly: "$7.99 CAD / month",
-  trackr_pro_term: "$29 CAD / 4 months",
-};
+import { DEFAULT_TIMEZONE } from "./application-lifecycle";
+import { TRIAL_DAYS } from "./stripe";
 
 export function planPriceLabel(
-  lookupKey?: string | null,
   unitAmount?: number | null,
   currency?: string | null,
   interval?: string | null,
   intervalCount?: number | null,
 ): string {
-  if (lookupKey && KNOWN_PLAN_LABELS[lookupKey]) return KNOWN_PLAN_LABELS[lookupKey];
   if (unitAmount == null) return "Trackr Pro";
   const dollars = (unitAmount / 100).toFixed(2).replace(/\.00$/, "");
   const code = (currency ?? "cad").toUpperCase();
@@ -19,47 +15,56 @@ export function planPriceLabel(
   return `$${dollars} ${code} / ${cadence}`;
 }
 
-export function formatTrialEndDate(trialEndUnix: number): string {
-  return new Intl.DateTimeFormat("en-US", {
+function formatInZone(date: Date, timeZone: string | null | undefined, options: Intl.DateTimeFormatOptions): string {
+  try {
+    return new Intl.DateTimeFormat("en-US", { ...options, timeZone: timeZone || DEFAULT_TIMEZONE }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat("en-US", { ...options, timeZone: DEFAULT_TIMEZONE }).format(date);
+  }
+}
+
+export function formatTrialEndDate(trialEndUnix: number, timeZone?: string | null): string {
+  return formatInZone(new Date(trialEndUnix * 1000), timeZone, {
     month: "long",
     day: "numeric",
     year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(trialEndUnix * 1000));
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
 }
 
 export function renderTrialEndingEmail({
   trialEnd,
+  timeZone,
   planLabel,
-  manageUrl,
   pricingUrl,
 }: {
-  trialEnd: number | null;
+  trialEnd: number;
+  timeZone?: string | null;
   planLabel: string;
-  manageUrl: string;
   pricingUrl: string;
 }): { subject: string; text: string } {
-  const endDate = trialEnd ? formatTrialEndDate(trialEnd) : null;
-  const subject = endDate
-    ? `Your Trackr Pro trial ends on ${endDate}`
-    : "Your Trackr Pro trial ends in 3 days";
+  const endDay = formatInZone(new Date(trialEnd * 1000), timeZone, {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+  const endDateTime = formatTrialEndDate(trialEnd, timeZone);
+  const subject = `Your Trackr Pro trial ends on ${endDay}`;
 
-  const lines = [
+  const text = [
     "Hi,",
     "",
-    endDate
-      ? `Your 7-day Trackr Pro free trial ends on ${endDate} (in about 3 days).`
-      : "Your 7-day Trackr Pro free trial ends in about 3 days.",
+    `Your ${TRIAL_DAYS}-day Trackr Pro free trial ends on ${endDateTime} (in about 3 days).`,
     "",
     `Unless you cancel before then, your card will be charged ${planLabel}.`,
     "",
     "Manage or cancel your subscription:",
-    manageUrl,
-  ];
-  if (manageUrl !== pricingUrl) {
-    lines.push("", "If that link has expired, you can manage billing anytime at:", pricingUrl);
-  }
-  lines.push("", "-- Trackr");
+    pricingUrl,
+    "",
+    "-- Trackr",
+  ].join("\n");
 
-  return { subject, text: lines.join("\n") };
+  return { subject, text };
 }

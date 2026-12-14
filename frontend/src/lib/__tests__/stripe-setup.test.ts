@@ -41,7 +41,6 @@ function makeFakeStripe(overrides?: {
   };
 }
 
-// Intent: TRL-8 part align-billing-and-trial-email (align Stripe prices to 799/2900 cents and subscribe to trial_will_end).
 describe("stripe-setup.mjs", () => {
   it("defines 799 and 2900 CAD cent prices matching PLANS and subscribes to trial_will_end", () => {
     const monthly = PRICES.find((p: { lookup_key: string }) => p.lookup_key === PLANS.monthly.lookupKey);

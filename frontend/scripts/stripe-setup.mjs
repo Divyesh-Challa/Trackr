@@ -3,8 +3,7 @@
 // Creates the "Trackr Pro" product with monthly and 4-month-term CAD prices (found later by lookup
 // key; a changed amount gets a new price that takes over the key), a customer-portal configuration, and the webhook endpoint. Writes
 // STRIPE_WEBHOOK_SECRET into frontend/.env.local without printing it. Safe to re-run.
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import Stripe from "stripe";
 
@@ -80,10 +79,10 @@ export async function setupStripe({ stripe, site, writeWebhookSecret, log = cons
     if (hook.secret) writeWebhookSecret?.(hook.secret);
     log(`Created webhook for ${url}; STRIPE_WEBHOOK_SECRET saved to frontend/.env.local.`);
   }
-  log("Done. Add STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and SUPABASE_SERVICE_ROLE_KEY to Vercel (Production).");
+  log("Done. Add STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY and DIGEST_FROM to Vercel (Production).");
 }
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = Boolean(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   const ENV = new URL("../.env.local", import.meta.url);
   const env = readFileSync(ENV, "utf8");
