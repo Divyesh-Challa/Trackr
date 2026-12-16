@@ -7,11 +7,17 @@ const CONTACT = "divyeshchallavgr@gmail.com";
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="November 30, 2026">
+    <LegalPage title="Privacy policy" updated="December 14, 2026">
       <p>
         Trackr is run by Divyesh Challa, an individual based in Canada. This policy explains what personal
         information Trackr collects, why, and the choices you have. It is written to meet Canada&apos;s
-        Personal Information Protection and Electronic Documents Act (PIPEDA).
+        Personal Information Protection and Electronic Documents Act (PIPEDA) and Quebec&apos;s Act respecting
+        the protection of personal information in the private sector (Law 25).
+      </p>
+      <p>
+        <strong>Person in Charge of Personal Information:</strong> Divyesh Challa, reachable at{" "}
+        <a href={`mailto:${CONTACT}`}>{CONTACT}</a> for privacy questions, access or deletion requests, and
+        complaints.
       </p>
 
       <h2>What we collect</h2>
@@ -50,9 +56,10 @@ export default function PrivacyPage() {
         <li><strong>Sentry:</strong> error reports with technical details about what broke and the page you were on. They don&apos;t include your name, email, cookies or what you typed.</li>
         <li><strong>Stripe:</strong> payments, if you subscribe.</li>
         <li>
-          <strong>Google (Gemini API):</strong> the AI tools, only for the text you send them. Trackr uses Gemini&apos;s
-          paid tier, under which Google does not use what is sent to improve its products. Google keeps it for a
-          limited time to detect abuse. The rest of Trackr works without the AI tools.
+          <strong>Google (Gemini API, paid tier):</strong> the AI tools, only for the text you send them. Trackr
+          runs on Gemini&apos;s paid commercial tier, under which Google does not use your prompts or outputs to
+          train or improve its models. Google keeps them for a limited time to detect abuse. The rest of
+          Trackr works without the AI tools.
         </li>
         <li><strong>Google and GitHub:</strong> only if you choose to sign in with them.</li>
         <li><strong>Resend:</strong> sends the daily digest email to your address, with the postings in it. Turn the digest off in your profile or with the link in any digest.</li>
@@ -71,8 +78,9 @@ export default function PrivacyPage() {
 
       <h2>How long we keep it</h2>
       <p>
-        We keep your information until you delete your account. Encrypted backups are kept for 14 days, so
-        deleted data disappears from backups within 14 days. Error reports are kept for up to 90 days.
+        We keep your information until you delete your account. Nightly encrypted database dumps are kept for
+        14 days, and any automatic database backups provided by Supabase are kept for up to 7 days, so deleted
+        data disappears from all backups within 14 days. Error reports are kept for up to 90 days.
       </p>
 
       <h2>Your choices and rights</h2>
@@ -80,7 +88,17 @@ export default function PrivacyPage() {
         <li><strong>Access:</strong> download everything Trackr stores about you from your Profile page.</li>
         <li><strong>Correction:</strong> edit your profile and applications at any time.</li>
         <li><strong>Deletion:</strong> delete your account from your Profile page. This removes your data immediately (backups within 14 days).</li>
-        <li><strong>Questions or complaints:</strong> email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you&apos;re not satisfied, you can contact the <a href="https://www.priv.gc.ca/" target="_blank" rel="noopener noreferrer">Office of the Privacy Commissioner of Canada</a>.</li>
+        <li>
+          <strong>Questions or complaints:</strong> email our Person in Charge of Personal Information at{" "}
+          <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you&apos;re not satisfied, you can contact the{" "}
+          <a href="https://www.priv.gc.ca/" target="_blank" rel="noopener noreferrer">
+            Office of the Privacy Commissioner of Canada
+          </a>{" "}
+          or, in Quebec, the{" "}
+          <a href="https://www.cai.gouv.qc.ca/" target="_blank" rel="noopener noreferrer">
+            Commission d&apos;acc&egrave;s &agrave; l&apos;information du Qu&eacute;bec
+          </a>.
+        </li>
       </ul>
 
       <h2>Cookies</h2>
@@ -94,7 +112,7 @@ export default function PrivacyPage() {
       <p>
         Data is encrypted in transit and at rest. Each account&apos;s data is isolated at the database level, so
         no other user can read it. No system is perfectly secure; if a breach affects you, we&apos;ll tell you and
-        report it as PIPEDA requires.
+        report it as PIPEDA and Quebec&apos;s Law 25 require.
       </p>
 
       <h2>Children</h2>
