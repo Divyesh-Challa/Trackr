@@ -8,7 +8,7 @@
 
 import { parse as parseYaml } from "jsr:@std/yaml@1.0.5";
 import { detailApiUrl, parseDetail } from "../enrich.ts";
-import type { HttpClient } from "../http.ts";
+import { type HttpClient, HttpStatusError, NotFound } from "../http.ts";
 import { type Board, board, type RawPosting, rawPosting } from "../models.ts";
 import { type PyDate, type PyDateTime, todayUtc } from "../pydt.ts";
 
@@ -115,6 +115,37 @@ export async function placeFromDetail(client: HttpClient, p: RawPosting): Promis
   const [html, posted] = parseDetail(data);
   p.description_html = p.description_html ?? html;
   p.posted_at = p.posted_at ?? posted;
+}
+
+/**
+ * Whether a detail request's error means the posting is gone. Workday answers 404 for a requisition it
+ * does not know and 403 "permission denied", as its own JSON error, for a posting it took down. Its
+ * Cloudflare front also answers 403 when it blocks a caller, but as an HTML page, so that is no answer.
+ */
+export function postingGone(err: unknown): boolean {
+  if (err instanceof NotFound) return true;
+  if (!(err instanceof HttpStatusError) || err.status !== 403) return false;
+  try {
+    return JSON.parse(err.body)?.httpStatus === 403;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Is a Workday posting's page still there: true when its detail answers, false when Workday says it is
+ * gone, null with no answer (rate limit, timeout, an unexpected body), undefined for a URL with no detail.
+ */
+export async function pageFound(client: HttpClient, jobUrl: string): Promise<boolean | null | undefined> {
+  const api = detailApiUrl(jobUrl);
+  if (!api) return undefined;
+  try {
+    // One try: a 429 backoff would hold Workday's one request slot past the lane's budget.
+    const data = await client.getJson(api, { attempts: 1 });
+    return data?.jobPostingInfo ? true : null;
+  } catch (err) {
+    return postingGone(err) ? false : null;
+  }
 }
 
 /** Fetch one tenant's student-role search results, deduplicated across the sweep's queries. */

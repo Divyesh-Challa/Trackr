@@ -11,12 +11,12 @@ import { pyStrip } from "./pyre.ts";
 import { listingIdentityKey, normalize, toRecord } from "./pipeline.ts";
 import { type PyDate, todayUtc } from "./pydt.ts";
 import { FETCHERS, smartrecruitersDetail } from "./sources/ats.ts";
-import { needsPlaces, placeFromDetail, tierQueries, WORKDAY_PLACE_MAX } from "./sources/workday.ts";
+import { needsPlaces, pageFound, placeFromDetail, tierQueries, WORKDAY_PLACE_MAX } from "./sources/workday.ts";
 
 // Sources whose sweep is not the whole board, so a posting missing from it may still be open.
 const PARTIAL_SOURCES = new Set(["workday", "phenom", "successfactors"]);
 import { fetchList, LISTS } from "./sources/lists.ts";
-import type { ActivePosting, IngestStore, KnownPosting, RunStats, WorkdayQueue } from "./store.ts";
+import type { ActivePosting, IngestStore, KnownPosting, PageChecked, RunStats, WorkdayQueue } from "./store.ts";
 
 const SHORTENERS = new Set(["go.vansh.nyc", "bit.ly", "tinyurl.com", "t.co", "lnkd.in", "rb.gy"]);
 
@@ -168,7 +168,8 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
 }
 
 /**
- * Which records the fast lane inserts. Updates, closures and list data stay with the hourly full run.
+ * Which records the fast lane inserts. Updates, closures and list data stay with the hourly full run,
+ * except that the Workday lane closes its own postings by checking their pages (checkWorkdayPages).
  * A role already shown under another requisition id is a repost the full run would collapse, so it
  * isn't new either.
  */
@@ -206,6 +207,8 @@ export interface RunOptions {
   lane?: string;
   /** Override stats.mode (default: "fast" when fast is true, else "full"). */
   mode?: string;
+  /** Closes postings whose own page is gone (the Workday lane's page checks), after this run's writes. */
+  checkPages?: () => Promise<PageCheckStats>;
 }
 
 export interface RunResult {
@@ -285,6 +288,11 @@ export async function runIngest(opts: RunOptions): Promise<RunResult> {
       stats.discord = await opts.discord().catch((e) => ({ failed: trunc(repr(e), 200) }));
     }
     let deactivated = 0;
+    if (opts.checkPages) {
+      const pages = await opts.checkPages();
+      stats.page_checks = pages;
+      deactivated += pages.closed;
+    }
     if (!opts.fast) {
       deactivated += await store.deactivate([...result.closed_keys].sort());
       deactivated += await store.markMissing(runStarted, stats.ok_sources, stats.failed_companies);
@@ -308,9 +316,45 @@ export const WORKDAY_PERIOD_MIN: Record<string, number> = { hot: 5, warm: 15, co
  * Workday rate-limits every tenant together by the caller's address, and all Edge Function calls share
  * one, so only one call sweeps at a time, paced at one request per 2 s (about 4 s a request on hosted with
  * the response). A call claims as many requests as fit its time budget: hot tenants cost 1 search, the
- * rest 2, and 2 requests are kept for detail fetches. The tiers need about 530 requests an hour.
+ * rest 2, and 2 requests are kept for detail fetches. The tiers need about 530 requests an hour. Of what
+ * the searches leave, up to `pages` requests check postings' own pages (WORKDAY_PAGES).
  */
-export const WORKDAY_LANE = { requestMs: 4_000, places: 2 };
+export const WORKDAY_LANE = { requestMs: 4_000, places: 2, pages: 2 };
+
+/**
+ * Each Workday-lane posting's own page is checked a day after it was first seen and then daily: a Workday
+ * search shows only its first page, so a posting missing from it may still be open, and the page is the
+ * only sure sign. A page Workday says is gone is checked again `retryMin` later, and the second miss in a
+ * row closes the posting. 300 postings need about 13 requests an hour; the tiers leave over 300 free.
+ */
+export const WORKDAY_PAGES = { periodMin: 24 * 60, retryMin: 60 };
+
+export interface PageCheckStats {
+  asked: number;
+  open: number;
+  gone: number;
+  no_answer: number;
+  closed: number;
+}
+
+/** Check the pages of up to `max` Workday postings that are due, and close those gone twice in a row. */
+export async function checkWorkdayPages(client: HttpClient, store: WorkdayQueue, max: number): Promise<PageCheckStats> {
+  const due = await store.workdayPagesDue(max, WORKDAY_PAGES.periodMin);
+  const answers = await Promise.all(due.map((p) => pageFound(client, p.job_url)));
+  const results: PageChecked[] = [];
+  due.forEach((p, i) => {
+    const found = answers[i];
+    if (found !== undefined) results.push({ job_id: p.job_id, found });
+  });
+  const closed = await store.workdayPagesChecked(results, WORKDAY_PAGES.retryMin);
+  return {
+    asked: due.length,
+    open: answers.filter((a) => a === true).length,
+    gone: answers.filter((a) => a === false).length,
+    no_answer: answers.filter((a) => a === null).length,
+    closed,
+  };
+}
 
 /** Searches a tenant of this tier costs per sweep. */
 export const workdayCost = (tier: string): number => tierQueries(tier, 0).length;
@@ -343,6 +387,8 @@ export async function runWorkdayIngest(opts: WorkdayIngestOptions): Promise<RunR
   if (!claims.length) return null;
   try {
     const sweeps = new Map(claims.map((c) => [c.slug, c.sweeps]));
+    const claimed = queued.filter((b) => sweeps.has(b.slug));
+    const pages = Math.min(WORKDAY_LANE.pages, requests - claimed.reduce((n, b) => n + workdayCost(b.tier!), 0));
     return await runIngest({
       client: opts.client,
       config: opts.config,
@@ -350,12 +396,13 @@ export async function runWorkdayIngest(opts: WorkdayIngestOptions): Promise<RunR
       fast: true,
       mode: "workday",
       lane: "workday",
-      boards: queued.filter((b) => sweeps.has(b.slug)),
+      boards: claimed,
       sweepOf: (b) => sweeps.get(b.slug),
       placeMax: places,
       today: opts.today,
       alerts: opts.alerts,
       discord: opts.discord,
+      checkPages: pages > 0 ? () => checkWorkdayPages(opts.client, store, pages) : undefined,
     });
   } finally {
     await store.workdayRelease();

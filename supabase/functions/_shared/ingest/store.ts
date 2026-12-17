@@ -45,11 +45,27 @@ export interface WorkdayClaim {
   sweeps: number;
 }
 
+/** A Workday-lane posting due a check of its own page. */
+export interface PageDue {
+  job_id: string;
+  job_url: string;
+}
+
+/** A page check's answer: true the page is there, false Workday says it is gone, null no answer. */
+export interface PageChecked {
+  job_id: string;
+  found: boolean | null;
+}
+
 /** The Workday queue: one call at a time holds the lease and sweeps the most overdue tenants. */
 export interface WorkdayQueue {
   /** The most overdue tenants whose costs fit `budget`; nothing when another call holds the lease or none is due. */
   workdayClaim(tenants: WorkdayTenant[], budget: number, leaseS: number): Promise<WorkdayClaim[]>;
   workdayRelease(): Promise<void>;
+  /** Up to `max` postings due a page check, each pushed back `periodMin`; nothing unless the lease is held. */
+  workdayPagesDue(max: number, periodMin: number): Promise<PageDue[]>;
+  /** Records page checks: a miss or no answer is checked again `retryMin` later. Returns how many a second miss closed. */
+  workdayPagesChecked(results: PageChecked[], retryMin: number): Promise<number>;
 }
 
 export interface RunStats {
@@ -215,5 +231,15 @@ export class SupabaseStore implements IngestStore, WorkdayQueue, DiscordStore {
 
   async workdayRelease(): Promise<void> {
     await this.call("ingest_workday_release");
+  }
+
+  async workdayPagesDue(max: number, periodMin: number): Promise<PageDue[]> {
+    const rows = await this.call("ingest_workday_pages_due", { p_max: max, p_period_min: periodMin });
+    return (rows ?? []).map((r: PageDue) => ({ job_id: String(r.job_id), job_url: r.job_url }));
+  }
+
+  async workdayPagesChecked(results: PageChecked[], retryMin: number): Promise<number> {
+    if (!results.length) return 0;
+    return Number(await this.call("ingest_workday_pages_checked", { p_results: results, p_retry_min: retryMin }));
   }
 }
