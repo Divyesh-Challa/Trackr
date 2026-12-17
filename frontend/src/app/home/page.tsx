@@ -4,10 +4,12 @@ import { cookies } from "next/headers";
 import { ArrowRight, BellRing, CalendarClock, FileText, MailQuestion, Plug, Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { listHomeApplications } from "@/lib/data/applications";
-import { countApiTokens, countPushSubscriptions, countResumeBullets } from "@/lib/data/home";
+import { countApiTokens, countSurveyAnswers, countSurveyDismissals, countPushSubscriptions, countResumeBullets } from "@/lib/data/home";
 import { countJobsSince, latestArrivals } from "@/lib/data/jobs";
 import { profileFullName } from "@/lib/data/profiles";
 import { parseFeedParams, queryFeed, SEEN_COOKIE } from "@/lib/feed";
+import { surveyDue } from "@/lib/survey";
+import SurveyPrompt from "@/components/SurveyPrompt";
 import { nextMoves, type Move } from "@/lib/next-moves";
 import { JobRows } from "@/components/JobRows";
 import { CompanyLogo } from "@/components/CompanyLogo";
@@ -40,6 +42,7 @@ export default async function HomePage() {
   const [
     { data: profile }, { data: apps }, { count: freshCount }, { data: arrivals },
     { count: bullets }, { count: pushes }, { count: tokens },
+    { count: surveyAnswers }, { count: surveyDismissals }, { data: auth },
     { jobs },
   ] = await Promise.all([
     profileFullName(supabase),
@@ -49,6 +52,9 @@ export default async function HomePage() {
     countResumeBullets(supabase),
     countPushSubscriptions(supabase),
     countApiTokens(supabase),
+    countSurveyAnswers(supabase),
+    countSurveyDismissals(supabase),
+    supabase.auth.getUser(),
     queryFeed(supabase, parseFeedParams({})),
   ]);
 
@@ -63,10 +69,12 @@ export default async function HomePage() {
   const freshIds = new Set(fresh.map((j) => j.id));
   const picks = jobs.filter((j) => !tracked.has(j.id) && !freshIds.has(j.id)).slice(0, 3);
   const needs = fresh.length + moves.length;
+  const showSurvey = surveyDue(auth.user?.created_at, now, (surveyAnswers ?? 0) > 0, (surveyDismissals ?? 0) > 0);
 
   return (
     <div className="space-y-6">
       <TrialNotice />
+      {showSurvey && auth.user && <SurveyPrompt userId={auth.user.id} />}
       <header className="space-y-1">
         <h1 className="font-display text-title text-slate-950">
           {firstName ? `Welcome back, ${firstName}` : "Welcome back"}

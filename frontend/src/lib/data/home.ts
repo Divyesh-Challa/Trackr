@@ -12,3 +12,5 @@ export const countApiTokens = (db: Db) => db.from("api_tokens").select("id", hea
 export const aiUsageSince = (db: Db, since: string) => db.from("ai_usage").select("created_at").gt("created_at", since);
 export const myStreak = (db: Db) => db.rpc("my_streak").maybeSingle();
 export const leaderboardWeek = (db: Db) => db.rpc("leaderboard_week");
+export const countSurveyAnswers = (db: Db) => db.from("survey_responses").select("user_id", head);
+export const countSurveyDismissals = (db: Db) => db.from("events").select("id", head).eq("name", "survey_dismissed");

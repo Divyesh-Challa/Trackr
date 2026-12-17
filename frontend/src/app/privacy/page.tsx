@@ -7,7 +7,7 @@ const CONTACT = "divyeshchallavgr@gmail.com";
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="December 14, 2026">
+    <LegalPage title="Privacy policy" updated="December 17, 2026">
       <p>
         Trackr is run by Divyesh Challa, an individual based in Canada. This policy explains what personal
         information Trackr collects, why, and the choices you have. It is written to meet Canada&apos;s
@@ -27,6 +27,7 @@ export default function PrivacyPage() {
         <li><strong>Payment status</strong> if you subscribe to Pro. Card details go directly to Stripe; Trackr never sees or stores them.</li>
         <li><strong>Text you send to the AI tools</strong>, such as a job description, your resume bullets and questions you ask about a job. The Scout assistant also sends the skills from your resume, your target roles and provinces, a summary of your tracked applications (company, role, stage and dates) and a list of open jobs along with each message. Scout&apos;s search on the job board sends only what you type there. The AI tools are optional.</li>
         <li><strong>Feedback</strong> you choose to send us.</li>
+        <li><strong>Survey answers:</strong> if you answer the short survey Trackr shows after your first week, we store your answers with your account to decide what to improve, and they&apos;re in your data export.</li>
         <li><strong>Technical data:</strong> anonymous page-view and performance statistics, and error reports when something breaks.</li>
         <li><strong>How you found Trackr and when you use it:</strong> when you sign up, the campaign tag or website of the link that first brought you here (for example &ldquo;reddit&rdquo;), and the dates you used Trackr while signed in. We use these only to see which channels work and whether Trackr stays useful, and they&apos;re in your data export.</li>
         <li><strong>Product events:</strong> a short log of what you do in Trackr, such as finishing the setup steps, saving a job, viewing pricing, starting a trial, or cancelling. We use it to see where people get stuck and to measure the cost of the AI tools. It stays in our own database, is never shared with advertisers, and is in your data export.</li>
