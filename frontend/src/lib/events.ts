@@ -18,6 +18,7 @@ export type EventProps = {
   invite_copied: { where: string };
   share_created: { kind: string };
   survey_answered: Record<string, never>;
+  survey_dismissed: Record<string, never>;
   /** Written only by the Stripe webhook, never by the browser. */
   trial_started: { subscription_id: string };
   trial_converted: { subscription_id: string };

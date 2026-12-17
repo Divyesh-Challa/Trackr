@@ -671,6 +671,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"survey_responses": {
+                  Row: {
+                    "created_at": string,"disappointment": string,"improvement": string | null,"main_benefit": string | null,"user_id": string,"who_benefits": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"disappointment": string,"improvement"?: string | null,"main_benefit"?: string | null,"user_id": string,"who_benefits"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"disappointment"?: string,"improvement"?: string | null,"main_benefit"?: string | null,"user_id"?: string,"who_benefits"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"user_activity": {
                   Row: {
                     "day": string,"user_id": string

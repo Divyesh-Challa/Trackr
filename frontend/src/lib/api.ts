@@ -372,7 +372,7 @@ export async function exportMyData() {
     data: { user },
   } = await client.auth.getUser();
   if (!user) throw new Error("Not signed in");
-  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory, practice, flagOverrides, events] = await Promise.all([
+  const [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory, practice, flagOverrides, events, surveyResponse] = await Promise.all([
     client.from("profiles").select("*").maybeSingle(),
     client.from("applications").select("*").order("created_at"),
     client.from("application_tasks").select("*").order("created_at"),
@@ -397,8 +397,9 @@ export async function exportMyData() {
     client.from("practice_answers").select("answer, feedback, created_at, practice_questions(prompt)").order("created_at"),
     client.from("feature_flag_overrides").select("key, enabled"),
     client.from("events").select("name, props, created_at").order("created_at"),
+    client.from("survey_responses").select("disappointment, main_benefit, improvement, who_benefits, created_at").maybeSingle(),
   ]);
-  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory, practice, flagOverrides, events]) {
+  for (const r of [profile, applications, tasks, contacts, notes, history, feedback, hiddenJobs, jobReports, answers, receipts, resumeEntries, resumeBullets, subscription, apiTokens, pushDevices, referralAccount, referrals, signupSource, activity, memory, practice, flagOverrides, events, surveyResponse]) {
     if (r.error) throw new Error(`Export failed: ${r.error.message}`);
   }
   return {
@@ -428,6 +429,7 @@ export async function exportMyData() {
     practice_answers: practice.data,
     feature_flag_overrides: flagOverrides.data,
     events: events.data,
+    survey_response: surveyResponse.data,
   };
 }
 
