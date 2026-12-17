@@ -48,6 +48,7 @@ import {
   type Columns,
 } from "./BoardColumn";
 import { MoreMenu } from "./MoreMenu";
+import { requestInvite } from "@/lib/invite-prompt";
 
 
 
@@ -288,7 +289,7 @@ export default function TrackerBoard({
           >
             <Plus className="h-4 w-4" aria-hidden /> Add application
           </button>
-          <MoreMenu onImport={() => fileRef.current?.click()} onExport={exportCsv} importing={importing} canExport={apps.length > 0} />
+          <MoreMenu onImport={() => fileRef.current?.click()} onExport={exportCsv} onShareSeason={() => requestInvite({ moment: "more_menu" })} importing={importing} canExport={apps.length > 0} />
         </div>
       </header>
 

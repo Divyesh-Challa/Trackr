@@ -7,7 +7,7 @@ import { myReferral } from "@/lib/data/referrals";
 import { fetchJobTerm } from "@/lib/data/job-term";
 import { fetchApplications } from "@/lib/api";
 import { logEvent, type InviteMoment } from "@/lib/events";
-import { onInviteRequest, type InviteRequest } from "@/lib/invite-prompt";
+import { hasSeenInvite, markInviteSeen, onInviteRequest, type InviteRequest } from "@/lib/invite-prompt";
 import { termLabel, upcomingTerms } from "@/lib/feed";
 import {
   applicationsSentThisTerm, inviteLink, renderCard, shareOrDownload, termOf, type ShareCard,
@@ -18,6 +18,7 @@ const COPY: Record<InviteMoment, string> = {
   offer: "Congrats on the offer! Know someone searching for a co-op? You both get a month of Pro.",
   first_applied: "First application sent. Know a classmate who is applying too? You both get a month of Pro.",
   upgraded: "You're on Pro. Invite a friend and you both get a month of Pro free.",
+  more_menu: "Share your term so far. A friend who joins with your link gets a month of Pro, and so do you.",
 };
 
 /** A small, dismissible invite prompt; share images are made only when the student asks. */
@@ -30,46 +31,65 @@ export default function InvitePrompt() {
   const [terms, setTerms] = useState<string[]>([]);
   const [term, setTerm] = useState("");
   const [withCompany, setWithCompany] = useState(false);
-
-  useEffect(
-    () =>
-      onInviteRequest(async (next) => {
+  useEffect(() => {
+    // Requests resolve asynchronously; only the newest may open the prompt, and none after unmount.
+    let latest = 0;
+    const off = onInviteRequest(async (next) => {
+      const ticket = ++latest;
+      try {
         const { data } = await myReferral();
         const code = (data as { code: string }[] | null)?.[0]?.code;
-        if (!code) return;
+        if (!code || ticket !== latest) return;
+        if (next.seenKey && hasSeenInvite(code, next.seenKey)) return;
+
         const options = upcomingTerms();
         let jobTerm: string | null = null;
         if (next.offer?.jobId) {
-          const { data: job } = await fetchJobTerm(createClient(), next.offer.jobId);
-          jobTerm = job?.term ?? null;
+          try {
+            jobTerm = (await fetchJobTerm(createClient(), next.offer.jobId)).data?.term ?? null;
+          } catch {
+            // Falls back to the upcoming terms.
+          }
+          if (ticket !== latest) return;
         }
         const list = jobTerm && !options.includes(jobTerm) ? [jobTerm, ...options] : options;
+        if (next.seenKey) markInviteSeen(code, next.seenKey);
         setTerms(list);
         setTerm(jobTerm ?? list[0]);
         setWithCompany(false);
         setSharing(false);
         setLink(inviteLink(window.location.origin, code));
         setReq(next);
-        void logEvent(createClient(), "invite_shown", { moment: next.moment });
-      }),
-    [],
-  );
+        void logEvent(createClient(), "invite_shown", { where: next.moment });
+      } catch (e) {
+        console.error("invite prompt failed:", e);
+      }
+    });
+    return () => {
+      latest++;
+      off();
+    };
+  }, []);
 
   if (!req) return null;
   const moment = req.moment;
 
   async function copy() {
-    await navigator.clipboard.writeText(link);
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      toast("Couldn't copy. Select the link and copy it by hand.", "error");
+      return;
+    }
     toast("Invite link copied.");
-    void logEvent(createClient(), "invite_copied", { moment });
+    void logEvent(createClient(), "invite_copied", { where: moment });
   }
 
-  async function make() {
-    if (!req) return;
+  async function make(kind: "offer" | "season") {
     setBusy(true);
     try {
       let card: ShareCard;
-      if (req.offer) {
+      if (kind === "offer" && req?.offer) {
         card = { kind: "offer", term, company: withCompany ? req.offer.company : null, link };
       } else {
         const apps = await fetchApplications();
@@ -119,15 +139,19 @@ export default function InvitePrompt() {
       )}
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={copy} className={btn}><Copy className="h-4 w-4" aria-hidden /> Copy link</button>
-        {sharing || !req.offer ? (
-          <button type="button" onClick={make} disabled={busy} className={btn}>
-            <Share2 className="h-4 w-4" aria-hidden /> {req.offer ? "Share image" : "Share my season"}
-          </button>
-        ) : (
-          <button type="button" onClick={() => setSharing(true)} className={btn}>
-            <Share2 className="h-4 w-4" aria-hidden /> Make a share image
-          </button>
-        )}
+        {req.offer &&
+          (sharing ? (
+            <button type="button" onClick={() => make("offer")} disabled={busy} className={btn}>
+              <Share2 className="h-4 w-4" aria-hidden /> Share offer image
+            </button>
+          ) : (
+            <button type="button" onClick={() => setSharing(true)} className={btn}>
+              <Share2 className="h-4 w-4" aria-hidden /> Make an offer image
+            </button>
+          ))}
+        <button type="button" onClick={() => make("season")} disabled={busy} className={btn}>
+          <Share2 className="h-4 w-4" aria-hidden /> Share my season
+        </button>
       </div>
     </aside>
   );

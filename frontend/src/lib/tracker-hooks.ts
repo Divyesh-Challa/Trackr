@@ -59,12 +59,17 @@ function celebrate() {
   confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
 }
 
-/** True when `id` is moving to Applied and nothing else on the board has left the Wishlist yet. */
-function isFirstApplied(apps: Application[] | undefined, id: string, status: ApplicationStatus): boolean {
-  if (status !== "APPLIED" || !apps) return false;
-  const before = apps.find((a) => a.id === id);
-  if (before?.status === "APPLIED") return false;
-  return !apps.some((a) => a.id !== id && a.status !== "WISHLIST");
+/**
+ * After an application reaches Applied, shows the invite prompt if it is the only one past Wishlist.
+ * Counted from the database so every route to Applied (board, Discover, Apply Kit) agrees.
+ */
+export async function inviteIfFirstApplied(): Promise<void> {
+  try {
+    const apps = await fetchApplications();
+    if (apps.filter((a) => a.status !== "WISHLIST").length === 1) requestInvite({ moment: "first_applied", seenKey: "first_applied" });
+  } catch {
+    // The prompt is a nicety; a failed read just skips it.
+  }
 }
 
 function patchCache(qc: QueryClient, id: string, patch: Partial<Application>) {
@@ -84,10 +89,9 @@ export function useMoveApplication() {
       const previous = qc.getQueryData<Application[]>(keys.applications);
       const before = previous?.find((a) => a.id === id);
       patchCache(qc, id, { status, ...(position !== undefined ? { position } : {}) });
-      if (status === "OFFER" && before?.status !== "OFFER") celebrate();
       const reachedOffer = status === "OFFER" && before?.status !== "OFFER";
-      const firstApplied = isFirstApplied(previous, id, status);
-      return { previous, statusChanged: before?.status !== status, before, reachedOffer, firstApplied };
+      if (reachedOffer) celebrate();
+      return { previous, statusChanged: before?.status !== status, reachedOffer, fromWishlist: before?.status === "WISHLIST" };
     },
     onError: (err: Error, _vars, ctx) => {
       if (ctx?.previous) qc.setQueryData(keys.applications, ctx.previous);
@@ -97,9 +101,9 @@ export function useMoveApplication() {
       patchCache(qc, saved.id, saved);
       if (ctx?.statusChanged) toast(`Moved to ${STATUS_LABEL[status]}`);
       if (ctx?.reachedOffer) {
-        requestInvite({ moment: "offer", offer: { company: saved.company_name, jobId: saved.job_id ?? null } }, `offer:${saved.id}`);
-      } else if (ctx?.firstApplied) {
-        requestInvite({ moment: "first_applied" });
+        requestInvite({ moment: "offer", seenKey: `offer:${saved.id}`, offer: { company: saved.company_name, jobId: saved.job_id ?? null } });
+      } else if (status === "APPLIED" && ctx?.fromWishlist) {
+        void inviteIfFirstApplied();
       }
       qc.invalidateQueries({ queryKey: keys.history(saved.id) });
       qc.invalidateQueries({ queryKey: keys.allHistory });
@@ -113,9 +117,8 @@ export function useCreateApplication() {
   return useMutation({
     mutationFn: createApplication,
     onSuccess: (created) => {
-      const firstApplied = isFirstApplied(qc.getQueryData<Application[]>(keys.applications), created.id, created.status);
       qc.setQueryData<Application[]>(keys.applications, (old = []) => [created, ...old]);
-      if (firstApplied) requestInvite({ moment: "first_applied" });
+      if (created.status === "APPLIED") void inviteIfFirstApplied();
       qc.invalidateQueries({ queryKey: keys.allHistory });
       toast(`Added ${created.company_name}`);
     },

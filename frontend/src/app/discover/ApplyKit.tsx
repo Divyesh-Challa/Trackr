@@ -9,7 +9,7 @@ import { useAiStatus } from "@/lib/use-ai-status";
 import { buildKitForm, recordSubmission, saveKit, startApplyKit, type KitForm, type KitStart } from "@/app/actions/apply-kit";
 import type { KitAnswer } from "@/lib/apply-kit";
 import { TAILORING_KEY, type StoredTailoring } from "@/lib/resume";
-import { keys } from "@/lib/tracker-hooks";
+import { inviteIfFirstApplied, keys } from "@/lib/tracker-hooks";
 import { useToast } from "@/components/ui/Toast";
 import { TailorPanel } from "@/components/TailorPanel";
 
@@ -134,6 +134,7 @@ export default function ApplyKit({ jobId }: { jobId: string }) {
     if (!res.ok) return setError(res.error);
     setSubmitted(true);
     queryClient.invalidateQueries({ queryKey: keys.applications });
+    void inviteIfFirstApplied();
   }
 
   if (!stages) {

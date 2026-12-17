@@ -7,22 +7,19 @@ export type OfferCard = { kind: "offer"; term: string; company: string | null; l
 export type SeasonCard = { kind: "season"; term: string; count: number; link: string };
 export type ShareCard = OfferCard | SeasonCard;
 
-const SEASON_START_MONTH = { W: 0, S: 4, F: 8 } as const;
-
 /** The co-op term a date falls in: Winter Jan-Apr, Summer May-Aug, Fall Sep-Dec, e.g. "S2027". */
 export function termOf(d: Date): string {
   const m = d.getMonth();
   return `${m < 4 ? "W" : m < 8 ? "S" : "F"}${d.getFullYear()}`;
 }
 
-/** Applications sent in the term containing `now`: anything past Wishlist whose applied date is in it. */
+/** Applications sent in the term containing `now`: anything past Wishlist whose applied date falls in that same term. */
 export function applicationsSentThisTerm(apps: Pick<Application, "status" | "applied_date">[], now = new Date()): number {
   const term = termOf(now);
-  const start = new Date(Number(term.slice(1)), SEASON_START_MONTH[term[0] as "W" | "S" | "F"], 1);
   return apps.filter((a) => {
     if (a.status === "WISHLIST" || !a.applied_date) return false;
     const [y, mo, d] = a.applied_date.slice(0, 10).split("-").map(Number);
-    return new Date(y, mo - 1, d) >= start;
+    return Number.isFinite(y) && Number.isFinite(mo) && Number.isFinite(d) && termOf(new Date(y, mo - 1, d)) === term;
   }).length;
 }
 
