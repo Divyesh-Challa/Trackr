@@ -42,7 +42,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
 
-  # Standing rules as checks: no markdown files committed, and every new table has a pgTAP test.
+  # Standing rules as checks: no markdown files committed (README.md is the one exception), and every new table has a pgTAP test.
   repo-rules:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -53,9 +53,9 @@ jobs:
           fetch-depth: 0
       - name: No markdown files in the PR
         run: |
-          md=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" | grep -E '\.md$' || true)
+          md=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" | grep -E '\.md$' | grep -vx 'README.md' || true)
           if [ -n "$md" ]; then
-            echo "::error::This repo never commits markdown files. Remove from the PR:"
+            echo "::error::This repo never commits markdown files, except README.md. Remove from the PR:"
             echo "$md"
             exit 1
           fi

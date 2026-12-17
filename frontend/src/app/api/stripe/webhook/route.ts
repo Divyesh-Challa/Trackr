@@ -1,11 +1,74 @@
 import * as Sentry from "@sentry/nextjs";
 import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
+import { SITE_URL } from "@/lib/site";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { billingEventsFor } from "@/lib/billing-events";
+import { planPriceLabel, renderTrialEndingEmail } from "@/lib/trial-reminder";
 
 export const runtime = "nodejs";
+
+type StripeClient = NonNullable<ReturnType<typeof getStripe>>;
+type AdminClient = NonNullable<ReturnType<typeof createAdminClient>>;
+
+async function resolveCustomerEmail(stripe: StripeClient, customerId: string): Promise<string | null> {
+  const customer = await stripe.customers.retrieve(customerId);
+  if ("deleted" in customer && customer.deleted) return null;
+  return customer.email ?? null;
+}
+
+// Stripe's built-in 7-day reminder fires on day 0 of a 7-day trial, so we email on trial_will_end (3 days before charge).
+async function sendTrialEndingReminder(stripe: StripeClient, admin: AdminClient, sub: Stripe.Subscription) {
+  if (sub.cancel_at_period_end || !sub.trial_end) return;
+  const { RESEND_API_KEY, DIGEST_FROM } = process.env;
+  if (!RESEND_API_KEY || !DIGEST_FROM) throw new Error("email not configured");
+
+  const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+  const email = await resolveCustomerEmail(stripe, customerId);
+  if (!email) {
+    console.warn(`trial_will_end email skipped: no email for customer ${customerId}`);
+    return;
+  }
+
+  let timeZone: string | null = null;
+  if (sub.metadata?.user_id) {
+    const { data } = await admin.from("profiles").select("timezone").eq("id", sub.metadata.user_id).maybeSingle();
+    timeZone = data?.timezone ?? null;
+  }
+
+  const price = sub.items.data[0]?.price;
+  const planLabel = planPriceLabel(
+    price?.unit_amount,
+    price?.currency,
+    price?.recurring?.interval,
+    price?.recurring?.interval_count,
+  );
+  const { subject, text } = renderTrialEndingEmail({
+    trialEnd: sub.trial_end,
+    timeZone,
+    planLabel,
+    pricingUrl: `${SITE_URL}/pricing`,
+  });
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": `trial-will-end-${sub.id}-${sub.trial_end}`,
+    },
+    body: JSON.stringify({
+      from: DIGEST_FROM,
+      to: [email],
+      subject,
+      text,
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  }
+}
 
 // The only writer of public.subscriptions. Every event is signature-verified.
 export async function POST(request: NextRequest) {
@@ -72,6 +135,9 @@ export async function POST(request: NextRequest) {
       case "customer.subscription.updated":
       case "customer.subscription.deleted":
         await record(event.data.object, await save(event.data.object));
+        break;
+      case "customer.subscription.trial_will_end":
+        await sendTrialEndingReminder(stripe, admin, event.data.object);
         break;
     }
   } catch (err) {

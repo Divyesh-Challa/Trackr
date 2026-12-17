@@ -25,7 +25,7 @@ and lets you track each application from wishlist to offer.
   - Deadlines and follow-up reminders, tasks, contacts and notes.
   - Add an application by pasting a posting link.
   - CSV import and export.
-- **Pro** ($15 CAD/month or $144/year): unlimited applications, plus AI tools on Claude.
+- **Pro** ($7.99 CAD/month or $29 CAD per 4-month term): unlimited applications, plus AI tools on Claude.
   The tools tailor your resume, draft a cover letter, and run interview practice with STAR
   feedback. They only rewrite and select from your own bullets. Every line cites its
   source, and invented numbers are caught on the server.
