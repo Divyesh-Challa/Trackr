@@ -10,8 +10,17 @@ function isProtected(pathname: string) {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
+export function hasSupabaseAuthCookie(cookies: ReadonlyArray<{ name: string }>): boolean {
+  return cookies.some((c) => c.name.startsWith("sb-"));
+}
+
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
+
+  // Anonymous traffic on public routes has no session to refresh; skip Supabase client creation and auth round-trip.
+  if (!isProtected(request.nextUrl.pathname) && !hasSupabaseAuthCookie(request.cookies.getAll())) {
+    return response;
+  }
 
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
