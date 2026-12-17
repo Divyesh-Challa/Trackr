@@ -1,6 +1,6 @@
 // One-time Stripe setup (test or live, depending on the key in frontend/.env.local):
 //   node scripts/stripe-setup.mjs [https://your-site.example]
-// Creates the "Trackr Pro" product with monthly and 4-month-term CAD prices (found later by lookup
+// Creates the "Trackr Pro" product with monthly, 4-month-term and yearly CAD prices (found later by lookup
 // key; a changed amount gets a new price that takes over the key), a customer-portal configuration, and the webhook endpoint. Writes
 // STRIPE_WEBHOOK_SECRET into frontend/.env.local without printing it. Safe to re-run.
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
@@ -10,6 +10,7 @@ import Stripe from "stripe";
 export const PRICES = [
   { lookup_key: "trackr_pro_monthly", unit_amount: 799, recurring: { interval: "month", interval_count: 1 }, nickname: "Pro monthly" },
   { lookup_key: "trackr_pro_term", unit_amount: 2900, recurring: { interval: "month", interval_count: 4 }, nickname: "Pro 4-month term" },
+  { lookup_key: "trackr_pro_year", unit_amount: 8000, recurring: { interval: "year", interval_count: 1 }, nickname: "Pro year" },
 ];
 export const RETIRED = ["trackr_pro_yearly"];
 export const WEBHOOK_EVENTS = [

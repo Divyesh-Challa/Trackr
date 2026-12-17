@@ -138,6 +138,26 @@ describe("POST /api/stripe/webhook trial_will_end", () => {
     expect(body.text).toContain("http://localhost:3000/pricing");
   });
 
+  it("labels the $80 CAD year plan from the Stripe price in the trial-ending email", async () => {
+    const res = await POST(makeSignedRequest(makeTrialWillEndEvent({
+      items: {
+        data: [{
+          price: {
+            lookup_key: "trackr_pro_year",
+            unit_amount: 8000,
+            currency: "cad",
+            recurring: { interval: "year", interval_count: 1 },
+          },
+        }],
+      },
+    })));
+
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(body.text).toContain("$80 CAD / year");
+  });
+
   it("skips sending email when the subscription is already set to cancel at period end", async () => {
     const res = await POST(makeSignedRequest(makeTrialWillEndEvent({ cancel_at_period_end: true })));
     expect(res.status).toBe(200);

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PLANS, TRIAL_DAYS, getStripe, type Plan } from "@/lib/stripe";
+import { PLANS, TRIAL_DAYS, getStripe, parsePlan, type Plan } from "@/lib/stripe";
 
 export async function POST(request: NextRequest) {
   const origin = request.nextUrl.origin;
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   if (!auth.user) return NextResponse.redirect(`${origin}/login?next=/pricing`, 303);
 
   const form = await request.formData();
-  const plan: Plan = form.get("plan") === "term" ? "term" : "monthly";
+  const plan: Plan = parsePlan(form.get("plan"));
   // Service role: the funnel counts this server-side step, and a failed log must not block checkout.
   await admin.from("events").insert({ user_id: auth.user.id, name: "checkout_start", props: { plan } }).then(({ error }) => {
     if (error) console.error("checkout_start log failed", error.message);
