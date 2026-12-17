@@ -1,7 +1,7 @@
 -- Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(27);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'pager@test.local'),
@@ -79,6 +79,21 @@ select is((select count(*)::int from public.monitor_checks() where key = 'edge_h
 select is((select array_agg(endpoint) from public.monitor_pager_subscriptions()), array['https://push.test/pager'], 'only pager devices');
 reset role;
 select is((select count(*)::int from public.monitor_incidents where key = 'test' and resolved_at is not null), 1, 'the resolved incident is kept');
+
+-- Database size: alert at 350 MB, and stale run rows are pruned by the tick.
+select is((select threshold from public.monitors where key = 'db_size'), 350::numeric, 'the database-size alert is set at 350 MB');
+select ok((select value from public.monitor_checks() where key = 'db_size') > 0, 'the database size is measured');
+update public.monitors set threshold = 0 where key = 'db_size';
+select ok((select breached from public.monitor_checks() where key = 'db_size'), 'a database at or above the threshold breaches');
+update public.monitors set threshold = 350 where key = 'db_size';
+select ok(not (select breached from public.monitor_checks() where key = 'db_size'), 'a test database under 350 MB does not breach');
+
+insert into public.ingest_runs (started_at, status, stats) values
+  (now() - interval '31 days', 'succeeded', '{"lane": "zz-stale", "mode": "fast"}'),
+  (now() - interval '2 days', 'succeeded', '{"lane": "zz-recent", "mode": "fast"}');
+do $$ begin perform public.monitor_tick(); end $$;
+select is((select count(*)::int from public.ingest_runs where stats->>'lane' = 'zz-stale'), 0, 'run rows older than 30 days are pruned');
+select is((select count(*)::int from public.ingest_runs where stats->>'lane' = 'zz-recent'), 1, 'run rows inside 30 days are kept');
 
 select * from finish();
 rollback;

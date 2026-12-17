@@ -25,8 +25,9 @@ test("privacy policy discloses paid Gemini tier, Law 25 contact, backup retentio
   await expect(page.getByText(/Google \(Gemini API, paid tier\)/)).toBeVisible();
   await expect(page.getByText(/does not use your prompts or outputs to train or improve its models/)).toBeVisible();
 
-  await expect(page.getByText(/Nightly encrypted database dumps are kept for 14 days/)).toBeVisible();
-  await expect(page.getByText(/automatic database backups provided by Supabase are kept for up to 7 days/)).toBeVisible();
+  await expect(page.getByText(/Nightly encrypted database dumps are kept for 14 days in private Cloudflare R2 storage/)).toBeVisible();
+  await expect(page.getByText(/Cloudflare \(R2 storage\):/)).toBeVisible();
+  await expect(page.getByText(/GitHub \(Actions\):/)).toBeVisible();
 
   await expect(page.getByRole("link", { name: "Office of the Privacy Commissioner of Canada" })).toHaveAttribute(
     "href",
