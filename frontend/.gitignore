@@ -1,3 +1,5 @@
 .vercel
+.open-next/
+.wrangler/
 test-results/
 playwright-report/

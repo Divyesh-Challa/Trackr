@@ -32,7 +32,7 @@ const STYLE_RULES = [
 ];
 
 const config = [
-  { ignores: [".next/**", "node_modules/**", "test-results/**", "playwright-report/**", "src/lib/supabase/database.types.ts", "next-env.d.ts"] },
+  { ignores: [".next/**", ".open-next/**", ".wrangler/**", "node_modules/**", "test-results/**", "playwright-report/**", "src/lib/supabase/database.types.ts", "next-env.d.ts"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     // Legacy AI pages stay behind NEXT_PUBLIC_FEATURE_AI until they're rebuilt (Phase 6).
