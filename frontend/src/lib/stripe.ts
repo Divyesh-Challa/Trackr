@@ -5,10 +5,15 @@ import Stripe from "stripe";
 export const PLANS = {
   monthly: { lookupKey: "trackr_pro_monthly", label: "$7.99 CAD / month" },
   term: { lookupKey: "trackr_pro_term", label: "$29 CAD / 4 months" },
+  year: { lookupKey: "trackr_pro_year", label: "$80 CAD / year" },
 } as const;
 /** Days of free Pro before the first charge; once per account (a card is collected up front). */
 export const TRIAL_DAYS = 7;
 export type Plan = keyof typeof PLANS;
+
+export function parsePlan(value: unknown): Plan {
+  return typeof value === "string" && Object.hasOwn(PLANS, value) ? (value as Plan) : "monthly";
+}
 
 let client: Stripe | null | undefined;
 

@@ -32,7 +32,7 @@ const FAQ = [
   },
   {
     q: "What does Pro cost?",
-    a: "$7.99 CAD a month, or $29 CAD for a four-month co-op term (about $7.25 a month). Both start with a 7-day free trial; a card is needed and you can cancel before it ends.",
+    a: "$7.99 CAD a month, $29 CAD for a four-month co-op term (about $7.25 a month), or $80 CAD a year for three terms (about $6.67 a month). Every plan starts with a 7-day free trial; a card is needed and you can cancel before it ends.",
   },
   {
     q: "Can I bring my existing spreadsheet?",
@@ -372,7 +372,7 @@ export default function Landing({
                 <span className="text-sm text-slate-600">CAD / month</span>
               </p>
               <p className="mt-3 text-sm text-slate-600">
-                Or <span className="tabular-nums">$29</span> per four-month co-op term, about <span className="tabular-nums">$7.25</span> a month.
+                Or <span className="tabular-nums">$29</span> per four-month co-op term (about <span className="tabular-nums">$7.25</span> a month), or three terms for <span className="tabular-nums">$80</span> a year (about <span className="tabular-nums">$6.67</span> a month).
               </p>
               <ul className="mt-6 flex-1 space-y-2.5 border-t border-slate-200 pt-6 text-sm text-slate-700">
                 {PRO.map((f) => (

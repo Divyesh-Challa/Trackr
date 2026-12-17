@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSubscription, logPricingView } from "@/lib/data/billing";
 import { profileTimezone } from "@/lib/data/profiles";
 import { formatDateIn } from "@/lib/application-lifecycle";
-import { TRIAL_DAYS, billingConfigured } from "@/lib/stripe";
+import { TRIAL_DAYS, billingConfigured, type Plan } from "@/lib/stripe";
 import { FREE, PRO } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
     if (error) console.error("pricing_view log failed", error.message);
   }
 
-  const cta = (plan: "monthly" | "term", label: string, primary: boolean) => {
+  const cta = (plan: Plan, label: string, primary: boolean) => {
     const cls = primary
       ? "w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50"
       : "w-full rounded-lg shadow-sm bg-surface px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50";
@@ -80,7 +80,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           <p className="mt-1 font-display text-title text-slate-900">
             $7.25 <span className="text-base font-normal text-slate-500">CAD / mo · one co-op term</span>
           </p>
-          <p className="text-sm text-slate-600">$29 CAD every 4 months, or $7.99 CAD month to month</p>
+          <p className="text-sm text-slate-600">$29 CAD every 4 months, $80 CAD a year (three terms, about $6.67 a month), or $7.99 CAD month to month</p>
           <ul className="mt-5 space-y-2 text-sm text-slate-700">
             {PRO.map((f) => (
               <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden />{f}</li>
@@ -104,6 +104,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
             ) : (
               <>
                 {cta("term", `Start ${TRIAL_DAYS}-day free trial · 4-month term`, true)}
+                {cta("year", `Start ${TRIAL_DAYS}-day free trial · year ($80)`, false)}
                 {cta("monthly", `Start ${TRIAL_DAYS}-day free trial · monthly`, false)}
               </>
             )}
