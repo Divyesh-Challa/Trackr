@@ -41,4 +41,12 @@ describe("season counting", () => {
     ] as const;
     expect(applicationsSentThisTerm([...apps], new Date(2027, 2, 1))).toBe(2);
   });
+
+  it("does not count applications dated in a later term", () => {
+    const apps = [
+      { status: "APPLIED", applied_date: "2027-02-01" },
+      { status: "APPLIED", applied_date: "2027-05-02" },
+    ] as const;
+    expect(applicationsSentThisTerm([...apps], new Date(2027, 2, 1))).toBe(1);
+  });
 });

@@ -18,6 +18,7 @@ import {
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { formatSeenAfter } from "@/lib/speed";
 import { createApplication } from "@/lib/api";
+import { inviteIfFirstApplied } from "@/lib/tracker-hooks";
 import { logApplyClick } from "@/lib/events";
 import { fetchJobDescription } from "@/lib/data/job-description";
 import { companySlug, termLabel } from "@/lib/feed";
@@ -45,7 +46,10 @@ export function JobPage({ job, signedIn, initiallyTracked }: { job: DiscoveredJo
   const [tracked, setTracked] = useState(initiallyTracked);
   const track = useMutation({
     mutationFn: (status: "WISHLIST" | "APPLIED") => createApplication(trackInput(job, status)),
-    onSuccess: () => setTracked(true),
+    onSuccess: (_data, status) => {
+      setTracked(true);
+      if (status === "APPLIED") void inviteIfFirstApplied();
+    },
     onError: (err: Error) => {
       if (err.message.includes("duplicate key")) setTracked(true);
     },
