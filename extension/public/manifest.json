@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Trackr Autofill",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Fill Greenhouse, Lever and Ashby applications from your Trackr profile and apply kit. You press Submit.",
   "permissions": [
     "storage",
@@ -9,7 +9,7 @@
     "activeTab"
   ],
   "host_permissions": [
-    "https://trackr-portal.vercel.app/*"
+    "https://trackrjobs.ca/*"
   ],
   "optional_host_permissions": [
     "https://*/*",

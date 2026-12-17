@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
     return new Response("no subscribers", { status: 200 });
   }
 
-  const keys = { publicKey, privateKey, subject: Deno.env.get("SITE_URL") ?? "https://trackr-portal.vercel.app" };
+  const keys = { publicKey, privateKey, subject: Deno.env.get("SITE_URL") ?? "https://trackrjobs.ca" };
   const stats = { sent: 0, dropped: 0, failed: 0 };
   for (const sub of subs) {
     for (const n of notifications(list)) {
