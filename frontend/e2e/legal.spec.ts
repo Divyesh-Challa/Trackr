@@ -10,7 +10,7 @@ test("privacy policy discloses paid Gemini tier, Law 25 contact, backup retentio
   expect(response?.status()).toBe(200);
 
   await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
-  await expect(page.getByText("Last updated December 14, 2026")).toBeVisible();
+  await expect(page.getByText("Last updated December 17, 2026")).toBeVisible();
 
   await expect(page.getByText(/Quebec['’]s Act respecting the protection of personal information in the private sector \(Law 25\)/)).toBeVisible();
   const personInCharge = page.locator("article p", {
