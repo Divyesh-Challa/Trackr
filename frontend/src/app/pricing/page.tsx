@@ -7,6 +7,7 @@ import { profileTimezone } from "@/lib/data/profiles";
 import { formatDateIn } from "@/lib/application-lifecycle";
 import { TRIAL_DAYS, billingConfigured, type Plan } from "@/lib/stripe";
 import { FREE, PRO } from "@/lib/plans";
+import { TRIAL_PRICE_LINE, TRIAL_VALUE_LINE, WATERLOO_EARNINGS_URL } from "@/lib/first-win";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Pricing | Trackr" };
@@ -81,6 +82,10 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
             $7.25 <span className="text-base font-normal text-slate-500">CAD / mo · one co-op term</span>
           </p>
           <p className="text-sm text-slate-600">$29 CAD every 4 months, $80 CAD a year (three terms, about $6.67 a month), or $7.99 CAD month to month</p>
+          <p className="mt-1 text-sm text-slate-600">
+            {TRIAL_PRICE_LINE} {TRIAL_VALUE_LINE}{" "}
+            <a href={WATERLOO_EARNINGS_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2">See the figures</a>
+          </p>
           <ul className="mt-5 space-y-2 text-sm text-slate-700">
             {PRO.map((f) => (
               <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden />{f}</li>

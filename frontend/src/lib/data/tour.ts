@@ -1,8 +1,12 @@
 import { createClient } from "../supabase/client";
+import { isEnabled } from "../flags";
+import { FIRST_WIN_FLAG } from "../first-win";
 
-/** True once the setup wizard is done and the welcome tour hasn't been seen. */
+/** True once the setup wizard is done and the welcome tour hasn't been seen. First-win students skip the tour. */
 export async function tourDue() {
   const db = createClient();
+  const { data: auth } = await db.auth.getUser();
+  if (auth.user && (await isEnabled(db, FIRST_WIN_FLAG, auth.user.id))) return false;
   const [{ data: p }, { data: a }] = await Promise.all([
     db.from("profiles").select("toured_at").maybeSingle(),
     db.from("application_profiles").select("onboarded_at").maybeSingle(),

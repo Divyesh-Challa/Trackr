@@ -134,6 +134,33 @@ export async function tailorResume(applicationId: string): Promise<AiResult<Tail
   };
 }
 
+// --- One-bullet tailor (first-run onboarding) -----------------------------------
+
+const OneBulletSchema = z.object({
+  bullet_id: z.string(),
+  text: z.string(),
+  why: z.string(),
+});
+
+/** One honest rewrite of the bullet that best fits the posting, drawn from the free tailor allowance. */
+export async function tailorOneBullet(applicationId: string): Promise<AiResult<CheckedRewrite>> {
+  const { app, bullets } = await loadContext(applicationId);
+  const problem = precheck(app, bullets);
+  if (problem) return { ok: false, error: problem };
+
+  const result = await runStructured({
+    feature: "tailor",
+    schema: OneBulletSchema,
+    maxTokens: 1500,
+    system: `You tailor one bullet of a student's resume to one internship or co-op posting.\n${HONESTY_RULES}\nPick the single bullet that best fits the job. Return its exact id, a rewritten version (one line, starts with a strong verb, no first person) and a short reason it fits this job.`,
+    prompt: `Role: ${app!.role_title} at ${app!.company_name}\n<job_description>\n${app!.description!.slice(0, 15000)}\n</job_description>\n<bullets>\n${bulletsXml(bullets)}\n</bullets>`,
+  });
+  if (!result.ok) return result;
+  const [checked] = checkRewrites([result.data], bullets);
+  if (!checked) return { ok: false, error: "The AI picked a bullet that isn't on your resume. Try again." };
+  return { ok: true, data: checked };
+}
+
 // --- Cover letter --------------------------------------------------------------
 
 const LetterSchema = z.object({

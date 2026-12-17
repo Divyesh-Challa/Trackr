@@ -7,7 +7,11 @@ const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
  * Signs in through the real magic-link flow, reading the email from local Mailpit.
  * New accounts land on onboarding first; that's skipped unless `stayOnOnboarding` is set.
  */
-export async function signIn(page: Page, email: string, { stayOnOnboarding = false, tour = false } = {}) {
+export async function signIn(
+  page: Page,
+  email: string,
+  { stayOnOnboarding = false, tour = false, variant = "control" }: { stayOnOnboarding?: boolean; tour?: boolean; variant?: "control" | "first_win" } = {}
+) {
   await page.goto("/login?next=/board");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
@@ -29,7 +33,12 @@ export async function signIn(page: Page, email: string, { stayOnOnboarding = fal
   await expect(page).toHaveURL(/\/onboarding/);
   // The welcome tour shows once; every spec but the tour's own marks it seen so it can't cover the page.
   if (!tour) await servicePatch(`profiles?id=eq.${await userIdFor(email)}`, { toured_at: new Date().toISOString() });
-  if (stayOnOnboarding) return;
+  if (stayOnOnboarding) {
+    // onboarding_first_win is seeded at 50%, so a test that stays on onboarding pins its variant with a per-user override.
+    await servicePost("feature_flag_overrides", { key: "onboarding_first_win", user_id: await userIdFor(email), enabled: variant === "first_win" });
+    await page.reload();
+    return;
+  }
   await page.getByRole("button", { name: "Skip setup for now" }).click();
   await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
 }
