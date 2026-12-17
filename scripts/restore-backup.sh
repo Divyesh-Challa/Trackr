@@ -58,7 +58,7 @@ fi
 echo "Starting ephemeral pgvector/pgvector:pg17 container (${container_name})..."
 docker run -d \
   --name "$container_name" \
-  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_HOST_AUTH_METHOD=trust \
   -e POSTGRES_DB=postgres \
   -v "${tmp_dir}:/backup:ro" \
   pgvector/pgvector:pg17 >/dev/null
