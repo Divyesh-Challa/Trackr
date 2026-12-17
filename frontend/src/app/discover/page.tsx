@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { hasSupabaseAuthCookie } from "@/lib/supabase/middleware";
 import { trackedJobIdsAmong } from "@/lib/data/applications";
 import { previousActiveDay, profileFeedDefaults } from "@/lib/data/profiles";
+import { cachedPublicFeed, cachedPublicPulse } from "@/lib/public-cache";
 import { feedDefaults, feedPulse, feedSearchParams, feedTabCounts, parseFeedParams, queryFeed, trackedJobIds as trackedIdsFor } from "@/lib/feed";
 import DiscoverView from "./DiscoverView";
 
@@ -22,38 +25,57 @@ export default async function DiscoverPage({
 }) {
   const params = await searchParams;
   const filters = parseFeedParams(params);
-  const supabase = await createClient();
+  const cookieStore = await cookies();
+  const supabase = hasSupabaseAuthCookie(cookieStore.getAll()) ? await createClient() : null;
+  const user = supabase ? (await supabase.auth.getUser()).data.user : null;
+
+  if (!user) {
+    const [{ jobs, total }, pulse] = await Promise.all([
+      filters.tracked || filters.hidden ? Promise.resolve({ jobs: [], total: 0 }) : cachedPublicFeed(filters),
+      cachedPublicPulse(),
+    ]);
+
+    if (!jobs.length && filters.page > 1) redirect(`/discover?${feedSearchParams({ ...filters, page: 1 })}`);
+
+    return (
+      <DiscoverView
+        jobs={jobs}
+        total={total}
+        filters={filters}
+        signedIn={false}
+        trackedJobIds={[]}
+        pulse={pulse}
+        tabCounts={null}
+      />
+    );
+  }
 
   // A bare /discover opens on the user's own feed; "Clear all" and "Show all" add ?all=1 to stay unfiltered.
   if (!Object.keys(params).length) {
-    const { data: auth } = await supabase.auth.getUser();
-    if (auth.user) {
-      const { data } = await profileFeedDefaults(supabase, auth.user.id);
-      const saved = feedDefaults(data?.feed_defaults);
-      if (saved) redirect(`/discover?${saved}`);
-    }
+    const { data } = await profileFeedDefaults(supabase!, user.id);
+    const saved = feedDefaults(data?.feed_defaults);
+    if (saved) redirect(`/discover?${saved}`);
   }
-  const { data: auth } = await supabase.auth.getUser();
+
   // "New since your last visit": postings first seen after the end of the user's previous active day.
   let since: string | null = null;
-  if (auth.user) {
-    const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
-    const { data } = await previousActiveDay(supabase, today);
-    if (data?.[0]) since = new Date(Date.parse(`${data[0].day}T00:00:00Z`) + 86_400_000).toISOString();
-  }
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+  const { data: prevDay } = await previousActiveDay(supabase!, today);
+  if (prevDay?.[0]) since = new Date(Date.parse(`${prevDay[0].day}T00:00:00Z`) + 86_400_000).toISOString();
+
   const [{ jobs, total }, pulse, tabCounts] = await Promise.all([
     filters.tracked
-      ? trackedIdsFor(supabase, filters.tracked).then((ids) => queryFeed(supabase, filters, ids))
-      : queryFeed(supabase, filters),
-    feedPulse(supabase, since),
-    auth.user ? feedTabCounts(supabase) : null,
+      ? trackedIdsFor(supabase!, filters.tracked).then((ids) => queryFeed(supabase!, filters, ids))
+      : queryFeed(supabase!, filters),
+    feedPulse(supabase!, since),
+    feedTabCounts(supabase!),
   ]);
 
   if (!jobs.length && filters.page > 1) redirect(`/discover?${feedSearchParams({ ...filters, page: 1 })}`);
 
   let trackedJobIds: string[] = [];
-  if (auth.user && jobs.length) {
-    const { data } = await trackedJobIdsAmong(supabase, jobs.map((j) => j.id));
+  if (jobs.length) {
+    const { data } = await trackedJobIdsAmong(supabase!, jobs.map((j) => j.id));
     trackedJobIds = (data ?? []).flatMap((r) => (r.job_id ? [r.job_id] : []));
   }
 
@@ -62,7 +84,7 @@ export default async function DiscoverPage({
       jobs={jobs}
       total={total}
       filters={filters}
-      signedIn={Boolean(auth.user)}
+      signedIn
       trackedJobIds={trackedJobIds}
       pulse={pulse}
       tabCounts={tabCounts}

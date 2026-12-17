@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/site";
 import { CITIES, ROLES } from "@/lib/collections";
 import { GUIDES } from "@/lib/blog";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 900;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   // shortcut: one request returns at most 1000 rows, so only the newest 1000 open jobs are listed; page with .range() once the feed outgrows that.
   const [{ data }, { data: companies }] = await Promise.all([
     supabase

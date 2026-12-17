@@ -1,22 +1,24 @@
 import { cache } from "react";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { hasSupabaseAuthCookie } from "@/lib/supabase/middleware";
 import { firstApplicationIdForJob } from "@/lib/data/applications";
-import { companyProfile } from "@/lib/data/companies";
-import { companySlug, getJob, relatedJobs } from "@/lib/feed";
+import { cachedCompanyProfile, cachedPublicJob, cachedRelatedJobs } from "@/lib/public-cache";
+import { companySlug, getJob } from "@/lib/feed";
 import { JobRows } from "@/components/JobRows";
 import { JobPage } from "../JobDetail";
 import { CompanySnapshot } from "../CompanySnapshot";
 
 type Props = { params: Promise<{ id: string }> };
 
-const loadJob = cache(async (id: string) => getJob(await createClient(), id));
+const loadPublicJob = cache(async (id: string) => cachedPublicJob(id));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const job = await loadJob((await params).id);
+  const job = await loadPublicJob((await params).id);
   if (!job) return { title: "Job not found | Trackr" };
   const place = job.locations[0] ?? "Canada";
   return {
@@ -40,7 +42,7 @@ function plainText(md?: string | null) {
 }
 
 /** schema.org JobPosting, so the listing is eligible for Google's job search. */
-function jobPostingLd(job: NonNullable<Awaited<ReturnType<typeof loadJob>>>) {
+function jobPostingLd(job: NonNullable<Awaited<ReturnType<typeof loadPublicJob>>>) {
   const remote = job.work_model === "REMOTE";
   return {
     "@context": "https://schema.org",
@@ -72,15 +74,19 @@ function jobPostingLd(job: NonNullable<Awaited<ReturnType<typeof loadJob>>>) {
 }
 
 export default async function JobDetailPage({ params }: Props) {
-  const job = await loadJob((await params).id);
+  const { id } = await params;
+  const cookieStore = await cookies();
+  const supabase = hasSupabaseAuthCookie(cookieStore.getAll()) ? await createClient() : null;
+  const user = supabase ? (await supabase.auth.getUser()).data.user : null;
+
+  // Signed-in views read job_feed uncached so personal match scores stay live; anonymous views reuse the 300 s public cache.
+  const job = user ? await getJob(supabase!, id) : await loadPublicJob(id);
   if (!job) notFound();
 
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  const [{ data: tracked }, related, { data: company }] = await Promise.all([
-    auth.user ? firstApplicationIdForJob(supabase, job.id) : { data: null },
-    relatedJobs(supabase, job),
-    companyProfile(supabase, companySlug(job.company_name)),
+  const [{ data: tracked }, related, company] = await Promise.all([
+    user ? firstApplicationIdForJob(supabase!, job.id) : { data: null },
+    cachedRelatedJobs(job),
+    cachedCompanyProfile(companySlug(job.company_name)),
   ]);
 
   return (
@@ -95,7 +101,7 @@ export default async function JobDetailPage({ params }: Props) {
           </p>
         )}
         <div className="rounded-xl shadow-sm bg-surface p-6">
-          <JobPage job={job} signedIn={Boolean(auth.user)} initiallyTracked={Boolean(tracked?.length)} />
+          <JobPage job={job} signedIn={Boolean(user)} initiallyTracked={Boolean(tracked?.length)} />
         </div>
         {related.sameCompany.length > 0 && (
           <section aria-labelledby="same-company" className="space-y-2 pt-4">

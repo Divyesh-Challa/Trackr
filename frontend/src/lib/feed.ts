@@ -184,6 +184,37 @@ export function feedSearchParams(f: FeedFilters): URLSearchParams {
   return p;
 }
 
+const sortedUnique = <T extends string>(items: readonly T[]): T[] =>
+  [...new Set(items)].sort((a, b) => a.localeCompare(b));
+
+/** Canonical filter shape for public cache keys so equivalent query strings share one cache entry. */
+export function normalizePublicFeedFilters(f: FeedFilters): FeedFilters {
+  return {
+    q: f.q.trim().replace(/\s+/g, " "),
+    provinces: sortedUnique(f.provinces),
+    cities: sortedUnique(f.cities),
+    skills: sortedUnique(f.skills),
+    terms: sortedUnique(f.terms),
+    disciplines: sortedUnique(f.disciplines),
+    workModels: sortedUnique(f.workModels),
+    jobTypes: sortedUnique(f.jobTypes),
+    smallCompanies: f.smallCompanies,
+    bigTech: f.bigTech,
+    postedWithin: f.postedWithin,
+    minPay: f.minPay,
+    eligibleOnly: f.eligibleOnly,
+    sort: f.sort,
+    hidden: f.hidden,
+    tracked: f.tracked,
+    page: f.page,
+  };
+}
+
+/** Deterministic cache key for anonymous /discover queries. */
+export function publicFeedCacheKey(f: FeedFilters): string {
+  return feedSearchParams(normalizePublicFeedFilters(f)).toString() || "default";
+}
+
 /** The saved query a user's feed opens on, re-validated like any URL (null when nothing is set). */
 export function feedDefaults(saved: string | null | undefined): string | null {
   if (!saved) return null;
@@ -333,10 +364,12 @@ export async function getJob(
   return { ...toDiscoveredJob(row), is_active: row.is_active, last_seen_at: row.is_active ? row.last_seen_at : undefined };
 }
 
+export type RelatedJobInput = Pick<DiscoveredJob, "id" | "company_name" | "disciplines" | "skills">;
+
 /** Open roles at the same company, and others in the same field that ask for the same skills. */
 export async function relatedJobs(
   supabase: SupabaseClient<Database>,
-  job: DiscoveredJob
+  job: RelatedJobInput
 ): Promise<{ sameCompany: DiscoveredJob[]; similar: DiscoveredJob[] }> {
   const open = () => supabase.from("jobs").select(JOB_COLUMNS).eq("is_active", true).neq("id", job.id);
   let similar = open().neq("company_name", job.company_name);

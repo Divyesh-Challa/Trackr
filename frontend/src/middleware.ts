@@ -30,7 +30,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Exclude static assets, image optimisation, and /api/health so uptime probes never touch session cookies or auth middleware.
-    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|api/health(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Exclude static assets, image optimisation, feeds, and stateless/token-authed endpoints so they never run session middleware.
+    "/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|api/stripe/webhook(?:/|$)|api/cron(?:/|$)|api/v1(?:/|$)|api/mcp(?:/|$)|api/health(?:/|$)|sitemap\\.xml$|robots\\.txt$|blog/feed\\.xml$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
