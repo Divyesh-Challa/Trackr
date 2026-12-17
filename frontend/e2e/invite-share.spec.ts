@@ -72,6 +72,7 @@ test.describe("invite and share prompts", () => {
     await moveViaDrawer(page, "Offer Intern", "Interviewing");
     await moveViaDrawer(page, "Offer Intern", "Offer");
     await expect(page.getByText("Moved to Offer").last()).toBeVisible();
+    await page.waitForLoadState("networkidle");
     await expect(prompt(page)).toHaveCount(0);
   });
 
@@ -90,6 +91,7 @@ test.describe("invite and share prompts", () => {
     await prompt(page).getByRole("button", { name: "Dismiss" }).click();
     await moveViaDrawer(page, "Second Role", "Applied");
     await expect(page.getByText("Moved to Applied").last()).toBeVisible();
+    await page.waitForLoadState("networkidle");
     await expect(prompt(page)).toHaveCount(0);
 
     await page.goto("/home");
@@ -112,6 +114,7 @@ test.describe("invite and share prompts", () => {
     await page.reload();
     await moveViaDrawer(page, "Back Role", "Applied");
     await expect(page.getByText("Moved to Applied")).toBeVisible();
+    await page.waitForLoadState("networkidle");
     await expect(prompt(page)).toHaveCount(0);
   });
 
