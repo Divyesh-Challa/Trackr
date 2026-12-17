@@ -10,7 +10,7 @@ import json
 import logging
 import os
 
-SITE = os.environ.get("SITE_URL", "https://trackr-portal.vercel.app").rstrip("/")
+SITE = os.environ.get("SITE_URL", "https://trackrjobs.ca").rstrip("/")
 # Several matches in one run become a single summary, so a busy morning isn't a burst of buzzes.
 MAX_SINGLE = 2
 

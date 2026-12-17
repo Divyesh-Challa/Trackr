@@ -1,7 +1,7 @@
 // Messages between the content script, the side panel and the service worker, and stored settings.
 import type { FilledField, KitPayload } from "../../frontend/src/lib/autofill";
 
-export const DEFAULT_BASE_URL = "https://trackr-portal.vercel.app";
+export const DEFAULT_BASE_URL = "https://trackrjobs.ca";
 
 export type Settings = { baseUrl?: string; token?: string; resume?: { name: string; dataUrl: string } };
 
