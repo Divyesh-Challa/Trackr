@@ -1,7 +1,7 @@
 -- Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'pager@test.local'),
@@ -49,12 +49,31 @@ from generate_series(1, 3) g;
 select ok((select breached from public.monitor_checks() where key = 'source_drop:fast:zz-test'), 'a source that vanished from recent runs breaches');
 select ok(not (select breached from public.monitor_checks() where key = 'ingest_fast_stale'), 'a fast run a minute ago is fresh');
 
--- A lane that stopped starting runs, and muting just that subject.
-insert into public.ingest_shadow_runs (lane, started_at, status) values ('zz-lane', now() - interval '40 minutes', 'failed');
-select ok((select breached from public.monitor_checks() where key = 'edge_heartbeat:zz-lane'), 'an idle lane breaches');
+-- Uneven fast shards compare only against their own shard history, never against other shards or whole sweeps.
+insert into public.ingest_runs (started_at, finished_at, status, stats)
+select now() - make_interval(hours => g), now() - make_interval(hours => g), 'succeeded',
+       jsonb_build_object('mode', 'fast', 'lane', 'boards', 'shard', '0/4', 'kept_by_source', jsonb_build_object('zz-shard', 50))
+from generate_series(1, 6) g;
+insert into public.ingest_runs (started_at, finished_at, status, stats)
+select now() - make_interval(mins => g), now() - make_interval(mins => g), 'succeeded',
+       jsonb_build_object('mode', 'fast', 'lane', 'boards', 'shard', '1/4', 'kept_by_source', jsonb_build_object('zz-shard', 12))
+from generate_series(1, 6) g;
+select ok(not (select breached from public.monitor_checks() where key = 'source_drop:fast:0/4:zz-shard'), 'shard 0/4 stays healthy against its own median');
+select ok(not (select breached from public.monitor_checks() where key = 'source_drop:fast:1/4:zz-shard'), 'smaller shard 1/4 does not falsely breach against larger shard 0/4');
+
+-- A live Edge lane that stopped starting runs, and muting just that subject.
+insert into public.ingest_runs (started_at, status, stats)
+values (now() - interval '40 minutes', 'failed', '{"lane": "zz-lane", "mode": "fast"}'::jsonb);
+select ok((select breached from public.monitor_checks() where key = 'edge_heartbeat:zz-lane'), 'an idle live lane breaches');
 insert into public.monitors (key, enabled, threshold, note) values ('edge_heartbeat:zz-lane', false, 0, 'muted');
 select is((select count(*)::int from public.monitor_checks() where key = 'edge_heartbeat:zz-lane'), 0, 'a disabled subject row mutes it');
 select is((select value from public.monitor_checks() where key = 'edge_failures:zz-lane'), 1::numeric, 'a failure in the last hour counts');
+
+-- Hourly full lane reports failures/kills without false-alarming the 15-min heartbeat.
+insert into public.ingest_runs (started_at, status, stats)
+values (now() - interval '25 minutes', 'running', '{"lane": "full", "mode": "full"}'::jsonb);
+select is((select value from public.monitor_checks() where key = 'edge_failures:full'), 1::numeric, 'a killed full-lane run counts as an edge failure');
+select is((select count(*)::int from public.monitor_checks() where key = 'edge_heartbeat:full'), 0, 'hourly full lane does not trigger the 15-min edge_heartbeat');
 
 -- Pages go only to devices of users with the ops_pager override.
 select is((select array_agg(endpoint) from public.monitor_pager_subscriptions()), array['https://push.test/pager'], 'only pager devices');

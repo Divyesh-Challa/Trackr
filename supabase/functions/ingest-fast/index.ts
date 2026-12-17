@@ -1,16 +1,16 @@
-// The fast lane on Edge Functions, in shadow mode: pg_cron jobs `ingest-shadow-*` call this beside the
-// live Python fast lane. It fetches and classifies and records what it would have written
-// (ingest_shadow_runs / ingest_shadow_keys); it never writes to `jobs`.
+// The live fast lane on Edge Functions: pg_cron jobs `ingest-fast-0..3` call this staggered across
+// each 5-minute slot. It scans this shard's company boards, upserts brand-new postings into `jobs`
+// via SupabaseStore, and sends Web Push alerts for matching subscriptions.
 //
 // Body: {shard, shards}: this call's slice of the fast lane's boards (every 5 minutes). Workday runs in
-// its own function, ingest-workday.
+// its own function, ingest-workday, and the hourly full pass still runs on GitHub (pg_cron ingest-jobs).
 //
 // Auth: `Authorization: Bearer <INGEST_CRON_SECRET>` (the vault's `ingest_cron_secret`). JWT checks are
 // off for this function (config.toml) so the cron needs no user token.
 
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { cronAuthorized } from "../_shared/cron-auth.ts";
-import { PoliteClient, runShadow, SupabaseStore } from "../_shared/ingest/mod.ts";
+import { PoliteClient, runIngest, sendAlerts, SupabaseStore } from "../_shared/ingest/mod.ts";
 import { BOARDS_YAML, SEEDS_YAML } from "./config.gen.ts";
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;
@@ -27,9 +27,27 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   const count = Number.isInteger(body.shards) && body.shards > 0 && body.shards <= 16 ? body.shards : 1;
   const index = Number.isInteger(body.shard) && body.shard >= 0 && body.shard < count ? body.shard : 0;
-  const run = runShadow({ client: new PoliteClient(), config, store: new SupabaseStore(db), shard: { index, count } })
-    .then((r) => console.log(JSON.stringify({ run: r.runId, lane: r.stats.lane, shard: `${index}/${count}`, status: r.status, kept: r.stats.kept, new: r.stats.new })))
-    .catch((e) => console.error("shadow run failed", e));
+  const run = runIngest({
+    client: new PoliteClient(),
+    config,
+    store: new SupabaseStore(db),
+    fast: true,
+    shard: { index, count },
+    lane: "boards",
+    alerts: (store) => sendAlerts(store),
+  })
+    .then((r) =>
+      console.log(JSON.stringify({
+        run: r.runId,
+        lane: r.stats.lane,
+        shard: `${index}/${count}`,
+        status: r.status,
+        kept: r.stats.kept,
+        inserted: r.inserted,
+        alerts: r.stats.alerts,
+      }))
+    )
+    .catch((e) => console.error("fast ingest failed", e));
 
   // Answer the cron at once and keep running until the sweep ends (or the wall-clock limit stops it).
   if (typeof EdgeRuntime !== "undefined") {
