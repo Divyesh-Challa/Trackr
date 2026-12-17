@@ -3,14 +3,18 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { PLANS, parsePlan } from "../stripe";
+import { planPriceLabel } from "../trial-reminder";
+import { PRICES } from "../../../scripts/stripe-setup.mjs";
 
 describe("PLANS and parsePlan", () => {
-  it("defines monthly, term, and $80 CAD year plans", () => {
-    expect(PLANS).toEqual({
-      monthly: { lookupKey: "trackr_pro_monthly", label: "$7.99 CAD / month" },
-      term: { lookupKey: "trackr_pro_term", label: "$29 CAD / 4 months" },
-      year: { lookupKey: "trackr_pro_year", label: "$80 CAD / year" },
-    });
+  it("matches each PLANS entry label to planPriceLabel() of its Stripe PRICES entry", () => {
+    for (const plan of Object.values(PLANS)) {
+      const price = PRICES.find((p: { lookup_key: string }) => p.lookup_key === plan.lookupKey);
+      expect(price).toBeDefined();
+      expect(plan.label).toBe(
+        planPriceLabel(price!.unit_amount, "cad", price!.recurring.interval, price!.recurring.interval_count),
+      );
+    }
   });
 
   it("accepts valid plan keys and falls back to monthly for invalid or prototype values", () => {

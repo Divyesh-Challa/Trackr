@@ -76,7 +76,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
 
         <section aria-labelledby="pro-plan" className="rounded-xl border-2 border-slate-950 bg-surface p-6">
           <h2 id="pro-plan" className="text-lg font-semibold text-slate-900">Pro</h2>
-          {/* The term plan leads: it matches a co-op term and is the lower monthly price. */}
+          {/* The term plan leads: it matches a co-op term. */}
           <p className="mt-1 font-display text-title text-slate-900">
             $7.25 <span className="text-base font-normal text-slate-500">CAD / mo · one co-op term</span>
           </p>
