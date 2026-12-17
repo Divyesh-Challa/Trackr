@@ -13,6 +13,7 @@ import { JobRows } from "@/components/JobRows";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { MatchPill } from "@/components/MatchBadge";
 import TrialNotice from "../board/TrialNotice";
+import UpgradedInvite from "./UpgradedInvite";
 
 export const metadata: Metadata = { title: "Home | Trackr" };
 
@@ -29,7 +30,8 @@ const MOVE_ICON: Record<string, typeof Search> = { resume: FileText, save: Searc
 const moveIcon = (m: Move) => (m.id.startsWith("due-") ? CalendarClock : m.id.startsWith("quiet-") ? MailQuestion : MOVE_ICON[m.id] ?? ArrowRight);
 
 /** The signed-in hub: one list of what needs the user today, most urgent first. */
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ upgraded?: string }> }) {
+  const { upgraded } = await searchParams;
   const supabase = await createClient();
   const seenCookie = (await cookies()).get(SEEN_COOKIE)?.value ?? null;
   const now = Date.now();
@@ -67,6 +69,7 @@ export default async function HomePage() {
   return (
     <div className="space-y-6">
       <TrialNotice />
+      {upgraded === "1" && <UpgradedInvite />}
       <header className="space-y-1">
         <h1 className="font-display text-title text-slate-950">
           {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
