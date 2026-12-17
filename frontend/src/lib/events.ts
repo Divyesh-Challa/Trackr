@@ -9,6 +9,19 @@ export type EventProps = {
   trial_card_step: { step: string };
   trial_card_abandoned: { step?: string };
   watch_set: { company?: string };
+  onboarding_step: { step: string; variant: string };
+  onboarding_done: { variant: string };
+  first_save: { source: string };
+  pricing_view: { from: string };
+  checkout_start: { plan: string };
+  invite_shown: { where: string };
+  invite_copied: { where: string };
+  share_created: { kind: string };
+  survey_answered: Record<string, never>;
+  /** Written only by the Stripe webhook, never by the browser. */
+  trial_started: { subscription_id: string };
+  trial_converted: { subscription_id: string };
+  subscription_canceled: { subscription_id: string };
 };
 export type EventName = keyof EventProps;
 

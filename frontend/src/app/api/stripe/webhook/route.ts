@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { billingEventsFor } from "@/lib/billing-events";
 
 export const runtime = "nodejs";
 
@@ -39,6 +40,22 @@ export async function POST(request: NextRequest) {
       cancel_at_period_end: sub.cancel_at_period_end,
     });
     if (error) throw new Error(error.message);
+    return userId;
+  };
+
+  // Stripe retries failed deliveries, so each billing event is written once per subscription.
+  const record = async (sub: Stripe.Subscription, userId: string) => {
+    for (const name of billingEventsFor(event)) {
+      const { count } = await admin
+        .from("events")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("name", name)
+        .contains("props", { subscription_id: sub.id });
+      if (count) continue;
+      const { error } = await admin.from("events").insert({ user_id: userId, name, props: { subscription_id: sub.id } });
+      if (error) throw new Error(error.message);
+    }
   };
 
   try {
@@ -54,7 +71,7 @@ export async function POST(request: NextRequest) {
       case "customer.subscription.created":
       case "customer.subscription.updated":
       case "customer.subscription.deleted":
-        await save(event.data.object);
+        await record(event.data.object, await save(event.data.object));
         break;
     }
   } catch (err) {

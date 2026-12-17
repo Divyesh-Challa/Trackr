@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { getSubscription } from "@/lib/data/billing";
+import { getSubscription, logPricingView } from "@/lib/data/billing";
 import { profileTimezone } from "@/lib/data/profiles";
 import { formatDateIn } from "@/lib/application-lifecycle";
 import { TRIAL_DAYS, billingConfigured } from "@/lib/stripe";
@@ -11,7 +11,7 @@ import { FREE, PRO } from "@/lib/plans";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Pricing | Trackr" };
 
-export default async function PricingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
+export default async function PricingPage({ searchParams }: { searchParams: Promise<{ billing?: string; from?: string }> }) {
   const params = await searchParams;
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
@@ -23,6 +23,10 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
     ? formatDateIn(new Date(sub.current_period_end), (await profileTimezone(supabase)).data?.timezone, { month: "long", day: "numeric", year: "numeric" })
     : null;
   const enabled = billingConfigured();
+  if (auth.user) {
+    const { error } = await logPricingView(supabase, auth.user.id, params.from ?? "direct");
+    if (error) console.error("pricing_view log failed", error.message);
+  }
 
   const cta = (plan: "monthly" | "term", label: string, primary: boolean) => {
     const cls = primary
