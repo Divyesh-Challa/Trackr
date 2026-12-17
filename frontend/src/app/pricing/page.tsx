@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getSubscription } from "@/lib/data/billing";
+import { profileTimezone } from "@/lib/data/profiles";
+import { formatDateIn } from "@/lib/application-lifecycle";
 import { TRIAL_DAYS, billingConfigured } from "@/lib/stripe";
 import { FREE, PRO } from "@/lib/plans";
 
@@ -17,6 +19,9 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
     ? await getSubscription(supabase)
     : { data: null };
   const isPro = Boolean(sub && ["active", "trialing", "past_due"].includes(sub.status));
+  const periodEnd = isPro && sub?.current_period_end
+    ? formatDateIn(new Date(sub.current_period_end), (await profileTimezone(supabase)).data?.timezone, { month: "long", day: "numeric", year: "numeric" })
+    : null;
   const enabled = billingConfigured();
 
   const cta = (plan: "monthly" | "term", label: string, primary: boolean) => {
@@ -82,8 +87,8 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
               <>
                 <p className="text-sm text-emerald-700">
                   {sub?.status === "trialing" ? "You're on the free trial" : "You're on Pro"}
-                  {sub?.current_period_end
-                    ? ` · ${sub.cancel_at_period_end ? "ends" : sub.status === "trialing" ? "first charge" : "renews"} ${new Date(sub.current_period_end).toLocaleDateString()}`
+                  {sub && periodEnd
+                    ? ` · ${sub.cancel_at_period_end ? "ends" : sub.status === "trialing" ? "first charge" : "renews"} ${periodEnd}`
                     : ""}
                 </p>
                 <form action="/api/billing/portal" method="post">

@@ -7,13 +7,21 @@ import type { DbStatus } from "./mappers";
 
 export const DEFAULT_TIMEZONE = "America/Toronto";
 
+/**
+ * A moment formatted in a timezone (YYYY-MM-DD unless options say otherwise); unknown or missing
+ * zones fall back to Toronto. Server code runs in UTC, so a date a user reads must go through here.
+ */
+export function formatDateIn(date: Date, timeZone?: string | null, options: Intl.DateTimeFormatOptions = {}): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", { ...options, timeZone: timeZone || DEFAULT_TIMEZONE }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat("en-CA", { ...options, timeZone: DEFAULT_TIMEZONE }).format(date);
+  }
+}
+
 /** Today's date (YYYY-MM-DD) in a timezone; unknown or missing zones fall back to Toronto. */
 export function todayIn(timeZone?: string | null, now = new Date()): string {
-  try {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: timeZone || DEFAULT_TIMEZONE }).format(now);
-  } catch {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_TIMEZONE }).format(now);
-  }
+  return formatDateIn(now, timeZone);
 }
 
 /** A Date as YYYY-MM-DD in the runtime's own timezone (the browser's, in client code). */
