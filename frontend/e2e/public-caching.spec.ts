@@ -27,7 +27,7 @@ test("anonymous discover and job detail serve cached public data without sb-* co
 
   // Equivalent filter order maps to the same public view.
   await page.goto("/discover?province=ON,BC");
-  await expect(results(page)).toHaveText(listA);
+  await expect(results(page)).toHaveText(listA, { useInnerText: true });
 
   // Anonymous browsing never sets a Supabase auth cookie.
   const sbCookies = (await context.cookies()).filter((c) => c.name.startsWith("sb-"));
