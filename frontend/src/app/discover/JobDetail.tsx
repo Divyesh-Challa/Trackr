@@ -19,8 +19,6 @@ import { CompanyLogo } from "@/components/CompanyLogo";
 import { formatSeenAfter } from "@/lib/speed";
 import { createApplication } from "@/lib/api";
 import { inviteIfFirstApplied } from "@/lib/tracker-hooks";
-import { logFirstSave } from "@/lib/events";
-import { createClient } from "@/lib/supabase/client";
 import { logApplyClick } from "@/lib/events";
 import { fetchJobDescription } from "@/lib/data/job-description";
 import { companySlug, termLabel } from "@/lib/feed";
@@ -50,7 +48,6 @@ export function JobPage({ job, signedIn, initiallyTracked }: { job: DiscoveredJo
     mutationFn: (status: "WISHLIST" | "APPLIED") => createApplication(trackInput(job, status)),
     onSuccess: (_data, status) => {
       setTracked(true);
-      void logFirstSave(createClient(), "discover");
       if (status === "APPLIED") void inviteIfFirstApplied();
     },
     onError: (err: Error) => {

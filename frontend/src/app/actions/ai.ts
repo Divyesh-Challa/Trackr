@@ -151,7 +151,8 @@ export async function tailorOneBullet(applicationId: string): Promise<AiResult<C
   const result = await runStructured({
     feature: "tailor",
     schema: OneBulletSchema,
-    maxTokens: 1500,
+    effort: "low",
+    maxTokens: 3000,
     system: `You tailor one bullet of a student's resume to one internship or co-op posting.\n${HONESTY_RULES}\nPick the single bullet that best fits the job. Return its exact id, a rewritten version (one line, starts with a strong verb, no first person) and a short reason it fits this job.`,
     prompt: `Role: ${app!.role_title} at ${app!.company_name}\n<job_description>\n${app!.description!.slice(0, 15000)}\n</job_description>\n<bullets>\n${bulletsXml(bullets)}\n</bullets>`,
   });

@@ -14,8 +14,8 @@ import AlertsSection from "@/components/AlertsSection";
 import { DISCIPLINES, PROVINCES, feedSearchParams, parseFeedParams, queryFeed, termLabel, upcomingTerms } from "@/lib/feed";
 import { createClient } from "@/lib/supabase/client";
 import { createApplication } from "@/lib/api";
-import { logEvent, logFirstSave } from "@/lib/events";
-import { FIRST_WIN_STEPS, TRIAL_PRICE_LINE, TRIAL_VALUE_LINE, WATERLOO_EARNINGS_URL, firstWinSteps, topMatches, type OnboardingVariant } from "@/lib/first-win";
+import { logEvent } from "@/lib/events";
+import { FIRST_WIN_STEPS, HEARD_FROM_OPTIONS, TRIAL_PRICE_LINE, TRIAL_VALUE_LINE, WATERLOO_EARNINGS_URL, firstWinSteps, topMatches, type OnboardingVariant } from "@/lib/first-win";
 import { applicationIdForJob } from "@/lib/data/first-win";
 import { MatchPill } from "@/components/MatchBadge";
 import { trackInput } from "@/app/discover/JobDetail";
@@ -39,16 +39,16 @@ const WHY: Record<StepName, string> = {
   "How we help": "You always review and press Submit yourself. This sets how far tailoring may rephrase your bullets.",
 };
 
-// Values match the check constraint on signup_sources.heard_from.
-const HEARD: { v: string; label: string; icon: LucideIcon }[] = [
-  { v: "friend", label: "A friend", icon: Users },
-  { v: "school", label: "School or club", icon: GraduationCap },
-  { v: "linkedin", label: "LinkedIn", icon: Linkedin },
-  { v: "social", label: "TikTok or Instagram", icon: Hash },
-  { v: "community", label: "Reddit or Discord", icon: MessageCircle },
-  { v: "search", label: "Search", icon: Search },
-  { v: "other", label: "Somewhere else", icon: MoreHorizontal },
-];
+const HEARD_ICONS: Record<(typeof HEARD_FROM_OPTIONS)[number]["v"], LucideIcon> = {
+  friend: Users,
+  school: GraduationCap,
+  linkedin: Linkedin,
+  social: Hash,
+  community: MessageCircle,
+  search: Search,
+  other: MoreHorizontal,
+};
+const HEARD = HEARD_FROM_OPTIONS.map((o) => ({ ...o, icon: HEARD_ICONS[o.v] }));
 
 const COUNTRIES = ["Canada", "United States"] as const;
 const BASES = ["Citizen", "Permanent resident", "Study permit", "Work permit (PGWP, open)", "Other"];
@@ -115,7 +115,8 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
 
   const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: fetchProfile });
   const { data: existing, isLoading } = useQuery({ queryKey: ["application-profile"], queryFn: fetchApplicationProfile });
-  const { data: ai } = useAiStatus();
+  const aiStatus = useAiStatus();
+  const ai = aiStatus.data;
   const variant: OnboardingVariant = firstWin ? "first_win" : "control";
   const trialForm = useRef<HTMLFormElement>(null);
 
@@ -158,7 +159,8 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
 
   // First-win: Tailor and match scores need AI on and a resume that has been read.
   const aiOn = Boolean(ai?.enabled && ai.allowed);
-  const resumeRead = (imported ?? 0) > 0 || (ai?.bulletCount ?? 0) > 0;
+  // Bullets, not parsed entries: an entry with no bullets gives Tailor nothing to rewrite. Resume's Continue waits for this to refresh.
+  const resumeRead = (ai?.bulletCount ?? 0) > 0;
   const scored = firstWin && aiOn && resumeRead;
   const STEPS: readonly StepName[] = answers ? ANSWER_STEPS : firstWin ? firstWinSteps(scored) : START_STEPS;
 
@@ -190,17 +192,23 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
     },
     onSuccess: (role) => {
       setSaved((prev) => (prev.some((r) => r.jobId === role.jobId) ? prev : [...prev, role]));
-      void logFirstSave(createClient(), "onboarding");
+      setTailored(null); // Tailor works on the newest saved role, so an earlier rewrite no longer applies
       void queryClient.invalidateQueries({ queryKey: ["applications"] });
     },
   });
   const tailor = useMutation({
     mutationFn: (applicationId: string) => tailorOneBullet(applicationId),
-    onSuccess: setTailored,
+    onSuccess: (result) => {
+      setTailored(result);
+      void queryClient.invalidateQueries({ queryKey: ["ai-status"] }); // the free allowance just went down
+    },
   });
+  const tailorTarget = saved[saved.length - 1];
 
   // One event per step shown; the variant lets the funnel compare both flows.
-  const shownStep = answers || isLoading ? null : STEPS[step];
+  // The step list depends on AI status, so nothing is shown (or counted) until it has answered.
+  const loading = isLoading || (firstWin && !answers && ai === undefined && !aiStatus.isError);
+  const shownStep = answers || loading ? null : STEPS[step];
   useEffect(() => {
     if (!shownStep) return;
     const db = createClient();
@@ -234,7 +242,7 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
         const r = await saveParsedResume(parsed, replace);
         if (!r.ok) throw new Error(r.error);
         setImported(r.entries);
-        void queryClient.invalidateQueries({ queryKey: ["ai-status"] });
+        await queryClient.invalidateQueries({ queryKey: ["ai-status"] });
       }
       if (name === "Contact") {
         await updateProfile({
@@ -258,6 +266,8 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
       }
       if (name === "How you found us" && heard && !skipHeard && by === 1) await setHeardFrom(heard);
       const done = finish ? { onboarded_at: new Date().toISOString() } : {};
+      // Stamped so retiring the flag later doesn't send first-win students through the tour.
+      if (finish && firstWin && !answers) await updateProfile({ toured_at: new Date().toISOString() });
       // Contact holds the address, which lives on the application profile.
       if (answers) await saveApplicationProfile({ ...app, work_auth: workAuth, ...done });
       else if (finish) await saveApplicationProfile(done);
@@ -279,13 +289,16 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
 
   /** Leaves the wizard through Stripe: the stamp and events are saved first because the form post replaces the page. */
   async function startTrial() {
+    if (saving) return;
     setSaving(true);
     setError(null);
     try {
       const db = createClient();
+      const now = new Date().toISOString();
+      await saveApplicationProfile({ onboarded_at: now });
+      await updateProfile({ toured_at: now });
       await logEvent(db, "trial_card_step", { step: "start_trial" });
       await logEvent(db, "onboarding_done", { variant });
-      await saveApplicationProfile({ onboarded_at: new Date().toISOString() });
       trialForm.current?.submit();
     } catch (e) {
       setError((e as Error).message);
@@ -294,6 +307,8 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
   }
 
   async function notNow() {
+    if (saving) return;
+    setSaving(true);
     await logEvent(createClient(), "trial_card_abandoned", { step: "not_now" });
     await advance(1, true);
   }
@@ -302,6 +317,7 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
     setSaving(true);
     try {
       await saveApplicationProfile({ onboarded_at: new Date().toISOString() });
+      if (firstWin) await updateProfile({ toured_at: new Date().toISOString() });
       await queryClient.invalidateQueries({ queryKey: ["tour"] });
       router.push(next);
     } catch (e) {
@@ -310,7 +326,7 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
     }
   }
 
-  if (isLoading) {
+  if (loading) {
     return (
       <div className="mt-16 flex justify-center text-slate-500">
         <Loader2 className="h-5 w-5 animate-spin" aria-label="Loading" />
@@ -510,12 +526,12 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
 
         {name === "Tailor" && (
           <div className="space-y-3">
-            {!saved.length ? (
+            {!tailorTarget ? (
               <p className="text-sm text-slate-700">Save a role on the Matches step and we&apos;ll tailor one of your bullets to it. You can also skip this.</p>
             ) : (
               <>
                 <p className="text-sm text-slate-700">
-                  For <span className="font-medium text-slate-900">{saved[0].title}</span> at {saved[0].company}. This uses one of your free tailors this month.
+                  For <span className="font-medium text-slate-900">{tailorTarget.title}</span> at {tailorTarget.company}. This uses one of your free tailors this month.
                 </p>
                 {tailored?.ok ? (
                   <div className="space-y-2 rounded-xl shadow-sm p-4 text-sm">
@@ -535,7 +551,7 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
                   <>
                     <button
                       type="button"
-                      onClick={() => tailor.mutate(saved[0].applicationId)}
+                      onClick={() => tailor.mutate(tailorTarget.applicationId)}
                       disabled={tailor.isPending}
                       className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
                     >
@@ -543,6 +559,7 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
                       {tailor.isPending ? "Tailoring…" : "Tailor one bullet"}
                     </button>
                     {tailored && !tailored.ok && <p role="alert" className="text-sm text-red-700">{tailored.error}</p>}
+                    {tailor.isError && <p role="alert" className="text-sm text-red-700">Couldn&apos;t tailor that bullet. Try again or continue.</p>}
                     {ai?.freeTier && <AiFreeTierNotice />}
                   </>
                 )}

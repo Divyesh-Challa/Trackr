@@ -24,5 +24,13 @@ export const TRIAL_PRICE_LINE = "$29 for a 4-month co-op term.";
 export const TRIAL_VALUE_LINE = "An average Waterloo co-op term paid $17,500 in 2025/26.";
 export const WATERLOO_EARNINGS_URL = "https://uwaterloo.ca/co-operative-education/about-co-op/co-op-earnings";
 
-/** Cookie set once the first-Home "How you found us" prompt is answered or skipped. */
-export const HEARD_PROMPT_COOKIE = "heard_prompt_done";
+// Values match the check constraint on signup_sources.heard_from.
+export const HEARD_FROM_OPTIONS = [
+  { v: "friend", label: "A friend" },
+  { v: "school", label: "School or club" },
+  { v: "linkedin", label: "LinkedIn" },
+  { v: "social", label: "TikTok or Instagram" },
+  { v: "community", label: "Reddit or Discord" },
+  { v: "search", label: "Search" },
+  { v: "other", label: "Somewhere else" },
+] as const;

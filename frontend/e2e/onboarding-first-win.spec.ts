@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { serviceGet, signIn, userIdFor } from "./helpers";
+import { serviceGet, servicePatch, signIn, userIdFor } from "./helpers";
 
 const events = async (userId: string) =>
   (await serviceGet(`events?select=name,props&user_id=eq.${userId}&order=id`)) as { name: string; props: Record<string, unknown> }[];
@@ -14,7 +14,7 @@ const stepsShown = (log: { name: string; props: Record<string, unknown> }[]) => 
 test("first-win onboarding: matches, save, alerts, trial card, then the heard-from prompt on Home", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one pass is enough");
   const email = `first-win-${Date.now()}@test.local`;
-  await signIn(page, email, { stayOnOnboarding: true, variant: "first_win" });
+  await signIn(page, email, { stayOnOnboarding: true, tour: true, variant: "first_win" });
   const userId = await userIdFor(email);
 
   await expect(page.getByText("Step 1 of 4")).toBeVisible();
@@ -53,14 +53,39 @@ test("first-win onboarding: matches, save, alerts, trial card, then the heard-fr
   expect(log.filter((e) => e.name === "first_save")).toHaveLength(1);
   expect(log.some((e) => e.name === "trial_card_step" && e.props.step === "start_trial")).toBe(true);
 
-  // No welcome tour for flagged students; the heard-from question comes once on Home.
+  // First-win completion stamps the tour as seen, so retiring the flag later can't show it.
+  const [stamped] = await serviceGet(`profiles?select=toured_at&id=eq.${userId}`);
+  expect(stamped.toured_at).not.toBeNull();
+
+  // Clear the stamp so only tourDue()'s flag check can keep the tour away: flagged students skip it.
+  await servicePatch(`profiles?id=eq.${userId}`, { toured_at: null });
   await page.goto("/home");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "How did you hear about Trackr?" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Reddit or Discord" }).click();
   await expect(page.getByRole("heading", { name: "How did you hear about Trackr?" })).toHaveCount(0);
   const [src] = await serviceGet(`signup_sources?select=heard_from&user_id=eq.${userId}`);
   expect(src.heard_from).toBe("community");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How did you hear about Trackr?" })).toHaveCount(0);
+});
+
+test("skipping the heard-from prompt keeps it away on every device", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  const email = `first-win-heard-${Date.now()}@test.local`;
+  await signIn(page, email, { stayOnOnboarding: true, variant: "first_win" });
+  const userId = await userIdFor(email);
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Not now" }).click();
+  await page.goto("/home");
+  await page.getByRole("button", { name: "Skip", exact: true }).click();
+  await expect.poll(async () => (await serviceGet(`events?select=id&user_id=eq.${userId}&name=eq.heard_prompt_dismissed`)).length).toBe(1);
+  // The dismissal lives on the account, not in a cookie: clearing cookies must not bring the prompt back.
+  const [src] = await serviceGet(`signup_sources?select=heard_from&user_id=eq.${userId}`);
+  expect(src?.heard_from ?? null).toBeNull();
+  await page.context().clearCookies({ name: /^heard/ });
   await page.reload();
   await expect(page.getByRole("heading", { name: "How did you hear about Trackr?" })).toHaveCount(0);
 });

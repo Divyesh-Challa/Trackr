@@ -22,8 +22,6 @@ import {
 } from "lucide-react";
 import { PulseLine } from "@/components/PulseLine";
 import { morphFrom } from "@/lib/view-transition";
-import { logFirstSave } from "@/lib/events";
-import { createClient } from "@/lib/supabase/client";
 import { createApplication, hideJob, unhideJob, updateProfile } from "@/lib/api";
 import { inviteIfFirstApplied } from "@/lib/tracker-hooks";
 import {
@@ -141,7 +139,6 @@ export default function DiscoverView({
       createApplication(trackInput(job, status)),
     onSuccess: (_data, { job, status }) => {
       setTracked((prev) => new Set(prev).add(job.id));
-      void logFirstSave(createClient(), "discover");
       if (status === "APPLIED") void inviteIfFirstApplied();
     },
     onError: (err: Error, { job }) => {

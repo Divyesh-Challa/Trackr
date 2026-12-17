@@ -22,6 +22,7 @@ export type EventProps = {
   share_created: { kind: "offer" | "season"; method: "share" | "download"; company_included: boolean };
   survey_answered: Record<string, never>;
   survey_dismissed: Record<string, never>;
+  heard_prompt_dismissed: Record<string, never>;
   /** Written only by the Stripe webhook, never by the browser. */
   trial_started: { subscription_id: string };
   trial_converted: { subscription_id: string };
@@ -53,14 +54,4 @@ export function atsHost(jobUrl: string): string | null {
 /** Fire-and-forget from a click handler: does not delay the link opening. */
 export function logApplyClick(job: { id: string; job_url: string }): void {
   void logEvent(createClient(), "apply_click", { job_id: job.id, ats_host: atsHost(job.job_url) });
-}
-
-/** Logs first_save once per user, from whichever surface saves their first role. */
-export async function logFirstSave(db: SupabaseClient<Database>, source: string): Promise<void> {
-  try {
-    const { count } = await db.from("events").select("id", { count: "exact", head: true }).eq("name", "first_save");
-    if ((count ?? 0) === 0) await logEvent(db, "first_save", { source });
-  } catch (e) {
-    console.error("logFirstSave failed:", e);
-  }
 }

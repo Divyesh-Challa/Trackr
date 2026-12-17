@@ -78,7 +78,7 @@ export async function userIdFor(email: string): Promise<string> {
   return user.id;
 }
 
-async function servicePatch(path: string, body: unknown) {
+export async function servicePatch(path: string, body: unknown) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("Set SUPABASE_SERVICE_ROLE_KEY (from `supabase status`) to run e2e tests");
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
