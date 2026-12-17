@@ -29,6 +29,7 @@ export default function PrivacyPage() {
         <li><strong>Feedback</strong> you choose to send us.</li>
         <li><strong>Technical data:</strong> anonymous page-view and performance statistics, and error reports when something breaks.</li>
         <li><strong>How you found Trackr and when you use it:</strong> when you sign up, the campaign tag or website of the link that first brought you here (for example &ldquo;reddit&rdquo;), and the dates you used Trackr while signed in. We use these only to see which channels work and whether Trackr stays useful, and they&apos;re in your data export.</li>
+        <li><strong>Product events:</strong> a short log of what you do in Trackr, such as finishing the setup steps, saving a job, viewing pricing, starting a trial, or cancelling. We use it to see where people get stuck and to measure the cost of the AI tools. It stays in our own database, is never shared with advertisers, and is in your data export.</li>
       </ul>
       <p>
         Contacts you add to an application (a recruiter&apos;s name or email, for example) are personal information

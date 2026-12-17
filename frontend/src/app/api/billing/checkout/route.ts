@@ -16,6 +16,10 @@ export async function POST(request: NextRequest) {
 
   const form = await request.formData();
   const plan: Plan = form.get("plan") === "term" ? "term" : "monthly";
+  // Service role: the funnel counts this server-side step, and a failed log must not block checkout.
+  await admin.from("events").insert({ user_id: auth.user.id, name: "checkout_start", props: { plan } }).then(({ error }) => {
+    if (error) console.error("checkout_start log failed", error.message);
+  });
   try {
     return NextResponse.redirect(await createCheckout(stripe, admin, auth.user, plan, origin), 303);
   } catch (err) {
