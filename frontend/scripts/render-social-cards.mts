@@ -1,7 +1,11 @@
-// Renders the weekly social cards (plain PNGs from public feed data) into a folder:
-//   NEXT_PUBLIC_SUPABASE_URL=... NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=... SITE_URL=https://... \
-//     node --experimental-strip-types scripts/render-social-cards.mts out-dir [--source instagram]
-// Reads job_feed through the anonymous (publishable-key) client, so only public job data is used.
+// Renders the weekly social cards (plain PNGs from public feed data) into a folder.
+// Run it once a week (Monday morning fits), from frontend/, against production's public URL and publishable key:
+//   NEXT_PUBLIC_SUPABASE_URL=... NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=... SITE_URL=https://your-domain \
+//     node --experimental-strip-types scripts/render-social-cards.mts ~/cards/$(date +%F) [--source instagram]
+// Five cards (overall, by city, by discipline, companies hiring, last 24 hours), each at 1080x1350 and 1080x1920.
+// Each prints a link tagged utm_source (default "cards"; use one value per platform), utm_medium=social and
+// utm_campaign=<date>-<card>, so signup_sources shows which cards bring sign-ups.
+// Reads only public job data. Needs network for fonts and company logos; a company without a usable logo shows initials.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
