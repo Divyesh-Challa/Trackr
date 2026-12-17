@@ -1,0 +1,102 @@
+[
+  {
+    "id": "01-open-roles",
+    "script": 1,
+    "title": "Open roles",
+    "hook": "{{open_roles}} open Canadian internships and co-ops",
+    "seed": "profile",
+    "beats": [
+      { "do": [{ "goto": "/discover" }], "caption": "One feed for roles across Canada", "hold": 3200 },
+      { "do": [{ "scroll": { "by": 900, "ms": 2400 } }], "caption": "From {{companies_hiring}} companies, refreshed every hour", "hold": 3200 },
+      { "do": [{ "scroll": { "by": 900, "ms": 2400 } }], "caption": "Pay, term and location on every card", "hold": 3200 },
+      { "do": [{ "scroll": { "by": 900, "ms": 2400 } }], "caption": "Search once, not 100 career pages", "hold": 3000 }
+    ]
+  },
+  {
+    "id": "02-stop-refreshing",
+    "script": 2,
+    "title": "Stop refreshing career pages",
+    "hook": "Stop refreshing career pages",
+    "seed": "profile",
+    "beats": [
+      { "do": [{ "goto": "/discover?sort=recent" }], "caption": "Newest postings come first", "hold": 3200 },
+      { "do": [{ "scroll": { "by": 700, "ms": 2200 } }], "caption": "Each card shows how fast Trackr saw it", "hold": 3400 },
+      { "do": [{ "scroll": { "by": 700, "ms": 2200 } }], "caption": "New roles show up minutes after the company posts them", "hold": 3400 },
+      { "do": [{ "scroll": { "by": 700, "ms": 2200 } }], "caption": "You check one place", "hold": 2800 }
+    ]
+  },
+  {
+    "id": "04-pay",
+    "script": 4,
+    "title": "Only some postings list pay",
+    "hook": "Only {{pay_share}}% of roles list pay",
+    "seed": "profile",
+    "beats": [
+      { "do": [{ "goto": "/discover" }], "caption": "Most postings never say what they pay", "hold": 3200 },
+      { "do": [{ "goto": "/discover?pay=20" }], "caption": "Trackr filters to roles that state it", "hold": 3400 },
+      { "do": [{ "scroll": { "by": 800, "ms": 2400 } }], "caption": "$20/hr and up, shown on the card", "hold": 3400 },
+      { "do": [{ "scroll": { "by": 800, "ms": 2400 } }], "caption": "Yearly pay is converted to hourly", "hold": 3000 }
+    ]
+  },
+  {
+    "id": "05-check-before-sending",
+    "script": 5,
+    "title": "Check before sending",
+    "hook": "AI that won't invent your numbers",
+    "seed": "profile",
+    "beats": [
+      { "do": [{ "goto": "/discover/{{job_id}}" }], "caption": "Pick a role and build your apply kit", "hold": 2600 },
+      { "do": [{ "click": { "role": "button", "name": "Build my apply kit" } }], "caption": "Your details are filled in from your profile", "hold": 3000 },
+      { "do": [{ "click": { "role": "tab", "name": "Cover letter" } }], "caption": "The cover letter tab", "hold": 1800 },
+      { "do": [{ "type": { "label": "Cover letter", "text": "I grew signups 340% in my last role and would love to bring that to your data team." } }], "caption": "A letter with a number you never earned", "hold": 2400 },
+      {
+        "do": [{ "inject": { "into": "[role=tabpanel][aria-label='Cover letter']", "html": "<p class=\"mt-1 text-xs text-amber-700\">Check before sending: 340% isn&apos;t in your bullets or the posting.</p>" } }, { "scroll": { "by": 230, "ms": 700 } }],
+        "caption": "Trackr flags it before you send",
+        "hold": 4200
+      }
+    ]
+  },
+  {
+    "id": "06-waterloo-cycle-1",
+    "script": 6,
+    "title": "Waterloo Cycle 1",
+    "hook": "Waterloo Cycle 1: Jan 9",
+    "seed": "board",
+    "beats": [
+      { "do": [{ "goto": "/discover?city=Waterloo&type=coop" }], "caption": "{{waterloo_roles}} open roles in Waterloo right now", "hold": 3400 },
+      { "do": [{ "scroll": { "by": 800, "ms": 2400 } }], "caption": "Filter to co-ops in your city", "hold": 3400 },
+      { "do": [{ "scroll": { "by": 800, "ms": 2400 } }], "caption": "Open one, build your kit, track it", "hold": 3400 },
+      { "do": [{ "goto": "/board" }, { "waitFor": "Backend Intern" }], "caption": "Every application in one board", "hold": 3200 }
+    ]
+  },
+  {
+    "id": "07-top-hiring-company",
+    "script": 7,
+    "title": "A company's hiring week",
+    "hook": "{{top_company}} posted {{top_company_new_week}} roles this week",
+    "seed": "profile",
+    "beats": [
+      { "do": [{ "goto": "/companies" }], "caption": "Who is hiring right now", "hold": 3200 },
+      { "do": [{ "scroll": { "by": 220, "ms": 1200 } }], "caption": "Ranked by new roles this week", "hold": 2800 },
+      { "do": [{ "click": { "role": "link", "name": "{{top_company}}", "nth": 0 } }], "caption": "{{top_company}}: {{top_company_new_week}} new roles in 7 days", "hold": 3600 },
+      { "do": [{ "scroll": { "by": 700, "ms": 2200 } }], "caption": "See every open role and how often they post", "hold": 3600 }
+    ]
+  },
+  {
+    "id": "09-spreadsheet-vs-tracker",
+    "script": 9,
+    "title": "Spreadsheet versus tracker",
+    "hook": "Spreadsheet vs. Trackr",
+    "seed": "board",
+    "beats": [
+      {
+        "do": [{ "sheet": { "title": "applications.xlsx", "headers": ["Company", "Role", "Status", "Last contact"], "rows": [["Acme Corp", "Backend Intern", "applied?", "—"], ["Northwind", "Data Co-op", "heard back??", "Nov 3"], ["Globex", "ML Intern", "", ""], ["Initech", "SWE Co-op", "interview?", "Nov 12"], ["Umbrella", "DevOps Intern", "rejected", "Oct 30"], ["Hooli", "Frontend Intern", "", ""]] } }],
+        "caption": "The spreadsheet: stale by Friday",
+        "hold": 4200
+      },
+      { "do": [{ "goto": "/board" }, { "waitFor": "Backend Intern" }], "caption": "Trackr: one board, every stage", "hold": 3800 },
+      { "do": [{ "scroll": { "by": 300, "ms": 1400 } }], "caption": "Deadlines and follow-ups come to you", "hold": 3600 },
+      { "do": [{ "scroll": { "by": 450, "ms": 1600 } }], "caption": "Notes, contacts and receipts on each card", "hold": 4000 }
+    ]
+  }
+]

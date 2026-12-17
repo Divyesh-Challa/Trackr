@@ -1,4 +1,4 @@
-.PHONY: db-start db-stop db-reset db-test db-types dev build ingest ingest-test ingest-dry discover
+.PHONY: demos db-start db-stop db-reset db-test db-types dev build ingest ingest-test ingest-dry discover
 
 # Local Supabase stack (Postgres, Auth, REST). Requires Docker and the Supabase CLI.
 db-start:
@@ -43,3 +43,8 @@ ingest: ingest/.venv
 # Re-scan seeds.yaml and Canadian YC companies for job boards; review and commit boards.yaml.
 discover: ingest/.venv
 	ingest/.venv/bin/python -m ingest.discover
+
+# Re-record the six demo videos into frontend/demo-videos/ against the local stack, one at a time.
+# Needs `make db-start`, `make ingest` and frontend/.env.local. DEMO_ONLY=04 records only the script whose id starts with 04.
+demos:
+	cd frontend && npm run demos -- $(if $(DEMO_ONLY),--grep demo-$(DEMO_ONLY))

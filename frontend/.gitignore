@@ -1,3 +1,5 @@
 .vercel
 test-results/
 playwright-report/
+# Output of `make demos` (e2e/demos.spec.ts): recorded MP4s and posters
+demo-videos/
