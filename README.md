@@ -65,6 +65,20 @@ Other checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` (in
 - **Community lists:** [SimplifyJobs/Summer2027-Internships](https://github.com/SimplifyJobs/Summer2027-Internships) (including off-season terms), [negarprh/Canadian-Tech-Internships-2027](https://github.com/negarprh/Canadian-Tech-Internships-2027) and [Bobwillrule/Canadian-Internship-List](https://github.com/Bobwillrule/Canadian-Internship-List).
 - **Company job boards:** every apply link in those lists reveals a board, which is then scanned whole. More boards come from `ingest/boards.yaml`, which `make discover` builds from `ingest/seeds.yaml` and YC companies in Canada. A weekly workflow opens a PR when it finds new boards.
 
+### Weekly social cards
+
+`frontend/scripts/render-social-cards.mts` turns the public feed into plain PNGs to post: new co-op and intern roles this week overall, by city and by discipline, the companies hiring most, and roles from the last 24 hours. Each card comes in 1080x1350 and 1080x1920 and prints a link to the matching Trackr page tagged `utm_source`, `utm_medium=social` and `utm_campaign=<date>-<card>`, so `signup_sources` shows which cards bring sign-ups.
+
+Run it once a week (Monday morning fits), pointing at production's public URL and publishable key:
+
+```bash
+cd frontend
+NEXT_PUBLIC_SUPABASE_URL=... NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=... SITE_URL=https://your-domain \
+  node --experimental-strip-types scripts/render-social-cards.mts ~/cards/$(date +%F) [--source instagram]
+```
+
+`--source` sets `utm_source` (default `cards`); use one value per platform to compare them. It reads only public job data and needs network access for fonts and company logos; a company without a usable logo shows its initials.
+
 ### Optional services
 
 - **Stripe:** put `STRIPE_SECRET_KEY` in `frontend/.env.local` and run `node frontend/scripts/stripe-setup.mjs`. It creates the product, prices, portal and webhook.
