@@ -1,6 +1,7 @@
 // Writes to Postgres through the ingest_* SQL functions (all security definer), so the service
 // that runs the ingest never needs table access. Same calls as ingest/store.py.
 
+import type { DiscordRole, DiscordStore } from "./discord.ts";
 import type { JobRecord } from "./models.ts";
 
 export interface KnownPosting {
@@ -96,7 +97,7 @@ export interface RpcClient {
 }
 
 /** Calls the same SQL RPCs as ingest/store.py. */
-export class SupabaseStore implements IngestStore, WorkdayQueue {
+export class SupabaseStore implements IngestStore, WorkdayQueue, DiscordStore {
   constructor(private db: RpcClient) {}
 
   // deno-lint-ignore no-explicit-any
@@ -163,6 +164,15 @@ export class SupabaseStore implements IngestStore, WorkdayQueue {
   /** Claims as a side effect, so it is one bounded call, never paged. */
   async claimAlerts(): Promise<AlertRow[]> {
     return await this.call("ingest_claim_alerts", { p_max_jobs: ALERT_CLAIM_JOBS });
+  }
+
+  /** Claims as a side effect: at most `max` roles, and none inside the 5-minute window. */
+  async claimDiscordRoles(max: number): Promise<DiscordRole[]> {
+    return (await this.call("ingest_claim_discord", { p_max_jobs: max })) ?? [];
+  }
+
+  async deferDiscordRoles(jobIds: string[], retryAfterS: number): Promise<void> {
+    await this.call("ingest_defer_discord", { p_job_ids: jobIds, p_retry_after_s: retryAfterS });
   }
 
   async dropPush(endpoint: string) {

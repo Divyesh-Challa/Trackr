@@ -10,7 +10,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { cronAuthorized } from "../_shared/cron-auth.ts";
-import { PoliteClient, runIngest, sendAlerts, SupabaseStore } from "../_shared/ingest/mod.ts";
+import { PoliteClient, runIngest, postDiscordRoles, sendAlerts, SupabaseStore } from "../_shared/ingest/mod.ts";
 import { BOARDS_YAML, SEEDS_YAML } from "./config.gen.ts";
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;
@@ -35,6 +35,7 @@ Deno.serve(async (req) => {
     shard: { index, count },
     lane: "boards",
     alerts: (store) => sendAlerts(store),
+    discord: () => postDiscordRoles(new SupabaseStore(db)),
   })
     .then((r) =>
       console.log(JSON.stringify({
@@ -45,6 +46,7 @@ Deno.serve(async (req) => {
         kept: r.stats.kept,
         inserted: r.inserted,
         alerts: r.stats.alerts,
+        discord: r.stats.discord,
       }))
     )
     .catch((e) => console.error("fast ingest failed", e));

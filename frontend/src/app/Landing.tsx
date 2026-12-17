@@ -179,7 +179,7 @@ function Faq() {
   );
 }
 
-function Footer() {
+function Footer({ discordUrl }: { discordUrl: string | null }) {
   const link = "block py-1 text-slate-600 transition-colors hover:text-slate-950";
   return (
     <footer className="border-t border-slate-200">
@@ -211,6 +211,9 @@ function Footer() {
           <Link href="/mcp" className={link}>Use with AI assistants</Link>
           <Link href="/pricing" className={link}>Pricing</Link>
           <Link href="/feedback" className={link}>Feedback</Link>
+          {discordUrl && (
+            <a href={discordUrl} target="_blank" rel="noopener noreferrer" className={link}>Join the Discord</a>
+          )}
         </nav>
       </div>
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-6 text-sm text-slate-500 sm:px-6">
@@ -241,6 +244,7 @@ export default function Landing({
   limits,
   report,
   guides,
+  discordUrl,
 }: {
   totalRoles: number;
   companyCount: number;
@@ -250,6 +254,8 @@ export default function Landing({
   limits: { label: string; free: number; pro: number }[];
   report: { slug: string; name: string; total: number; companies: number; lines: string[] } | null;
   guides: { slug: string; title: string; description: string }[];
+  /** Invite link from DISCORD_INVITE_URL; the footer shows no Discord link without it. */
+  discordUrl: string | null;
 }) {
   const toast = useToast();
 
@@ -481,7 +487,7 @@ export default function Landing({
         </section>
 
         </main>
-        <Footer />
+        <Footer discordUrl={discordUrl} />
     </div>
   );
 }
