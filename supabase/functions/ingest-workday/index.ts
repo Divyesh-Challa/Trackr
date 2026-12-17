@@ -9,7 +9,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { cronAuthorized } from "../_shared/cron-auth.ts";
-import { loadWorkdayTenants, PoliteClient, runWorkdayIngest, sendAlerts, SupabaseStore, workerLifeMs } from "../_shared/ingest/mod.ts";
+import { loadWorkdayTenants, PoliteClient, runWorkdayIngest, postDiscordRoles, sendAlerts, SupabaseStore, workerLifeMs } from "../_shared/ingest/mod.ts";
 import { WORKDAY_TENANTS_YAML } from "../ingest-fast/config.gen.ts";
 
 const BOOT = Date.now();
@@ -34,6 +34,7 @@ Deno.serve(async (req) => {
     budgetMs,
     tenants: loadWorkdayTenants(WORKDAY_TENANTS_YAML),
     alerts: (store) => sendAlerts(store),
+    discord: () => postDiscordRoles(new SupabaseStore(db)),
   })
     .then((r) =>
       console.log(JSON.stringify(
@@ -46,6 +47,7 @@ Deno.serve(async (req) => {
             kept: r.stats.kept,
             inserted: r.inserted,
             alerts: r.stats.alerts,
+        discord: r.stats.discord,
           }
           : { lane: "workday", idle: true, budget_s: Math.round(budgetMs / 1000) },
       ))

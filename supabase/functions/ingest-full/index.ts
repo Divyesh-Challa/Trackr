@@ -10,7 +10,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { cronAuthorized } from "../_shared/cron-auth.ts";
-import { PoliteClient, runIngest, sendAlerts, SupabaseStore, workerLifeMs } from "../_shared/ingest/mod.ts";
+import { PoliteClient, runIngest, postDiscordRoles, sendAlerts, SupabaseStore, workerLifeMs } from "../_shared/ingest/mod.ts";
 import { BOARDS_YAML, SEEDS_YAML } from "../ingest-fast/config.gen.ts";
 
 /** Kept back for upsert, Web Push alerts, and closure RPCs after enrichment finishes. */
@@ -41,6 +41,7 @@ Deno.serve(async (req) => {
     fast: false,
     lane: "full",
     alerts: (store) => sendAlerts(store),
+    discord: () => postDiscordRoles(new SupabaseStore(db)),
     enrichBudgetS,
   })
     .then((r) =>
@@ -54,6 +55,7 @@ Deno.serve(async (req) => {
         deactivated: r.deactivated,
         enriched: r.stats.enriched,
         alerts: r.stats.alerts,
+        discord: r.stats.discord,
       }))
     )
     .catch((e) => console.error("full ingest failed", e));

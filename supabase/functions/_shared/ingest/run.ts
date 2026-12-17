@@ -190,6 +190,8 @@ export interface RunOptions {
   today?: PyDate;
   /** Push-alert sender; gets the store, returns stats. */
   alerts?: (store: IngestStore) => Promise<RunStats>;
+  /** Posts newly found roles to Discord after the upsert. Its failure never fails the run. */
+  discord?: () => Promise<RunStats>;
   /** Enrichment time budget in seconds (number or callback evaluated right before enrichment). */
   enrichBudgetS?: number | (() => number);
   /** Scan only this shard of company boards (see shardOf). */
@@ -279,6 +281,9 @@ export async function runIngest(opts: RunOptions): Promise<RunResult> {
 
     const [inserted, updated] = await store.upsert(result.records);
     stats.alerts = opts.alerts ? await opts.alerts(store) : { skipped: "alerts not wired" };
+    if (opts.discord) {
+      stats.discord = await opts.discord().catch((e) => ({ failed: trunc(repr(e), 200) }));
+    }
     let deactivated = 0;
     if (!opts.fast) {
       deactivated += await store.deactivate([...result.closed_keys].sort());
@@ -321,6 +326,7 @@ export interface WorkdayIngestOptions {
   today?: PyDate;
   placeMax?: number;
   alerts?: (store: IngestStore) => Promise<RunStats>;
+  discord?: () => Promise<RunStats>;
 }
 
 /** Claim the most overdue Workday tenants that fit the budget and ingest them live. Null when nothing was claimed. */
@@ -349,6 +355,7 @@ export async function runWorkdayIngest(opts: WorkdayIngestOptions): Promise<RunR
       placeMax: places,
       today: opts.today,
       alerts: opts.alerts,
+      discord: opts.discord,
     });
   } finally {
     await store.workdayRelease();

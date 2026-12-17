@@ -2,6 +2,7 @@
 export * from "./alerts.ts";
 export * from "./boards.ts";
 export * from "./classify.ts";
+export * from "./discord.ts";
 export * from "./enrich.ts";
 export * from "./http.ts";
 export * from "./locations.ts";

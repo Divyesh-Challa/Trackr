@@ -5,6 +5,7 @@ import { feedPulse } from "@/lib/feed";
 import { MONTHLY_LIMITS, FREE_MONTHLY_LIMITS } from "@/lib/ai";
 import { GUIDES } from "@/lib/blog";
 import { monthName, monthSlug, narrative, type Figures } from "@/lib/reports";
+import { discordInviteUrl } from "@/lib/discord";
 import Landing from "./Landing";
 
 const LIMIT_ROWS: [string, keyof typeof MONTHLY_LIMITS][] = [
@@ -56,6 +57,7 @@ export default async function HomePage() {
             }
           : null
       }
+      discordUrl={discordInviteUrl()}
       guides={GUIDES.slice(0, 3).map(({ slug, title, description }) => ({ slug, title, description }))}
     />
   );

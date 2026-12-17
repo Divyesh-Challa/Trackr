@@ -8,6 +8,7 @@ import { countApiTokens, countSurveyAnswers, countSurveyDismissals, countPushSub
 import { countJobsSince, latestArrivals } from "@/lib/data/jobs";
 import { profileFullName } from "@/lib/data/profiles";
 import { parseFeedParams, queryFeed, SEEN_COOKIE } from "@/lib/feed";
+import { discordInviteUrl } from "@/lib/discord";
 import { surveyDue } from "@/lib/survey";
 import SurveyPrompt from "@/components/SurveyPrompt";
 import { nextMoves, type Move } from "@/lib/next-moves";
@@ -68,6 +69,7 @@ export default async function HomePage() {
   );
   const freshIds = new Set(fresh.map((j) => j.id));
   const picks = jobs.filter((j) => !tracked.has(j.id) && !freshIds.has(j.id)).slice(0, 3);
+  const discordUrl = discordInviteUrl();
   const needs = fresh.length + moves.length;
   const showSurvey = surveyDue(auth.user?.created_at, now, (surveyAnswers ?? 0) > 0, (surveyDismissals ?? 0) > 0);
 
@@ -148,6 +150,15 @@ export default async function HomePage() {
               </div>
               <JobRows jobs={picks} tailor />
             </section>
+          )}
+
+          {discordUrl && (
+            <p className="text-sm text-slate-600">
+              New roles are posted as they land.{" "}
+              <a href={discordUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-slate-950 underline-offset-2 hover:underline">
+                Join the Discord
+              </a>
+            </p>
           )}
         </div>
       </div>

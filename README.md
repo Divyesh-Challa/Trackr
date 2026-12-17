@@ -69,6 +69,7 @@ Other checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` (in
 
 - **Stripe:** put `STRIPE_SECRET_KEY` in `frontend/.env.local` and run `node frontend/scripts/stripe-setup.mjs`. It creates the product, prices, portal and webhook.
 - **AI:** set `ANTHROPIC_API_KEY`. `AI_DAILY_BUDGET_USD` caps total daily spend (default $5). To use Gemini instead, set `AI_PROVIDER=gemini` and `GEMINI_API_KEY` (optionally `GEMINI_MODEL`, default `gemini-3.6-flash`). Gemini's free tier may train on prompts, which the privacy policy rules out, so use it in production only on a billed key and update the privacy page first.
+- **Discord:** set the Edge Function secret `DISCORD_WEBHOOK_URL` and the ingest lanes post newly found open roles to that channel, in one message of up to 10 roles at most every 5 minutes, each linking to its Trackr page with `utm_source=discord`. On HTTP 429 the roles wait for the next batch after Discord's retry-after. Set the site environment variable `DISCORD_INVITE_URL` to show a Join the Discord link in the landing footer and on Home. Both stay off when unset.
 - **Sentry:** set `NEXT_PUBLIC_SENTRY_DSN`.
 
 Each one stays off, with a clear message in the UI, until its key is set.
