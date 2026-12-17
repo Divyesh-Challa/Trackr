@@ -1,10 +1,11 @@
 -- Cut over job ingestion from GitHub Actions onto Supabase Edge Functions:
 -- 1. Allow ingest_start_run() to record initial lane/mode metadata so killed workers still attribute
 --    to their Edge lane in monitor_checks().
--- 2. Unschedule GitHub-dispatch pg_cron jobs (ingest-fast, ingest-jobs) and shadow jobs
---    (ingest-shadow-*, ingest-shadow-workday).
--- 3. Schedule live Edge lanes: ingest-fast-0..3 (staggered 5-min shards), ingest-workday (30 s queue),
---    and ingest-full (hourly full pass at minute 19, a quiet minute in the 5-min shard cycle).
+-- 2. Unschedule the GitHub-dispatch 5-minute job (ingest-fast) and the shadow jobs
+--    (ingest-shadow-*, ingest-shadow-workday). The hourly GitHub-dispatched full pass (ingest-jobs)
+--    stays: the boards sweep alone is ~1.7 s of CPU against the 2 s Edge request limit, so the full
+--    pass (lists, enrichment, closures) is not scheduled on Edge until it is split into calls that fit.
+-- 3. Schedule live Edge lanes: ingest-fast-0..3 (staggered 5-min shards) and ingest-workday (30 s queue).
 -- 4. Update monitor_checks() to track live Edge lane health from public.ingest_runs.
 
 -- 1. Optional initial stats on ingest_start_run (zero-arg callers keep working), plus indexes and
@@ -52,7 +53,7 @@ $$;
 -- 2. Unschedule GitHub-dispatch and shadow pg_cron jobs.
 select cron.unschedule(jobname)
 from cron.job
-where jobname in ('ingest-fast', 'ingest-jobs', 'ingest-shadow-workday')
+where jobname in ('ingest-fast', 'ingest-shadow-workday')
    or jobname like 'ingest-shadow-%';
 
 -- 3. Schedule live Edge lanes.
@@ -78,17 +79,6 @@ $$;
 select cron.schedule('ingest-workday', '30 seconds', $job$
   select net.http_post(
     url := replace(u.decrypted_secret, '/ingest-fast', '/ingest-workday'),
-    headers := jsonb_build_object('Authorization', 'Bearer ' || s.decrypted_secret, 'Content-Type', 'application/json'),
-    body := '{}'::jsonb,
-    timeout_milliseconds := 10000
-  )
-  from vault.decrypted_secrets u, vault.decrypted_secrets s
-  where u.name = 'ingest_fast_url' and s.name = 'ingest_cron_secret'
-$job$);
-
-select cron.schedule('ingest-full', '19 * * * *', $job$
-  select net.http_post(
-    url := replace(u.decrypted_secret, '/ingest-fast', '/ingest-full'),
     headers := jsonb_build_object('Authorization', 'Bearer ' || s.decrypted_secret, 'Content-Type', 'application/json'),
     body := '{}'::jsonb,
     timeout_milliseconds := 10000

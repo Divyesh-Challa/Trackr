@@ -29,24 +29,6 @@ export interface AlertRow {
   place: string;
 }
 
-/** One posting a shadow run kept: its key, a hash of the record it would write, and whether it was new. */
-export interface ShadowKey {
-  key: string;
-  source: string;
-  company_name: string;
-  title: string;
-  hash: string;
-  is_new: boolean;
-}
-
-/** Which lane a shadow call belongs to: its name, its cadence, and its shard of the sweep. */
-export interface ShadowRunInfo {
-  lane: string;
-  periodMin: number;
-  shard: number;
-  shards: number;
-}
-
 /** A Workday tenant the queue knows: its board slug, tier and how often the tier is swept. */
 export interface WorkdayTenant {
   slug: string;
@@ -67,15 +49,6 @@ export interface WorkdayQueue {
   /** The most overdue tenants whose costs fit `budget`; nothing when another call holds the lease or none is due. */
   workdayClaim(tenants: WorkdayTenant[], budget: number, leaseS: number): Promise<WorkdayClaim[]>;
   workdayRelease(): Promise<void>;
-}
-
-/** What the Edge Function's dry-run fast lane needs: read stored postings, record a run. Writes no jobs. */
-export interface ShadowStore {
-  knownPostings(): Promise<KnownPosting[]>;
-  shadowStart(run: ShadowRunInfo): Promise<string>;
-  /** Every key the shadow lane has kept before. */
-  shadowKeys(): Promise<Set<string>>;
-  shadowFinish(runId: string, status: string, stats: RunStats, keys: ShadowKey[]): Promise<void>;
 }
 
 export interface RunStats {
@@ -123,7 +96,7 @@ export interface RpcClient {
 }
 
 /** Calls the same SQL RPCs as ingest/store.py. */
-export class SupabaseStore implements IngestStore, ShadowStore, WorkdayQueue {
+export class SupabaseStore implements IngestStore, WorkdayQueue {
   constructor(private db: RpcClient) {}
 
   // deno-lint-ignore no-explicit-any
@@ -223,21 +196,6 @@ export class SupabaseStore implements IngestStore, ShadowStore, WorkdayQueue {
 
   async expire(): Promise<number> {
     return await this.call("ingest_expire");
-  }
-
-  async shadowStart(run: ShadowRunInfo): Promise<string> {
-    const [row] = await this.call("ingest_shadow_start", {
-      p_shard: run.shard, p_shards: run.shards, p_lane: run.lane, p_period_min: run.periodMin,
-    });
-    return String(row.id);
-  }
-
-  async shadowKeys(): Promise<Set<string>> {
-    return new Set((await this.rows("ingest_shadow_known_keys")).map((r) => r.key as string));
-  }
-
-  async shadowFinish(runId: string, status: string, stats: RunStats, keys: ShadowKey[]) {
-    await this.call("ingest_shadow_finish", { p_id: runId, p_status: status, p_stats: stats, p_keys: keys });
   }
 
   async workdayClaim(tenants: WorkdayTenant[], budget: number, leaseS: number): Promise<WorkdayClaim[]> {

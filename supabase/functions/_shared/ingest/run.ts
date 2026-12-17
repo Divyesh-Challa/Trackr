@@ -196,8 +196,6 @@ export interface RunOptions {
   shard?: { index: number; count: number };
   /** Scan exactly these boards instead of boards.yaml plus known companies (e.g. claimed Workday tenants). */
   boards?: Board[];
-  /** Sweep number for keyword rotation of Workday and Phenom. */
-  sweep?: number;
   /** Per-board sweep number for queued lanes (Workday). */
   sweepOf?: (b: Board) => number | undefined;
   /** Max Workday multi-site detail fetches in this run. */
@@ -250,7 +248,7 @@ export async function runIngest(opts: RunOptions): Promise<RunResult> {
     const knownKeys = new Set(stored.map((r) => r.key));
     const { postings, stats } = await collect({
       client, config, known, maxBoards: opts.maxBoards, fast: opts.fast, skipKeys: knownKeys, today: opts.today,
-      shard: opts.shard, boards: opts.boards, sweep: opts.sweep, sweepOf: opts.sweepOf, placeMax: opts.placeMax,
+      shard: opts.shard, boards: opts.boards, sweepOf: opts.sweepOf, placeMax: opts.placeMax,
     });
     stats.mode = mode;
     if (opts.lane) stats.lane = opts.lane;

@@ -1,13 +1,18 @@
 -- Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(11);
 
--- GitHub-dispatch and shadow pg_cron jobs are unscheduled.
+-- GitHub-dispatch 5-minute and shadow pg_cron jobs are unscheduled.
 select is(
-  (select count(*)::int from cron.job where jobname in ('ingest-fast', 'ingest-jobs', 'ingest-shadow-workday') or jobname like 'ingest-shadow-%'),
+  (select count(*)::int from cron.job where jobname in ('ingest-fast', 'ingest-shadow-workday') or jobname like 'ingest-shadow-%'),
   0,
-  'GitHub-dispatch and shadow cron jobs are removed');
+  'GitHub-dispatch 5-minute and shadow cron jobs are removed');
+-- The hourly full pass stays on its GitHub dispatch until it is split to fit an Edge request.
+select is(
+  (select count(*)::int from cron.job where jobname in ('ingest-jobs', 'ingest-full')),
+  1,
+  'only the GitHub-dispatched hourly ingest-jobs stays scheduled; ingest-full is not scheduled');
 
 -- Live Edge Function lanes are scheduled.
 select is(
@@ -18,13 +23,6 @@ select is(
   (select schedule from cron.job where jobname = 'ingest-workday'),
   '30 seconds',
   'live Workday queue runs every 30 seconds');
-select is(
-  (select schedule from cron.job where jobname = 'ingest-full'),
-  '19 * * * *',
-  'live hourly full pass runs at minute 19');
-select ok(
-  (select command like '%/ingest-full%' from cron.job where jobname = 'ingest-full'),
-  'ingest-full cron targets the ingest-full Edge Function');
 
 -- ingest_start_run accepts optional initial stats (and zero-arg callers still work).
 set local role service_role;
