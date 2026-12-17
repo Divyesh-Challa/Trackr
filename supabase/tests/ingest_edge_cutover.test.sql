@@ -1,7 +1,7 @@
 -- Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(12);
 
 -- GitHub-dispatch 5-minute and shadow pg_cron jobs are unscheduled.
 select is(
@@ -9,10 +9,12 @@ select is(
   0,
   'GitHub-dispatch 5-minute and shadow cron jobs are removed');
 -- The hourly full pass stays on its GitHub dispatch until it is split to fit an Edge request.
-select is(
-  (select count(*)::int from cron.job where jobname in ('ingest-jobs', 'ingest-full')),
-  1,
-  'only the GitHub-dispatched hourly ingest-jobs stays scheduled; ingest-full is not scheduled');
+select ok(
+  exists (select 1 from cron.job where jobname = 'ingest-jobs'),
+  'the GitHub-dispatched hourly ingest-jobs stays scheduled');
+select ok(
+  not exists (select 1 from cron.job where jobname = 'ingest-full'),
+  'ingest-full is not scheduled until the full pass is split to fit an Edge request');
 
 -- Live Edge Function lanes are scheduled.
 select is(

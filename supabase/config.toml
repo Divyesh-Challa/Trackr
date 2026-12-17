@@ -430,7 +430,7 @@ verify_jwt = false
 [functions.ingest-workday]
 verify_jwt = false
 
-# The hourly full ingest pass (lists, boards, enrichment, closures), called by pg_cron with its own secret.
+# The full ingest pass (lists, boards, enrichment, closures). Not scheduled yet; the hourly pass runs on GitHub.
 [functions.ingest-full]
 verify_jwt = false
 

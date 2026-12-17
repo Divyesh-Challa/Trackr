@@ -359,3 +359,38 @@ Deno.test("SupabaseStore.startRun forwards initial lane stats to ingest_start_ru
     { fn: "ingest_start_run", args: undefined },
   ]);
 });
+
+Deno.test("live fast lane: a role shown under another requisition is not new", async () => {
+  const client = new LiveHttpClient({ json: (url) => url.includes("/boards/acme/") ? { jobs: [gh(7, "SWE Intern")] } : { jobs: [] } });
+  const store = new FakeLiveStore({ known: [stored("greenhouse:acme:1", "SWE Intern")] });
+  const res = await runIngest({ client, config: { boardsYaml: BOARDS }, store, fast: true, lane: "boards", today: TODAY });
+  assertEquals(res.inserted, 0);
+  assertEquals(store.upserted, []);
+});
+
+Deno.test("live fast lane: a board error makes the run partial, not failed", async () => {
+  const client = new LiveHttpClient({ json: () => {
+    throw new Error("boom");
+  } });
+  const store = new FakeLiveStore();
+  const res = await runIngest({ client, config: { boardsYaml: BOARDS }, store, fast: true, lane: "boards", today: TODAY });
+  assertEquals(res.status, "partial");
+  assertEquals(store.finished?.status, "partial");
+  assertEquals(store.upserted, []);
+});
+
+Deno.test("live Workday queue: untiered tenants are never offered to the claim", async () => {
+  const untiered = workdayBoard({ name: "Gamma", host: "gamma.wd1.myworkdayjobs.com", tenant: "gamma", site: "Ext" });
+  const store = new FakeLiveStore({ claims: [] });
+  await runWorkdayIngest({ client: new LiveHttpClient({}), config: {}, store, tenants: [ACME_WD, untiered], budgetMs: 100_000 });
+  assertEquals(store.workdayAsked?.tenants.map((t) => t.slug), ["acme/Campus"]);
+});
+
+Deno.test("live Workday queue: detail fetches per call are capped at WORKDAY_LANE.places", async () => {
+  const jobs = Array.from({ length: 5 }, (_, i) => wdJob(`R${i}`, `Data Analyst Co-op ${i}`, "2 Locations"));
+  const client = new LiveHttpClient({ post: () => ({ jobPostings: jobs }) });
+  const store = new FakeLiveStore({ claims: [{ slug: "acme/Campus", sweeps: 0 }] });
+  const res = await runWorkdayIngest({ client, config: {}, store, tenants: [ACME_WD], budgetMs: 100_000, today: TODAY });
+  assert(res !== null);
+  assertEquals(store.finished?.stats.workday_places.asked, WORKDAY_LANE.places);
+});

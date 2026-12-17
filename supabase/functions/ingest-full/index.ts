@@ -1,4 +1,6 @@
-// The hourly full ingest pass on Edge Functions: pg_cron job `ingest-full` calls this once an hour.
+// The full ingest pass on Edge Functions. Deployable but not scheduled: the hourly full pass still runs on
+// GitHub through pg_cron `ingest-jobs`, because this whole pass in one request exceeds the 2 s CPU limit.
+// It gets a schedule once it is split into calls that each fit.
 // Fetches aggregator lists and active company boards, enriches missing descriptions within the remaining
 // worker wall-clock budget, upserts kept postings, sends Web Push alerts, and runs closures
 // (deactivate, markMissing, expire).

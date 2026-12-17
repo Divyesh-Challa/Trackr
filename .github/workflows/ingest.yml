@@ -1,10 +1,12 @@
 name: Ingest jobs
 
 on:
+  schedule:
+    - cron: "47 11 * * *"   # daily fallback; Supabase pg_cron (ingest-jobs) starts the hourly runs
   workflow_dispatch:
     inputs:
       mode:
-        description: "full (hourly) or fast (every 5 minutes: company boards only, new postings only)"
+        description: "full (hourly, dispatched by pg_cron ingest-jobs) or fast (company boards only, new postings only; the 5-minute lane now runs on Edge Functions)"
         default: full
 
 permissions:

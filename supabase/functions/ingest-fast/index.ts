@@ -3,7 +3,7 @@
 // via SupabaseStore, and sends Web Push alerts for matching subscriptions.
 //
 // Body: {shard, shards}: this call's slice of the fast lane's boards (every 5 minutes). Workday runs in
-// its own function, ingest-workday, and the hourly full pass runs in ingest-full.
+// its own function, ingest-workday, and the hourly full pass still runs on GitHub (pg_cron ingest-jobs).
 //
 // Auth: `Authorization: Bearer <INGEST_CRON_SECRET>` (the vault's `ingest_cron_secret`). JWT checks are
 // off for this function (config.toml) so the cron needs no user token.
