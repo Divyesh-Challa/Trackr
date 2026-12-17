@@ -10,6 +10,7 @@ interface WorkerEnv {
 
 export default Sentry.withSentry<WorkerEnv>(
   (env) => ({
+    // Must also be set as a Worker runtime variable: build-only NEXT_PUBLIC_* vars never reach env here.
     dsn: env.NEXT_PUBLIC_SENTRY_DSN,
     enabled: Boolean(env.NEXT_PUBLIC_SENTRY_DSN),
     // Matches sentry.server.config.ts: never collect user details, cookies, headers or request bodies (see /privacy).
