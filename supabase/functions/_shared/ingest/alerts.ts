@@ -80,7 +80,7 @@ export function vapidKeysFromEnv(): VapidKeys | null {
   const publicKey = Deno.env.get("VAPID_PUBLIC_KEY");
   const privateKey = Deno.env.get("VAPID_PRIVATE_KEY");
   if (!publicKey || !privateKey) return null;
-  const subject = (Deno.env.get("SITE_URL") ?? "https://trackr-portal.vercel.app").replace(/\/+$/, "");
+  const subject = (Deno.env.get("SITE_URL") ?? "https://trackrjobs.ca").replace(/\/+$/, "");
   return { publicKey, privateKey, subject };
 }
 
