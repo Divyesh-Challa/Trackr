@@ -54,6 +54,11 @@ export default function PrivacyPage() {
       <p>Trackr relies on these service providers, each bound by its own privacy and security commitments:</p>
       <ul>
         <li><strong>Supabase:</strong> database and sign-in. Data is stored in the United States (AWS us-east-1).</li>
+        <li><strong>Cloudflare (R2 storage):</strong> keeps our encrypted nightly database backups in a private bucket.</li>
+        <li>
+          <strong>GitHub (Actions):</strong> runs the nightly backup, which encrypts the database dump on
+          GitHub&apos;s runner before it is stored, and a monthly test that restores the latest backup to check it.
+        </li>
         <li><strong>Vercel:</strong> hosting, plus cookieless, anonymous web analytics.</li>
         <li><strong>Sentry:</strong> error reports with technical details about what broke and the page you were on. They don&apos;t include your name, email, cookies or what you typed.</li>
         <li><strong>Stripe:</strong> payments, if you subscribe.</li>
@@ -81,8 +86,8 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <p>
         We keep your information until you delete your account. Nightly encrypted database dumps are kept for
-        14 days, and any automatic database backups provided by Supabase are kept for up to 7 days, so deleted
-        data disappears from all backups within 14 days. Error reports are kept for up to 90 days.
+        14 days in private Cloudflare R2 storage, so deleted data disappears from all backups within 14 days.
+        Error reports are kept for up to 90 days.
       </p>
 
       <h2>Your choices and rights</h2>
