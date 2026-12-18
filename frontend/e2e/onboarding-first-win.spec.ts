@@ -79,6 +79,7 @@ test("skipping the heard-from prompt keeps it away on every device", async ({ pa
   const userId = await userIdFor(email);
   for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Not now" }).click();
+  await expect(page).toHaveURL(/\/board/); // leaving earlier would abort the saves that finish onboarding
   await page.goto("/home");
   await page.getByRole("button", { name: "Skip", exact: true }).click();
   await expect.poll(async () => (await serviceGet(`events?select=id&user_id=eq.${userId}&name=eq.heard_prompt_dismissed`)).length).toBe(1);
