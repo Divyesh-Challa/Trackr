@@ -3,6 +3,8 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Keep MCP and Stripe packages external in Next's webpack pass so OpenNext resolves their workerd shims (no Ajv new Function() or NodeHttpClient hangs).
+  serverExternalPackages: ["@modelcontextprotocol/server", "mcp-handler", "stripe"],
   // Resume PDFs go through a server action (parseResumePdf caps them at 4 MB; Vercel's limit is 4.5 MB).
   experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   // shortcut: no enforced CSP yet (Stripe, Supabase, Sentry and inline theme script need a tuned policy); add one in report-only mode first.

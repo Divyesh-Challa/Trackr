@@ -1,4 +1,8 @@
 .vercel
+.open-next/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
 test-results/
 playwright-report/
 # Output of `make demos` (e2e/demos.spec.ts): recorded MP4s and posters
