@@ -10,7 +10,9 @@ async function moveViaDrawer(page: Page, role: string, to: string) {
 }
 
 type Ev = { name: string; props: Record<string, unknown> };
-const events = async (userId: string) => (await serviceGet(`events?user_id=eq.${userId}&select=name,props&order=id`)) as Ev[];
+// Sign-up and onboarding log their own events; these tests only own the invite and share ones.
+const events = async (userId: string) =>
+  ((await serviceGet(`events?user_id=eq.${userId}&select=name,props&order=id`)) as Ev[]).filter((e) => /^(invite|share)_/.test(e.name));
 const prompt = (page: Page) => page.getByRole("complementary", { name: "Invite a friend" });
 
 test.describe("invite and share prompts", () => {
