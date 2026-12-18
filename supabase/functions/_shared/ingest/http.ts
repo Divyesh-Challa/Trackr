@@ -31,7 +31,8 @@ export class NotFound extends Error {
 }
 
 export class HttpStatusError extends Error {
-  constructor(public status: number, public url: string) {
+  /** `body` is the start of a JSON error response, where a site says why (Workday's 403 for a posting it took down). */
+  constructor(public status: number, public url: string, public body = "") {
     super(`HTTP ${status} for ${url}`);
     this.name = "HttpStatusError";
   }
@@ -152,8 +153,11 @@ export class PoliteClient implements HttpClient {
           await this.sleep(2 ** attempt);
           continue;
         }
+        // An error answer still counts against the host's pacing: the Workday page checks ask for pages
+        // that are gone on purpose, and Workday rate-limits every tenant together.
         if (resp.status === 404 || resp.status === 410) {
           await resp.body?.cancel();
+          if (spacing) await this.sleep(spacing);
           throw new NotFound(url);
         }
         if (resp.status === 429 || resp.status >= 500) {
@@ -167,8 +171,11 @@ export class PoliteClient implements HttpClient {
           continue;
         }
         if (!resp.ok) {
-          await resp.body?.cancel();
-          throw new HttpStatusError(resp.status, url);
+          let detail = "";
+          if (/json/i.test(resp.headers.get("content-type") ?? "")) detail = (await resp.text()).slice(0, 1000);
+          else await resp.body?.cancel();
+          if (spacing) await this.sleep(spacing);
+          throw new HttpStatusError(resp.status, url, detail);
         }
         if (spacing) await this.sleep(spacing);
         return resp;

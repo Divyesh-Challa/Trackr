@@ -1,7 +1,8 @@
 // The live Workday queue on Edge Functions: pg_cron job `ingest-workday` calls this every 30 seconds.
 // One call at a time holds the lease and sweeps the Workday tenants most overdue for their tier (see
 // runWorkdayIngest); a call that finds the lease held does nothing. New postings are written live to
-// `jobs` via SupabaseStore and trigger Web Push alerts.
+// `jobs` via SupabaseStore and trigger Web Push alerts. With what its searches leave of the budget, a call
+// also checks a few stored postings' own pages and closes those Workday took down (checkWorkdayPages).
 //
 // A worker lives at most WORKER_LIFE_MS from its boot (150_000 ms Free default, 400_000 ms on Pro) and
 // serves later calls too, so each call only claims what fits in the time its worker has left. It is a
@@ -48,6 +49,7 @@ Deno.serve(async (req) => {
             inserted: r.inserted,
             alerts: r.stats.alerts,
         discord: r.stats.discord,
+            pages: r.stats.page_checks,
           }
           : { lane: "workday", idle: true, budget_s: Math.round(budgetMs / 1000) },
       ))

@@ -7,7 +7,7 @@ import { canonicalKey } from "../normalize.ts";
 import { toRecord } from "../pipeline.ts";
 import { dateOf, isoformat } from "../pydt.ts";
 import {
-  loadWorkdayTenants, parsePostedOn, sweepQueries, WORKDAY_QUERIES, workday, workdayBoard, workdayJobUrl,
+  loadWorkdayTenants, pageFound, parsePostedOn, sweepQueries, WORKDAY_QUERIES, workday, workdayBoard, workdayJobUrl,
 } from "./workday.ts";
 
 const TODAY = dateOf(2026, 12, 10);
@@ -191,4 +191,63 @@ Deno.test("PoliteClient POSTs JSON, retries a 429, and paces Workday hosts toget
   assertEquals(requests[0].body, '{"searchText":"x"}');
   assertEquals(requests[0].type, "application/json");
   assertEquals(sleeps, [5, 2]); // 429 backoff, then the 2 s Workday spacing after the success
+});
+
+// The Workday lane closes postings whose page is gone (checkWorkdayPages in run.ts) by these answers, recorded
+// from Workday's detail API on 2026-12-17. CIBC took 2624790 down after it was recorded in
+// fixtures/workday/cibc__campus.json (its campus search no longer lists it); 2600001 never existed.
+const TAKEN_DOWN = "https://cibc.wd3.myworkdayjobs.com/campus/job/Toronto-ON/Analyst--National-Accounts_2624790";
+const UNKNOWN = "https://cibc.wd3.myworkdayjobs.com/campus/job/Toronto-ON/Analyst--National-Accounts_2600001";
+const OPEN = "https://rbc.wd3.myworkdayjobs.com/RBCEARLYTALENT1/job/TORONTO-Ontario-Canada/" +
+  "XMLNAME-2027-Capital-Markets--Global-Investment-Banking-Summer-Associate--MBA--Co-op-_R-0000194315";
+const WORKDAY_JSON = { "content-type": "application/json;charset=ISO-8859-1" };
+const recorded: Record<string, () => Response> = {
+  [detailApiUrl(TAKEN_DOWN)!]: () =>
+    new Response(
+      '{"errorCode":"S22","errorCaseId":"0AD8F1MXS7KPHJ","httpStatus":403,"message":"permission denied","messageParams":{}}',
+      { status: 403, headers: WORKDAY_JSON },
+    ),
+  [detailApiUrl(UNKNOWN)!]: () =>
+    new Response(
+      '{"errorCode":"S21","errorCaseId":"145801MXS7JWT9","httpStatus":404,' +
+        '"message":"not found: Job_Posting_Anchor_ID=Analyst--National-Accounts_2600001","messageParams":{}}',
+      { status: 404, headers: WORKDAY_JSON },
+    ),
+  [detailApiUrl(OPEN)!]: () =>
+    Response.json({ jobPostingInfo: { title: "2027 Capital Markets, Global Investment Banking Summer Associate (MBA, Co-op)" } }),
+};
+// Workday's rate-limit page, as served with its 429; an HTML block page is what its Cloudflare front sends with a 403.
+const HTML_PAGE = "<!DOCTYPE html>\n<html>\n\n<head>\n    <style>\n        body {\n            text-align: center;";
+const html = (status: number) => () => new Response(HTML_PAGE, { status, headers: { "content-type": "text/html; charset=UTF-8" } });
+
+function recordedClient(extra: Record<string, () => Response> = {}) {
+  const sleeps: number[] = [];
+  const answers = { ...recorded, ...extra };
+  const client = new PoliteClient({
+    fetch: (url) => Promise.resolve(answers[String(url)]?.() ?? new Response("", { status: 500 })),
+    sleep: (s) => {
+      sleeps.push(s);
+      return Promise.resolve();
+    },
+  });
+  return { client, sleeps };
+}
+
+Deno.test("a posting is gone when Workday answers 404 or its own 403, and only then", async () => {
+  const blocked = OPEN.replace("R-0000194315", "R-0000194316");
+  const limited = OPEN.replace("R-0000194315", "R-0000194317");
+  const { client } = recordedClient({ [detailApiUrl(blocked)!]: html(403), [detailApiUrl(limited)!]: html(429) });
+  assertEquals(await pageFound(client, OPEN), true);
+  assertEquals(await pageFound(client, TAKEN_DOWN), false);
+  assertEquals(await pageFound(client, UNKNOWN), false);
+  assertEquals(await pageFound(client, blocked), null, "an HTML 403 is a block, not Workday saying the posting is gone");
+  assertEquals(await pageFound(client, limited), null);
+  assertEquals(await pageFound(client, "https://boards.greenhouse.io/acme/jobs/1"), undefined, "no Workday detail to ask");
+});
+
+Deno.test("Workday's gone answers keep its 2 s pacing", async () => {
+  const { client, sleeps } = recordedClient();
+  await pageFound(client, TAKEN_DOWN);
+  await pageFound(client, UNKNOWN);
+  assertEquals(sleeps, [2, 2]);
 });

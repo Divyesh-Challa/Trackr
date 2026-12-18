@@ -1,14 +1,14 @@
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1";
 import type { VapidKeys } from "../webpush.ts";
 import { sendAlerts } from "./alerts.ts";
-import type { GetOptions, HttpClient } from "./http.ts";
+import { type GetOptions, type HttpClient, HttpStatusError } from "./http.ts";
 import type { JobRecord } from "./models.ts";
 import { dateOf } from "./pydt.ts";
-import { runIngest, runWorkdayIngest, WORKDAY_LANE, workerLifeMs } from "./run.ts";
+import { runIngest, runWorkdayIngest, WORKDAY_LANE, WORKDAY_PAGES, workerLifeMs } from "./run.ts";
 import { tierQueries, workdayBoard } from "./sources/workday.ts";
 import {
-  type ActivePosting, type AlertRow, type IngestStore, type KnownPosting, type RpcClient, type RunStats,
-  SupabaseStore, type WorkdayClaim, type WorkdayTenant, type WorkdayQueue,
+  type ActivePosting, type AlertRow, type IngestStore, type KnownPosting, type PageChecked, type PageDue, type RpcClient,
+  type RunStats, SupabaseStore, type WorkdayClaim, type WorkdayTenant, type WorkdayQueue,
 } from "./store.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -39,6 +39,8 @@ class FakeLiveStore implements IngestStore, WorkdayQueue {
   droppedEndpoints: string[] = [];
   workdayAsked: { tenants: WorkdayTenant[]; budget: number; leaseS: number } | null = null;
   workdayReleased = 0;
+  pagesAsked: { max: number; periodMin: number } | null = null;
+  pagesChecked: { results: PageChecked[]; retryMin: number } | null = null;
 
   constructor(
     private opts: {
@@ -47,6 +49,8 @@ class FakeLiveStore implements IngestStore, WorkdayQueue {
       described?: Set<string>;
       alerts?: AlertRow[];
       claims?: WorkdayClaim[];
+      pagesDue?: PageDue[];
+      pagesClosed?: number;
     } = {},
   ) {}
 
@@ -104,6 +108,14 @@ class FakeLiveStore implements IngestStore, WorkdayQueue {
   workdayRelease() {
     this.workdayReleased += 1;
     return Promise.resolve();
+  }
+  workdayPagesDue(max: number, periodMin: number) {
+    this.pagesAsked = { max, periodMin };
+    return Promise.resolve((this.opts.pagesDue ?? []).slice(0, max));
+  }
+  workdayPagesChecked(results: PageChecked[], retryMin: number) {
+    this.pagesChecked = { results, retryMin };
+    return Promise.resolve(this.opts.pagesClosed ?? 0);
   }
 }
 
@@ -272,6 +284,7 @@ Deno.test("live Workday queue returns null when idle or budget is too small and 
     null,
   );
   assertEquals(idleStore.startedStats, undefined);
+  assertEquals(idleStore.pagesAsked, null, "without the lease no page is checked");
 
   const lowBudgetStore = new FakeLiveStore({ claims: [{ slug: "acme/Campus", sweeps: 0 }] });
   assertEquals(
@@ -393,4 +406,87 @@ Deno.test("live Workday queue: detail fetches per call are capped at WORKDAY_LAN
   const res = await runWorkdayIngest({ client, config: {}, store, tenants: [ACME_WD], budgetMs: 100_000, today: TODAY });
   assert(res !== null);
   assertEquals(store.finished?.stats.workday_places.asked, WORKDAY_LANE.places);
+});
+
+// Closing Workday roles whose page is gone: the lane checks due postings' pages with what its searches leave.
+const WD_OPEN = "https://acme.wd3.myworkdayjobs.com/Campus/job/Toronto/Data-Analyst-Co-op_R10";
+const WD_GONE = "https://acme.wd3.myworkdayjobs.com/Campus/job/Toronto/Software-Developer-Intern_R11";
+const WD_LIMITED = "https://acme.wd3.myworkdayjobs.com/Campus/job/Toronto/QA-Intern_R12";
+// Workday's answer for a posting it took down, as recorded in sources/workday_test.ts.
+const TAKEN_DOWN = '{"errorCode":"S22","errorCaseId":"0AD8F1MXS7KPHJ","httpStatus":403,"message":"permission denied","messageParams":{}}';
+const pageClient = () =>
+  new LiveHttpClient({
+    post: () => ({ jobPostings: [] }),
+    json: (url) => {
+      if (url.endsWith("_R10")) return { jobPostingInfo: { title: "Data Analyst Co-op" } };
+      if (url.endsWith("_R11")) throw new HttpStatusError(403, url, TAKEN_DOWN);
+      throw new HttpStatusError(429, url);
+    },
+  });
+
+Deno.test("live Workday queue checks due pages and closes those gone, on the run's counts", async () => {
+  const client = pageClient();
+  const store = new FakeLiveStore({
+    claims: [{ slug: "beta/Jobs", sweeps: 0 }],
+    pagesDue: [{ job_id: "j-open", job_url: WD_OPEN }, { job_id: "j-gone", job_url: WD_GONE }],
+    pagesClosed: 1,
+  });
+  const res = await runWorkdayIngest({ client, config: {}, store, tenants: [ACME_WD, BETA_WD], budgetMs: 100_000, today: TODAY });
+  assert(res !== null);
+  assertEquals(store.pagesAsked, { max: WORKDAY_LANE.pages, periodMin: WORKDAY_PAGES.periodMin });
+  assertEquals(client.gets, [
+    "https://acme.wd3.myworkdayjobs.com/wday/cxs/acme/Campus/job/Toronto/Data-Analyst-Co-op_R10",
+    "https://acme.wd3.myworkdayjobs.com/wday/cxs/acme/Campus/job/Toronto/Software-Developer-Intern_R11",
+  ]);
+  assertEquals(store.pagesChecked, {
+    results: [{ job_id: "j-open", found: true }, { job_id: "j-gone", found: false }],
+    retryMin: WORKDAY_PAGES.retryMin,
+  });
+  assertEquals(store.finished?.stats.page_checks, { asked: 2, open: 1, gone: 1, no_answer: 0, closed: 1 });
+  assertEquals(res.deactivated, 1);
+  assertEquals(store.finished?.counts.deactivated, 1);
+  assertEquals(store.workdayReleased, 1);
+});
+
+Deno.test("live Workday queue: a check with no answer is retried, and a page with no detail is skipped", async () => {
+  const store = new FakeLiveStore({
+    claims: [{ slug: "beta/Jobs", sweeps: 0 }],
+    pagesDue: [{ job_id: "j-limited", job_url: WD_LIMITED }, { job_id: "j-list", job_url: "https://boards.greenhouse.io/acme/jobs/9" }],
+  });
+  await runWorkdayIngest({ client: pageClient(), config: {}, store, tenants: [BETA_WD], budgetMs: 100_000, today: TODAY });
+  assertEquals(store.pagesChecked?.results, [{ job_id: "j-limited", found: null }]);
+  assertEquals(store.finished?.stats.page_checks, { asked: 2, open: 0, gone: 0, no_answer: 1, closed: 0 });
+});
+
+Deno.test("live Workday queue: page checks use only the requests the searches leave", async () => {
+  // 20 s: 5 requests, 2 kept for detail fetches, 2 for the cold tenant's searches, so 1 page check.
+  const one = new FakeLiveStore({ claims: [{ slug: "beta/Jobs", sweeps: 0 }] });
+  await runWorkdayIngest({ client: pageClient(), config: {}, store: one, tenants: [BETA_WD], budgetMs: 20_000, today: TODAY });
+  assertEquals(one.pagesAsked?.max, 1);
+
+  // 16 s: 4 requests, 2 for details and 2 for the searches, so none left.
+  const none = new FakeLiveStore({ claims: [{ slug: "beta/Jobs", sweeps: 0 }] });
+  await runWorkdayIngest({ client: pageClient(), config: {}, store: none, tenants: [BETA_WD], budgetMs: 16_000, today: TODAY });
+  assertEquals(none.pagesAsked, null);
+  assertEquals(none.finished?.stats.page_checks, undefined);
+});
+
+Deno.test("SupabaseStore page checks call ingest_workday_pages_due and ingest_workday_pages_checked", async () => {
+  // deno-lint-ignore no-explicit-any
+  const calls: any[] = [];
+  const db: RpcClient = {
+    rpc(fn, args) {
+      calls.push({ fn, args });
+      if (fn === "ingest_workday_pages_due") return Promise.resolve({ data: [{ job_id: "u1", job_url: WD_OPEN }], error: null });
+      return Promise.resolve({ data: 1, error: null });
+    },
+  };
+  const store = new SupabaseStore(db);
+  assertEquals(await store.workdayPagesDue(2, 1440), [{ job_id: "u1", job_url: WD_OPEN }]);
+  assertEquals(await store.workdayPagesChecked([{ job_id: "u1", found: false }], 60), 1);
+  assertEquals(await store.workdayPagesChecked([], 60), 0);
+  assertEquals(calls, [
+    { fn: "ingest_workday_pages_due", args: { p_max: 2, p_period_min: 1440 } },
+    { fn: "ingest_workday_pages_checked", args: { p_results: [{ job_id: "u1", found: false }], p_retry_min: 60 } },
+  ]);
 });
