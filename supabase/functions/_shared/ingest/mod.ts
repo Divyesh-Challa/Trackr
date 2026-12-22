@@ -4,6 +4,7 @@ export * from "./boards.ts";
 export * from "./classify.ts";
 export * from "./discord.ts";
 export * from "./enrich.ts";
+export * from "./full.ts";
 export * from "./http.ts";
 export * from "./locations.ts";
 export * from "./models.ts";

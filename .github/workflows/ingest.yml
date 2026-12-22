@@ -2,11 +2,11 @@ name: Ingest jobs
 
 on:
   schedule:
-    - cron: "47 11 * * *"   # daily fallback; Supabase pg_cron (ingest-jobs) starts the hourly runs
+    - cron: "47 11 * * *"   # daily fallback; the hourly full pass runs on Edge Functions (pg_cron ingest-full)
   workflow_dispatch:
     inputs:
       mode:
-        description: "full (hourly, dispatched by pg_cron ingest-jobs) or fast (company boards only, new postings only; the 5-minute lane now runs on Edge Functions)"
+        description: "full (the whole pass in one run; the hourly pass runs on Edge Functions) or fast (company boards only, new postings only; the 5-minute lane runs on Edge Functions)"
         default: full
 
 permissions:

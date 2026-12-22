@@ -8,13 +8,14 @@ select is(
   (select count(*)::int from cron.job where jobname in ('ingest-fast', 'ingest-shadow-workday') or jobname like 'ingest-shadow-%'),
   0,
   'GitHub-dispatch 5-minute and shadow cron jobs are removed');
--- The hourly full pass stays on its GitHub dispatch until it is split to fit an Edge request.
+-- The hourly full pass runs on Edge in steps that each fit a call, so GitHub is no longer dispatched.
 select ok(
-  exists (select 1 from cron.job where jobname = 'ingest-jobs'),
-  'the GitHub-dispatched hourly ingest-jobs stays scheduled');
-select ok(
-  not exists (select 1 from cron.job where jobname = 'ingest-full'),
-  'ingest-full is not scheduled until the full pass is split to fit an Edge request');
+  not exists (select 1 from cron.job where jobname = 'ingest-jobs'),
+  'the GitHub-dispatched hourly ingest-jobs is unscheduled');
+select is(
+  (select schedule from cron.job where jobname = 'ingest-full'),
+  '* * * * *',
+  'ingest-full is offered its next step every minute');
 
 -- Live Edge Function lanes are scheduled.
 select is(

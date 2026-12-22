@@ -38,7 +38,7 @@ and lets you track each application from wishlist to offer.
 |---|---|
 | App | Next.js 15 (App Router), React 19, Tailwind, TanStack Query, dnd-kit, framer-motion + GSAP |
 | Data & auth | Supabase (Postgres, RLS, Auth); migrations in `supabase/migrations`, pgTAP tests in `supabase/tests` |
-| Jobs pipeline | Python (`ingest/`), hourly in GitHub Actions, as a restricted `trackr_ingest` DB role |
+| Jobs pipeline | TypeScript on Supabase Edge Functions (`supabase/functions`), called by pg_cron: new postings every 5 minutes, Workday every 30 seconds, and the hourly full pass in steps that each fit one call. The Python twin (`ingest/`) discovers boards and runs a daily fallback in GitHub Actions as a restricted `trackr_ingest` DB role |
 | Billing & AI | Stripe Checkout + customer portal; Anthropic API (Claude Sonnet 5.5) or Gemini, with quotas in Postgres |
 | Ops | Vercel, Sentry, nightly encrypted `pg_dump` backups, CI with Playwright end-to-end tests |
 
@@ -79,9 +79,9 @@ Each one stays off, with a clear message in the UI, until its key is set.
 ```
 frontend/          Next.js app (src/app routes, src/components, src/lib, e2e/)
 ingest/            Python jobs pipeline, board discovery, tests
-supabase/          migrations, pgTAP tests, local config
+supabase/          migrations, Edge Functions (ingest lanes, monitors), pgTAP tests, local config
 scripts/           one-time secret and role-password setup
-.github/workflows  CI, ingest (6-hourly), backups (nightly), board discovery (weekly)
+.github/workflows  CI, ingest (daily fallback), backups (nightly), board discovery (weekly)
 ```
 
 ## Contact
