@@ -1,10 +1,10 @@
 -- Run with: supabase test db
 -- The hourly full pass as a queue of Edge-sized steps: one step at a time, claims that fit the worker's
--- budget, killed steps failed and their boards sized up, and a close that strikes missing postings only
+-- budget, killed steps failed and their boards sized up, and a close that closes or strikes postings only
 -- where every step covering them finished.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(37);
 
 delete from public.jobs;
 delete from public.ingest_runs;
@@ -33,6 +33,7 @@ select public.ingest_upsert_jobs('[
    "description_md":"Test the release builds of the mobile app with the QA team."},
   {"source":"simplify","company_name":"Beta","title":"ML Intern","job_url":"https://x/stale","job_url_canonical":"k-stale","terms":[]},
   {"source":"simplify","company_name":"Gamma","title":"HW Intern","job_url":"https://x/spared","job_url_canonical":"k-spared","terms":[]},
+  {"source":"greenhouse","company_name":"Gamma Corp","title":"Firmware Intern","job_url":"https://x/gamma-closed","job_url_canonical":"k-gamma-closed","terms":[]},
   {"source":"simplify","company_name":"Epsilon","title":"SWE Intern","job_url":"https://x/held","job_url_canonical":"k-held","terms":[]}
 ]'::jsonb);
 -- k-seen was written by a step this pass; the rest were last seen an hour ago.
@@ -59,7 +60,7 @@ select ok(not public.ingest_full_tick(), 'the cron calls nothing while a step ru
 set local role service_role;
 select public.ingest_full_stage(
   (select (s->>'run_id')::uuid from lists_step), 'succeeded', '{"listed": 3, "failed_companies": ["Epsilon"]}',
-  array['simplify'], array['k-closed', 'k-seen'],
+  array['simplify'], array['k-closed', 'k-seen', 'k-gamma-closed'],
   '[{"seq":0,"cost_ms":500,"wall_ms":100,"boards":[{"company":"Acme","ats":"greenhouse","slug":"acme"}],"records":[]},
     {"seq":1,"cost_ms":300,"wall_ms":100,"boards":[{"company":"Gamma Corp","ats":"greenhouse","slug":"gamma"}],
      "records":[{"company_name":"Gamma","job_url_canonical":"k-gamma"}]},
@@ -137,6 +138,9 @@ select is((select is_active from public.jobs where job_url_canonical = 'k-closed
   'a posting a list closed and no step saw is deactivated');
 select is((select is_active from public.jobs where job_url_canonical = 'k-seen'), true,
   'a posting a list closed but a step saw this pass stays open');
+-- Gamma's step was stopped, so no step read Gamma's board: it may still list the role another list closed.
+select is((select is_active from public.jobs where job_url_canonical = 'k-gamma-closed'), true,
+  'a posting a list closed stays open while its company''s group did not finish');
 select is((select missed_runs from public.jobs where job_url_canonical = 'k-stale'), 1,
   'a posting no step saw gets a strike');
 select is((select missed_runs from public.jobs where job_url_canonical = 'k-spared'), 0,
