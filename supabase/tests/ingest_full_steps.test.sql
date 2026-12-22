@@ -76,7 +76,7 @@ select is(
 select is((select resolved from public.ingest_short_links where url = 'https://bit.ly/x'), 'https://jobs.lever.co/acme/1',
   'newly resolved short links are kept for the next pass');
 
--- Claims: the heaviest group first; more only while the estimates fit; always at least one.
+-- Claims: the heaviest group first; more only while the estimates fit; a fresh worker claims at least one.
 set local role service_role;
 create temp table step1 as select public.ingest_full_next(600, 60000, 65536, false, 60) as s;
 reset role;
