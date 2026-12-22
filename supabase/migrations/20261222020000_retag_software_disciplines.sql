@@ -19,3 +19,9 @@ set disciplines = case
 from rule
 where ('software' = any (j.disciplines) and j.title ~* '\y(engineering intern|development)' and j.title !~* rule.software)
    or (not 'software' = any (j.disciplines) and j.title ~* '\y(compiler|linux|sw\y)');
+
+-- November 2026's report was built with the old rule ("Software led with 155 roles"), so it is rebuilt from
+-- the re-tagged rows: a one-time exception to reports staying as built. build_monthly_report skips a month
+-- that already has a row, so the row is deleted first. Every figure is recounted from today's rows.
+delete from public.monthly_reports where month = '2026-11-01';
+select public.build_monthly_report('2026-11-01');
