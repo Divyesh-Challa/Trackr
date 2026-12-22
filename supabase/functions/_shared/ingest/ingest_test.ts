@@ -69,6 +69,25 @@ Deno.test("store pages by key cursor until a short page", async () => {
   assert(calls.every((c) => c.fn === "ingest_described_keys" && c.p_limit === 1000));
 });
 
+// Intent: production's first Edge pass failed a step when one 250-row upsert ran past the API's 8 s
+// statement timeout, so each call carries at most 50 rows.
+Deno.test("store upserts in calls of at most 50 rows and sums what they wrote", async () => {
+  const sizes: number[] = [];
+  const db: RpcClient = {
+    rpc(fn, args) {
+      assertEquals(fn, "ingest_upsert_jobs");
+      const n = args!.p_jobs.length;
+      sizes.push(n);
+      return Promise.resolve({ data: [{ inserted: 1, updated: n - 1 }], error: null });
+    },
+  };
+  const records = Array.from({ length: 120 }, (_, i) => ({ job_url_canonical: `greenhouse:acme:${i}` }));
+  // deno-lint-ignore no-explicit-any
+  const got = await new SupabaseStore(db).upsert(records as any);
+  assertEquals(sizes, [50, 50, 20]);
+  assertEquals(got, [3, 117]);
+});
+
 Deno.test("alert claims are one bounded call", async () => {
   // deno-lint-ignore no-explicit-any
   const calls: any[] = [];
