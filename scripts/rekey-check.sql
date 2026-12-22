@@ -1,7 +1,7 @@
 -- Read-only. Run on the hosted DB before merging the SuccessFactors / Phenom key rules (PR #133).
 --
--- For each host that now gets a posting-id key (ingest/normalize.py SUCCESSFACTORS_HOSTS and
--- PHENOM_HOSTS, kept in step with supabase/functions/_shared/ingest/normalize.ts), counts the
+-- For each host that now gets a posting-id key (SUCCESSFACTORS_HOSTS and PHENOM_HOSTS in
+-- supabase/functions/_shared/ingest/normalize.ts), counts the
 -- stored rows whose current job_url_canonical differs from the key the new rule gives, then lists
 -- up to 20 examples. A non-zero count means those rows would be re-keyed on the next ingest, so a
 -- re-key migration is needed first. Rows whose URL does not match the rule's shape keep their old

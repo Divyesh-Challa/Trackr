@@ -79,20 +79,5 @@ class PoliteClient:
                 return resp
         raise RuntimeError("unreachable")
 
-    async def resolve(self, url: str) -> str:
-        """Final URL after redirects (for link shorteners). Returns the input on failure."""
-        host = _pace_key(urlsplit(url).netloc)
-        async with self._limit(host):
-            try:
-                resp = await self._client.head(url)
-                if resp.status_code >= 400:
-                    resp = await self._client.get(url)
-                return str(resp.url)
-            except httpx.HTTPError:
-                return url
-
     async def get_json(self, url: str, **kwargs):
         return (await self.get(url, **kwargs)).json()
-
-    async def get_text(self, url: str, **kwargs) -> str:
-        return (await self.get(url, **kwargs)).text

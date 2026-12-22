@@ -1,7 +1,7 @@
 """Public job-board APIs that companies publish through their applicant tracking system.
 
-Each fetcher returns every posting on the board; filtering to Canadian student roles
-happens later in one place (pipeline.py).
+Each fetcher returns every posting on the board. Board discovery (discover.py) uses them to
+check that a likely board exists and lists Canadian roles.
 """
 
 from __future__ import annotations
@@ -198,17 +198,6 @@ async def smartrecruiters(client: PoliteClient, board: Board) -> list[RawPosting
         offset += 100
         if offset >= data.get("totalFound", 0) or offset >= 1000:
             return out
-
-
-async def smartrecruiters_detail(client: PoliteClient, posting: RawPosting) -> None:
-    if not posting.detail_ref:
-        return
-    data = await client.get_json(posting.detail_ref)
-    sections = ((data.get("jobAd") or {}).get("sections") or {}).values()
-    posting.description_html = "".join(
-        f"<h3>{s.get('title', '')}</h3>{s.get('text', '')}" for s in sections if s.get("text")
-    )
-    posting.job_url = data.get("postingUrl") or posting.job_url
 
 
 async def recruitee(client: PoliteClient, board: Board) -> list[RawPosting]:

@@ -1,5 +1,3 @@
-// Port of the source, board, pipeline, enrichment-budget and alert cases in ingest/tests/test_parsing.py.
-
 import { assert, assertEquals, assertFalse, assertRejects } from "jsr:@std/assert@1";
 import { notifications } from "./alerts.ts";
 import { boardFromUrl, companyKey, knownDomains, knownSizes, sizeFromOpenings } from "./boards.ts";

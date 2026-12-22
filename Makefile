@@ -25,20 +25,21 @@ dev:
 build:
 	cd frontend && npm run build
 
-# Job ingestion (Python). Uses the local stack unless SUPABASE_URL is set.
+# Job ingestion: one whole pass of the Edge Function ingest (Deno), written to the local stack.
+ingest:
+	eval "$$(supabase status -o env | sed 's/^/export /')" && \
+	SUPABASE_URL=$$API_URL SUPABASE_SERVICE_ROLE_KEY=$$SERVICE_ROLE_KEY \
+	deno run --allow-net --allow-read --allow-env scripts/ingest-local.ts
+
+ingest-dry:
+	deno run --allow-net --allow-read --allow-env scripts/ingest-local.ts --dry-run
+
+# Board discovery (Python).
 ingest/.venv:
 	python3 -m venv ingest/.venv && ingest/.venv/bin/pip install -q -r ingest/requirements.txt
 
 ingest-test: ingest/.venv
 	ingest/.venv/bin/python -m pytest ingest/tests -q
-
-ingest-dry: ingest/.venv
-	ingest/.venv/bin/python -m ingest --dry-run
-
-# Locally this connects as postgres; production uses the restricted trackr_ingest role.
-ingest: ingest/.venv
-	INGEST_DATABASE_URL=$${INGEST_DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres} \
-	ingest/.venv/bin/python -m ingest
 
 # Re-scan seeds.yaml and Canadian YC companies for job boards; review and commit boards.yaml.
 discover: ingest/.venv

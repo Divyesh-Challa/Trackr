@@ -1,4 +1,4 @@
-// Record raw responses from live public job boards and the GitHub lists as parity fixtures.
+// Record raw responses from live public job boards and the GitHub lists as test fixtures.
 //
 //   deno run --allow-net --allow-read --allow-write scripts/ingest-parity/record.ts
 //
@@ -120,7 +120,7 @@ if (import.meta.main) {
   const boards = loadBoards(await Deno.readTextFile(new URL("../../ingest/boards.yaml", import.meta.url)));
   // SmartRecruiters boards come from list links in production; boards.yaml has none, so name a few.
   const extra = ["Ubisoft2", "BoschGroup", "Visa"].map((slug) => board({ company: slug, ats: "smartrecruiters", slug }));
-  // Workday has no Python twin; its fixtures come from record-workday.ts.
+  // Workday's fixtures come from record-workday.ts.
   for (const ats of Object.keys(FETCHERS).filter((a) => a in SHAPES)) {
     const pool = [...boards, ...extra].filter((b) => b.ats === ats).slice(0, CANDIDATES_PER_ATS);
     console.log(`${ats}: probing ${pool.length} boards`);

@@ -1,4 +1,4 @@
-// One ingestion pass: the port of ingest/__main__.py (collect, normalize, enrich, write).
+// One ingestion pass: collect, normalize, enrich, write.
 
 import { type BoardConfig, boardsFromPostings, companyKey, knownDomains, knownSizes, loadBoards, mergeBoards, sizeFromOpenings } from "./boards.ts";
 import { isTrackedRole } from "./classify.ts";

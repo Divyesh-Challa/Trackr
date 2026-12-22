@@ -5,7 +5,7 @@
 // Files in fixtures/employers/: { board, recorded_at, responses }. A GET is keyed by its URL, a
 // POST by `postKey(url, body)`. The feed and the search results are cut down to a handful of
 // postings (every student title, plus a few others) and long descriptions are shortened, so the
-// fixtures stay small. The Python ingest has no such sources, so only the Deno tests read them.
+// fixtures stay small.
 
 import {
   employerBoard, type GetOptions, type HttpClient, isTrackedRole, parseSuccessFactorsFeed, phenom, PHENOM_QUERIES, PoliteClient,

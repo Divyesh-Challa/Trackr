@@ -1,5 +1,3 @@
-// Port of the URL, description, pay and enrichment cases in ingest/tests/test_parsing.py.
-
 import { assert, assertEquals, assertFalse } from "jsr:@std/assert@1";
 import { applyDetail, detailApiUrl, parseDetail } from "./enrich.ts";
 import { canonicalKey, cleanUrl, domainFromUrl, htmlToMarkdown, parseStatedPay } from "./normalize.ts";

@@ -1,6 +1,6 @@
 // The hourly full pass split into Edge-sized steps must write what one whole pass writes: the same
 // records, the same closures and the same missing-check inputs. The fixtures are real list and board
-// responses recorded for the Python parity check.
+// responses (scripts/ingest-parity/record.ts).
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import {
@@ -24,7 +24,7 @@ const FIX = new URL("../../../../scripts/ingest-parity/fixtures/", import.meta.u
 const TODAY = dateOf(2026, 12, 10);
 const PASS_STARTED = "2026-12-10T15:00:00.000000+00:00";
 
-/** Serves the recorded responses by URL plus sorted params, as the parity harness records them. */
+/** Serves the recorded responses by URL plus sorted params, as record.ts keys them. */
 class FixtureClient implements HttpClient {
   constructor(private responses: Record<string, Json>) {}
   private lookup(url: string, opts?: GetOptions): Json {

@@ -1,5 +1,5 @@
-// A small HTML tree builder that reproduces what BeautifulSoup(html, "html.parser") builds, because
-// the Python ingest converts descriptions to Markdown through it. It follows Python's
+// A small HTML tree builder that reproduces what BeautifulSoup(html, "html.parser") builds, the tree
+// the original Python ingest converted descriptions to Markdown from. It follows Python's
 // html.parser tokenizer (convert_charrefs off) and BeautifulSoup's nesting rules: no implied
 // end tags, an end tag pops to the nearest open tag of that name, stray end tags are ignored.
 

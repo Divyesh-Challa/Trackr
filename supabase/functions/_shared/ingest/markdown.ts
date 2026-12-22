@@ -1,5 +1,5 @@
-// A port of the parts of Python's `markdownify` (1.2.0) the ingest uses, so descriptions come out
-// the same text as the Python pipeline's. Options match normalize.html_to_markdown:
+// A port of the parts of Python's `markdownify` (1.2.0) the original Python ingest used, so descriptions
+// come out the same text it stored. Its options were:
 // heading_style="ATX", bullets="-", strip=["img", "script", "style", "iframe"].
 
 import { type El, type Node, parseHtml } from "./htmltree.ts";

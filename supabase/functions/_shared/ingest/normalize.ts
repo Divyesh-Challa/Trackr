@@ -149,7 +149,7 @@ export function cleanUrl(url: string): string {
  */
 // Career sites whose URLs get a posting-id key. Only these hosts: other sites share the path shape
 // but were keyed by host and path, and re-keying them would duplicate their stored postings. Keep in
-// step with ingest/employer_sources.yaml (a test checks it) and with ingest/normalize.py.
+// step with ingest/employer_sources.yaml (a test checks it).
 export const SUCCESSFACTORS_HOSTS = new Set([
   "jobs.scotiabank.com", "jobs.rogers.com", "careers.bankofcanada.ca", "jobs.hydroone.com", "jobs.opg.com",
 ]);

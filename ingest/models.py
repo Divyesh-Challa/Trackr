@@ -3,22 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 
-# Higher wins when the same posting comes from several sources: a company's own ATS
-# feed has the real description and is the ground truth for whether it's still open.
-SOURCE_PRIORITY = {
-    "greenhouse": 3,
-    "lever": 3,
-    "ashby": 3,
-    "workable": 3,
-    "smartrecruiters": 3,
-    "recruitee": 3,
-    "simplify": 2,
-    "canadian-tech-internships": 1,
-    "canadian-internship-list": 1,
-}
-
-ATS_SOURCES = {k for k, v in SOURCE_PRIORITY.items() if v == 3}
-
 
 @dataclass
 class Salary:
@@ -49,7 +33,7 @@ class RawPosting:
     category_hint: str | None = None
     salary: Salary | None = None
     active: bool = True
-    # Set when the board that produced this posting should be fetched for details later.
+    # The posting's detail API URL, where the board gives one (SmartRecruiters).
     detail_ref: str | None = None
 
 
