@@ -22,7 +22,7 @@ test("signed-out visitors get the landing page with live numbers and the sign-up
   await expect(page.getByText("An average Waterloo co-op term paid $17,500 in 2025/26.").first()).toBeVisible();
 
   // The FAQ answers how Trackr differs, and its source list names the boards Trackr reads.
-  await page.getByRole("button", { name: "How is Trackr different from csjobs.ca or Simplify?" }).click();
+  // The first FAQ item opens by default.
   await expect(page.getByRole("region", { name: /How is Trackr different/ })).toContainText("press Submit yourself");
   await page.getByRole("button", { name: "Where do the jobs come from?" }).click();
   await expect(page.getByRole("region", { name: "Where do the jobs come from?" })).toContainText("Workday");
