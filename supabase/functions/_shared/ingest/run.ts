@@ -47,6 +47,8 @@ export interface CollectOptions {
   sweepOf?: (b: Board) => number | undefined;
   /** At most this many Workday detail fetches for multi-site postings. Default WORKDAY_PLACE_MAX. */
   placeMax?: number;
+  /** The client one board's fetcher uses (to measure each board's size, say). Default `client`. */
+  clientFor?: (b: Board) => HttpClient;
 }
 
 /** A company's shard out of `count`: FNV-1a of its normalized name, so every board of one company lands together. */
@@ -56,17 +58,33 @@ export function shardOf(company: string, count: number): number {
   return h % count;
 }
 
-/** Fetch every source. */
-export async function collect(opts: CollectOptions): Promise<{ postings: RawPosting[]; stats: RunStats }> {
-  const { client, config } = opts;
-  const today = opts.today ?? todayUtc();
-  const skipKeys = opts.skipKeys ?? new Set<string>();
-  const stats: RunStats = { lists: {}, boards: { ok: 0, failed: 0, not_found: 0 }, errors: [] };
-  let postings: RawPosting[] = [];
-  const failedCompanies = new Set<string>();
-  const okSources = new Set<string>();
+export interface ListsResult {
+  postings: RawPosting[];
+  okSources: string[];
+  /** Short links this call resolved over the network (not from `cached`). */
+  resolved: Record<string, string>;
+  /** Companies of postings left out because their short link was over `maxResolve`. */
+  held: string[];
+}
 
-  const lists = opts.fast ? [] : LISTS;
+/**
+ * Fetch the aggregator lists into `stats`. Some lists hide employer links behind a shortener; the ones
+ * we'd keep are resolved so they dedupe against the real posting and reveal the company's board.
+ * `cached` holds earlier resolutions, which skip the request; at most `maxResolve` others are requested
+ * (each costs CPU for its TLS handshakes). A posting over that is left out until a later call resolves
+ * it, rather than stored under its short link beside the real posting, and its company is named in `held`.
+ */
+export async function collectLists(
+  client: HttpClient,
+  lists: typeof LISTS,
+  stats: RunStats,
+  cached: Record<string, string> = {},
+  maxResolve = Infinity,
+): Promise<ListsResult> {
+  stats.lists ??= {};
+  stats.errors ??= [];
+  let postings: RawPosting[] = [];
+  const okSources: string[] = [];
   const results = await Promise.allSettled(lists.map((src) => fetchList(client, src)));
   lists.forEach((src, i) => {
     const r = results[i];
@@ -75,19 +93,55 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
       stats.errors.push(trunc(`${src.name}: ${repr(r.reason)}`));
       return;
     }
-    okSources.add(src.name);
+    okSources.push(src.name);
     stats.lists[src.name] = { fetched: r.value.length };
     postings = postings.concat(r.value);
   });
 
-  // Some lists hide employer links behind a shortener; resolve the ones we'd keep so
-  // they dedupe against the real posting and reveal the company's board.
   const shortened = postings.filter((p) =>
-    SHORTENERS.has(urlsplit(p.job_url).netloc) && p.active && isTrackedRole(p.title) && parseLocations(p.locations).length > 0
+    p.active && SHORTENERS.has(urlsplit(p.job_url).netloc) && isTrackedRole(p.title) && parseLocations(p.locations).length > 0
   );
-  const resolved = await Promise.all(shortened.map((p) => client.resolve(p.job_url)));
-  shortened.forEach((p, i) => (p.job_url = resolved[i]));
+  const resolved: Record<string, string> = {};
+  const held = new Set<RawPosting>();
+  let fromCache = 0;
+  let asked = 0;
+  await Promise.all(shortened.map(async (p) => {
+    const short = p.job_url;
+    if (Object.hasOwn(cached, short)) {
+      fromCache += 1;
+      p.job_url = cached[short];
+      return;
+    }
+    if (asked >= maxResolve) {
+      held.add(p);
+      return;
+    }
+    asked += 1;
+    p.job_url = await client.resolve(short);
+    // A failed resolution returns its input; it is tried again next time rather than cached.
+    if (p.job_url !== short) resolved[short] = p.job_url;
+  }));
   stats.resolved_short_links = shortened.length;
+  if (fromCache) stats.cached_short_links = fromCache;
+  if (held.size) {
+    stats.held_short_links = held.size;
+    postings = postings.filter((p) => !held.has(p));
+  }
+  return { postings, okSources, resolved, held: [...new Set([...held].map((p) => p.company_name))].sort() };
+}
+
+/** Fetch every source. */
+export async function collect(opts: CollectOptions): Promise<{ postings: RawPosting[]; stats: RunStats }> {
+  const { client, config } = opts;
+  const today = opts.today ?? todayUtc();
+  const skipKeys = opts.skipKeys ?? new Set<string>();
+  const stats: RunStats = { lists: {}, boards: { ok: 0, failed: 0, not_found: 0 }, errors: [] };
+  const failedCompanies = new Set<string>();
+  const okSources = new Set<string>();
+
+  const lists = await collectLists(client, opts.fast ? [] : LISTS, stats);
+  let postings: RawPosting[] = lists.postings;
+  for (const name of lists.okSources) okSources.add(name);
 
   const known = opts.known.map((r) =>
     rawPosting({
@@ -107,7 +161,7 @@ export async function collect(opts: CollectOptions): Promise<{ postings: RawPost
   // The board's size is read from its full count first.
   const runBoard = async (b: Board): Promise<[Board, RawPosting[], number, unknown]> => {
     try {
-      const found = await FETCHERS[b.ats](client, b, { sweep: opts.sweepOf?.(b) ?? opts.sweep });
+      const found = await FETCHERS[b.ats](opts.clientFor?.(b) ?? client, b, { sweep: opts.sweepOf?.(b) ?? opts.sweep });
       if (b.size === null) {
         const size = sizeFromOpenings(b, found.length);
         for (const p of found) p.company_size = size;

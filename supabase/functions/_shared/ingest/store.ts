@@ -2,6 +2,7 @@
 // that runs the ingest never needs table access. Same calls as ingest/store.py.
 
 import type { DiscordRole, DiscordStore } from "./discord.ts";
+import type { FullQueue, FullStep, StagedGroup } from "./full.ts";
 import type { JobRecord } from "./models.ts";
 
 export interface KnownPosting {
@@ -113,7 +114,7 @@ export interface RpcClient {
 }
 
 /** Calls the same SQL RPCs as ingest/store.py. */
-export class SupabaseStore implements IngestStore, WorkdayQueue, DiscordStore {
+export class SupabaseStore implements IngestStore, WorkdayQueue, DiscordStore, FullQueue {
   constructor(private db: RpcClient) {}
 
   // deno-lint-ignore no-explicit-any
@@ -241,5 +242,41 @@ export class SupabaseStore implements IngestStore, WorkdayQueue, DiscordStore {
   async workdayPagesChecked(results: PageChecked[], retryMin: number): Promise<number> {
     if (!results.length) return 0;
     return Number(await this.call("ingest_workday_pages_checked", { p_results: results, p_retry_min: retryMin }));
+  }
+
+  async workdayLeaseTake(leaseS: number): Promise<boolean> {
+    return Boolean(await this.call("ingest_workday_lease_take", { p_lease_s: leaseS }));
+  }
+
+  async fullNext(budgetMs: number, wallMs: number, maxKb: number, fresh: boolean, leaseS: number): Promise<FullStep | null> {
+    return (await this.call("ingest_full_next", {
+      p_budget_ms: Math.floor(budgetMs), p_wall_ms: Math.floor(wallMs), p_max_kb: Math.floor(maxKb), p_fresh: fresh,
+      p_lease_s: Math.ceil(leaseS),
+    })) ?? null;
+  }
+
+  async fullStage(
+    runId: string, status: string, stats: RunStats, listsOk: string[], closedKeys: string[], groups: StagedGroup[],
+    links: Record<string, string>,
+  ): Promise<void> {
+    await this.call("ingest_full_stage", {
+      p_run: runId, p_status: status, p_stats: stats, p_lists_ok: listsOk, p_closed_keys: closedKeys,
+      p_groups: groups, p_links: links,
+    });
+  }
+
+  async fullDone(
+    runId: string, status: string, counts: { inserted: number; updated: number; deactivated: number }, stats: RunStats,
+    sizes: Record<string, number>,
+  ): Promise<void> {
+    await this.call("ingest_full_done", {
+      p_run: runId, p_status: status, p_inserted: counts.inserted, p_updated: counts.updated,
+      p_deactivated: counts.deactivated, p_stats: stats, p_sizes: sizes,
+    });
+  }
+
+  async describedAmong(keys: string[]): Promise<Set<string>> {
+    const rows = await this.call("ingest_described_among", { p_keys: keys });
+    return new Set((rows ?? []).map((r: { key: string }) => r.key));
   }
 }

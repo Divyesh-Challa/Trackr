@@ -57,6 +57,8 @@ export interface HttpClient {
   // deno-lint-ignore no-explicit-any
   postJson(url: string, body: unknown, opts?: PostOptions): Promise<any>;
   resolve(url: string): Promise<string>;
+  /** A GET's body as it arrives, for a caller that parses it in pieces (see jsonstream.ts). */
+  getStream?(url: string, opts?: GetOptions): Promise<ReadableStream<Uint8Array>>;
 }
 
 class Semaphore {
@@ -217,6 +219,10 @@ export class PoliteClient implements HttpClient {
 
   async getText(url: string, opts?: GetOptions): Promise<string> {
     return (await this.get(url, opts)).text();
+  }
+
+  async getStream(url: string, opts?: GetOptions): Promise<ReadableStream<Uint8Array>> {
+    return (await this.get(url, opts)).body ?? new Blob().stream();
   }
 }
 

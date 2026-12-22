@@ -94,6 +94,10 @@ export interface EnrichStats {
 
 export interface EnrichOptions {
   budgetS?: number;
+  /** At most this many fetches. Default MAX_PER_RUN. */
+  max?: number;
+  /** Fetch only detail URLs this accepts (Workday's only while the Workday lease is held, say). */
+  allow?: (api: string) => boolean;
   /** Random source for the shuffle, so tests can pin it. */
   random?: () => number;
   log?: (msg: string) => void;
@@ -111,14 +115,14 @@ export async function enrich(
   for (const r of records) {
     if (r.description_md || described.has(r.job_url_canonical)) continue;
     const api = detailApiUrl(r.job_url);
-    if (api) todo.push([r, api]);
+    if (api && (!opts.allow || opts.allow(api))) todo.push([r, api]);
   }
   // Shuffled so a posting that keeps getting rate-limited can't block the same queue every hour.
   for (let i = todo.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [todo[i], todo[j]] = [todo[j], todo[i]];
   }
-  todo = todo.slice(0, MAX_PER_RUN);
+  todo = todo.slice(0, opts.max ?? MAX_PER_RUN);
   if (!todo.length) return { filled: 0 };
 
   // A rate-limited site retries with backoff; the budget keeps that from stalling the run.

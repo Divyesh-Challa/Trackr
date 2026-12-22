@@ -152,7 +152,13 @@ export function collapseReposts(records: JobRecord[]): JobRecord[] {
 }
 
 export function normalize(postings: RawPosting[], today: PyDate = todayUtc()): Normalized {
-  const groups = new Map<string, JobRecord[]>();
+  const { records, closed } = toRecords(postings, today);
+  return normalizeRecords(records, closed);
+}
+
+/** The records toRecord keeps from the open postings, and the canonical keys of the closed ones. */
+export function toRecords(postings: RawPosting[], today: PyDate): { records: JobRecord[]; closed: Set<string> } {
+  const records: JobRecord[] = [];
   const closed = new Set<string>();
   for (const p of postings) {
     if (!p.active) {
@@ -160,11 +166,22 @@ export function normalize(postings: RawPosting[], today: PyDate = todayUtc()): N
       continue;
     }
     const record = toRecord(p, today);
-    if (record) {
-      const g = groups.get(record.job_url_canonical);
-      if (g) g.push(record);
-      else groups.set(record.job_url_canonical, [record]);
-    }
+    if (record) records.push(record);
+  }
+  return { records, closed };
+}
+
+/**
+ * Merge records of one posting, collapse reposts and share company domains. Records interact only
+ * through their URL and company name, so records split into groups by company (the full pass's steps)
+ * merge as they would together, provided each group keeps its records in their original order.
+ */
+export function normalizeRecords(records: JobRecord[], closed: Set<string> = new Set()): Normalized {
+  const groups = new Map<string, JobRecord[]>();
+  for (const record of records) {
+    const g = groups.get(record.job_url_canonical);
+    if (g) g.push(record);
+    else groups.set(record.job_url_canonical, [record]);
   }
 
   const merged = collapseReposts([...groups.values()].map(merge));

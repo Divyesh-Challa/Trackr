@@ -16,7 +16,7 @@ export interface PyDateTime {
 /** A calendar date as a day count since 1970-01-01, so dates compare and subtract like Python's. */
 export type PyDate = number;
 
-const DAY_MS = 86_400_000;
+export const DAY_MS = 86_400_000;
 export const dateOf = (y: number, mo: number, d: number): PyDate => Math.round(Date.UTC(y, mo - 1, d) / DAY_MS);
 export const todayUtc = (): PyDate => Math.floor(Date.now() / DAY_MS);
 export const dateFromIso = (s: string): PyDate => {
