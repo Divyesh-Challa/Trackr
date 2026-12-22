@@ -9,6 +9,7 @@ import { MatchPill } from "@/components/MatchBadge";
 import { formatSeenAfter } from "@/lib/speed";
 import { termLabel } from "@/lib/feed";
 import type { DiscoveredJob } from "@/types";
+import { placeLabel } from "@/lib/track-input";
 
 export function postedAgo(iso: string | null) {
   if (!iso) return null;
@@ -25,10 +26,6 @@ export function postedAgo(iso: string | null) {
 
 const isNew = (iso: string | null) => Boolean(iso) && Date.now() - new Date(iso!).getTime() < 2 * 86_400_000;
 
-export function placeLabel(job: DiscoveredJob) {
-  if (job.locations.length > 1) return `${job.locations[0]} +${job.locations.length - 1}`;
-  return job.locations[0] ?? ([job.city, job.province].filter(Boolean).join(", ") || "Canada");
-}
 
 
 /** The row's one line of facts: place, work mode and term. Pay is added after, in ink. Program and company size live in the detail panel. */

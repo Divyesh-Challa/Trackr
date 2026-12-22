@@ -23,11 +23,11 @@ export const countSurveyDismissals = (db: Db) => db.from("events").select("id", 
  * the dismissal is an event too, so it follows the account across devices.
  */
 export async function heardPromptDue(db: Db, userId: string): Promise<boolean> {
-  if (!(await isEnabled(db, FIRST_WIN_FLAG, userId))) return false;
-  const [{ data: done }, { count: dismissed }, { data: src }] = await Promise.all([
+  const [enabled, { data: done }, { count: dismissed }, { data: src }] = await Promise.all([
+    isEnabled(db, FIRST_WIN_FLAG, userId),
     db.from("events").select("id").eq("name", "onboarding_done").eq("props->>variant", "first_win").limit(1),
     db.from("events").select("id", head).eq("name", "heard_prompt_dismissed"),
     db.from("signup_sources").select("heard_from").maybeSingle(),
   ]);
-  return (done?.length ?? 0) > 0 && (dismissed ?? 0) === 0 && !src?.heard_from;
+  return enabled && (done?.length ?? 0) > 0 && (dismissed ?? 0) === 0 && !src?.heard_from;
 }

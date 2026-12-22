@@ -29,7 +29,7 @@ export default function WelcomeTour({ userId }: { userId: string }) {
   // Shown once the setup wizard is finished (or skipped) and the tour hasn't been seen.
   const { data: due } = useQuery({
     queryKey: ["tour", userId],
-    queryFn: tourDue,
+    queryFn: () => tourDue(userId),
     staleTime: Infinity,
   });
   const [stop, setStop] = useState(-1); // -1 is the welcome modal

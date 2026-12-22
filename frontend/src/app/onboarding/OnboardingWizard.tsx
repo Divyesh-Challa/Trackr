@@ -15,10 +15,10 @@ import { DISCIPLINES, PROVINCES, feedSearchParams, parseFeedParams, queryFeed, t
 import { createClient } from "@/lib/supabase/client";
 import { createApplication } from "@/lib/api";
 import { logEvent } from "@/lib/events";
-import { FIRST_WIN_STEPS, HEARD_FROM_OPTIONS, TRIAL_PRICE_LINE, TRIAL_VALUE_LINE, WATERLOO_EARNINGS_URL, firstWinSteps, topMatches, type OnboardingVariant } from "@/lib/first-win";
+import { FIRST_WIN_STEPS, HEARD_FROM_OPTIONS, TRIAL_PRICE_LINE, TRIAL_VALUE_LINE, WATERLOO_EARNINGS_URL, firstWinSteps, type OnboardingVariant } from "@/lib/first-win";
 import { applicationIdForJob } from "@/lib/data/first-win";
 import { MatchPill } from "@/components/MatchBadge";
-import { trackInput } from "@/app/discover/JobDetail";
+import { trackInput } from "@/lib/track-input";
 
 // First run asks only for what powers the feed; the application answers are optional, from Profile.
 const START_STEPS = ["Resume", "Alerts", "How you found us"] as const;
@@ -173,7 +173,7 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
     queryFn: async () => {
       const filters = parseFeedParams(Object.fromEntries(new URLSearchParams(profile?.feed_defaults ?? "")));
       const { jobs } = await queryFeed(createClient(), { ...filters, page: 1, hidden: false, sort: scored ? "match" : "recommended" });
-      return scored ? topMatches(jobs, 3) : jobs.slice(0, 3);
+      return jobs.slice(0, 3);
     },
   });
   const saveRole = useMutation({
