@@ -26,20 +26,10 @@ import type { DiscoveredJob } from "@/types";
 import JobAi from "./JobAi";
 import ApplyKit from "./ApplyKit";
 import { SkillMatch } from "./SkillMatch";
-import { eligibilityFlags, placeLabel, postedAgo } from "./JobCard";
+import { placeLabel, trackInput } from "@/lib/track-input";
+import { eligibilityFlags, postedAgo } from "./JobCard";
 import { COMPANY_SIZE, PROGRAM_LABELS, AUTOFILL_SOURCES, SOURCE_LABELS } from "./labels";
 import { ReportDialog } from "./ReportDialog";
-
-export const trackInput = (job: DiscoveredJob, status: "WISHLIST" | "APPLIED") => ({
-  company_name: job.company_name,
-  role_title: job.role_title,
-  status,
-  salary_range: job.salary,
-  job_location: placeLabel(job),
-  work_model: job.work_model,
-  job_id: job.id,
-  job_url: job.job_url,
-});
 
 /** A single job on its own page (/discover/[id]), with the same track buttons as the feed. */
 export function JobPage({ job, signedIn, initiallyTracked }: { job: DiscoveredJob; signedIn: boolean; initiallyTracked: boolean }) {

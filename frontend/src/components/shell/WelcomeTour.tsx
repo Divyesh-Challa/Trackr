@@ -26,10 +26,10 @@ function targetRect(id: string): DOMRect | null {
 export default function WelcomeTour({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
   const { data: ai } = useAiStatus();
-  // Shown once the setup wizard is finished (or skipped) and the tour hasn't been seen.
+  // Shown once the setup wizard is finished (or skipped) and the tour hasn't been seen; first-win students skip it.
   const { data: due } = useQuery({
     queryKey: ["tour", userId],
-    queryFn: tourDue,
+    queryFn: () => tourDue(userId),
     staleTime: Infinity,
   });
   const [stop, setStop] = useState(-1); // -1 is the welcome modal

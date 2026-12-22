@@ -22,6 +22,7 @@ export type EventProps = {
   share_created: { kind: "offer" | "season"; method: "share" | "download"; company_included: boolean };
   survey_answered: Record<string, never>;
   survey_dismissed: Record<string, never>;
+  heard_prompt_dismissed: Record<string, never>;
   /** Written only by the Stripe webhook, never by the browser. */
   trial_started: { subscription_id: string };
   trial_converted: { subscription_id: string };

@@ -43,7 +43,8 @@ import { JobCard } from "./JobCard";
 import { Menu } from "./FilterMenu";
 import { buildActiveChips, buildFilterGroups } from "./FilterGroups";
 import { SourcesFooter } from "./SourcesFooter";
-import { JobDetail, trackInput } from "./JobDetail";
+import { JobDetail } from "./JobDetail";
+import { trackInput } from "@/lib/track-input";
 
 export default function DiscoverView({
   jobs,
