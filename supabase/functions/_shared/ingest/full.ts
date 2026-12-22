@@ -195,7 +195,7 @@ export interface FullQueue {
   describedAmong(keys: string[]): Promise<Set<string>>;
 }
 
-export type FullStore = IngestStore & WorkdayQueue & FullQueue;
+export type FullStore = IngestStore & Pick<WorkdayQueue, "workdayRelease"> & FullQueue;
 
 const trunc = (s: string, n = 300) => s.slice(0, n);
 const repr = (e: unknown) => (e instanceof Error ? `${e.name}(${JSON.stringify(e.message)})` : String(e));

@@ -132,9 +132,6 @@ class FakeFullStore implements FullStore {
   expire() {
     return Promise.resolve(0);
   }
-  workdayClaim() {
-    return Promise.resolve([]);
-  }
   workdayRelease() {
     return Promise.resolve();
   }
