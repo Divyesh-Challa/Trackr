@@ -81,6 +81,19 @@ export const FEEDBACK: PaletteLink = { href: "/feedback", label: "Feedback", ico
 export const APP_PREFIXES = ["/home", "/discover", "/board", "/resume", "/practice", "/apply", "/companies", "/profile", "/settings"];
 
 export const isAppRoute = (pathname: string) => APP_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+/**
+ * Vercel regenerates the ISR root page through its internal /index path, so on the server usePathname() reads
+ * "/index" while the browser reads "/" (vercel/next.js#95648). Read both as "/", or the server sends the landing
+ * inside the site frame and React throws hydration error #418.
+ */
+export const publicPath = (pathname: string) => (pathname === "/index" ? "/" : pathname);
+
+/** "own" pages (the landing and the sign-in split) draw their own header and footer; "site" pages get the marketing ones. */
+export type Frame = "app" | "own" | "site";
+export const frameFor = (pathname: string): Frame =>
+  isAppRoute(pathname) ? "app" : pathname === "/" || pathname === "/login" ? "own" : "site";
+
 export const isActive = (pathname: string, href: string) => {
   const path = href.split(/[?#]/)[0];
   return pathname === path || pathname.startsWith(`${path}/`);
