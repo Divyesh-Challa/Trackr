@@ -111,7 +111,7 @@ test("the guide and the landing's demos work without an account", async ({ page 
   await page.getByRole("button", { name: "Show roles" }).click();
   await expect(page).toHaveURL(/\/discover\?discipline=data_ml&term=/);
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "By city" }).or(page.getByRole("navigation", { name: "Jobs by city" }))).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Jobs by city" })).toBeVisible();
 });
 
 test("company pages list open roles and hiring history", async ({ page }, info) => {
