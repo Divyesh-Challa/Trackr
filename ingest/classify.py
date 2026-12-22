@@ -121,10 +121,12 @@ DISCIPLINES: list[tuple[str, re.Pattern[str]]] = [
     ("data_ml", re.compile(
         r"\b(data|machine learning|ml\b|ai\b|a\.i\.|artificial intelligence|analytics|"
         r"scientist|research|nlp|computer vision|deep learning|llm|statistic)", re.I)),
+    # No bare "engineering intern" or "development": they tagged civil, water, electrical and
+    # business development roles as software. "Software Engineering Intern" still matches "software".
     ("software", re.compile(
-        r"\b(software|developer|development|programmer|backend|back-end|front[- ]?end|"
+        r"\b(software|developer|programmer|backend|back-end|front[- ]?end|"
         r"full[- ]?stack|mobile|ios|android|web|devops|sre|site reliability|platform|cloud|"
-        r"qa\b|quality assurance|test automation|sdet|engineering intern|game|computer science|"
+        r"qa\b|quality assurance|test automation|sdet|compiler|linux|sw\b|game|computer science|"
         r"cs\b|app(lication)? dev)", re.I)),
     ("security_it", re.compile(
         r"\b(security|cyber|it\b|information technology|infrastructure|network|"
