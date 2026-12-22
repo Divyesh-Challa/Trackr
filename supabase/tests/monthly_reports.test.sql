@@ -1,7 +1,7 @@
 -- Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(9);
 
 insert into public.jobs (source, source_id, company_name, title, job_url, job_url_canonical, city, disciplines, terms, job_type, salary_min, salary_max, salary_period, salary_source, first_seen_at, last_seen_at)
 values
@@ -20,6 +20,27 @@ insert into public.jobs (source, source_id, company_name, title, job_url, job_ur
   values ('lever', 'r5', 'Late Co', 'Late', 'https://example.com/r5', 'https://example.com/r5', '2026-10-30 12:00-04', now());
 select public.build_monthly_report('2026-10-01');
 select is((select figures->>'total' from public.monthly_reports where month = '2026-10-01'), '3', 'a built month is frozen');
+
+-- One city per place, named as the /internships pages name it: the November 2026 report listed
+-- Montreal 51 and Montréal 11 as two cities.
+insert into public.jobs (source, source_id, company_name, title, job_url, job_url_canonical, city, job_type, first_seen_at, last_seen_at)
+values
+  ('greenhouse', 'c1', 'Report Co', 'Software Developer Intern', 'https://example.com/c1', 'https://example.com/c1', 'Montréal', 'internship', '2026-08-04 10:00-04', now()),
+  ('lever', 'c2', 'Other Co', 'Data Analyst Co-op', 'https://example.com/c2', 'https://example.com/c2', 'Montréal', 'coop', '2026-08-11 10:00-04', now()),
+  ('lever', 'c3', 'Other Co', 'QA Co-op', 'https://example.com/c3', 'https://example.com/c3', 'Montreal', 'coop', '2026-08-12 10:00-04', now()),
+  ('greenhouse', 'c4', 'Report Co', 'SWE Intern', 'https://example.com/c4', 'https://example.com/c4', 'Toronto', 'internship', '2026-08-18 10:00-04', now()),
+  ('greenhouse', 'c5', 'Report Co', 'ML Intern', 'https://example.com/c5', 'https://example.com/c5', 'Toronto', 'internship', '2026-08-19 10:00-04', now());
+select public.build_monthly_report('2026-08-01');
+select is((select figures->'by_city' from public.monthly_reports where month = '2026-08-01'),
+  '[{"key": "Montreal", "count": 3}, {"key": "Toronto", "count": 2}]'::jsonb,
+  'spellings of one city are counted together, under its plain spelling, before ranking');
+select is(public.merge_city_spellings('[{"key": "Toronto", "count": 103}, {"key": "Montreal", "count": 51}, {"key": "Markham", "count": 42},
+    {"key": "Vancouver", "count": 35}, {"key": "Ottawa", "count": 30}, {"key": "Calgary", "count": 20}, {"key": "Mississauga", "count": 14},
+    {"key": "Montréal", "count": 11}, {"key": "Oakville", "count": 10}, {"key": "Burnaby", "count": 7}]'),
+  '[{"key": "Toronto", "count": 103}, {"key": "Montreal", "count": 62}, {"key": "Markham", "count": 42}, {"key": "Vancouver", "count": 35},
+    {"key": "Ottawa", "count": 30}, {"key": "Calgary", "count": 20}, {"key": "Mississauga", "count": 14}, {"key": "Oakville", "count": 10},
+    {"key": "Burnaby", "count": 7}]'::jsonb,
+  'a frozen city list is merged by summing its rows');
 
 select public.build_monthly_report((now() at time zone 'America/Toronto')::date);
 select is((select count(*)::int from public.monthly_reports where month = date_trunc('month', now() at time zone 'America/Toronto')::date), 0,
