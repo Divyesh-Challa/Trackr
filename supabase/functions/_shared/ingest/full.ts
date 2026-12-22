@@ -20,10 +20,11 @@ import { LISTS } from "./sources/lists.ts";
 import type { IngestStore, RunStats, WorkdayQueue } from "./store.ts";
 
 /**
- * CPU to fetch, parse and normalize one board, from its JSON size: measured over every board on
- * 2026-12-17 as about 3 ms plus 9.6 ms per MB. A board never measured counts as 1 MB (the mean is 0.6).
+ * CPU to fetch, parse and normalize one board, from its JSON size, on Supabase's hosted workers: fitted
+ * over 41 workers of two passes on 2026-12-22 as about 2 ms plus 16 ms per MB (a laptop measured
+ * 9.6 ms per MB). A board never measured counts as 1 MB (the mean is 0.6).
  */
-export const BOARD_CPU = { baseMs: 3, msPerMb: 9.6, unknownKb: 1024 };
+export const BOARD_CPU = { baseMs: 2, msPerMb: 16, unknownKb: 1024 };
 /** Hosts paced to one request at a time hold a step longest; other boards fetch side by side. */
 export const BOARD_WALL_MS: Record<string, number> = { workable: 1600, smartrecruiters: 800 };
 const DEFAULT_BOARD_WALL_MS = 100;

@@ -23,12 +23,12 @@ import { BOARDS_YAML, SEEDS_YAML } from "../ingest-fast/config.gen.ts";
 
 const BOOT = Date.now();
 
-/** CPU estimates (ms, as measured on a laptop) for planning a worker's 2 s. */
+/** CPU estimates (ms, on Supabase's hosted workers) for planning a worker's 2 s. */
 export const CPU = {
   /**
-   * The whole worker may plan this much. On Supabase's hosted workers (2026-12-22), steps of large
-   * boards used up to 1.37 times their plan (1,537 ms against 1,274 planned), so 1,200 keeps the worst
-   * case near 1,650 ms, under the 2 s stop.
+   * The whole worker may plan this much. Over 41 hosted workers (2026-12-22) these costs missed the CPU
+   * used by -144 to +315 ms, the most for a step that fetched ENRICH.max descriptions, so 1,200 keeps the
+   * worst case near 1,520 ms, under the 2 s stop.
    */
   limit: 1_200,
   /** Booting the worker and loading this module. */

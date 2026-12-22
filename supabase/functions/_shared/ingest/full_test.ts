@@ -250,8 +250,8 @@ Deno.test("a list posting is staged with the board its URL names, and the heavie
 
   assertEquals(groups.map((g) => g.boards.map((b) => b.slug)), [["andurilindustries"], ["cloudflare"], ["bosonai"]]);
   assertEquals(groups.map((g) => g.records.map((r) => r.company_name)), [[], [], ["Boson Ai"]]);
-  // 3 ms plus 9.6 ms per MB, an unmeasured board as 1 MB, and 0.3 ms per list record.
-  assertEquals(groups.map((g) => g.cost_ms), [Math.ceil(3 + 9.6 * 46_193 / 1024), Math.ceil(3 + 9.6 * 9_800 / 1024), 13]);
+  // 2 ms plus 16 ms per MB, an unmeasured board as 1 MB, and 0.3 ms per list record.
+  assertEquals(groups.map((g) => g.cost_ms), [Math.ceil(2 + 16 * 46_193 / 1024), Math.ceil(2 + 16 * 9_800 / 1024), 19]);
   assertEquals(groups.map((g) => g.seq), [0, 1, 2]);
 });
 
