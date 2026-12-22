@@ -25,7 +25,7 @@ and lets you track each application from wishlist to offer.
   - Deadlines and follow-up reminders, tasks, contacts and notes.
   - Add an application by pasting a posting link.
   - CSV import and export.
-- **Pro** ($7.99 CAD/month, $29 CAD per 4-month term, or $80 CAD/year): unlimited applications, plus AI tools on Claude.
+- **Pro** ($7.99 CAD/month, $29 CAD per 4-month term, or $80 CAD/year): unlimited applications, plus AI tools on Google Gemini.
   The tools tailor your resume, draft a cover letter, and run interview practice with STAR
   feedback. They only rewrite and select from your own bullets. Every line cites its
   source, and invented numbers are caught on the server.
@@ -39,7 +39,7 @@ and lets you track each application from wishlist to offer.
 | App | Next.js 15 (App Router), React 19, Tailwind, TanStack Query, dnd-kit, framer-motion + GSAP |
 | Data & auth | Supabase (Postgres, RLS, Auth); migrations in `supabase/migrations`, pgTAP tests in `supabase/tests` |
 | Jobs pipeline | TypeScript on Supabase Edge Functions (`supabase/functions`), called by pg_cron: new postings every 5 minutes, Workday every 30 seconds, and the hourly full pass in steps that each fit one call. The Python twin (`ingest/`) discovers boards and runs a daily fallback in GitHub Actions as a restricted `trackr_ingest` DB role |
-| Billing & AI | Stripe Checkout + customer portal; Anthropic API (Claude Sonnet 5.5) or Gemini, with quotas in Postgres |
+| Billing & AI | Stripe Checkout + customer portal; Google Gemini on a billed key for the AI tools (the Anthropic API, Claude Sonnet 5.5, is also supported), with quotas in Postgres |
 | Ops | Vercel, Sentry, nightly encrypted `pg_dump` backups, CI with Playwright end-to-end tests |
 
 ## Run it locally
@@ -68,7 +68,7 @@ Other checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` (in
 ### Optional services
 
 - **Stripe:** put `STRIPE_SECRET_KEY` in `frontend/.env.local` and run `node frontend/scripts/stripe-setup.mjs`. It creates the product, prices, portal and webhook.
-- **AI:** set `ANTHROPIC_API_KEY`. `AI_DAILY_BUDGET_USD` caps total daily spend (default $5). To use Gemini instead, set `AI_PROVIDER=gemini` and `GEMINI_API_KEY` (optionally `GEMINI_MODEL`, default `gemini-3.6-flash`). Gemini's free tier may train on prompts, which the privacy policy rules out, so use it in production only on a billed key and update the privacy page first.
+- **AI:** the live app runs Gemini. Set `AI_PROVIDER=gemini` and `GEMINI_API_KEY` (optionally `GEMINI_MODEL`, default `gemini-3.6-flash`), and use a billed Google AI key: Gemini's free tier may train on prompts, which the privacy policy rules out. Leave `AI_FREE_TIER` unset in production. Without `AI_PROVIDER=gemini`, the app uses the Anthropic API when `ANTHROPIC_API_KEY` is set. `AI_DAILY_BUDGET_USD` caps total daily spend (default $5).
 - **Discord:** set the Edge Function secret `DISCORD_WEBHOOK_URL` and the ingest lanes post newly found open roles to that channel, in one message of up to 10 roles at most every 5 minutes, each linking to its Trackr page with `utm_source=discord`. On HTTP 429 the roles wait for the next batch after Discord's retry-after. Set the site environment variable `DISCORD_INVITE_URL` to show a Join the Discord link in the landing footer and on Home. Both stay off when unset.
 - **Sentry:** set `NEXT_PUBLIC_SENTRY_DSN`.
 
