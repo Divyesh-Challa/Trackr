@@ -20,6 +20,7 @@ test("signed-out visitors get the landing page with live numbers and the sign-up
   await expect(page.getByRole("table", { name: /compared with Canadian CS job boards/ })).toBeVisible();
   await expect(page.getByRole("tablist", { name: "How it works" })).toBeVisible();
   await expect(page.getByText("An average Waterloo co-op term paid $17,500 in 2025/26.").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "See the figures" }).first()).toHaveAttribute("href", "https://uwaterloo.ca/performance-indicators/co-operative-education-0/average-earnings");
 
   // The FAQ answers how Trackr differs, and its source list names the boards Trackr reads.
   // The first FAQ item opens by default.
