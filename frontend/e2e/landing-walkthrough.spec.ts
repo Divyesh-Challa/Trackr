@@ -16,13 +16,13 @@ test("the walkthrough steps through the loop, then Free vs Pro", async ({ page }
   await expect(tabs.getByRole("tab", { name: /Apply/ })).toHaveAttribute("aria-selected", "true");
   await expect(panel.getByText("alex-chen-shopify.pdf")).toBeVisible();
   await expect(page.getByRole("link", { name: "See every feature" })).toHaveAttribute("href", "/features");
-  const table = page.getByRole("table");
+  const table = page.getByRole("table", { name: "Per month" });
   await expect(table.getByRole("row", { name: /Résumé tailoring 1 30/ })).toBeVisible();
   await expect(table.getByRole("row", { name: /Job fit reviews Pro only 300/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /What Canadian tech is hiring/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Read before you apply." })).toBeVisible();
 });
 
-test("it plays on its own as soon as the page loads, even with the pointer on it", async ({ page }) => {
+test("it plays on its own once scrolled into view, even with the pointer on it", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tabpanel").hover();
   await expect(page.getByRole("tab", { name: /Tailor/ })).toHaveAttribute("aria-selected", "true", { timeout: 8000 });

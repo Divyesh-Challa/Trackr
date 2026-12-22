@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Trackr | Canadian internships & co-ops, tracked",
   description:
-    "Tech internships and co-ops across Canada, straight from company job boards, often minutes after they go live, with a tracker for every application.",
+    "Tech internships and co-ops across Canada, from company job boards and community lists, often minutes after they go live, with a tracker for every application.",
   openGraph: {
     siteName: "Trackr",
     type: "website",

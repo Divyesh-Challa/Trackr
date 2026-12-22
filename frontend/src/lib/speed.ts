@@ -1,5 +1,5 @@
 /** Sources that are the company's own job board, so `posted_at` is when the posting went live. */
-const ATS_SOURCES = new Set(["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "recruitee"]);
+export const ATS_SOURCES = new Set(["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "recruitee"]);
 
 /**
  * Minutes between a posting going live on the company's board and Trackr first seeing it, or null when

@@ -1,13 +1,45 @@
 import { expect, test } from "@playwright/test";
 import { serviceGet, servicePost, signIn } from "./helpers";
 
-test("signed-out visitors get the landing page with live numbers", async ({ page }) => {
+test("signed-out visitors get the landing page with live numbers and the sign-up path", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Every Canadian tech co");
-  await expect(page.getByText(/from \d[\d,]* company job\s+boards/)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("minutes after they post. Free.");
+  const lead = page.locator("main section").first();
+  await expect(lead.getByText(/open roles at \d[\d,]* Canadian employers, and the boards of companies that are hiring are checked every 5 minutes/)).toBeVisible();
+  // Some roles come from community lists, so the page never says every role is read from company boards.
+  await expect(page.getByText(/straight from .*company job\s+boards/)).toHaveCount(0);
+  await expect(lead.getByRole("link", { name: "Get started free" })).toHaveAttribute("href", "/login?next=/home");
+  await expect(lead.getByText("No card. The whole feed stays free.")).toBeVisible();
+
+  // The fixture board role "Landing Panel Intern" was posted 3 minutes before it was first seen.
+  const panel = page.getByRole("heading", { name: "Newest from company boards" }).locator("..");
+  await expect(panel.getByRole("listitem").filter({ hasText: "Landing Panel Intern" }).getByText("3 min", { exact: true })).toBeVisible();
+  await expect(panel.getByText(/Median \d+ min from posting to Trackr, last 14 days|Minutes are measured from the posting time/)).toBeVisible();
+
+  await expect(page.getByRole("heading", { name: "Tailoring that can't invent" })).toBeVisible();
+  await expect(page.getByRole("table", { name: /compared with Canadian CS job boards/ })).toBeVisible();
   await expect(page.getByRole("tablist", { name: "How it works" })).toBeVisible();
-  await page.getByRole("link", { name: "Browse live roles" }).click();
+  await expect(page.getByText("An average Waterloo co-op term paid $17,500 in 2025/26.").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "See the figures" }).first()).toHaveAttribute("href", "https://uwaterloo.ca/performance-indicators/co-operative-education-0/average-earnings");
+
+  // The FAQ answers how Trackr differs, and its source list names the boards Trackr reads.
+  // The first FAQ item opens by default.
+  await expect(page.getByRole("region", { name: /How is Trackr different/ })).toContainText("press Submit yourself");
+  await page.getByRole("button", { name: "Where do the jobs come from?" }).click();
+  await expect(page.getByRole("region", { name: "Where do the jobs come from?" })).toContainText("Workday");
+
+  await lead.getByRole("link", { name: /^Browse (\d[\d,]* )?roles$/ }).click();
   await expect(page).toHaveURL(/\/discover$/);
+});
+
+test("the overall This week tile opens the week's co-op and internship feed", async ({ page }) => {
+  test.skip(test.info().project.name !== "desktop", "one pass is enough");
+  await page.goto("/");
+  // "Landing Week Co-op" in the fixtures was first seen at load time, so the tile counts at least it.
+  const tile = page.locator('section[aria-labelledby="week-title"] a[href="/discover?type=coop,internship&posted=7&sort=recent"]');
+  await expect(tile).toBeVisible();
+  await tile.click();
+  await expect(page).toHaveURL(/\/discover\?.*type=coop(,|%2C)internship.*posted=7/);
 });
 
 test("signed-in visitors go straight to Home, and /board needs sign-in", async ({ page }) => {
@@ -79,7 +111,7 @@ test("the guide and the landing's demos work without an account", async ({ page 
   await page.getByRole("button", { name: "Show roles" }).click();
   await expect(page).toHaveURL(/\/discover\?discipline=data_ml&term=/);
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "By city" }).or(page.getByRole("navigation", { name: "Jobs by city" }))).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Jobs by city" })).toBeVisible();
 });
 
 test("company pages list open roles and hiring history", async ({ page }, info) => {
