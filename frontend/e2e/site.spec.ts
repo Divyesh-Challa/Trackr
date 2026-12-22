@@ -1,13 +1,56 @@
 import { expect, test } from "@playwright/test";
 import { serviceGet, servicePost, signIn } from "./helpers";
 
-test("signed-out visitors get the landing page with live numbers", async ({ page }) => {
+test("signed-out visitors get the landing page with live numbers and the sign-up path", async ({ page }) => {
+  // A board role found 3 minutes after posting, so the hero panel has a row to show.
+  const stamp = Date.now();
+  const seen = new Date();
+  const posted = new Date(seen.getTime() - 3 * 60_000 - 5_000);
+  await servicePost("jobs", [{ source: "greenhouse", source_id: `landing-${stamp}`, company_name: "Landing Panel Co", title: `Panel Intern ${stamp}`, job_url: `https://example.com/landing/${stamp}`, job_url_canonical: `landing:${stamp}`, posted_at: posted.toISOString(), first_seen_at: seen.toISOString(), last_seen_at: seen.toISOString() }]);
+
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Every Canadian tech co");
-  await expect(page.getByText(/from \d[\d,]* company job\s+boards/)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("minutes after they post. Free.");
+  const lead = page.locator("main section").first();
+  await expect(lead.getByText(/open roles at \d[\d,]* Canadian employers, and the boards of companies that are hiring are checked every 5 minutes/)).toBeVisible();
+  // Some roles come from community lists, so the page never says every role is read from company boards.
+  await expect(page.getByText(/straight from .*company job\s+boards/)).toHaveCount(0);
+  await expect(lead.getByRole("link", { name: "Get started free" })).toHaveAttribute("href", "/login?next=/onboarding");
+  await expect(lead.getByText("No card. The whole feed stays free.")).toBeVisible();
+
+  const panel = page.getByRole("heading", { name: "Newest from company boards" }).locator("..");
+  await expect(panel.getByText(`Panel Intern ${stamp}`)).toBeVisible();
+  await expect(panel.getByRole("listitem").filter({ hasText: `Panel Intern ${stamp}` }).getByText("3 min", { exact: true })).toBeVisible();
+  await expect(panel.getByText(/Median \d+ min from posting to Trackr, last 14 days|Minutes are measured from the posting time/)).toBeVisible();
+
+  await expect(page.getByRole("heading", { name: "Tailoring that can't invent" })).toBeVisible();
+  await expect(page.getByRole("table", { name: /compared with Canadian CS job boards/ })).toBeVisible();
   await expect(page.getByRole("tablist", { name: "How it works" })).toBeVisible();
-  await page.getByRole("link", { name: "Browse live roles" }).click();
+  await expect(page.getByText("An average Waterloo co-op term paid $17,500 in 2025/26.").first()).toBeVisible();
+
+  // The FAQ answers how Trackr differs and no longer names Workday as a board it reads.
+  await page.getByRole("button", { name: "How is Trackr different from csjobs.ca or Simplify?" }).click();
+  await expect(page.getByRole("region", { name: /How is Trackr different/ })).toContainText("press Submit yourself");
+  await page.getByRole("button", { name: "Where do the jobs come from?" }).click();
+  await expect(page.getByRole("region", { name: "Where do the jobs come from?" })).not.toContainText("Workday");
+
+  await lead.getByRole("link", { name: /^Browse (\d[\d,]* )?roles$/ }).click();
   await expect(page).toHaveURL(/\/discover$/);
+});
+
+test("This week tiles open their feed filters", async ({ page }) => {
+  test.skip(test.info().project.name !== "desktop", "one pass is enough");
+  // The fixture roles are older than a week, so post one now for the weekly counts.
+  const stamp = Date.now();
+  const now = new Date().toISOString();
+  await servicePost("jobs", [{ source: "greenhouse", source_id: `week-${stamp}`, company_name: "Week Tile Co", title: `Week Co-op ${stamp}`, job_type: "coop", job_url: `https://example.com/week/${stamp}`, job_url_canonical: `week:${stamp}`, posted_at: now, first_seen_at: now, last_seen_at: now }]);
+  await page.goto("/");
+  const week = page.getByRole("region", { name: /What Canadian tech is hiring/ }).or(page.locator("section[aria-labelledby=week-title]"));
+  const tiles = week.locator('a[href^="/discover?type=coop"], a[href="/internships"], a[href="/roles"], a[href="/companies"]');
+  const first = tiles.first();
+  await expect(first).toBeVisible();
+  const href = await first.getAttribute("href");
+  await first.click();
+  await expect(page).toHaveURL(new RegExp(href!.split("?")[0]));
 });
 
 test("signed-in visitors go straight to Home, and /board needs sign-in", async ({ page }) => {

@@ -10,13 +10,21 @@ import type { FeedPulse } from "@/lib/feed";
 import { CITIES, ROLES } from "@/lib/collections";
 import { FREE, PRO } from "@/lib/plans";
 import { formatSeenAfter } from "@/lib/speed";
+import { TRIAL_PRICE_LINE, TRIAL_VALUE_LINE } from "@/lib/first-win";
+import type { PanelRow } from "@/lib/landing-stats";
+import type { Card } from "@/lib/social-cards";
+import { TailorBulletView } from "@/components/TailorBulletView";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { Walkthrough } from "@/components/landing/Walkthrough";
 
 const FAQ = [
   {
+    q: "How is Trackr different from csjobs.ca or Simplify?",
+    a: "Every role on Trackr is free to see and gets a match score, with no sample-only tier. Trackr measures how long a role took to reach it after posting, and the AI never adds a number or tool you didn't write. You always press Submit yourself. Their autofill covers more application systems today; Trackr's extension covers Greenhouse, Lever and Ashby.",
+  },
+  {
     q: "Where do the jobs come from?",
-    a: "Straight from employers' own job boards (Greenhouse, Lever, Ashby, Workday and more) and community-kept internship lists. Boards of companies that are hiring are checked every 5 minutes, the rest every hour. You always apply on the employer's site.",
+    a: "From employers' own job boards (Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee and Workable) and from community-kept internship lists. Boards of companies that are hiring are checked every 5 minutes, the rest every hour. You always apply on the employer's site.",
   },
   {
     q: "Are closed or fake postings filtered out?",
@@ -38,6 +46,15 @@ const FAQ = [
     q: "Can I bring my existing spreadsheet?",
     a: "Yes. Import a CSV into your board and every application keeps its stage, dates and notes. You can export everything again at any time.",
   },
+];
+
+/** Row label, then Trackr, CS job boards, and AI agents. Kinds, never names, so no rival price needs rechecking. */
+const COMPARE: [string, string, string, string][] = [
+  ["Whole feed free", "Yes, every role", "Often a sample on the free tier", "Free to start, with limits"],
+  ["Company boards checked", "Every 5 minutes for companies hiring", "Daily to hourly", "Varies"],
+  ["Application autofill", "Greenhouse, Lever and Ashby", "Some cover more systems than Trackr", "Fills and sends for you"],
+  ["Who presses Submit", "You", "You", "The agent"],
+  ["Paid plan", "$7.99 a month or $29 a term", "About $8 a month", "Varies"],
 ];
 
 const NAV = [
@@ -76,7 +93,7 @@ function Header() {
           <Link href="/login" className="hidden text-sm text-slate-600 transition-colors hover:text-slate-950 sm:inline">
             Sign in
           </Link>
-          <Link href="/login?next=/home" className={`${btnPrimary} h-9 px-3.5 text-sm`}>
+          <Link href="/login?next=/onboarding" className={`${btnPrimary} h-9 px-3.5 text-sm`}>
             Get started free
           </Link>
           <button
@@ -187,7 +204,7 @@ function Footer({ discordUrl }: { discordUrl: string | null }) {
         <div>
           <p className="font-wordmark text-lg font-semibold leading-none text-slate-950">trackr</p>
           <p className="mt-4 max-w-[34ch] leading-relaxed text-slate-600">
-            Canadian tech internships, co-ops and new grad roles, straight from company job boards. Listings link to the original postings.
+            Canadian tech internships, co-ops and new grad roles, from company job boards and community lists. Listings link to the original postings.
           </p>
         </div>
         <nav aria-label="Jobs by city">
@@ -245,8 +262,20 @@ export default function Landing({
   report,
   guides,
   discordUrl,
+  proof,
+  panel,
+  termCounts,
+  cards,
+  founder,
 }: {
   totalRoles: number;
+  /** Each number is null when it is under its floor. */
+  proof: { open: number | null; speedMin: number | null; boardOnly: number | null; outsideCs: number | null };
+  /** The newest board roles with a measured posting-to-seen gap. */
+  panel: PanelRow[];
+  termCounts: { term: string; n: number }[];
+  cards: Pick<Card, "id" | "eyebrow" | "big" | "headline" | "rows" | "path">[];
+  founder: { name: string; school: string; line: string };
   companyCount: number;
   topCompanies: { name: string; domain: string | null; roles: number }[];
   pulse: FeedPulse;
@@ -266,63 +295,94 @@ export default function Landing({
     window.history.replaceState(null, "", "/");
   }, [toast]);
 
-  const speedClaim = pulse.speedMedianMin != null && pulse.speedSamples >= 20;
-  // Only numbers we can stand behind; a quiet database shows the check interval instead of a zero.
-  const metrics = [
-    totalRoles > 0 && { n: totalRoles.toLocaleString(), l: "open roles right now" },
-    companyCount > 0 && { n: companyCount.toLocaleString(), l: "companies hiring" },
-    speedClaim
-      ? { n: formatSeenAfter(pulse.speedMedianMin!), l: "median from going live to Trackr" }
-      : { n: "5 min", l: "between checks of a hiring company's board" },
+  const proofItems = [
+    proof.open !== null && { n: proof.open.toLocaleString("en-CA"), l: "open roles right now" },
+    proof.speedMin !== null && { n: formatSeenAfter(proof.speedMin), l: "median from posting to Trackr, last 14 days" },
+    proof.boardOnly !== null && { n: proof.boardOnly.toLocaleString("en-CA"), l: "company-board roles that no community list has" },
+    proof.outsideCs !== null && { n: proof.outsideCs.toLocaleString("en-CA"), l: "roles outside software, data and security" },
   ].filter(Boolean) as { n: string; l: string }[];
 
   const section = "mx-auto max-w-[1200px] px-4 sm:px-6";
   const eyebrow = "font-mono text-xs uppercase tracking-[0.08em] text-slate-500";
   const h2 = "font-display text-headline text-slate-950";
+  const counts = totalRoles > 0 ? `${totalRoles.toLocaleString("en-CA")} open roles${companyCount > 0 ? ` at ${companyCount.toLocaleString("en-CA")} Canadian employers` : ""}, and ` : "";
 
   return (
     <div className="grain min-h-screen bg-background font-sans antialiased" onPointerMove={followCursor}>
         <Header />
         <main>
 
-        {/* B. Hero: the promise, two actions, then the product you can click. */}
+        {/* Hero: the promise and the proof side by side. */}
         <section className={`${section} pb-20 pt-10 sm:pt-14`}>
-          <div className="mx-auto max-w-[1140px] text-center">
-            <p className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs text-slate-600 shadow-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-              Live
-              {pulse.newToday > 0 && (
-                <>
-                  <span aria-hidden className="text-slate-400">·</span>
-                  <span className="tabular-nums">{pulse.newToday.toLocaleString()} new roles today</span>
-                </>
-              )}
-            </p>
-            <h1 className="mt-5 text-balance font-display text-display text-slate-950">
-              Every Canadian tech co&#8209;op, minutes after it drops.
-            </h1>
-            <p className="mx-auto mt-5 max-w-[56ch] text-pretty text-lg leading-relaxed text-slate-600">
-              Internships, co-ops and new grad roles read straight from {companyCount > 0 ? `${companyCount.toLocaleString()} ` : ""}company job
-              boards, matched against your resume, tailored honestly and tracked to the offer.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/discover" className={`${btnPrimary} h-11 px-5 text-base`}>
-                Browse live roles <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-              <a href="#how" className={`${btnGhost} h-11 px-5 text-base`}>
-                Watch how it works
-              </a>
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs text-slate-600 shadow-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
+                Live
+                {pulse.newToday > 0 && (
+                  <>
+                    <span aria-hidden className="text-slate-400">·</span>
+                    <span className="tabular-nums">{pulse.newToday.toLocaleString()} new roles today</span>
+                  </>
+                )}
+              </p>
+              <h1 className="mt-5 text-balance font-display text-display text-slate-950">
+                Find Canadian tech co&#8209;ops minutes after they post. Free.
+              </h1>
+              <p className="mt-5 max-w-[56ch] text-pretty text-lg leading-relaxed text-slate-600">
+                {counts}the boards of companies that are hiring are checked every 5 minutes. No role sits behind a paywall, every role gets a match score against your resume, and the AI only uses your own words.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link href="/login?next=/onboarding" className={`${btnPrimary} h-11 px-5 text-base`}>
+                  Get started free <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+                <Link href="/discover" className={`${btnGhost} h-11 px-5 text-base`}>
+                  {totalRoles > 0 ? `Browse ${totalRoles.toLocaleString("en-CA")} roles` : "Browse roles"}
+                </Link>
+              </div>
+              <p className="mt-4 text-sm text-slate-600">No card. The whole feed stays free.</p>
             </div>
-          </div>
-          <div className="mx-auto mt-10 max-w-[880px]">
-            <Walkthrough />
-            <p className="mt-4 text-center text-sm text-slate-600">
-              That&apos;s the loop. <Link href="/features" className="font-medium text-slate-950 underline-offset-4 hover:underline">See every feature</Link>
-            </p>
+
+            <div className="rounded-xl bg-surface p-5 shadow-md sm:p-6" aria-labelledby="panel-title">
+              <h2 id="panel-title" className={eyebrow}>Newest from company boards</h2>
+              {panel.length > 0 ? (
+                <ul className="mt-4 divide-y divide-slate-200">
+                  {panel.map((r) => (
+                    <li key={`${r.company}-${r.title}`} className="flex items-center gap-3 py-3">
+                      <CompanyLogo name={r.company} domain={r.domain} className="h-8 w-8 shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-base font-medium text-slate-950">{r.title}</span>
+                        <span className="block truncate text-sm text-slate-600">
+                          {[r.company, r.city, r.term ? termLabel(r.term) : null].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className="block font-mono text-sm tabular-nums text-accent">{formatSeenAfter(r.minutes)}</span>
+                        <span className="block text-xs text-slate-500">to Trackr</span>
+                      </span>
+                      <Link href="/login?next=/discover" aria-label={`Save ${r.title} at ${r.company}`} className={`${btnGhost} h-8 shrink-0 px-3 text-sm`}>
+                        Save
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-4 text-base leading-relaxed text-slate-600">
+                  Boards of companies that are hiring are checked every 5 minutes, and new roles appear here with the minutes they took to reach Trackr.
+                </p>
+              )}
+              <p className="mt-4 border-t border-slate-200 pt-4 text-sm text-slate-600">
+                {proof.speedMin !== null ? (
+                  <>Median <span className="font-mono tabular-nums text-slate-950">{proof.speedMin}</span> min from posting to Trackr, last 14 days.</>
+                ) : (
+                  <>Minutes are measured from the posting time on the company&apos;s own board.</>
+                )}
+              </p>
+            </div>
           </div>
         </section>
 
-        {/* C. Proof: who's hiring, then the three numbers. */}
+        {/* Proof: who's hiring, then the live numbers. */}
         <section aria-label="Hiring on Trackr" className="border-y border-slate-200 py-10">
           {topCompanies.length > 0 && (
             <ul className={`${section} flex flex-wrap items-center justify-center gap-x-10 gap-y-5`} aria-label="Companies with open roles">
@@ -334,16 +394,145 @@ export default function Landing({
               ))}
             </ul>
           )}
-          <dl className={`${section} ${topCompanies.length > 0 ? "mt-10" : ""} grid gap-8 sm:grid-cols-3`}>
-            {metrics.map((m) => (
-              <div key={m.l} className="sm:border-l sm:border-slate-200 sm:pl-6 sm:first:border-l-0 sm:first:pl-0">
-                <dt className="sr-only">{m.l}</dt>
-                <dd className="font-mono text-headline leading-none tracking-[-0.02em] tabular-nums text-slate-950">{m.n}</dd>
-                <dd className="mt-2 text-sm text-slate-600">{m.l}</dd>
-              </div>
-            ))}
-          </dl>
+          {proofItems.length > 0 && (
+            <dl className={`${section} ${topCompanies.length > 0 ? "mt-10" : ""} grid gap-8 sm:grid-cols-2 lg:grid-cols-4`}>
+              {proofItems.map((m) => (
+                <div key={m.l} className="lg:border-l lg:border-slate-200 lg:pl-6 lg:first:border-l-0 lg:first:pl-0">
+                  <dt className="sr-only">{m.l}</dt>
+                  <dd className="font-mono text-headline leading-none tracking-[-0.02em] tabular-nums text-slate-950">{m.n}</dd>
+                  <dd className="mt-2 max-w-[24ch] text-sm text-slate-600">{m.l}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </section>
+
+        {/* Why Trackr. */}
+        <section id="why" aria-labelledby="why-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
+          <p className={eyebrow}>Why Trackr</p>
+          <h2 id="why-title" className={`${h2} mt-4 max-w-[24ch]`}>The whole feed, found fast, and your own words.</h2>
+          <div className="mt-12 grid gap-4 md:grid-cols-2">
+            <div className="glow rounded-xl bg-surface p-6 shadow-sm sm:p-8">
+              <h3 className="text-base font-medium text-slate-950">The whole feed is free</h3>
+              <p className="mt-3 text-base leading-relaxed text-slate-600">
+                Every role{totalRoles > 0 ? `, all ${totalRoles.toLocaleString("en-CA")} of them,` : ""} and its match score is free to see. Other boards show a sample on the free tier and keep the rest for paying students.
+              </p>
+            </div>
+            <div className="glow rounded-xl bg-surface p-6 shadow-sm sm:p-8">
+              <h3 className="text-base font-medium text-slate-950">Minutes, measured</h3>
+              <p className="mt-3 text-base leading-relaxed text-slate-600">
+                {proof.speedMin !== null
+                  ? `The 14-day median from a company posting a role to Trackr showing it is ${proof.speedMin} minutes. `
+                  : "Boards of companies that are hiring are checked every 5 minutes. "}
+                We publish the gap for each role instead of promising speed.
+              </p>
+            </div>
+            <div className="glow rounded-xl bg-surface p-6 shadow-sm sm:p-8">
+              <h3 className="text-base font-medium text-slate-950">Tailoring that can&apos;t invent</h3>
+              <p className="mt-3 text-base leading-relaxed text-slate-600">
+                A rewrite that adds a number or tool missing from your bullet is reverted to your wording. You press Submit, never Trackr.
+              </p>
+              <div className="mt-4">
+                <TailorBulletView
+                  source="Built a dashboard that cut report time"
+                  rewrite="Built a dashboard that cut report time for the analytics team"
+                  note="Rephrased in the job's words. A rewrite that added a figure you didn't write would be reverted."
+                />
+              </div>
+            </div>
+            <div className="glow rounded-xl bg-surface p-6 shadow-sm sm:p-8">
+              <h3 className="text-base font-medium text-slate-950">Built around co-op terms</h3>
+              {termCounts.length > 0 && (
+                <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-sm tabular-nums text-slate-700">
+                  {termCounts.map((t) => (
+                    <span key={t.term}>{termLabel(t.term)} {t.n.toLocaleString("en-CA")}</span>
+                  ))}
+                </p>
+              )}
+              <p className="mt-3 text-base leading-relaxed text-slate-600">{TRIAL_PRICE_LINE} {TRIAL_VALUE_LINE}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Comparison by kind, so no rival's name or price has to be kept current. */}
+        <section aria-labelledby="compare-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
+          <p className={eyebrow}>How it compares</p>
+          <h2 id="compare-title" className={`${h2} mt-4 max-w-[24ch]`}>Not another job board, and not an auto-applier.</h2>
+          <div className="mt-12 overflow-x-auto rounded-xl bg-surface p-5 shadow-sm sm:p-6">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <caption className="sr-only">Trackr compared with Canadian CS job boards and AI agents that apply for you</caption>
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th scope="col" className="py-2 pr-4 font-normal"><span className="sr-only">Feature</span></th>
+                  <th scope="col" className="py-2 pr-4 font-medium text-slate-950">Trackr</th>
+                  <th scope="col" className="py-2 pr-4 font-normal">Canadian CS job boards</th>
+                  <th scope="col" className="py-2 font-normal">AI agents that apply for you</th>
+                </tr>
+              </thead>
+              <tbody className="align-top text-slate-800">
+                {COMPARE.map(([label, trackr, boards, agents]) => (
+                  <tr key={label} className="border-b border-slate-200 last:border-b-0">
+                    <th scope="row" className="py-3 pr-4 font-normal text-slate-600">{label}</th>
+                    <td className="py-3 pr-4 font-medium text-slate-950">{trackr}</td>
+                    <td className="py-3 pr-4">{boards}</td>
+                    <td className="py-3">{agents}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-4 text-xs text-slate-500">Described by kind, as the products stand today. Check each product&apos;s own page for its current limits and prices.</p>
+          </div>
+        </section>
+
+        {/* How it works: today's walkthrough. */}
+        <section id="how" aria-labelledby="how-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
+          <p className={eyebrow}>How it works</p>
+          <h2 id="how-title" className={`${h2} mt-4 max-w-[24ch]`}>Find it, tailor it, apply, track it.</h2>
+          <div className="mx-auto mt-12 max-w-[880px]">
+            <Walkthrough />
+            <p className="mt-4 text-center text-sm text-slate-600">
+              That&apos;s the loop. <Link href="/features" className="font-medium text-slate-950 underline-offset-4 hover:underline">See every feature</Link>
+            </p>
+          </div>
+        </section>
+
+        {/* This week: the weekly social cards' counts, each opening its feed filter. */}
+        {(cards.length > 0 || report) && (
+          <section aria-labelledby="week-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
+            <p className={eyebrow}>This week</p>
+            <h2 id="week-title" className={`${h2} mt-4 max-w-[22ch]`}>What Canadian tech is hiring, in plain numbers.</h2>
+            <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {cards.map((c) => (
+                <Link key={c.id} href={c.path} className="glow lift flex flex-col rounded-xl bg-surface p-6 shadow-sm">
+                  <span className={eyebrow}>{c.eyebrow}</span>
+                  {c.big !== null && <span className="mt-4 font-mono text-headline leading-none tabular-nums text-slate-950">{c.big}</span>}
+                  <span className="mt-3 text-base font-medium text-slate-950">{c.headline}</span>
+                  {c.rows.length > 0 && (
+                    <span className="mt-3 block space-y-1 text-sm text-slate-600">
+                      {c.rows.map((r) => (
+                        <span key={r.label} className="flex justify-between gap-4">
+                          <span className="truncate">{r.label}</span>
+                          <span className="shrink-0 font-mono tabular-nums">{r.value}</span>
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                </Link>
+              ))}
+              {report && (
+                <Link href={`/blog/reports/${report.slug}`} className="glow lift flex flex-col rounded-xl bg-surface p-6 shadow-sm">
+                  <span className={eyebrow}>Latest report · {report.name}</span>
+                  <span className="mt-4 font-mono text-headline leading-none tabular-nums text-slate-950">{report.total.toLocaleString("en-CA")}</span>
+                  <span className="mt-3 text-base font-medium text-slate-950">new roles at {report.companies.toLocaleString("en-CA")} companies</span>
+                  <span className="mt-3 text-sm leading-relaxed text-slate-600">{report.lines.join(" ")}</span>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-accent">
+                    Read the report <ArrowRight className="h-4 w-4" aria-hidden />
+                  </span>
+                </Link>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* E. Pricing and FAQ. */}
         <section id="pricing" aria-labelledby="pricing-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
@@ -364,7 +553,7 @@ export default function Landing({
                   </li>
                 ))}
               </ul>
-              <Link href="/login?next=/home" className={`${btnGhost} mt-8 h-11 px-5 text-base`}>
+              <Link href="/login?next=/onboarding" className={`${btnGhost} mt-8 h-11 px-5 text-base`}>
                 Start free
               </Link>
             </div>
@@ -380,6 +569,7 @@ export default function Landing({
               <p className="mt-3 text-sm text-slate-600">
                 Or <span className="tabular-nums">$29</span> per four-month co-op term (about <span className="tabular-nums">$7.25</span> a month), or three terms for <span className="tabular-nums">$80</span> a year (about <span className="tabular-nums">$6.67</span> a month).
               </p>
+              <p className="mt-3 text-sm text-slate-600">{TRIAL_VALUE_LINE}</p>
               <ul className="mt-6 flex-1 space-y-2.5 border-t border-slate-200 pt-6 text-sm text-slate-700">
                 {PRO.map((f) => (
                   <li key={f} className="flex gap-2.5">
@@ -427,46 +617,36 @@ export default function Landing({
           </div>
         </section>
 
-        {/* Latest report and guides. */}
-        <section aria-labelledby="reports-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
-          <p className={eyebrow}>Reports and guides</p>
-          <h2 id="reports-title" className={`${h2} mt-4 max-w-[22ch]`}>What Canadian tech is hiring, in plain numbers.</h2>
-          <div className="mt-12 grid gap-4 lg:grid-cols-2">
-            {report && (
-              <Link href={`/blog/reports/${report.slug}`} className="glow lift flex flex-col rounded-xl bg-surface p-6 shadow-sm sm:p-8">
-                <span className={eyebrow}>Latest report · {report.name}</span>
-                <span className="mt-4 flex gap-8">
-                  <span>
-                    <span className="block font-mono text-headline leading-none tabular-nums text-slate-950">{report.total.toLocaleString("en-CA")}</span>
-                    <span className="mt-2 block text-sm text-slate-600">new roles</span>
-                  </span>
-                  <span>
-                    <span className="block font-mono text-headline leading-none tabular-nums text-slate-950">{report.companies.toLocaleString("en-CA")}</span>
-                    <span className="mt-2 block text-sm text-slate-600">companies</span>
-                  </span>
-                </span>
-                <span className="mt-5 text-sm leading-relaxed text-slate-600">{report.lines.join(" ")}</span>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
-                  Read the report <ArrowRight className="h-4 w-4" aria-hidden />
-                </span>
-              </Link>
-            )}
-            <div className={`rounded-xl bg-surface p-6 shadow-sm sm:p-8 ${report ? "" : "lg:col-span-2"}`}>
-              <span className={eyebrow}>Guides</span>
-              <ul className="mt-4 divide-y divide-slate-200">
-                {guides.map((g) => (
-                  <li key={g.slug}>
-                    <Link href={`/blog/${g.slug}`} className="block py-3 hover:text-accent">
-                      <span className="block text-base font-medium text-slate-950">{g.title}</span>
-                      <span className="mt-0.5 block text-sm text-slate-600">{g.description}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/blog" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
-                All guides and reports <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            </div>
+        {/* Founder note: who is behind it, in the founder's words. */}
+        <section aria-labelledby="founder-title" className={`${section} pt-24 sm:pt-32`}>
+          <figure className="max-w-[62ch] rounded-xl bg-surface p-6 shadow-sm sm:p-8">
+            <h2 id="founder-title" className={eyebrow}>Who built it</h2>
+            <blockquote className="mt-4 text-lg leading-relaxed text-slate-800">{founder.line}</blockquote>
+            <figcaption className="mt-4 text-sm text-slate-600">
+              <span className="font-medium text-slate-950">{founder.name}</span>
+              {founder.school && <>, {founder.school}</>}
+            </figcaption>
+          </figure>
+        </section>
+
+        {/* Guides and FAQ. */}
+        <section aria-labelledby="guides-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
+          <p className={eyebrow}>Guides</p>
+          <h2 id="guides-title" className={`${h2} mt-4 max-w-[22ch]`}>Read before you apply.</h2>
+          <div className="mt-12 rounded-xl bg-surface p-6 shadow-sm sm:p-8">
+            <ul className="divide-y divide-slate-200">
+              {guides.map((g) => (
+                <li key={g.slug}>
+                  <Link href={`/blog/${g.slug}`} className="block py-3 hover:text-accent">
+                    <span className="block text-base font-medium text-slate-950">{g.title}</span>
+                    <span className="mt-0.5 block text-sm text-slate-600">{g.description}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/blog" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+              All guides and reports <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
           </div>
 
           <div className="mt-24 grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
@@ -483,6 +663,9 @@ export default function Landing({
           <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-slate-600">
             Pick what you&apos;re after and the feed opens with it applied. Save any role to your board in one click.
           </p>
+          <Link href="/login?next=/onboarding" className={`${btnPrimary} mt-7 h-11 px-5 text-base`}>
+            Get started free <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
           <QuickFilter />
         </section>
 

@@ -15,3 +15,9 @@ export const latestArrivals = (db: Db, since: string, limit = 5) =>
     .gt("first_seen_at", since)
     .order("first_seen_at", { ascending: false })
     .limit(limit);
+/** Every open role with the columns the landing page's counts, live panel and weekly tiles read. */
+export const landingJobs = (db: Db) =>
+  db.from("jobs")
+    .select("source, title, company_name, company_domain, city, job_type, disciplines, terms, posted_at, first_seen_at, list_seen_at, is_repost")
+    .eq("is_active", true)
+    .limit(5000);

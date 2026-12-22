@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, FileUp, GraduationCap, Hash, Linkedin, Loader2, MessageCircle, MoreHorizontal, Search, Users, type LucideIcon } from "lucide-react";
 import { tailorOneBullet } from "@/app/actions/ai";
+import { TailorBulletView } from "@/components/TailorBulletView";
 import { parseResumePdf, saveParsedResume, type ParsedResume } from "@/app/actions/resume-import";
 import { useAiStatus } from "@/lib/use-ai-status";
 import { fetchApplicationProfile, fetchProfile, saveApplicationProfile, setHeardFrom, updateProfile, type ApplicationProfilePatch } from "@/lib/api";
@@ -534,19 +535,11 @@ export default function OnboardingWizard({ next, answers, firstWin = false }: { 
                   For <span className="font-medium text-slate-900">{tailorTarget.title}</span> at {tailorTarget.company}. This uses one of your free tailors this month.
                 </p>
                 {tailored?.ok ? (
-                  <div className="space-y-2 rounded-xl shadow-sm p-4 text-sm">
-                    <div>
-                      <p className="font-mono text-xs uppercase tracking-wide text-slate-500">Your bullet</p>
-                      <p data-testid="tailor-source" className="mt-1 text-slate-800">{tailored.data.source.content}</p>
-                    </div>
-                    <div>
-                      <p className="font-mono text-xs uppercase tracking-wide text-slate-500">Tailored</p>
-                      <p data-testid="tailor-rewrite" className="mt-1 font-medium text-slate-900">{tailored.data.text}</p>
-                    </div>
-                    <p className="text-slate-600">
-                      {tailored.data.reverted ? "The rewrite added a detail you didn't write, so we kept your wording." : tailored.data.why}
-                    </p>
-                  </div>
+                  <TailorBulletView
+                    source={tailored.data.source.content}
+                    rewrite={tailored.data.text}
+                    note={tailored.data.reverted ? "The rewrite added a detail you didn't write, so we kept your wording." : tailored.data.why}
+                  />
                 ) : (
                   <>
                     <button
