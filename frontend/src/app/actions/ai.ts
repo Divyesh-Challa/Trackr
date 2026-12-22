@@ -145,7 +145,10 @@ const OneBulletSchema = z.object({
 /** One honest rewrite of the bullet that best fits the posting, drawn from the free tailor allowance. */
 export async function tailorOneBullet(applicationId: string): Promise<AiResult<CheckedRewrite>> {
   const { app, bullets } = await loadContext(applicationId);
-  const problem = precheck(app, bullets);
+  // Onboarding has no Details tab, so a role without a description gets its own wording instead of precheck's.
+  const problem = app && (!app.description || app.description.trim().length < 80)
+    ? "This role has no job description yet, so there's nothing to tailor to. Go back and save another role, or continue."
+    : precheck(app, bullets);
   if (problem) return { ok: false, error: problem };
 
   const result = await runStructured({

@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { serviceGet, servicePost, signIn, userIdFor } from "./helpers";
 
+const BULLET = "Built an internal billing tool used by the finance team";
+const SKILLS = "Python, Docker, SQL";
+
 // Intent: with AI on and a read resume, first-win onboarding shows scored matches and tailors one bullet for the saved role.
 // This path calls the real model, so it only runs when the dev server has an AI key and E2E_AI_ON=1; CI leaves it skipped.
 test("first-win onboarding with AI on: scored matches, then one tailored bullet beside its source", async ({ page }, info) => {
@@ -10,10 +13,23 @@ test("first-win onboarding with AI on: scored matches, then one tailored bullet 
   await signIn(page, email, { stayOnOnboarding: true, tour: true, variant: "first_win" });
   const user_id = await userIdFor(email);
 
+  // Fixture jobs have no real description, and tailoring needs 80+ characters naming skills the resume has.
+  const stamp = Date.now();
+  await servicePost("jobs", {
+    source: "greenhouse",
+    source_id: `first-win-ai-${stamp}`,
+    company_name: "First Win Co",
+    title: "Backend Intern",
+    job_url: `https://example.com/first-win-ai-${stamp}`,
+    job_url_canonical: `test:first-win-ai-${stamp}`,
+    posted_at: new Date().toISOString(),
+    description_md: "**Requirements**\n- Python and SQL for internal tools\n- Docker\n\nYou will build and maintain billing and reporting services with our finance team.",
+  });
   const [entry] = await servicePost("resume_entries", [{ user_id, section: "experience", title: "Developer Intern", organization: "Acme", position: 0 }]);
   await servicePost("resume_bullets", [
-    { user_id, entry_id: entry.id, section: "experience", heading: "", content: "Built an internal billing tool used by the finance team", position: 0 },
-    { user_id, section: "skills", heading: "Skills", content: "Python, Docker, SQL" },
+    { user_id, entry_id: entry.id, section: "experience", heading: "", content: BULLET, position: 0 },
+    // Same keys as the row above: PostgREST rejects a bulk insert whose rows differ in keys.
+    { user_id, entry_id: null, section: "skills", heading: "Skills", content: SKILLS, position: 0 },
   ]);
   await page.reload();
 
@@ -23,14 +39,15 @@ test("first-win onboarding with AI on: scored matches, then one tailored bullet 
   const list = page.getByRole("list", { name: "Top matches" });
   await expect(list.getByRole("listitem")).toHaveCount(3);
   await expect(list.getByText(/% match/).first()).toBeVisible();
-  await list.getByRole("button", { name: /to board$/ }).first().click();
+  await list.getByRole("button", { name: "Save Backend Intern at First Win Co to board" }).click();
   await expect(list.getByText("Saved")).toHaveCount(1);
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page.getByRole("heading", { name: "Tailor", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Tailor one bullet" }).click();
   const source = page.getByTestId("tailor-source");
-  await expect(source).toHaveText("Built an internal billing tool used by the finance team", { timeout: 120_000 });
+  // The model may pick the skills line, which is also sent as a bullet.
+  await expect(source).toHaveText(new RegExp(`^(${BULLET}|${SKILLS})$`), { timeout: 120_000 });
   await expect(page.getByTestId("tailor-rewrite")).not.toBeEmpty();
   await page.screenshot({ path: process.env.E2E_AI_SHOT ?? "first-win-tailor.png" });
 
