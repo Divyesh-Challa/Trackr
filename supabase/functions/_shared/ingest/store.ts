@@ -94,7 +94,9 @@ export interface IngestStore {
   expire(): Promise<number>;
 }
 
-export const UPSERT_BATCH = 250;
+// Each call runs under the API's 8 s statement timeout. Production's ingest_upsert_jobs spends about
+// 20 ms per row and up to 80 ms (measured 2026-12-22), so 50 rows take about 1 s and 4 s at worst.
+export const UPSERT_BATCH = 50;
 export const DEACTIVATE_BATCH = 500;
 // PostgREST returns at most 1,000 rows per request, so row-returning calls are paged below that.
 export const PAGE = 1000;
