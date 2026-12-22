@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aboveFloor, isOutsideCs, landingCounts, OPEN_FLOOR, panelRows, PROOF_FLOOR, toCardJobs, type LandingJob } from "../landing-stats";
 
-// Source of intent: the landing rebuild brief (proof band counts, outside-CS rule, panel of 0-60 minute board roles).
+// Intent: the landing proof band counts, the outside-CS rule (no software, data_ml or security_it tag) and a hero panel of board roles seen 0 to 60 minutes after posting.
 const job = (o: Partial<LandingJob>): LandingJob => ({
   source: "greenhouse", title: "Software Developer Co-op", company_name: "Acme", company_domain: "acme.com", city: "Toronto",
   job_type: "coop", disciplines: ["software"], terms: ["S2027"], posted_at: "2026-12-17T17:03:00Z",

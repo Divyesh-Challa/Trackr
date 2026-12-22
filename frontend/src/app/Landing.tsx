@@ -10,7 +10,7 @@ import type { FeedPulse } from "@/lib/feed";
 import { CITIES, ROLES } from "@/lib/collections";
 import { FREE, PRO } from "@/lib/plans";
 import { formatSeenAfter } from "@/lib/speed";
-import { TRIAL_PRICE_LINE, TRIAL_VALUE_LINE } from "@/lib/first-win";
+import { TRIAL_PRICE_LINE, TRIAL_VALUE_LINE, WATERLOO_EARNINGS_URL } from "@/lib/first-win";
 import type { PanelRow } from "@/lib/landing-stats";
 import type { Card } from "@/lib/social-cards";
 import { TailorBulletView } from "@/components/TailorBulletView";
@@ -20,11 +20,11 @@ import { Walkthrough } from "@/components/landing/Walkthrough";
 const FAQ = [
   {
     q: "How is Trackr different from csjobs.ca or Simplify?",
-    a: "Every role on Trackr is free to see and gets a match score, with no sample-only tier. Trackr measures how long a role took to reach it after posting, and the AI never adds a number or tool you didn't write. You always press Submit yourself. Their autofill covers more application systems today; Trackr's extension covers Greenhouse, Lever and Ashby.",
+    a: "Every role on Trackr is free to see and gets a match score, with no sample-only tier. Trackr measures how long a role took to reach it after posting, and the AI never adds a number you didn't write. You always press Submit yourself. Their autofill covers more application systems today; Trackr's extension covers Greenhouse, Lever and Ashby.",
   },
   {
     q: "Where do the jobs come from?",
-    a: "From employers' own job boards (Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee and Workable) and from community-kept internship lists. Boards of companies that are hiring are checked every 5 minutes, the rest every hour. You always apply on the employer's site.",
+    a: "From employers' own job boards (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Recruitee and Workable) and from community-kept internship lists. Boards of companies that are hiring are checked every 5 minutes, the rest every hour. You always apply on the employer's site.",
   },
   {
     q: "Are closed or fake postings filtered out?",
@@ -48,7 +48,16 @@ const FAQ = [
   },
 ];
 
-/** Row label, then Trackr, CS job boards, and AI agents. Kinds, never names, so no rival price needs rechecking. */
+function ValueLine() {
+  return (
+    <>
+      {TRIAL_VALUE_LINE}{" "}
+      <a href={WATERLOO_EARNINGS_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-slate-950 underline-offset-4 hover:underline">See the figures</a>
+    </>
+  );
+}
+
+/** Row label, then Trackr, CS job boards, and AI agents. Described by kind, never by name; the boards' price is approximate and needs rechecking when theirs moves. */
 const COMPARE: [string, string, string, string][] = [
   ["Whole feed free", "Yes, every role", "Often a sample on the free tier", "Free to start, with limits"],
   ["Company boards checked", "Every 5 minutes for companies hiring", "Daily to hourly", "Varies"],
@@ -305,7 +314,7 @@ export default function Landing({
   const section = "mx-auto max-w-[1200px] px-4 sm:px-6";
   const eyebrow = "font-mono text-xs uppercase tracking-[0.08em] text-slate-500";
   const h2 = "font-display text-headline text-slate-950";
-  const counts = totalRoles > 0 ? `${totalRoles.toLocaleString("en-CA")} open roles${companyCount > 0 ? ` at ${companyCount.toLocaleString("en-CA")} Canadian employers` : ""}, and ` : "";
+  const counts = totalRoles > 0 ? `${totalRoles.toLocaleString("en-CA")} open roles${companyCount > 0 ? ` at ${companyCount.toLocaleString("en-CA")} Canadian employers` : ""}, and the boards` : "The boards";
 
   return (
     <div className="grain min-h-screen bg-background font-sans antialiased" onPointerMove={followCursor}>
@@ -330,7 +339,7 @@ export default function Landing({
                 Find Canadian tech co&#8209;ops minutes after they post. Free.
               </h1>
               <p className="mt-5 max-w-[56ch] text-pretty text-lg leading-relaxed text-slate-600">
-                {counts}the boards of companies that are hiring are checked every 5 minutes. No role sits behind a paywall, every role gets a match score against your resume, and the AI only uses your own words.
+                {counts} of companies that are hiring are checked every 5 minutes. No role sits behind a paywall, every role gets a match score against your resume, and the AI only uses your own words.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link href="/login?next=/onboarding" className={`${btnPrimary} h-11 px-5 text-base`}>
@@ -415,7 +424,7 @@ export default function Landing({
             <div className="glow rounded-xl bg-surface p-6 shadow-sm sm:p-8">
               <h3 className="text-base font-medium text-slate-950">The whole feed is free</h3>
               <p className="mt-3 text-base leading-relaxed text-slate-600">
-                Every role{totalRoles > 0 ? `, all ${totalRoles.toLocaleString("en-CA")} of them,` : ""} and its match score is free to see. Other boards show a sample on the free tier and keep the rest for paying students.
+                Every role{totalRoles > 0 ? `, all ${totalRoles.toLocaleString("en-CA")} of them,` : ""} and its match score is free to see. Some boards show only a sample on the free tier and keep the rest for paying students.
               </p>
             </div>
             <div className="glow rounded-xl bg-surface p-6 shadow-sm sm:p-8">
@@ -430,13 +439,13 @@ export default function Landing({
             <div className="glow rounded-xl bg-surface p-6 shadow-sm sm:p-8">
               <h3 className="text-base font-medium text-slate-950">Tailoring that can&apos;t invent</h3>
               <p className="mt-3 text-base leading-relaxed text-slate-600">
-                A rewrite that adds a number or tool missing from your bullet is reverted to your wording. You press Submit, never Trackr.
+                A rewrite that adds a number missing from your bullet is reverted to your wording. You press Submit, never Trackr.
               </p>
               <div className="mt-4">
                 <TailorBulletView
                   source="Built a dashboard that cut report time"
-                  rewrite="Built a dashboard that cut report time for the analytics team"
-                  note="Rephrased in the job's words. A rewrite that added a figure you didn't write would be reverted."
+                  rewrite="Developed a dashboard that cut report time"
+                  note="Same facts, reworded. A rewrite that added a figure you didn't write would be reverted."
                 />
               </div>
             </div>
@@ -449,12 +458,12 @@ export default function Landing({
                   ))}
                 </p>
               )}
-              <p className="mt-3 text-base leading-relaxed text-slate-600">{TRIAL_PRICE_LINE} {TRIAL_VALUE_LINE}</p>
+              <p className="mt-3 text-base leading-relaxed text-slate-600">{TRIAL_PRICE_LINE} <ValueLine /></p>
             </div>
           </div>
         </section>
 
-        {/* Comparison by kind, so no rival's name or price has to be kept current. */}
+        {/* Comparison by kind: no rival is named, but the boards' price column is approximate. */}
         <section aria-labelledby="compare-title" className={`${section} scroll-mt-14 pt-24 sm:pt-32`}>
           <p className={eyebrow}>How it compares</p>
           <h2 id="compare-title" className={`${h2} mt-4 max-w-[24ch]`}>Not another job board, and not an auto-applier.</h2>
@@ -569,7 +578,7 @@ export default function Landing({
               <p className="mt-3 text-sm text-slate-600">
                 Or <span className="tabular-nums">$29</span> per four-month co-op term (about <span className="tabular-nums">$7.25</span> a month), or three terms for <span className="tabular-nums">$80</span> a year (about <span className="tabular-nums">$6.67</span> a month).
               </p>
-              <p className="mt-3 text-sm text-slate-600">{TRIAL_VALUE_LINE}</p>
+              <p className="mt-3 text-sm text-slate-600"><ValueLine /></p>
               <ul className="mt-6 flex-1 space-y-2.5 border-t border-slate-200 pt-6 text-sm text-slate-700">
                 {PRO.map((f) => (
                   <li key={f} className="flex gap-2.5">

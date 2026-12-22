@@ -31,5 +31,17 @@ select * from public.ingest_upsert_jobs('[
    "locations":["Ottawa, ON"],"city":"Ottawa","province":"ON","work_model":"onsite","job_type":"internship",
    "term":"S2027","terms":["S2027"],"disciplines":["hardware"],"job_url":"https://boards.greenhouse.io/fixturedefence/jobs/9000007",
    "job_url_canonical":"greenhouse:9000007","description_md":"Canadian citizens only. Minimum GPA of 3.0.",
-   "citizenship_required":true,"min_gpa":3.0,"posted_at":"2026-10-14T00:00:00Z"}
+   "citizenship_required":true,"min_gpa":3.0,"posted_at":"2026-10-14T00:00:00Z"},
+  {"source":"greenhouse","source_id":"9100001","company_name":"Landing Board Co","title":"Landing Panel Intern",
+   "locations":["Toronto, ON"],"city":"Toronto","province":"ON","work_model":"hybrid","job_type":"internship",
+   "term":"S2027","terms":["S2027"],"disciplines":["software"],"job_url":"https://boards.greenhouse.io/landingboard/jobs/9100001",
+   "job_url_canonical":"greenhouse:9100001"},
+  {"source":"greenhouse","source_id":"9100002","company_name":"Landing Week Co","title":"Landing Week Co-op",
+   "locations":["Toronto, ON"],"city":"Toronto","province":"ON","work_model":"hybrid","job_type":"coop",
+   "term":"S2027","terms":["S2027"],"disciplines":["software"],"job_url":"https://boards.greenhouse.io/landingweek/jobs/9100002",
+   "job_url_canonical":"greenhouse:9100002"}
 ]'::jsonb);
+
+-- The landing page's live panel and This week tiles read recent roles: the board role was posted 3 minutes
+-- before Trackr first saw it, and the co-op has no posting time so it counts from when it was first seen.
+update public.jobs set posted_at = first_seen_at - interval '3 minutes 5 seconds' where source = 'greenhouse' and source_id = '9100001';

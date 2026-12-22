@@ -11,11 +11,9 @@ test("signed-out visitors get the landing page with live numbers and the sign-up
   await expect(lead.getByRole("link", { name: "Get started free" })).toHaveAttribute("href", "/login?next=/onboarding");
   await expect(lead.getByText("No card. The whole feed stays free.")).toBeVisible();
 
-  // The page is cached for 5 minutes, so which roles the panel lists depends on the build's data: it shows rows
-  // when a board role was found within the hour, and its explanation otherwise. Rows are covered by unit tests.
+  // The fixture board role "Landing Panel Intern" was posted 3 minutes before it was first seen.
   const panel = page.getByRole("heading", { name: "Newest from company boards" }).locator("..");
-  await expect(panel).toBeVisible();
-  await expect(panel.getByRole("listitem").first().or(panel.getByText(/checked every 5 minutes, and new roles appear here/))).toBeVisible();
+  await expect(panel.getByRole("listitem").filter({ hasText: "Landing Panel Intern" }).getByText("3 min", { exact: true })).toBeVisible();
   await expect(panel.getByText(/Median \d+ min from posting to Trackr, last 14 days|Minutes are measured from the posting time/)).toBeVisible();
 
   await expect(page.getByRole("heading", { name: "Tailoring that can't invent" })).toBeVisible();
@@ -23,26 +21,24 @@ test("signed-out visitors get the landing page with live numbers and the sign-up
   await expect(page.getByRole("tablist", { name: "How it works" })).toBeVisible();
   await expect(page.getByText("An average Waterloo co-op term paid $17,500 in 2025/26.").first()).toBeVisible();
 
-  // The FAQ answers how Trackr differs and no longer names Workday as a board it reads.
+  // The FAQ answers how Trackr differs, and its source list names the boards Trackr reads.
   await page.getByRole("button", { name: "How is Trackr different from csjobs.ca or Simplify?" }).click();
   await expect(page.getByRole("region", { name: /How is Trackr different/ })).toContainText("press Submit yourself");
   await page.getByRole("button", { name: "Where do the jobs come from?" }).click();
-  await expect(page.getByRole("region", { name: "Where do the jobs come from?" })).not.toContainText("Workday");
+  await expect(page.getByRole("region", { name: "Where do the jobs come from?" })).toContainText("Workday");
 
   await lead.getByRole("link", { name: /^Browse (\d[\d,]* )?roles$/ }).click();
   await expect(page).toHaveURL(/\/discover$/);
 });
 
-test("This week tiles, when the feed has recent roles, open their feed filters", async ({ page }) => {
+test("the overall This week tile opens the week's co-op and internship feed", async ({ page }) => {
   test.skip(test.info().project.name !== "desktop", "one pass is enough");
   await page.goto("/");
-  // The fixture roles are older than a week, so a fresh database has no tiles and the page must still load.
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const tiles = page.locator('section[aria-labelledby="week-title"] a[href^="/discover?type=coop"], section[aria-labelledby="week-title"] a[href="/internships"], section[aria-labelledby="week-title"] a[href="/roles"], section[aria-labelledby="week-title"] a[href="/companies"]');
-  if ((await tiles.count()) === 0) return;
-  const href = (await tiles.first().getAttribute("href"))!;
-  await tiles.first().click();
-  await expect(page).toHaveURL(new RegExp(href.split("?")[0]));
+  // "Landing Week Co-op" in the fixtures was first seen at load time, so the tile counts at least it.
+  const tile = page.locator('section[aria-labelledby="week-title"] a[href="/discover?type=coop,internship&posted=7&sort=recent"]');
+  await expect(tile).toBeVisible();
+  await tile.click();
+  await expect(page).toHaveURL(/\/discover\?.*type=coop(,|%2C)internship.*posted=7/);
 });
 
 test("signed-in visitors go straight to Home, and /board needs sign-in", async ({ page }) => {

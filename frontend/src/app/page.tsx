@@ -25,14 +25,14 @@ export default async function HomePage() {
   const supabase = createPublicClient();
 
   // Each query falls back to empty (no throw), so a database blip can't fail the page; ISR retries in 5 min.
-  const [all, jobsRes, pulse, latest] = await Promise.all([
+  const [all, jobRows, pulse, latest] = await Promise.all([
     countActiveJobs(supabase),
     landingJobs(supabase),
     feedPulse(supabase, null),
     latestReport(supabase),
   ]);
 
-  const jobs = (jobsRes.data ?? []) as LandingJob[];
+  const jobs: LandingJob[] = jobRows;
   const byCompany = new Map<string, { name: string; domain: string | null; roles: number }>();
   for (const r of jobs) {
     const c = byCompany.get(r.company_name) ?? { name: r.company_name, domain: null, roles: 0 };
@@ -45,7 +45,7 @@ export default async function HomePage() {
 
   const counts = landingCounts(jobs);
   const openRoles = all.count ?? 0;
-  // A median from a handful of roles is noise, so it needs the same sample floor as before.
+  // A median from a handful of roles is noise, so it needs a sample floor.
   const speedMin = pulse.speedMedianMin != null && pulse.speedSamples >= PROOF_FLOOR ? pulse.speedMedianMin : null;
   const cards = buildCards(toCardJobs(jobs), new Date())
     .filter((c) => c.big !== null ? Number(c.big.replace(/,/g, "")) > 0 : c.rows.length > 0)

@@ -22,7 +22,7 @@ test("the walkthrough steps through the loop, then Free vs Pro", async ({ page }
   await expect(page.getByRole("heading", { name: "Read before you apply." })).toBeVisible();
 });
 
-test("it plays on its own as soon as the page loads, even with the pointer on it", async ({ page }) => {
+test("it plays on its own once scrolled into view, even with the pointer on it", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tabpanel").hover();
   await expect(page.getByRole("tab", { name: /Tailor/ })).toHaveAttribute("aria-selected", "true", { timeout: 8000 });
