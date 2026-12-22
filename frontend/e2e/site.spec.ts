@@ -8,7 +8,7 @@ test("signed-out visitors get the landing page with live numbers and the sign-up
   await expect(lead.getByText(/open roles at \d[\d,]* Canadian employers, and the boards of companies that are hiring are checked every 5 minutes/)).toBeVisible();
   // Some roles come from community lists, so the page never says every role is read from company boards.
   await expect(page.getByText(/straight from .*company job\s+boards/)).toHaveCount(0);
-  await expect(lead.getByRole("link", { name: "Get started free" })).toHaveAttribute("href", "/login?next=/onboarding");
+  await expect(lead.getByRole("link", { name: "Get started free" })).toHaveAttribute("href", "/login?next=/home");
   await expect(lead.getByText("No card. The whole feed stays free.")).toBeVisible();
 
   // The fixture board role "Landing Panel Intern" was posted 3 minutes before it was first seen.

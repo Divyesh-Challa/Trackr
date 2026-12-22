@@ -102,7 +102,7 @@ function Header() {
           <Link href="/login" className="hidden text-sm text-slate-600 transition-colors hover:text-slate-950 sm:inline">
             Sign in
           </Link>
-          <Link href="/login?next=/onboarding" className={`${btnPrimary} h-9 px-3.5 text-sm`}>
+          <Link href="/login?next=/home" className={`${btnPrimary} h-9 px-3.5 text-sm`}>
             Get started free
           </Link>
           <button
@@ -342,7 +342,7 @@ export default function Landing({
                 {counts} of companies that are hiring are checked every 5 minutes. No role sits behind a paywall, every role gets a match score against your resume, and the AI only uses your own words.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link href="/login?next=/onboarding" className={`${btnPrimary} h-11 px-5 text-base`}>
+                <Link href="/login?next=/home" className={`${btnPrimary} h-11 px-5 text-base`}>
                   Get started free <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
                 <Link href="/discover" className={`${btnGhost} h-11 px-5 text-base`}>
@@ -562,7 +562,7 @@ export default function Landing({
                   </li>
                 ))}
               </ul>
-              <Link href="/login?next=/onboarding" className={`${btnGhost} mt-8 h-11 px-5 text-base`}>
+              <Link href="/login?next=/home" className={`${btnGhost} mt-8 h-11 px-5 text-base`}>
                 Start free
               </Link>
             </div>
@@ -672,7 +672,7 @@ export default function Landing({
           <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-slate-600">
             Pick what you&apos;re after and the feed opens with it applied. Save any role to your board in one click.
           </p>
-          <Link href="/login?next=/onboarding" className={`${btnPrimary} mt-7 h-11 px-5 text-base`}>
+          <Link href="/login?next=/home" className={`${btnPrimary} mt-7 h-11 px-5 text-base`}>
             Get started free <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
           <QuickFilter />
