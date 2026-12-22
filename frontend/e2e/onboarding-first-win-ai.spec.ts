@@ -13,12 +13,14 @@ test("first-win onboarding with AI on: scored matches, then one tailored bullet 
   await signIn(page, email, { stayOnOnboarding: true, tour: true, variant: "first_win" });
   const user_id = await userIdFor(email);
 
-  // Fixture jobs have no real description, and tailoring needs 80+ characters naming skills the resume has.
+  // Fixture jobs lack a description of 80+ characters, which tailoring needs; this job's required skills match the resume's skills line, which gives the % match.
+  // The company name carries the stamp so reruns on one stack don't leave two jobs with the same button name.
   const stamp = Date.now();
+  const company = `First Win Co ${stamp}`;
   await servicePost("jobs", {
     source: "greenhouse",
     source_id: `first-win-ai-${stamp}`,
-    company_name: "First Win Co",
+    company_name: company,
     title: "Backend Intern",
     job_url: `https://example.com/first-win-ai-${stamp}`,
     job_url_canonical: `test:first-win-ai-${stamp}`,
@@ -39,7 +41,7 @@ test("first-win onboarding with AI on: scored matches, then one tailored bullet 
   const list = page.getByRole("list", { name: "Top matches" });
   await expect(list.getByRole("listitem")).toHaveCount(3);
   await expect(list.getByText(/% match/).first()).toBeVisible();
-  await list.getByRole("button", { name: "Save Backend Intern at First Win Co to board" }).click();
+  await list.getByRole("button", { name: `Save Backend Intern at ${company} to board` }).click();
   await expect(list.getByText("Saved")).toHaveCount(1);
   await page.getByRole("button", { name: "Continue" }).click();
 
