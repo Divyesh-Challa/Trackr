@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Loader2, MoreHorizontal, Upload } from "lucide-react";
+import { Download, Loader2, MoreHorizontal, Share2, Upload } from "lucide-react";
 
 /** Rare tracker actions (CSV import and export) behind one button, so the header keeps a single primary action. */
-export function MoreMenu({ onImport, onExport, importing, canExport }: { onImport: () => void; onExport: () => void; importing: boolean; canExport: boolean }) {
+export function MoreMenu({ onImport, onExport, onShareSeason, importing, canExport }: { onImport: () => void; onExport: () => void; onShareSeason: () => void; importing: boolean; canExport: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -45,6 +45,9 @@ export function MoreMenu({ onImport, onExport, importing, canExport }: { onImpor
           </button>
           <button type="button" role="menuitem" onClick={run(onExport)} disabled={!canExport} className={item}>
             <Download className="h-4 w-4" aria-hidden /> Export CSV
+          </button>
+          <button type="button" role="menuitem" onClick={run(onShareSeason)} disabled={!canExport} className={item}>
+            <Share2 className="h-4 w-4" aria-hidden /> Share my season
           </button>
         </div>
       )}

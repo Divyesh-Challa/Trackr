@@ -23,6 +23,7 @@ import {
 import { PulseLine } from "@/components/PulseLine";
 import { morphFrom } from "@/lib/view-transition";
 import { createApplication, hideJob, unhideJob, updateProfile } from "@/lib/api";
+import { inviteIfFirstApplied } from "@/lib/tracker-hooks";
 import {
   PAGE_SIZE,
   SORTS,
@@ -136,7 +137,10 @@ export default function DiscoverView({
   const trackMutation = useMutation({
     mutationFn: ({ job, status }: { job: DiscoveredJob; status: "WISHLIST" | "APPLIED" }) =>
       createApplication(trackInput(job, status)),
-    onSuccess: (_data, { job }) => setTracked((prev) => new Set(prev).add(job.id)),
+    onSuccess: (_data, { job, status }) => {
+      setTracked((prev) => new Set(prev).add(job.id));
+      if (status === "APPLIED") void inviteIfFirstApplied();
+    },
     onError: (err: Error, { job }) => {
       if (err.message.includes("duplicate key")) setTracked((prev) => new Set(prev).add(job.id));
     },

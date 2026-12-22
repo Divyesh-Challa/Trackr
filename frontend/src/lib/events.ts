@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/client";
 
+export type InviteMoment = "offer" | "first_applied" | "upgraded" | "more_menu";
+
 export type EventProps = {
   alert_delivered: { job_id: string };
   alert_opened: { job_id: string };
@@ -14,9 +16,10 @@ export type EventProps = {
   first_save: { source: string };
   pricing_view: { from: string };
   checkout_start: { plan: string };
-  invite_shown: { where: string };
-  invite_copied: { where: string };
-  share_created: { kind: string };
+  invite_shown: { where: InviteMoment };
+  invite_copied: { where: InviteMoment };
+  /** `kind` is the card made; `method` how it left the browser; the company is never logged, only whether it was included. */
+  share_created: { kind: "offer" | "season"; method: "share" | "download"; company_included: boolean };
   survey_answered: Record<string, never>;
   survey_dismissed: Record<string, never>;
   /** Written only by the Stripe webhook, never by the browser. */
