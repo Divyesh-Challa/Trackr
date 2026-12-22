@@ -7,11 +7,13 @@ import {
   type BoardsStep, type FullStep, type FullStore, type ListsStep, planGroups, runFullBoards, runFullLists,
   type StagedGroup,
 } from "./full.ts";
+import { companyKey } from "./boards.ts";
 import { type GetOptions, type HttpClient, NotFound } from "./http.ts";
 import { board, type Board, type JobRecord, rawPosting } from "./models.ts";
+import { canonicalKey } from "./normalize.ts";
 import { toRecord } from "./pipeline.ts";
 import { dateOf } from "./pydt.ts";
-import { runIngest } from "./run.ts";
+import { collectLists, runIngest } from "./run.ts";
 import { LISTS } from "./sources/lists.ts";
 import type { ActivePosting, AlertRow, KnownPosting, RunStats } from "./store.ts";
 
@@ -290,4 +292,40 @@ Deno.test("a lists step resolves at most its allowance of new short links and ho
   // Each spared company is one the list names beside a short link.
   assert(stats.failed_companies.length > 0);
   for (const company of stats.failed_companies) assert(listText.includes(company), company);
+});
+
+// Intent: production's first pass closed open roles from companies whose list entry sat behind a short
+// link it had not resolved yet, because another list marked the same role closed and no step saw it open.
+Deno.test("a lists step closes no posting of a company held back behind an unresolved short link", async () => {
+  const config = {
+    boardsYaml: "boards: []\n",
+    seedsYaml: await Deno.readTextFile(new URL("../../../../ingest/seeds.yaml", import.meta.url)),
+  };
+  const stage = async (maxResolve: number) => {
+    const { client } = await fixtures();
+    let n = 0;
+    client.resolve = (url: string) => Promise.resolve(`https://careers.example.com/jobs/${encodeURIComponent(url)}#${n++}`);
+    const store = new FakeFullStore();
+    await runFullLists({
+      client, config, store, maxResolve,
+      step: { step: "lists", pass: "pass-1", run_id: "lists-run", pass_started_at: PASS_STARTED, sizes: {}, links: {} },
+    });
+    return store.staged!;
+  };
+  const whole = await stage(Infinity);
+  const bounded = await stage(5);
+  const held = new Set(bounded.stats.failed_companies.map(companyKey));
+  assert(held.size > 0, "the fixture lists have more short links than the step may resolve");
+
+  // Which company each closed key belongs to, as the lists name it.
+  const { client } = await fixtures();
+  const listed = await collectLists(client, LISTS, {} as RunStats);
+  const companyOf = new Map(
+    listed.postings.filter((p) => !p.active && p.job_url).map((p) => [canonicalKey(p.job_url), companyKey(p.company_name)]),
+  );
+
+  const spared = whole.closedKeys.filter((k) => !bounded.closedKeys.includes(k));
+  assert(spared.length > 0, "a held company has postings another list marks closed");
+  for (const k of spared) assert(held.has(companyOf.get(k)!), `${k} was spared but its company was not held`);
+  for (const k of bounded.closedKeys) assert(!held.has(companyOf.get(k)!), `${k} belongs to a held company`);
 });

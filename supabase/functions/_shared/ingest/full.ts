@@ -243,12 +243,16 @@ export async function runFullLists(opts: ListsStepOptions): Promise<StepResult> 
     const domains = knownDomains(config);
     const listed: ListedRecord[] = [];
     const closed = new Set<string>();
+    // A company with a posting held back behind an unresolved short link may list this same role open
+    // there, so no list closes its postings this pass: another list's closed mark would close a role the
+    // held link still lists open, since no step sees it.
+    const held = new Set(lists.held.map(companyKey));
     for (const p of lists.postings) {
       const key = companyKey(p.company_name);
       p.company_size = sizes.get(key) ?? p.company_size;
       p.company_domain = p.company_domain || domains.get(key) || null;
       if (!p.active) {
-        if (p.job_url) closed.add(canonicalKey(p.job_url));
+        if (p.job_url && !held.has(key)) closed.add(canonicalKey(p.job_url));
         continue;
       }
       const record = toRecord(p, today);
