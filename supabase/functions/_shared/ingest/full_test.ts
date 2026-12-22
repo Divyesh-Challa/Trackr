@@ -154,7 +154,7 @@ class FakeFullStore implements FullStore {
   }
 }
 
-/** Claims as ingest_full_next does: queued groups in order while their costs fit, always at least one. */
+/** Claims as ingest_full_next does for fresh workers: queued groups in order while their costs fit, at least one. */
 function claims(groups: StagedGroup[], budgetMs: number): StagedGroup[][] {
   const out: StagedGroup[][] = [];
   let i = 0;

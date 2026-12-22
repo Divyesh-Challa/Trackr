@@ -179,7 +179,10 @@ export type FullStep = ListsStep | BoardsStep;
 
 /** The full pass's queue: steps claimed and written through the ingest_full_* SQL functions. */
 export interface FullQueue {
-  /** The next step that fits, or null when none is ready. Only a fresh worker gets a lists step. */
+  /**
+   * The next step that fits, or null when none is ready. A fresh worker (one that has run no step) gets
+   * the lists step, or at least one group even if it is over the budget.
+   */
   fullNext(budgetMs: number, wallMs: number, maxKb: number, fresh: boolean, leaseS: number): Promise<FullStep | null>;
   fullStage(
     runId: string, status: string, stats: RunStats, listsOk: string[], closedKeys: string[], groups: StagedGroup[],

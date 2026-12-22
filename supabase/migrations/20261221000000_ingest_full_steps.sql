@@ -288,8 +288,10 @@ $$;
 
 -- The next step for a worker, or null when none is ready (one step runs at a time, and a pass starts at
 -- most once an hour). p_budget_ms and p_wall_ms are the CPU and wall time the worker can still give, and
--- p_max_kb the JSON a step may read; groups are claimed in order (heaviest first) while all three fit,
--- and always at least one. Only a fresh worker (p_fresh) gets a lists step. The claim holds for p_lease_s
+-- p_max_kb the JSON a step may read; groups are claimed in order (heaviest first) while all three fit.
+-- A fresh worker (p_fresh: it has run no step) claims at least one, so a group larger than any budget
+-- still runs, alone; a worker that already ran a step claims only what fits, since its CPU adds up
+-- across the calls it serves. Only a fresh worker gets a lists step. The claim holds for p_lease_s
 -- seconds.
 create function public.ingest_full_next(
   p_budget_ms integer, p_wall_ms integer, p_max_kb integer, p_fresh boolean, p_lease_s integer)
@@ -303,6 +305,7 @@ declare
   v_run uuid;
   v_lease jsonb := jsonb_build_object('lease_until', now() + make_interval(secs => p_lease_s));
   v_groups jsonb;
+  v_seqs integer[];
 begin
   perform pg_advisory_xact_lock(hashtext('ingest_full'));
   perform public.ingest_full_sweep();
@@ -313,11 +316,8 @@ begin
   select * into v_pass from public.ingest_full_passes where status <> 'closed' order by started_at desc limit 1;
 
   if found and v_pass.status = 'boards' then
-    insert into public.ingest_runs (stats)
-    values (jsonb_build_object('mode', 'full-step', 'lane', 'full', 'step', 'boards', 'pass', v_pass.id) || v_lease)
-    returning id into v_run;
-
-    with queue as (
+    select coalesce(array_agg(q.seq order by q.seq), '{}') into v_seqs
+    from (
       select g.seq,
         sum(g.cost_ms) over (order by g.seq rows unbounded preceding) as used,
         sum(g.wall_ms) over (order by g.seq rows unbounded preceding) as wall,
@@ -325,11 +325,19 @@ begin
         row_number() over (order by g.seq) as n
       from public.ingest_full_groups g
       where g.pass_id = v_pass.id and g.status = 'queued'
-    ),
-    claimed as (
+    ) q
+    where (q.n = 1 and p_fresh) or (q.used <= p_budget_ms and q.wall <= p_wall_ms and q.kb <= p_max_kb);
+    if cardinality(v_seqs) = 0 then
+      return null;
+    end if;
+
+    insert into public.ingest_runs (stats)
+    values (jsonb_build_object('mode', 'full-step', 'lane', 'full', 'step', 'boards', 'pass', v_pass.id) || v_lease)
+    returning id into v_run;
+
+    with claimed as (
       update public.ingest_full_groups g set status = 'claimed', run_id = v_run
-      from queue q
-      where g.pass_id = v_pass.id and g.seq = q.seq and (q.n = 1 or (q.used <= p_budget_ms and q.wall <= p_wall_ms and q.kb <= p_max_kb))
+      where g.pass_id = v_pass.id and g.seq = any (v_seqs)
       returning g.seq, g.cost_ms, g.boards, g.records
     )
     select jsonb_agg(jsonb_build_object('seq', c.seq, 'cost_ms', c.cost_ms, 'boards', c.boards, 'records', c.records)

@@ -4,7 +4,7 @@
 -- where every step covering them finished.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(36);
 
 delete from public.jobs;
 delete from public.ingest_runs;
@@ -93,10 +93,16 @@ select is((select kb from public.ingest_board_sizes where board = 'greenhouse:ac
   'a finished step records each board''s measured size');
 
 set local role service_role;
-create temp table step2 as select public.ingest_full_next(100, 60000, 65536, false, 60) as s;
+create temp table step2_warm as select public.ingest_full_next(100, 60000, 65536, false, 60) as s;
+reset role;
+select is((select s from step2_warm), null, 'a worker that already ran a step claims nothing over its budget');
+select is((select count(*)::int from public.ingest_runs where status = 'running'), 0,
+  'a claim of nothing starts no run');
+set local role service_role;
+create temp table step2 as select public.ingest_full_next(100, 60000, 65536, true, 60) as s;
 reset role;
 select is((select jsonb_path_query_array(s, '$.groups[*].seq') from step2), '[1]'::jsonb,
-  'a group over the budget is still claimed alone');
+  'a fresh worker still claims a group over its budget, alone');
 
 -- The step's worker is stopped: its lease runs out without a finish.
 update public.ingest_runs set stats = stats || jsonb_build_object('lease_until', now() - interval '1 second')
