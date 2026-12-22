@@ -17,7 +17,7 @@ import { saveTimezone } from "@/lib/api";
 import AccountMenu from "./AccountMenu";
 import WelcomeTour from "./WelcomeTour";
 import { StageTabs, ToolRow } from "./StageNav";
-import { HOME, STAGES, isAppRoute, isActive, paletteLinks, stageFor } from "./nav";
+import { HOME, STAGES, frameFor, isActive, paletteLinks, publicPath, stageFor } from "./nav";
 
 /**
  * Picks the frame for a page by its path, so the layout never flips after auth loads: marketing pages get the
@@ -25,10 +25,11 @@ import { HOME, STAGES, isAppRoute, isActive, paletteLinks, stageFor } from "./na
  * the current stage's tools under them, Scout docked at the foot, and the Scout rail.
  */
 export default function Shell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = publicPath(usePathname());
   const { user, known } = useUser();
   const [scoutOpen, setScoutOpen] = useState(false);
-  const app = isAppRoute(pathname);
+  const frame = frameFor(pathname);
+  const app = frame === "app";
 
   const { data: ai } = useAiStatus(Boolean(user));
   const scout = Boolean(user && ai?.enabled && ai.allowed);
@@ -173,8 +174,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </nav>
           )}
         </div>
-      ) : pathname === "/" || pathname === "/login" ? (
-        // The landing and the sign-in split draw their own header and footer.
+      ) : frame === "own" ? (
         <div className="w-full flex-1 overflow-x-clip">{children}</div>
       ) : (
         <>

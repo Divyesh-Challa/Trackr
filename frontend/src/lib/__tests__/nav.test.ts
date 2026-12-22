@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STAGES, activeTool, isAppRoute, paletteLinks, stageFor } from "@/components/shell/nav";
+import { STAGES, activeTool, frameFor, isAppRoute, paletteLinks, publicPath, stageFor } from "@/components/shell/nav";
 
 describe("loop nav", () => {
   it("finds the stage for a tool and for pages under it", () => {
@@ -18,6 +18,12 @@ describe("loop nav", () => {
 
   it("puts every route a stage links to inside the app shell", () => {
     for (const t of STAGES.flatMap((s) => s.tools)) expect(isAppRoute(t.href.split("?")[0])).toBe(true);
+  });
+
+  // vercel/next.js#95648: the live landing, once Vercel regenerated it, was server-rendered with the path
+  // ["", "index"] and sent the site header and main above the landing's own header.
+  it("keeps the landing's own frame when Vercel regenerates it through /index", () => {
+    expect(frameFor(publicPath("/index"))).toBe("own");
   });
 
   it("gives signed-out visitors no signed-in pages in ⌘K", () => {
