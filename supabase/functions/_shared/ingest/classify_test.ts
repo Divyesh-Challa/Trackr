@@ -147,6 +147,27 @@ Deno.test("job type and disciplines", () => {
   assertEquals(disciplines("Intern"), ["other"]);
 });
 
+// Live feed titles that the bare words "engineering intern" or "development" used to tag as
+// software, so the Software filter, role pages and reports showed civil and business roles.
+for (
+  const [title, expected] of [
+    ["Water Engineering Intern", ["other"]],
+    ["Transportation Engineering Intern", ["other"]],
+    ["Engineering Intern - Environment", ["other"]],
+    ["Civil Engineering Intern", ["mechanical"]],
+    ["Electrical Engineering Intern", ["hardware"]],
+    ["Hardware Development Intern", ["hardware"]],
+    ["Business Development Intern", ["business"]],
+    ["Data Engineering Intern", ["data_ml"]],
+    ["Software Engineering Intern", ["software"]],
+    ["Compiler Engineering Intern", ["software"]],
+    ["Linux Engineering Intern", ["software"]],
+    ["AI/Machine Learning Intern - Interim Engineering Intern - SW", ["data_ml", "software"]],
+  ] as [string, string[]][]
+) {
+  Deno.test(`software needs a software word: ${title}`, () => assertEquals(disciplines(title), expected));
+}
+
 for (
   const [text, citizen, clearance, gpa] of [
     ["Applicants must be Canadian citizens.", true, false, null],

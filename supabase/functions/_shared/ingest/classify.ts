@@ -125,10 +125,12 @@ const DISCIPLINES: [string, RegExp][] = [
       String.raw`scientist|research|nlp|computer vision|deep learning|llm|statistic)`,
     "i",
   )],
+  // No bare "engineering intern" or "development": they tagged civil, water, electrical and
+  // business development roles as software. "Software Engineering Intern" still matches "software".
   ["software", pyre(
-    String.raw`\b(software|developer|development|programmer|backend|back-end|front[- ]?end|` +
+    String.raw`\b(software|developer|programmer|backend|back-end|front[- ]?end|` +
       String.raw`full[- ]?stack|mobile|ios|android|web|devops|sre|site reliability|platform|cloud|` +
-      String.raw`qa\b|quality assurance|test automation|sdet|engineering intern|game|computer science|` +
+      String.raw`qa\b|quality assurance|test automation|sdet|compiler|linux|sw\b|game|computer science|` +
       String.raw`cs\b|app(lication)? dev)`,
     "i",
   )],

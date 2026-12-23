@@ -110,6 +110,26 @@ def test_job_type_and_disciplines():
     assert disciplines("Intern") == ["other"]
 
 
+# Live feed titles that the bare words "engineering intern" or "development" used to tag as
+# software, so the Software filter, role pages and reports showed civil and business roles.
+@pytest.mark.parametrize("title, expected", [
+    ("Water Engineering Intern", ["other"]),
+    ("Transportation Engineering Intern", ["other"]),
+    ("Engineering Intern - Environment", ["other"]),
+    ("Civil Engineering Intern", ["mechanical"]),
+    ("Electrical Engineering Intern", ["hardware"]),
+    ("Hardware Development Intern", ["hardware"]),
+    ("Business Development Intern", ["business"]),
+    ("Data Engineering Intern", ["data_ml"]),
+    ("Software Engineering Intern", ["software"]),
+    ("Compiler Engineering Intern", ["software"]),
+    ("Linux Engineering Intern", ["software"]),
+    ("AI/Machine Learning Intern - Interim Engineering Intern - SW", ["data_ml", "software"]),
+])
+def test_software_needs_a_software_word(title, expected):
+    assert disciplines(title) == expected
+
+
 @pytest.mark.parametrize("text, citizen, clearance, gpa", [
     ("Applicants must be Canadian citizens.", True, False, None),
     ("Open to Canadian citizens or permanent residents only.", True, False, None),
