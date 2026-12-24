@@ -26,7 +26,9 @@ test("monthly reports are listed on the blog and open as their own page", async 
   await page.getByRole("region", { name: "Monthly reports" }).getByRole("link", { name: /November 2026/ }).click();
   await expect(page).toHaveURL(/\/blog\/reports\/2026-11$/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Canadian tech internship hiring: November 2026");
-  await expect(page.getByText("were frozen when the month ended")).toBeVisible();
+  // November 2026 was recounted after the Software tagging fix, so its page says so instead of claiming it was frozen.
+  await expect(page.getByText("November was recounted on Dec 23 after a Software tagging fix.")).toBeVisible();
+  await expect(page.getByText("were frozen when the month ended")).toHaveCount(0);
   expect((await page.goto("/blog/reports/2026-13"))?.status()).toBe(404);
 });
 

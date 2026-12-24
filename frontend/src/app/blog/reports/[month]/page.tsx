@@ -85,7 +85,8 @@ export default async function ReportPage({ params }: { params: Promise<{ month: 
       <Bars title="Most new roles" items={f.top_companies} />
 
       <p className="border-t border-slate-200 pt-6 text-sm text-slate-500">
-        These figures cover only the job boards Trackr checks, and were frozen when the month ended. <Link href="/blog/how-we-count" className="text-slate-950 underline-offset-2 hover:underline">How we count</Link>.
+        {/* November 2026 is the one month rebuilt after it ended (migration 20261222020000_retag_software_disciplines.sql); every other month stays as built. */}
+        These figures cover only the job boards Trackr checks{r.month === "2026-11-01" ? ". November was recounted on Dec 23 after a Software tagging fix." : ", and were frozen when the month ended."} <Link href="/blog/how-we-count" className="text-slate-950 underline-offset-2 hover:underline">How we count</Link>.
       </p>
     </article>
   );
