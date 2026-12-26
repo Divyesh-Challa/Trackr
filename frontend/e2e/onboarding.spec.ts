@@ -228,3 +228,20 @@ test("the old ?answers=1 address still opens the application answers", async ({ 
   await expect(page).toHaveURL(/\/onboarding\/answers\?next=%2Fsettings%2Fanswers$/);
   await expect(page.getByRole("heading", { name: "Contact", level: 1 })).toBeVisible();
 });
+
+// TRL-98: setup offers a CSV import of existing applications beside the resume step.
+test("setup imports a CSV of existing applications beside the resume step", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  const email = `onboard-csv-${Date.now()}@test.local`;
+  await signIn(page, email, { stayOnOnboarding: true });
+  await heading(page, "Start with your resume");
+  const csv = "Company Name,Job Title,Stage,Date Applied\nShopify,Dev Intern,Phone Screen,2026-09-30\nRBC,Analyst Co-op,applied,2026-10-02\nBad,,applied,\n";
+  await page.getByLabel("Applications CSV").setInputFiles({ name: "apps.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await expect(page.getByText("Imported 2 applications. Skipped 1 row.")).toBeVisible();
+
+  const rows = (await serviceGet(`applications?select=company_name,status&user_id=eq.${await userIdFor(email)}&order=company_name`)) as { company_name: string; status: string }[];
+  expect(rows).toEqual([
+    { company_name: "RBC", status: "applied" },
+    { company_name: "Shopify", status: "interviewing" },
+  ]);
+});

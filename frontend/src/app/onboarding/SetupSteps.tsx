@@ -1,5 +1,5 @@
 import React from "react";
-import { Check, FileUp, GraduationCap, Hash, Linkedin, Loader2, MessageCircle, MoreHorizontal, Search, Users, type LucideIcon } from "lucide-react";
+import { Check, FileSpreadsheet, FileUp, GraduationCap, Hash, Linkedin, Loader2, MessageCircle, MoreHorizontal, Search, Users, type LucideIcon } from "lucide-react";
 import type { ParsedResume } from "@/app/actions/resume-import";
 import { AiFreeTierNotice } from "@/components/AiFreeTierNotice";
 import { inputClass } from "@/components/resume/fields";
@@ -76,6 +76,36 @@ export function ResumeStep({ unavailable, file, read, readError, freeTier, onPic
       )}
       {read === "failed" && readError && <p role="alert" className="text-sm text-red-700">{readError} You can continue without it.</p>}
       {freeTier && <AiFreeTierNotice />}
+    </div>
+  );
+}
+
+export type CsvState = { status: "idle" | "importing" | "done" | "failed"; message: string | null };
+
+/** Optional, beside the resume: applications a student already tracks in a spreadsheet come over before they start. */
+export function CsvImport({ state, onPick }: { state: CsvState; onPick: (f: File) => void }) {
+  return (
+    <div className="space-y-2 rounded-xl border border-slate-200 p-4">
+      <p className="flex items-center gap-2 text-sm font-medium text-slate-800">
+        <FileSpreadsheet className="h-4 w-4 text-slate-500" aria-hidden /> Already tracking applications in a spreadsheet?
+      </p>
+      <p className="text-sm text-slate-600">Import a CSV with a company and a role column and they land on your board. Optional.</p>
+      <input id="csv-file" type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-label="Applications CSV" onChange={(e) => { const f = e.target.files?.[0]; if (f) onPick(f); e.target.value = ""; }} />
+      <button
+        type="button"
+        disabled={state.status === "importing" || state.status === "done"}
+        onClick={() => document.getElementById("csv-file")?.click()}
+        className="rounded-lg shadow-sm bg-surface px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+      >
+        Import CSV
+      </button>
+      {state.status === "importing" && (
+        <p role="status" className="flex items-center gap-2 text-sm text-slate-700"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Importing…</p>
+      )}
+      {state.status === "done" && state.message && (
+        <p role="status" className="flex items-center gap-2 text-sm text-emerald-700"><Check className="h-4 w-4" aria-hidden /> {state.message}</p>
+      )}
+      {state.status === "failed" && state.message && <p role="alert" className="text-sm text-red-700">{state.message}</p>}
     </div>
   );
 }
