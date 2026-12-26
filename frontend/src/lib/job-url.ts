@@ -59,8 +59,23 @@ export function jobCanonical(raw: string): string | null {
   if (ref) return ref.canonical;
   try {
     const url = new URL(raw.trim());
-    return url.hostname.toLowerCase().replace(/^www\./, "") + url.pathname.replace(/\/+$/, "").replace(/\/(apply|application)$/i, "");
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    const path = url.pathname.replace(/\/+$/, "");
+    const workday = workdayCanonical(host, path);
+    if (workday) return workday;
+    return host + path.replace(/\/(apply|application)$/i, "");
   } catch {
     return null;
   }
+}
+
+/** ingest's workday:{tenant}:{requisition} key, also for the apply flow's /apply/applyManually pages. */
+function workdayCanonical(host: string, path: string): string | null {
+  const posting = path.replace(/\/apply(\/[^/]+)?$/i, "");
+  let m: RegExpMatchArray | null;
+  if (host.endsWith("myworkdayjobs.com") && (m = posting.match(/_([A-Za-z0-9-]+)$/))) return `workday:${host.split(".")[0]}:${m[1].toLowerCase()}`;
+  if (host.endsWith("myworkdaysite.com") && (m = posting.match(/^\/(?:[a-z]{2}-[A-Z]{2}\/)?recruiting\/([^/]+)\/[^/]+\/job\/.*_([A-Za-z0-9-]+)$/))) {
+    return `workday:${m[1].toLowerCase()}:${m[2].toLowerCase()}`;
+  }
+  return null;
 }

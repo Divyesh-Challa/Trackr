@@ -89,17 +89,27 @@ export const COMMON_QUESTIONS: KitQuestion[] = [
 
 const yesNo = (b: boolean | null | undefined) => (b === true ? "Yes" : b === false ? "No" : "");
 
+/** Lowercase without accents, so "Quebec" matches a form's "Québec". */
+const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
 /** The option that best matches a value: exact, then starts-with (so "Yes" picks "Yes, I am authorized"). */
 export function pickOption(value: string, options?: string[]): string {
   if (!value || !options?.length) return value;
-  const v = value.toLowerCase();
+  const v = fold(value);
   return (
-    options.find((o) => o.toLowerCase() === v) ??
-    options.find((o) => o.toLowerCase().startsWith(v)) ??
-    options.find((o) => o.toLowerCase().includes(v)) ??
+    options.find((o) => fold(o) === v) ??
+    options.find((o) => fold(o).startsWith(v)) ??
+    options.find((o) => fold(o).includes(v)) ??
     ""
   );
 }
+
+// Profiles often hold a province's code, but province dropdowns (Workday's) list full names.
+const PROVINCES: Record<string, string> = {
+  AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New Brunswick", NL: "Newfoundland and Labrador",
+  NS: "Nova Scotia", NT: "Northwest Territories", NU: "Nunavut", ON: "Ontario", PE: "Prince Edward Island",
+  QC: "Quebec", SK: "Saskatchewan", YT: "Yukon",
+};
 
 /** Which country a work-authorization question is about. */
 function countryOf(label: string, jobCountry: string): string {
@@ -121,7 +131,7 @@ function rawAnswer(q: KitQuestion, f: ProfileFacts, jobCountry: string): string 
   const opt = (v: string) => pickOption(v, q.options);
   // Forms word "prefer not to say" many ways ("Decline To Self Identify", "I don't wish to answer").
   const eeo = (v: string | null | undefined) =>
-    (v && opt(v)) || q.options?.find((o) => /decline|don.?t wish|prefer not|not to (say|answer|disclose)/i.test(o)) || (q.options ? "" : PREFER_NOT);
+    (v && opt(v)) || q.options?.find((o) => /decline|do(n.?t| not) wish|prefer not|not to (say|answer|disclose)/i.test(o)) || (q.options ? "" : PREFER_NOT);
 
   if (q.kind === "file" || /pronounc/.test(l)) return "";
   if (/sponsor/.test(l)) return opt(yesNo(f.work_auth[countryOf(l, jobCountry)]?.needs_sponsorship));
@@ -136,7 +146,7 @@ function rawAnswer(q: KitQuestion, f: ProfileFacts, jobCountry: string): string 
   if (/^last name|surname|family name/.test(l)) return rest.join(" ");
   if (/^(full |legal )?name\b/.test(l)) return f.full_name;
   if (/e-?mail/.test(l)) return f.email;
-  if (/phone|mobile/.test(l)) return f.phone;
+  if (/phone|mobile/.test(l)) return /extension|type|code/.test(l) ? "" : f.phone;
   if (/linkedin/.test(l)) return f.linkedin_url;
   if (/github|website|portfolio|personal (site|url)/.test(l)) return f.github_url;
   if (/relocat/.test(l)) return opt(yesNo(f.willing_to_relocate));
@@ -145,9 +155,13 @@ function rawAnswer(q: KitQuestion, f: ProfileFacts, jobCountry: string): string 
   if (/graduat/.test(l)) return f.grad_label;
   if (/school|university|college|institution/.test(l)) return f.school;
   if (/postal|zip/.test(l)) return f.postal_code;
-  if (/street|address/.test(l)) return [f.street, f.city, f.region, f.postal_code].filter(Boolean).join(", ");
+  // Workday splits the address into Address Line 1, City, Province and Postal Code fields.
+  if (/address line 2|apartment|suite/.test(l)) return "";
+  if (/address line 1|street/.test(l)) return f.street;
+  if (/address/.test(l)) return [f.street, f.city, f.region, f.postal_code].filter(Boolean).join(", ");
+  if (/^city\b/.test(l) && !/location/.test(l)) return f.city;
   if (/\bcity\b|location/.test(l)) return [f.city, f.region].filter(Boolean).join(", ");
-  if (/province|state/.test(l)) return f.region;
+  if (/province|\bstate\b/.test(l)) return q.options ? (PROVINCES[f.region.trim().toUpperCase()] ?? f.region) : f.region;
   if (/country/.test(l)) return opt(f.country);
   return "";
 }

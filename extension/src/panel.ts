@@ -1,4 +1,4 @@
-// Copy-ready answers for the open posting, for boards the extension can't fill (Workday, Jobvite…).
+// Copy-ready answers for the open posting, for boards the extension can't fill (Jobvite, iCIMS…).
 import { copyAnswers } from "../../frontend/src/lib/autofill";
 import { COMMON_QUESTIONS } from "../../frontend/src/lib/apply-kit";
 import { send, type KitPayload } from "./shared";

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Trackr Autofill",
-  "version": "0.1.1",
-  "description": "Fill Greenhouse, Lever and Ashby applications from your Trackr profile and apply kit. You press Submit.",
+  "version": "0.2.0",
+  "description": "Fill Greenhouse, Lever, Ashby and Workday applications from your Trackr profile and apply kit. You press Submit.",
   "permissions": [
     "storage",
     "sidePanel",
@@ -44,7 +44,9 @@
         "https://boards.greenhouse.io/*",
         "https://job-boards.greenhouse.io/*",
         "https://jobs.lever.co/*",
-        "https://jobs.ashbyhq.com/*"
+        "https://jobs.ashbyhq.com/*",
+        "https://*.myworkdayjobs.com/*",
+        "https://*.myworkdaysite.com/*"
       ],
       "js": [
         "content.js"

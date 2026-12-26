@@ -51,4 +51,9 @@ describe("normLabel and jobCanonical", () => {
     expect(jobCanonical("https://boards.greenhouse.io/embed/job_app?for=acme&token=4012345")).toBe("greenhouse:4012345");
     expect(jobCanonical("not a url")).toBeNull();
   });
+  it("maps Workday apply-flow pages to ingest's workday:{tenant}:{requisition} key", () => {
+    expect(jobCanonical("https://rbc.wd3.myworkdayjobs.com/en-US/RBCGLOBAL1/job/VANCOUVER-British-Columbia-Canada/Financial-Planner--Investment-Retirement-Planning_R-0000192258/apply/applyManually")).toBe("workday:rbc:r-0000192258");
+    expect(jobCanonical("https://rbc.wd3.myworkdayjobs.com/en-US/RBCGLOBAL1/job/VANCOUVER-British-Columbia-Canada/Financial-Planner--Investment-Retirement-Planning_R-0000192258")).toBe("workday:rbc:r-0000192258");
+    expect(jobCanonical("https://wd3.myworkdaysite.com/en-US/recruiting/magna/Magna/job/Aurora-Ontario-CA/Specialist--Payroll_R00239826/apply")).toBe("workday:magna:r00239826");
+  });
 });
