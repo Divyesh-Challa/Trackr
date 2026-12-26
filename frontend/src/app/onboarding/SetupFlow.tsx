@@ -135,11 +135,13 @@ export default function SetupFlow({ next }: { next: string }) {
     }
     if (token !== readToken.current) return; // a newer file replaced this one
     // Saved as soon as it is read, so Skip, Enter or a slow read can't discard it; a second file replaces the first one saved.
-    const stored = result.ok ? await saveParsedResume(result.data, resumeStored.current) : null;
+    // Marked before the round trip, so a second file dropped meanwhile replaces this one instead of adding to it.
+    const replace = resumeStored.current;
+    if (result.ok) resumeStored.current = true;
+    const stored = result.ok ? await saveParsedResume(result.data, replace) : null;
     if (token !== readToken.current) return;
     if (result.ok && stored && !stored.ok) result = { ok: false, error: stored.error };
     if (result.ok) {
-      resumeStored.current = true;
       await queryClient.invalidateQueries({ queryKey: ["ai-status"] });
       setParsed(result.data);
       setRead("done");
