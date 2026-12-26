@@ -5,6 +5,7 @@ import { column, serviceGet, signIn, userIdFor } from "./helpers";
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 test.describe("tracker", () => {
+  // Intent: the README's Tracker feature, a drag-and-drop board by mouse, touch and keyboard (mouse and keyboard here).
   test("sign in, save from feed, move by mouse and keyboard, persists with one history row per move", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "drag and drop is desktop-only; mobile uses the Move to menu");
     const email = `e2e-${Date.now()}@test.local`;
@@ -48,6 +49,11 @@ test.describe("tracker", () => {
     // by the coordinate getter. "Over Applied" is announced once measuring and the board's drag
     // state are both ready, so wait for it before moving.
     await expect(page.getByRole("status").filter({ hasText: "Over Applied" })).toBeAttached();
+    // The KeyboardSensor only starts listening for keys in a setTimeout(0) after the pick-up, which
+    // can run after "Over Applied" is announced; an arrow pressed in that gap is lost. Timers with
+    // equal delays run in the order they were set, so a zero-delay timer set now runs after the
+    // sensor's and the arrow below reaches it.
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("status").filter({ hasText: "Over Online assessment" })).toBeAttached();
     await page.keyboard.press("Space");
