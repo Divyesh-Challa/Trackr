@@ -6,7 +6,7 @@ import { hasSupabaseAuthCookie } from "@/lib/supabase/middleware";
 import { trackedJobIdsAmong } from "@/lib/data/applications";
 import { previousActiveDay, profileFeedDefaults } from "@/lib/data/profiles";
 import { cachedPublicFeed, cachedPublicPulse } from "@/lib/public-cache";
-import { feedDefaults, feedPulse, feedSearchParams, feedTabCounts, parseFeedParams, queryFeed, trackedJobIds as trackedIdsFor } from "@/lib/feed";
+import { feedDefaults, feedPulse, feedSearchParams, feedTabCounts, parseFeedParams, queryFeed, withVisitorDefaults, trackedJobIds as trackedIdsFor } from "@/lib/feed";
 import DiscoverView from "./DiscoverView";
 
 export const dynamic = "force-dynamic";
@@ -30,8 +30,9 @@ export default async function DiscoverPage({
   const user = supabase ? (await supabase.auth.getUser()).data.user : null;
 
   if (!user) {
+    const { filters: shown, techDefault } = withVisitorDefaults(params, filters);
     const [{ jobs, total }, pulse] = await Promise.all([
-      filters.tracked || filters.hidden ? Promise.resolve({ jobs: [], total: 0 }) : cachedPublicFeed(filters),
+      filters.tracked || filters.hidden ? Promise.resolve({ jobs: [], total: 0 }) : cachedPublicFeed(shown),
       cachedPublicPulse(),
     ]);
 
@@ -41,7 +42,8 @@ export default async function DiscoverPage({
       <DiscoverView
         jobs={jobs}
         total={total}
-        filters={filters}
+        filters={shown}
+        techDefault={techDefault}
         signedIn={false}
         trackedJobIds={[]}
         pulse={pulse}

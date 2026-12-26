@@ -50,6 +50,7 @@ export default function DiscoverView({
   jobs,
   total,
   filters,
+  techDefault = false,
   signedIn,
   trackedJobIds,
   pulse,
@@ -58,6 +59,8 @@ export default function DiscoverView({
   jobs: DiscoveredJob[];
   total: number;
   filters: FeedFilters;
+  /** The visitor's bare /discover opened on tech fields; show an All fields chip to lift it. */
+  techDefault?: boolean;
   signedIn: boolean;
   trackedJobIds: string[];
   pulse: FeedPulse;
@@ -305,6 +308,14 @@ export default function DiscoverView({
 
         {activeChips.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
+            {techDefault && (
+              <Link
+                href="/discover?all=1"
+                className="inline-flex items-center rounded-full border border-slate-300 bg-surface px-2.5 py-1 text-xs font-medium text-slate-950 transition hover:bg-slate-100"
+              >
+                All fields
+              </Link>
+            )}
             {activeChips.map((c) => (
               <button
                 key={c.key}

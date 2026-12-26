@@ -5,7 +5,7 @@ const results = (page: import("@playwright/test").Page) => page.getByRole("list"
 
 test("sort, filter menus and eligibility flags", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one pass is enough");
-  await page.goto("/discover");
+  await page.goto("/discover?all=1");
   await expect(page.getByText("Live", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Recommended" }).click();
@@ -27,7 +27,7 @@ test("sort, filter menus and eligibility flags", async ({ page }, info) => {
 
 test("phones get one Filters sheet instead of rows of menus", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "phone layout only");
-  await page.goto("/discover");
+  await page.goto("/discover?all=1");
   await expect(page.getByRole("button", { name: "Location" })).toBeHidden();
 
   await page.getByRole("button", { name: "Filters" }).click();
@@ -110,7 +110,7 @@ test("job page says how fast Trackr found a company-board posting", async ({ pag
 
 test("filter by stated pay and hide citizen-only roles", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one pass is enough");
-  await page.goto("/discover");
+  await page.goto("/discover?all=1");
   await page.getByRole("button", { name: "Pay & eligibility" }).click();
   await page.getByRole("button", { name: "$25+/hr" }).click();
   await expect(page).toHaveURL(/pay=25/);
@@ -120,4 +120,25 @@ test("filter by stated pay and hide citizen-only roles", async ({ page }, info) 
   await page.goto("/discover?eligible=1");
   await expect(results(page)).toContainText("Fixture Cloud");
   await expect(results(page)).not.toContainText("Fixture Defence"); // citizens / PR only
+});
+
+// TRL-98: a visitor's default feed leads with Software and Data & ML instead of whatever ranks first overall.
+test("visitors open on Software and Data & ML with an All fields chip; all=1 shows every field", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  await page.goto("/discover");
+  await expect(page.getByText("Live", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove filter Software" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove filter Data & ML" })).toBeVisible();
+  await expect(results(page)).toContainText("Fixture Cloud"); // software
+  await expect(results(page)).not.toContainText("Fixture Defence"); // hardware
+
+  await page.getByRole("link", { name: "All fields" }).click();
+  await expect(page).toHaveURL(/\/discover\?all=1$/);
+  await expect(results(page)).toContainText("Fixture Defence");
+  await expect(page.getByRole("link", { name: "All fields" })).toHaveCount(0);
+
+  // Landing's Browse button lands on the same tech-first view.
+  await page.goto("/");
+  await page.getByRole("link", { name: /^Browse/ }).first().click();
+  await expect(page.getByRole("button", { name: "Remove filter Software" })).toBeVisible();
 });

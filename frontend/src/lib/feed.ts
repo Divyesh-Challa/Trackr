@@ -162,6 +162,20 @@ export function parseFeedParams(params: Params): FeedFilters {
   };
 }
 
+/** Fields a visitor with no saved targets sees first; "All fields" (?all=1) lifts it. */
+export const VISITOR_DISCIPLINES = ["software", "data_ml"] as const;
+
+/**
+ * A bare /discover for someone with no saved targets opens on tech roles, since the unfiltered Recommended
+ * order surfaces civil, RF and lab roles. Any filter, sort, page or `all=1` is the visitor's own choice and wins;
+ * tracking params like utm_source change nothing.
+ * The URL stays /discover, so the page keeps its canonical and the cache key is the explicit filter's.
+ */
+export function withVisitorDefaults(params: Params, f: FeedFilters): { filters: FeedFilters; techDefault: boolean } {
+  if (params.all || feedSearchParams(f).size) return { filters: f, techDefault: false };
+  return { filters: { ...f, disciplines: [...VISITOR_DISCIPLINES] }, techDefault: true };
+}
+
 export function feedSearchParams(f: FeedFilters): URLSearchParams {
   const p = new URLSearchParams();
   if (f.q) p.set("q", f.q);
