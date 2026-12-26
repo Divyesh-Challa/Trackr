@@ -115,6 +115,19 @@ test("ticking eligible-only without picking an authorization still saves it", as
   expect(profile.feed_defaults).toBe("eligible=1");
 });
 
+test("picks that match no role fall back to the top roles of the whole feed, with a note", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  const email = `onboard-wide-${Date.now()}@test.local`;
+  await signIn(page, email, { stayOnOnboarding: true });
+  // No fixture posting is tagged for that term, so the saved choice leaves the feed empty.
+  await servicePatch(`profiles?id=eq.${await userIdFor(email)}`, { feed_defaults: "term=W2099" });
+  await page.reload();
+  for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Skip", exact: true }).click();
+  await heading(page, "Your top matches");
+  await expect(page.getByText("No open roles match every choice you made yet")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Top matches" }).getByRole("listitem").first()).toBeVisible();
+});
+
 test("a citizen answer leaves the eligible-only filter off, and unticking it for a permit does too", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one pass is enough");
   const email = `onboard-work-${Date.now()}@test.local`;

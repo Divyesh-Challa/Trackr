@@ -10,14 +10,15 @@ import { TRIAL_PRICE_LINE, TRIAL_VALUE_LINE, WATERLOO_EARNINGS_URL } from "@/lib
 type Job = Awaited<ReturnType<typeof queryFeed>>["jobs"][number];
 export type SavedRole = { jobId: string; applicationId: string; title: string; company: string };
 
-export function MatchesStep({ jobs, loading, failed, scored, saved, saving, saveError, onSave }: {
-  jobs: Job[] | undefined; loading: boolean; failed: boolean; scored: boolean; saved: SavedRole[]; saving: boolean; saveError: string | null; onSave: (job: Job) => void;
+export function MatchesStep({ jobs, widened, loading, failed, scored, saved, saving, saveError, onSave }: {
+  jobs: Job[] | undefined; widened: boolean; loading: boolean; failed: boolean; scored: boolean; saved: SavedRole[]; saving: boolean; saveError: string | null; onSave: (job: Job) => void;
 }) {
   if (loading) return <p className="flex items-center gap-2 text-sm text-slate-600"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Finding roles…</p>;
   if (failed) return <p role="alert" className="text-sm text-red-700">Couldn&apos;t load roles. Continue and find them in the feed.</p>;
   if (!jobs?.length) return <p className="text-sm text-slate-600">No open roles right now. Your feed will fill as new ones arrive.</p>;
   return (
     <div className="space-y-3">
+      {widened && <p className="text-sm text-slate-700">No open roles match every choice you made yet, so these are the top roles from the whole feed.</p>}
       <p className="text-sm text-slate-700">
         {scored ? "The open roles that fit your resume best:" : "Open roles from your feed. Match scores appear once your resume is read:"}
       </p>

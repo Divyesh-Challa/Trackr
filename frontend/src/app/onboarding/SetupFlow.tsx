@@ -42,7 +42,7 @@ const WHY: Record<SetupStep, string> = {
   Resume: "Your resume drives job matches, tailoring and the apply kit. We read it once and you can edit everything after.",
   "How you heard about Trackr": "Optional. It tells us which channels are worth our time. Nothing else uses it.",
   "Check what we read": "Fix anything we got wrong. These three fields drive which roles fit your graduation date.",
-  "What you want": "Your feed opens on these, and the morning email only lists new roles that match them.",
+  "What you want": "Your feed opens on these, and the morning email lists new roles in these provinces, fields and terms.",
   "Where you can work": "Some postings are only open to citizens or permanent residents. We can leave those out of your feed.",
   Matches: "Open roles from your feed that fit best. Save one to your board and it's tracked from here.",
   Tailor: "One bullet from your resume, rewritten for the role you saved. It only rephrases what you wrote and never adds anything.",
@@ -164,12 +164,16 @@ export default function SetupFlow({ next }: { next: string }) {
     enabled: name === "Matches" && Boolean(profile),
     queryFn: async () => {
       const filters = parseFeedParams(Object.fromEntries(new URLSearchParams(feedDefaults.current ?? "")));
-      const { jobs } = await queryFeed(createClient(), { ...filters, page: 1, hidden: false, sort: scored ? "match" : "recommended" });
-      return jobs.slice(0, 3);
+      const sort = scored ? "match" : "recommended";
+      const { jobs } = await queryFeed(createClient(), { ...filters, page: 1, hidden: false, sort });
+      if (jobs.length) return { jobs: jobs.slice(0, 3), widened: false };
+      // Narrow picks can match nothing; a saved role is the point of this step, so fall back to the whole feed and say so.
+      const all = await queryFeed(createClient(), { ...parseFeedParams({}), page: 1, hidden: false, sort });
+      return { jobs: all.jobs.slice(0, 3), widened: all.jobs.length > 0 };
     },
   });
   const saveRole = useMutation({
-    mutationFn: async (job: NonNullable<typeof matches.data>[number]) => {
+    mutationFn: async (job: NonNullable<typeof matches.data>["jobs"][number]) => {
       let applicationId: string;
       try {
         applicationId = (await createApplication(trackInput(job, "WISHLIST"))).id;
@@ -231,8 +235,7 @@ export default function SetupFlow({ next }: { next: string }) {
           work_auth: { ...auth, Canada: { ...auth.Canada, basis, ...(citizenLike ? { authorized: true, needs_sponsorship: false } : {}) } },
         });
       }
-      feedDefaults.current = mergeFeedDefaults(feedDefaults.current, { eligibleOnly });
-      await updateProfile({ feed_defaults: feedDefaults.current });
+      feedDefaults.current = mergeFeedDefaults(feedDefaults.current, { eligibleOnly }); await updateProfile({ feed_defaults: feedDefaults.current });
     }
     if (which === "How you heard about Trackr" || which === "Check what we read" || which === "What you want" || which === "Where you can work") {
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
@@ -375,7 +378,8 @@ export default function SetupFlow({ next }: { next: string }) {
             )}
             {name === "Matches" && (
               <MatchesStep
-                jobs={matches.data}
+                jobs={matches.data?.jobs}
+                widened={matches.data?.widened ?? false}
                 loading={matches.isLoading || !profile}
                 failed={matches.isError}
                 scored={scored}
