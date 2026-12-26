@@ -85,3 +85,18 @@ test("dropping a resume reads it at once and Check what we read shows the name, 
   const [profile] = await serviceGet(`profiles?select=full_name,school,grad_term&id=eq.${user_id}`);
   expect(profile).toMatchObject({ full_name: "Ada Lovelace", grad_term: "S2027" });
 });
+
+// Intent: a resume that can't be read never dead-ends setup (the captain's goal: reading unavailable moves on).
+// An oversized file fails before the model is called, so this one costs nothing.
+test("a resume that fails to read says so and setup carries on to the end", async ({ page }, info) => {
+  test.skip(process.env.E2E_AI_ON !== "1" || info.project.name !== "desktop", "drop zone needs AI on");
+  const email = `first-win-badread-${Date.now()}@test.local`;
+  await signIn(page, email, { stayOnOnboarding: true });
+  await page.locator("#resume-file").setInputFiles({ name: "big.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(4_200_000, "a") });
+  await expect(page.getByText(/over 4 MB/)).toBeVisible();
+  await expect(page.getByText("You can continue without it.")).toBeVisible();
+  for (const heading of ["How did you hear about Trackr?", "Check what we read", "What you want", "Where you can work", "Your top matches"]) {
+    await page.getByRole("button", { name: /^(Continue|Looks right)$/ }).click();
+    await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
+  }
+});
