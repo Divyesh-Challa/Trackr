@@ -86,9 +86,9 @@ test("dropping a resume reads it at once and Check what we read shows the name, 
   expect(profile).toMatchObject({ full_name: "Ada Lovelace", grad_term: "S2027" });
 });
 
-// Intent: a resume that can't be read never dead-ends setup (the captain's goal: reading unavailable moves on).
+// Intent: a resume that can't be read never dead-ends setup: the step says so and the student can continue.
 // An oversized file fails before the model is called, so this one costs nothing.
-test("a resume that fails to read says so and setup carries on to the end", async ({ page }, info) => {
+test("a resume that fails to read says so and setup carries on to the matches", async ({ page }, info) => {
   test.skip(process.env.E2E_AI_ON !== "1" || info.project.name !== "desktop", "drop zone needs AI on");
   const email = `first-win-badread-${Date.now()}@test.local`;
   await signIn(page, email, { stayOnOnboarding: true });
