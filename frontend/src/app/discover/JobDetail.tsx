@@ -184,7 +184,7 @@ export function JobDetail({
             </>
           ) : (
             <Link
-              href={`/login?next=${encodeURIComponent(pathname)}`}
+              href={`/signup?next=${encodeURIComponent(pathname)}`}
               className="rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
             >
               Sign in to track this

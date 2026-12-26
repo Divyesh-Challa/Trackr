@@ -62,7 +62,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <aside aria-label="Daily digest" className="mt-10 rounded-xl bg-surface p-6 shadow-sm ring-1 ring-slate-900/5">
             <p className="text-lg font-medium text-slate-950">Get new roles before everyone else</p>
             <p className="mt-1 text-sm text-slate-600">Trackr checks Canadian company job boards every few minutes. Sign up free for a daily email of new postings that match what you&apos;re looking for.</p>
-            <Link href="/login" className="mt-4 inline-flex rounded-full bg-slate-950 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Get the daily digest</Link>
+            <Link href="/signup" className="mt-4 inline-flex rounded-full bg-slate-950 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Get the daily digest</Link>
           </aside>
 
           <nav aria-label="Older and newer" className="mt-10 grid gap-3 border-t border-slate-200 pt-6 text-sm sm:grid-cols-2">

@@ -3,8 +3,41 @@ import { expect, type Page } from "@playwright/test";
 export const SUPABASE_URL = process.env.SUPABASE_URL ?? "http://127.0.0.1:54321";
 const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
 
+const mailFor = async (email: string) => {
+  const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);
+  const { messages = [] } = (await res.json()) as { messages?: { ID: string }[] };
+  return messages;
+};
+
+/** How many messages Mailpit holds for an address, taken before asking for a code so an older code is never read. */
+export const mailCount = async (email: string) => (await mailFor(email)).length;
+
+/** The newest 6-digit code Mailpit holds for an address, once a message beyond `before` has arrived. */
+export async function readCode(email: string, before = 0): Promise<string> {
+  let code = "";
+  await expect
+    .poll(async () => {
+      const messages = await mailFor(email);
+      if (messages.length <= before) return "";
+      const msg = await (await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`)).json();
+      code = (msg.Text.match(/\b(\d{6})\b/) ?? [])[1] ?? "";
+      return code;
+    }, { timeout: 15_000 })
+    .not.toBe("");
+  return code;
+}
+
+/** Requests an emailed code from the sign-up or log-in screen and reads it from Mailpit. */
+export async function requestCode(page: Page, email: string): Promise<string> {
+  const before = await mailCount(email);
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a code" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  return readCode(email, before);
+}
+
 /**
- * Signs in through the real magic-link flow, reading the email from local Mailpit.
+ * Signs in through the real email-code flow, reading the code from local Mailpit.
  * New accounts land on onboarding first; that's skipped unless `stayOnOnboarding` is set.
  */
 export async function signIn(
@@ -12,24 +45,10 @@ export async function signIn(
   email: string,
   { stayOnOnboarding = false, tour = false, variant = "control" }: { stayOnOnboarding?: boolean; tour?: boolean; variant?: "control" | "first_win" } = {}
 ) {
-  await page.goto("/login?next=/board");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(page.getByText(`Check ${email}`)).toBeVisible();
+  await page.goto("/signup?next=/board");
+  const code = await requestCode(page, email);
+  await page.getByLabel("Digit 1").fill(code);
 
-  let link = "";
-  await expect
-    .poll(async () => {
-      const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);
-      const { messages = [] } = await res.json();
-      if (!messages.length) return false;
-      const msg = await (await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`)).json();
-      link = (msg.Text.match(/https?:\/\/\S+/) ?? [""])[0];
-      return Boolean(link);
-    }, { timeout: 15_000 })
-    .toBe(true);
-
-  await page.goto(link);
   await expect(page).toHaveURL(/\/onboarding/);
   // The welcome tour shows once; every spec but the tour's own marks it seen so it can't cover the page.
   if (!tour) await servicePatch(`profiles?id=eq.${await userIdFor(email)}`, { toured_at: new Date().toISOString() });
