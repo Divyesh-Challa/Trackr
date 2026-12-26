@@ -1,7 +1,7 @@
 -- Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(35);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'pager@test.local'),
@@ -94,6 +94,52 @@ insert into public.ingest_runs (started_at, status, stats) values
 do $$ begin perform public.monitor_tick(); end $$;
 select is((select count(*)::int from public.ingest_runs where stats->>'lane' = 'zz-stale'), 0, 'run rows older than 30 days are pruned');
 select is((select count(*)::int from public.ingest_runs where stats->>'lane' = 'zz-recent'), 1, 'run rows inside 30 days are kept');
+
+-- Load fix: the speed check counts a posting only when its company was watched before it was posted, and
+-- the source-drop baseline is the exact 7-day median, an absent source counting 0 (see the monitors load fix migration).
+insert into public.jobs (source, source_id, company_name, title, job_url, job_url_canonical, posted_at, first_seen_at)
+values ('greenhouse', 'zz-old', 'ZZ Lag Co', 'Earlier role', 'https://x.test/zz-old', 'https://x.test/zz-old', now() - interval '3 days', now() - interval '3 days');
+insert into public.jobs (source, source_id, company_name, title, job_url, job_url_canonical, posted_at, first_seen_at)
+select 'greenhouse', 'zz-lag-' || g, 'zz lag co', 'Role ' || g, 'https://x.test/zz-lag-' || g, 'https://x.test/zz-lag-' || g,
+  now() - interval '2 hours', now() - interval '1 hour'
+from generate_series(1, 12) g;
+insert into public.jobs (source, source_id, company_name, title, job_url, job_url_canonical, posted_at, first_seen_at)
+select 'greenhouse', 'zz-new-' || g, 'ZZ New Co', 'Role ' || g, 'https://x.test/zz-new-' || g, 'https://x.test/zz-new-' || g,
+  now() - interval '31 minutes', now() - interval '30 minutes'
+from generate_series(1, 12) g;
+select is((select value from public.monitor_checks() where key = 'latency_p50'), 60::numeric,
+  'a posting from an already-watched company is timed from posting to first sighting');
+select ok((select summary from public.monitor_checks() where key = 'latency_p50') like '% over 12 postings%',
+  'postings from a company first seen only now are left out of the speed check');
+
+-- Six runs of one shard: values 0, 0, 10, 20, 30, 40 (two runs lack the source), so the median is 15.
+insert into public.ingest_runs (started_at, finished_at, status, stats)
+select now() - make_interval(hours => h), now() - make_interval(hours => h), 'succeeded',
+  jsonb_build_object('mode', 'fast', 'shard', 'zz/2',
+    'kept_by_source', case when h <= 2 then '{}'::jsonb else jsonb_build_object('zz-med', (h - 2) * 10) end)
+from generate_series(1, 6) h;
+select ok((select summary from public.monitor_checks() where key = 'source_drop:fast:zz/2:zz-med') like '% median of 15',
+  'the 7-day baseline over an even number of runs averages the two middle values');
+select ok((select breached from public.monitor_checks() where key = 'source_drop:fast:zz/2:zz-med'),
+  'a source absent from its last runs counts as zero and breaches');
+-- Five runs of another shard: 12, 14, 16, 18, 50 newest first, so the baseline is 16 and the last three median 14.
+insert into public.ingest_runs (started_at, finished_at, status, stats)
+select now() - make_interval(hours => h), now() - make_interval(hours => h), 'succeeded',
+  jsonb_build_object('mode', 'fast', 'shard', 'zz/3',
+    'kept_by_source', jsonb_build_object('zz-odd', (array[12, 14, 16, 18, 50])[h]))
+from generate_series(1, 5) h;
+select is((select value from public.monitor_checks() where key = 'source_drop:fast:zz/3:zz-odd'), 0.88,
+  'the last three runs are compared with the median of an odd number of runs');
+
+-- Cron run history: rows older than three days go, including runs that never recorded an end (runid is
+-- given because the test role cannot draw from cron's sequence).
+insert into cron.job_run_details (jobid, runid, database, username, command, status, start_time, end_time) values
+  (-1, -1, 'postgres', 'postgres', 'zz-old', 'succeeded', now() - interval '5 days', now() - interval '5 days'),
+  (-1, -2, 'postgres', 'postgres', 'zz-never-ended', 'starting', now() - interval '5 days', null),
+  (-1, -3, 'postgres', 'postgres', 'zz-recent', 'succeeded', now() - interval '1 hour', now() - interval '1 hour');
+select is(public.prune_cron_history(), 2::bigint, 'two rows older than three days are pruned');
+select is((select command from cron.job_run_details where jobid = -1), 'zz-recent', 'the recent history row is kept');
+select ok(exists (select 1 from cron.job where jobname = 'prune-cron-history'), 'the daily prune is scheduled');
 
 select * from finish();
 rollback;
