@@ -48,7 +48,9 @@ test("first-run setup by keyboard: resume, heard, check, wants, work, matches, t
   await heading(page, "Where you can work");
   await page.getByLabel("Study permit").check();
   await expect(page.getByLabel(/Only show roles I'm eligible for/)).toBeChecked();
-  await page.getByRole("button", { name: "Continue" }).click();
+  // Enter with nothing focused continues too.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("Enter");
 
   await heading(page, "Your top matches");
   const list = page.getByRole("list", { name: "Top matches" });
@@ -60,6 +62,18 @@ test("first-run setup by keyboard: resume, heard, check, wants, work, matches, t
   await page.getByRole("button", { name: "Continue" }).click();
 
   await heading(page, "Try Pro free");
+  // Enter never starts checkout from the trial card.
+  let checkoutPosts = 0;
+  await page.route("**/api/billing/checkout", (route) => {
+    checkoutPosts++;
+    return route.abort();
+  });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  expect(checkoutPosts).toBe(0);
+  await heading(page, "Try Pro free");
+  await page.unroute("**/api/billing/checkout");
   await page.getByRole("button", { name: "Not now" }).click();
   await expect(page).toHaveURL(/\/board/);
 
@@ -86,6 +100,19 @@ test("first-run setup by keyboard: resume, heard, check, wants, work, matches, t
   // The feed opens with the eligible-only filter, and "all=1" keeps it unfiltered.
   await page.goto("/discover");
   await expect(page).toHaveURL(/\/discover\?province=BC&discipline=data_ml&eligible=1$/);
+});
+
+test("ticking eligible-only without picking an authorization still saves it", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  const email = `onboard-elig-${Date.now()}@test.local`;
+  await signIn(page, email, { stayOnOnboarding: true });
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Skip", exact: true }).click();
+  await heading(page, "Where you can work");
+  await page.getByLabel(/Only show roles I'm eligible for/).check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await heading(page, "Your top matches");
+  const [profile] = await serviceGet(`profiles?select=feed_defaults&id=eq.${await userIdFor(email)}`);
+  expect(profile.feed_defaults).toBe("eligible=1");
 });
 
 test("a citizen answer leaves the eligible-only filter off, and unticking it for a permit does too", async ({ page }, info) => {

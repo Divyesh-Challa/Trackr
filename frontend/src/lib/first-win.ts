@@ -24,15 +24,13 @@ export function mergeFeedDefaults(current: string | null, patch: Partial<Pick<Fe
 
 /**
  * The co-op term a graduation date falls in, as the profile stores it (W2027 = Winter 2027).
- * Resumes print dates like "May 2027", "Expected Apr. 2027" or "2027"; with no month the year alone gives nothing to choose from.
+ * Resumes print dates like "May 2027" or "Expected Apr. 2027". Only a whole month name or abbreviation right before the year counts, so "Marketing 2027" or "Junior 2027" read as nothing; a bare year gives nothing to choose from.
  */
 export function gradTermFromDate(text: string): string | null {
-  const year = /\b(20\d{2})\b/.exec(text)?.[1];
-  if (!year) return null;
-  const month = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.exec(text)?.[1].toLowerCase();
-  if (!month) return null;
-  const m = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(month);
-  return `${m < 4 ? "W" : m < 8 ? "S" : "F"}${year}`;
+  const found = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?,?\s+(20\d{2})\b/i.exec(text);
+  if (!found) return null;
+  const m = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(found[1].slice(0, 3).toLowerCase());
+  return `${m < 4 ? "W" : m < 8 ? "S" : "F"}${found[2]}`;
 }
 
 export const TRIAL_PRICE_LINE = "$29 for a 4-month co-op term.";

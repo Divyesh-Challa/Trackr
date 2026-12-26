@@ -70,8 +70,8 @@ export default function SetupFlow({ next }: { next: string }) {
   const [read, setRead] = useState<Read>("idle");
   const [parsed, setParsed] = useState<ParsedResume | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
-  const [imported, setImported] = useState<number | null>(null);
   const readToken = useRef(0);
+  const resumeStored = useRef(false);
 
   const [heard, setHeard] = useState("");
   const [check, setCheck] = useState({ full_name: "", school: "", grad_term: "" });
@@ -103,11 +103,10 @@ export default function SetupFlow({ next }: { next: string }) {
     void getDigestOptIn().then(({ data }) => setWants((w) => ({ ...w, digest: Boolean(data?.digest_opt_in) })));
   }, []);
 
-  // Tailor needs AI on and a resume with bullets, saved or about to be: a read still in flight counts, so Step n of N doesn't change under the student.
+  // Tailor needs AI on and a saved resume with bullets. A read still in flight counts so Step n of N doesn't change under the student; a failed read drops it.
   const aiOn = Boolean(ai?.enabled && ai.allowed);
   const resumeSaved = (ai?.bulletCount ?? 0) > 0;
-  const parsedHasBullets = parsed ? parsed.entries.some((e) => e.bullets.length > 0) || parsed.skills.length > 0 : false;
-  const canTailor = aiOn && (resumeSaved || read === "reading" || (read === "done" && parsedHasBullets));
+  const canTailor = aiOn && (resumeSaved || read === "reading");
   const scored = aiOn && resumeSaved;
   const STEPS = setupSteps(canTailor);
   const name = STEPS[Math.min(step, STEPS.length - 1)];
@@ -135,7 +134,13 @@ export default function SetupFlow({ next }: { next: string }) {
       result = { ok: false, error: "We couldn't read that file. Continue and add your resume on the Resume page." };
     }
     if (token !== readToken.current) return; // a newer file replaced this one
+    // Saved as soon as it is read, so Skip, Enter or a slow read can't discard it; a second file replaces the first one saved.
+    const stored = result.ok ? await saveParsedResume(result.data, resumeStored.current) : null;
+    if (token !== readToken.current) return;
+    if (result.ok && stored && !stored.ok) result = { ok: false, error: stored.error };
     if (result.ok) {
+      resumeStored.current = true;
+      await queryClient.invalidateQueries({ queryKey: ["ai-status"] });
       setParsed(result.data);
       setRead("done");
       const education = result.data.entries.find((e) => e.section === "education");
@@ -203,12 +208,6 @@ export default function SetupFlow({ next }: { next: string }) {
   async function persist(which: SetupStep) {
     if (which === "How you heard about Trackr" && heard) await setHeardFrom(heard);
     if (which === "Check what we read") {
-      if (parsed && imported == null) {
-        const r = await saveParsedResume(parsed, false);
-        if (!r.ok) throw new Error(r.error);
-        setImported(r.entries);
-        await queryClient.invalidateQueries({ queryKey: ["ai-status"] });
-      }
       await updateProfile({
         full_name: check.full_name.trim(),
         school: check.school.trim(),
@@ -221,13 +220,15 @@ export default function SetupFlow({ next }: { next: string }) {
       const { error: digestError } = await setDigestOptIn(wants.digest);
       if (digestError) throw new Error("Couldn't save the morning email choice. Try again.");
     }
-    if (which === "Where you can work" && basis) {
-      const auth = ((existing?.work_auth as Record<string, Record<string, unknown>> | null) ?? {});
-      // Citizens and permanent residents are authorized without sponsorship; for permits we only record the basis rather than guess the rest.
-      const citizenLike = basis === "Citizen" || basis === "Permanent resident";
-      await saveApplicationProfile({
-        work_auth: { ...auth, Canada: { ...auth.Canada, basis, ...(citizenLike ? { authorized: true, needs_sponsorship: false } : {}) } },
-      });
+    if (which === "Where you can work") {
+      if (basis) {
+        const auth = ((existing?.work_auth as Record<string, Record<string, unknown>> | null) ?? {});
+        // Citizens and permanent residents are authorized without sponsorship; for permits we only record the basis rather than guess the rest.
+        const citizenLike = basis === "Citizen" || basis === "Permanent resident";
+        await saveApplicationProfile({
+          work_auth: { ...auth, Canada: { ...auth.Canada, basis, ...(citizenLike ? { authorized: true, needs_sponsorship: false } : {}) } },
+        });
+      }
       feedDefaults.current = mergeFeedDefaults(feedDefaults.current, { eligibleOnly });
       await updateProfile({ feed_defaults: feedDefaults.current });
     }
@@ -239,7 +240,7 @@ export default function SetupFlow({ next }: { next: string }) {
   async function leave() {
     const now = new Date().toISOString();
     await saveApplicationProfile({ onboarded_at: now });
-    // Finishing stamps the welcome tour as seen: setup has just shown the student round.
+    // New students no longer get the welcome tour, so finishing or skipping setup stamps it seen.
     await updateProfile({ toured_at: now });
     await queryClient.invalidateQueries({ queryKey: ["tour"] });
   }
@@ -299,18 +300,16 @@ export default function SetupFlow({ next }: { next: string }) {
     }
   }
 
-  // Enter continues from anywhere the page itself isn't using the key (a focused button or link keeps its own Enter).
+  // Enter continues only when nothing has focus. Elsewhere the focused control keeps its own Enter, and the trial card
+  // and a resume still being read never advance by key: Start would open checkout, and Looks right is disabled.
   const continueRef = useRef<() => void>(() => {});
   continueRef.current = () => {
-    if (name === "Trial card") void startTrial();
-    else void advance(1);
+    if (name === "Trial card" || checkBlocked) return;
+    void advance(1);
   };
   const onKey = useCallback((e: KeyboardEvent) => {
     if (e.key !== "Enter" || e.defaultPrevented) return;
-    const t = e.target as HTMLElement | null;
-    if (t && t !== document.body && /^(BUTTON|A|TEXTAREA|SELECT|SUMMARY)$/.test(t.tagName)) return;
-    // Inside the form, the browser's own submit already runs.
-    if (t?.closest("form")) return;
+    if (e.target !== document.body) return;
     continueRef.current();
   }, []);
   useEffect(() => {
@@ -413,7 +412,7 @@ export default function SetupFlow({ next }: { next: string }) {
                 </button>
               )}
               {name === "Trial card" ? (
-                <button type="button" onClick={startTrial} disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink disabled:opacity-60">
+                <button key="start-trial" type="button" onClick={startTrial} disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink disabled:opacity-60">
                   {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                   Start 7-day free trial
                 </button>

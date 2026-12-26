@@ -37,10 +37,13 @@ describe("graduation term from a resume date", () => {
     ["Expected Apr. 2027", "W2027"],
     ["December 2026", "F2026"],
     ["Expected graduation: Aug 2028", "S2028"],
+    ["Sept. 2027", "F2027"],
   ])("reads %s as %s", (text, term) => expect(gradTermFromDate(text)).toBe(term));
   it("gives nothing for a bare year or text with no date", () => {
     expect(gradTermFromDate("2027")).toBeNull();
     expect(gradTermFromDate("Present")).toBeNull();
+    expect(gradTermFromDate("Marketing 2027")).toBeNull();
+    expect(gradTermFromDate("Decision Science, Junior 2027")).toBeNull();
     expect(gradTermFromDate("")).toBeNull();
   });
 });
