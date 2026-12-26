@@ -31,7 +31,7 @@ export default function DigestSection() {
       <label className="flex min-h-10 items-start gap-3 text-sm text-slate-700">
         <input type="checkbox" className="mt-0.5 h-4 w-4" checked={on ?? false} disabled={on === null}
           onChange={(e) => toggle(e.target.checked)} />
-        <span>Email me each morning with up to 5 new postings that match my target roles and provinces. Nothing is sent on days with no new matches.</span>
+        <span>Email me each morning with up to 5 new postings that match my target roles and provinces, and the fields and terms my feed opens on. Nothing is sent on days with no new matches.</span>
       </label>
     </section>
   );

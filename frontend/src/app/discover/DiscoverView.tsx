@@ -345,7 +345,7 @@ export default function DiscoverView({
                 onClick={async () => {
                   try {
                     await updateProfile({ feed_defaults: feedSearchParams({ ...filters, page: 1, hidden: false, tracked: null }).toString() || null });
-                    toast("Saved. Your feed opens with these filters now.", "success");
+                    toast("Saved. Your feed opens with these filters now, and the morning email follows their fields and terms.", "success");
                   } catch {
                     toast("Couldn't save your default feed. Try again.", "error");
                   }

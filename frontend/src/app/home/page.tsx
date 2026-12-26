@@ -4,8 +4,7 @@ import { cookies } from "next/headers";
 import { ArrowRight, BellRing, CalendarClock, FileText, MailQuestion, Plug, Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { listHomeApplications } from "@/lib/data/applications";
-import { countApiTokens, countSurveyAnswers, countSurveyDismissals, countPushSubscriptions, countResumeBullets, heardPromptDue } from "@/lib/data/home";
-import HeardFromPrompt from "./HeardFromPrompt";
+import { countApiTokens, countSurveyAnswers, countSurveyDismissals, countPushSubscriptions, countResumeBullets } from "@/lib/data/home";
 import { countJobsSince, latestArrivals } from "@/lib/data/jobs";
 import { profileFullName } from "@/lib/data/profiles";
 import { parseFeedParams, queryFeed, SEEN_COOKIE } from "@/lib/feed";
@@ -49,7 +48,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     { data: profile }, { data: apps }, { count: freshCount }, { data: arrivals },
     { count: bullets }, { count: pushes }, { count: tokens },
     { count: surveyAnswers }, { count: surveyDismissals }, { data: auth },
-    { jobs }, askHeard,
+    { jobs },
   ] = await Promise.all([
     profileFullName(supabase),
     listHomeApplications(supabase),
@@ -62,7 +61,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     countSurveyDismissals(supabase),
     authed,
     queryFeed(supabase, parseFeedParams({})),
-    authed.then(({ data }) => (data.user ? heardPromptDue(supabase, data.user.id) : false)),
   ]);
 
   const rows = apps ?? [];
@@ -84,7 +82,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <TrialNotice />
       {showSurvey && auth.user && <SurveyPrompt userId={auth.user.id} />}
       {upgraded === "1" && <UpgradedInvite />}
-      {askHeard && <HeardFromPrompt />}
       <header className="space-y-1">
         <h1 className="font-display text-title text-slate-950">
           {firstName ? `Welcome back, ${firstName}` : "Welcome back"}

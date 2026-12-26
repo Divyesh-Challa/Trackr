@@ -29,7 +29,7 @@ function Body({ slug }: { slug: string }) {
             These answers fill the contact, work authorization and logistics fields on application forms. Self-identification is
             optional and stays blank unless you fill it in.
           </p>
-          <Link href="/onboarding?answers=1&next=/settings/answers" className={linkClass}>
+          <Link href="/onboarding/answers?next=/settings/answers" className={linkClass}>
             Edit application answers <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>

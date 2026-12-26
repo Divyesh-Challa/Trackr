@@ -4,13 +4,13 @@ import { serviceGet, servicePost, signIn, userIdFor } from "./helpers";
 const BULLET = "Built an internal billing tool used by the finance team";
 const SKILLS = "Python, Docker, SQL";
 
-// Intent: with AI on and a read resume, first-win onboarding shows scored matches and tailors one bullet for the saved role.
+// Intent: with AI on and a read resume, resume-first setup shows scored matches and tailors one bullet for the saved role.
 // This path calls the real model, so it only runs when the dev server has an AI key and E2E_AI_ON=1; CI leaves it skipped.
-test("first-win onboarding with AI on: scored matches, then one tailored bullet beside its source", async ({ page }, info) => {
+test("resume-first setup with AI on: scored matches, then one tailored bullet beside its source", async ({ page }, info) => {
   test.skip(process.env.E2E_AI_ON !== "1" || info.project.name !== "desktop", "needs a live AI key");
   test.setTimeout(180_000);
   const email = `first-win-ai-${Date.now()}@test.local`;
-  await signIn(page, email, { stayOnOnboarding: true, tour: true, variant: "first_win" });
+  await signIn(page, email, { stayOnOnboarding: true });
   const user_id = await userIdFor(email);
 
   // Fixture jobs lack a description of 80+ characters, which tailoring needs; this job's required skills match the resume's skills line, which gives the % match.
@@ -35,8 +35,9 @@ test("first-win onboarding with AI on: scored matches, then one tailored bullet 
   ]);
   await page.reload();
 
-  await expect(page.getByText("Step 1 of 5")).toBeVisible();
-  await page.getByRole("button", { name: "Continue" }).click();
+  // A saved resume with bullets makes Tailor part of the setup: eight steps.
+  await expect(page.getByText("Step 1 of 8")).toBeVisible();
+  for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Skip", exact: true }).click();
 
   const list = page.getByRole("list", { name: "Top matches" });
   await expect(list.getByRole("listitem")).toHaveCount(3);
@@ -45,7 +46,7 @@ test("first-win onboarding with AI on: scored matches, then one tailored bullet 
   await expect(list.getByText("Saved")).toHaveCount(1);
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expect(page.getByRole("heading", { name: "Tailor", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tailor one bullet", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Tailor one bullet" }).click();
   const source = page.getByTestId("tailor-source");
   // The model may pick the skills line, which is also sent as a bullet.
@@ -55,4 +56,47 @@ test("first-win onboarding with AI on: scored matches, then one tailored bullet 
 
   const [app] = await serviceGet(`applications?select=status&user_id=eq.${user_id}`);
   expect(app.status).toBe("wishlist");
+});
+
+// Intent: dropping a resume starts reading at once with no button, the heard question can be answered while it reads,
+// and Check what we read shows what was read, with the resume already saved. Calls the real model like the test above.
+test("dropping a resume reads it at once and Check what we read shows the name, school and graduation", async ({ page }, info) => {
+  test.skip(process.env.E2E_AI_ON !== "1" || info.project.name !== "desktop", "needs a live AI key");
+  test.setTimeout(180_000);
+  const email = `first-win-drop-${Date.now()}@test.local`;
+  await signIn(page, email, { stayOnOnboarding: true });
+  const user_id = await userIdFor(email);
+
+  await page.locator("#resume-file").setInputFiles("e2e/fixtures/resume-sample.pdf");
+  await expect(page.getByText("Reading your resume.")).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "How did you hear about Trackr?", level: 1 })).toBeVisible();
+  await page.getByText("A friend").click();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await expect(page.getByRole("heading", { name: "Check what we read", level: 1 })).toBeVisible();
+  await expect(page.getByLabel("Full name")).toHaveValue("Ada Lovelace", { timeout: 120_000 });
+  await expect(page.getByLabel("School")).toHaveValue(/University of Alberta/);
+  await expect(page.getByLabel("Expected graduation")).toHaveValue("S2027");
+  // The read resume is saved before Looks right is pressed.
+  await expect.poll(async () => (await serviceGet(`resume_entries?select=id&user_id=eq.${user_id}`)).length).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Looks right" }).click();
+  await expect(page.getByRole("heading", { name: "What you want", level: 1 })).toBeVisible();
+  const [profile] = await serviceGet(`profiles?select=full_name,school,grad_term&id=eq.${user_id}`);
+  expect(profile).toMatchObject({ full_name: "Ada Lovelace", grad_term: "S2027" });
+});
+
+// Intent: a resume that can't be read never dead-ends setup: the step says so and the student can continue.
+// An oversized file fails before the model is called, so this one costs nothing.
+test("a resume that fails to read says so and setup carries on to the matches", async ({ page }, info) => {
+  test.skip(process.env.E2E_AI_ON !== "1" || info.project.name !== "desktop", "drop zone needs AI on");
+  const email = `first-win-badread-${Date.now()}@test.local`;
+  await signIn(page, email, { stayOnOnboarding: true });
+  await page.locator("#resume-file").setInputFiles({ name: "big.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(4_200_000, "a") });
+  await expect(page.getByText(/over 4 MB/)).toBeVisible();
+  await expect(page.getByText("You can continue without it.")).toBeVisible();
+  for (const heading of ["How did you hear about Trackr?", "Check what we read", "What you want", "Where you can work", "Your top matches"]) {
+    await page.getByRole("button", { name: /^(Continue|Looks right)$/ }).click();
+    await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
+  }
 });

@@ -43,21 +43,14 @@ export async function requestCode(page: Page, email: string): Promise<string> {
 export async function signIn(
   page: Page,
   email: string,
-  { stayOnOnboarding = false, tour = false, variant = "control" }: { stayOnOnboarding?: boolean; tour?: boolean; variant?: "control" | "first_win" } = {}
+  { stayOnOnboarding = false }: { stayOnOnboarding?: boolean } = {}
 ) {
   await page.goto("/signup?next=/board");
   const code = await requestCode(page, email);
   await page.getByLabel("Digit 1").fill(code);
 
   await expect(page).toHaveURL(/\/onboarding/);
-  // The welcome tour shows once; every spec but the tour's own marks it seen so it can't cover the page.
-  if (!tour) await servicePatch(`profiles?id=eq.${await userIdFor(email)}`, { toured_at: new Date().toISOString() });
-  if (stayOnOnboarding) {
-    // onboarding_first_win is seeded at 50%, so a test that stays on onboarding pins its variant with a per-user override.
-    await servicePost("feature_flag_overrides", { key: "onboarding_first_win", user_id: await userIdFor(email), enabled: variant === "first_win" });
-    await page.reload();
-    return;
-  }
+  if (stayOnOnboarding) return;
   await page.getByRole("button", { name: "Skip setup for now" }).click();
   await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
 }
