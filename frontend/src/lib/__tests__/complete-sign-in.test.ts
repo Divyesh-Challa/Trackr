@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { completeSignIn, type SignInDb } from "@/lib/auth/complete-sign-in";
 
 // Intent: Google ID-token and email-code sign-ins never reach /auth/callback, so one shared function
-// must claim the invite, record the signup source and send first-timers to setup (TRL-94 sign-in part).
+// must claim the invite, record the signup source and send first-timers to setup.
 function fakeDb(onboardedAt: string | null) {
   const calls: { fn: string; args: Record<string, string> }[] = [];
   const db = {

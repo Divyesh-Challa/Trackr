@@ -56,7 +56,7 @@ cd frontend && npm install && npm run dev      # http://localhost:3000
 make ingest          # fill the local feed from live sources (~1–2 min)
 ```
 
-Sign in with Google, GitHub, a 6-digit emailed code or a password. Local emails go to Mailpit at http://127.0.0.1:54324; the code is in the message. After changing `supabase/templates`, run `supabase stop && make db-start`; hosted projects get the same templates from `node scripts/set-auth-email-templates.mjs <project-ref>`.
+Sign in with Google, GitHub, or a 6-digit emailed code. Local emails go to Mailpit at http://127.0.0.1:54324; the code is in the message. After changing `supabase/templates`, run `supabase stop && make db-start`; hosted projects get the same templates from `node scripts/set-auth-email-templates.mjs <project-ref>`.
 
 Other checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` (in `frontend/`), and `make ingest-test`.
 

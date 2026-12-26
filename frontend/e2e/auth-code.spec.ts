@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { createUser, mailCount, readCode, requestCode, serviceGet, userIdFor } from "./helpers";
 
-// Intent (TRL-94 sign-in part): the email field sends a 6-digit code; six boxes accept a paste; resend waits 30 seconds;
+// Intent: the email field sends a 6-digit code; six boxes accept a paste; resend waits 30 seconds;
 // a code sign-in never visits /auth/callback yet still records the signup source and claims the invite.
 test("a new student signs up with an emailed code pasted into six boxes", async ({ page, context }) => {
   const email = `code-${randomUUID().slice(0, 8)}@example.com`;

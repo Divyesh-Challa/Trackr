@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { digitsOnly } from "@/lib/auth/password";
+import { digitsOnly } from "@/lib/auth/code";
 
 const LENGTH = 6;
 

@@ -86,13 +86,13 @@ export async function servicePost(path: string, body: unknown) {
 }
 
 /** Creates a confirmed account with no emailed code outstanding, standing in for someone who signed up earlier. */
-export async function createUser(email: string, password?: string): Promise<void> {
+export async function createUser(email: string): Promise<void> {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("Set SUPABASE_SERVICE_ROLE_KEY (from `supabase status`) to run e2e tests");
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
     method: "POST",
     headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, email_confirm: true, ...(password ? { password } : {}) }),
+    body: JSON.stringify({ email, email_confirm: true }),
   });
   if (!res.ok) throw new Error(`create ${email}: ${res.status} ${await res.text()}`);
 }

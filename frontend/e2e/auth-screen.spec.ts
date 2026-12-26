@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-// Intent (TRL-94 sign-in part): one screen serves /signup and /login, and Get started free opens /signup.
+// Intent: one screen serves /signup and /login, and Get started free opens /signup.
 test("/signup says Create your account with Google, GitHub and an email field", async ({ page }) => {
   await page.goto("/signup");
   await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
