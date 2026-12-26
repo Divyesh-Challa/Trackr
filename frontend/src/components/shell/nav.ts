@@ -92,7 +92,7 @@ export const publicPath = (pathname: string) => (pathname === "/index" ? "/" : p
 /** "own" pages (the landing and the sign-in split) draw their own header and footer; "site" pages get the marketing ones. */
 export type Frame = "app" | "own" | "site";
 export const frameFor = (pathname: string): Frame =>
-  isAppRoute(pathname) ? "app" : pathname === "/" || pathname === "/login" ? "own" : "site";
+  isAppRoute(pathname) ? "app" : pathname === "/" || pathname === "/login" || pathname === "/signup" ? "own" : "site";
 
 export const isActive = (pathname: string, href: string) => {
   const path = href.split(/[?#]/)[0];

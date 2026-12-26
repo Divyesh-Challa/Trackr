@@ -26,7 +26,7 @@ test("browser loads @sentry/nextjs client SDK from instrumentation-client with P
   });
 
   await page.goto("/login");
-  await expect(page.getByRole("button", { name: "Email me a sign-in link" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Email me a code" })).toBeVisible();
 
   const sentryState = await page.evaluate(() => {
     type CarrierScope = { getClient?: () => { getOptions?: () => { dataCollection?: unknown } } | undefined };

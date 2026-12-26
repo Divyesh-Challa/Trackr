@@ -33,7 +33,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
     const cls = primary
       ? "w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50"
       : "w-full rounded-lg shadow-sm bg-surface px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50";
-    if (!auth.user) return <Link href="/login?next=/pricing" className={`${cls} block text-center`}>{label}</Link>;
+    if (!auth.user) return <Link href="/signup?next=/pricing" className={`${cls} block text-center`}>{label}</Link>;
     return (
       <form action="/api/billing/checkout" method="post">
         <input type="hidden" name="plan" value={plan} />
@@ -69,7 +69,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
             ))}
           </ul>
           {!auth.user && (
-            <Link href="/login?next=/board" className="mt-6 block rounded-lg shadow-sm px-4 py-2.5 text-center text-sm font-medium text-slate-800 hover:bg-slate-50">
+            <Link href="/signup?next=/board" className="mt-6 block rounded-lg shadow-sm px-4 py-2.5 text-center text-sm font-medium text-slate-800 hover:bg-slate-50">
               Start free
             </Link>
           )}
