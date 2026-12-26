@@ -85,6 +85,18 @@ export async function servicePost(path: string, body: unknown) {
   return res.json();
 }
 
+/** Creates a confirmed account with no emailed code outstanding, standing in for someone who signed up earlier. */
+export async function createUser(email: string, password?: string): Promise<void> {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error("Set SUPABASE_SERVICE_ROLE_KEY (from `supabase status`) to run e2e tests");
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, email_confirm: true, ...(password ? { password } : {}) }),
+  });
+  if (!res.ok) throw new Error(`create ${email}: ${res.status} ${await res.text()}`);
+}
+
 /** The auth user id for an email; tests run in parallel, so "newest profile" can be someone else's. */
 export async function userIdFor(email: string): Promise<string> {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;

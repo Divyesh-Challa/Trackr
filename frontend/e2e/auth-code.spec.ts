@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { mailCount, readCode, requestCode, serviceGet, userIdFor } from "./helpers";
+import { randomUUID } from "node:crypto";
+import { createUser, mailCount, readCode, requestCode, serviceGet, userIdFor } from "./helpers";
 
 // Intent (TRL-94 sign-in part): the email field sends a 6-digit code; six boxes accept a paste; resend waits 30 seconds;
 // a code sign-in never visits /auth/callback yet still records the signup source and claims the invite.
 test("a new student signs up with an emailed code pasted into six boxes", async ({ page, context }) => {
-  const email = `code-${Date.now()}-${test.info().project.name}@example.com`;
+  const email = `code-${randomUUID().slice(0, 8)}@example.com`;
   await context.addCookies([{ name: "trackr_src", value: "s=linkedin&m=social&c=fall&r=linkedin.com&p=%2Fguide", url: "http://localhost:3000" }]);
   await page.goto("/signup?next=/board");
   const code = await requestCode(page, email);
@@ -37,27 +38,18 @@ test("a new student signs up with an emailed code pasted into six boxes", async 
   expect(sources).toEqual([{ source: "linkedin", medium: "social", campaign: "fall", referrer: "linkedin.com", landing: "/guide" }]);
 });
 
-test("an existing account signs in at /login with a code and lands on next", async ({ page, context }) => {
-  const email = `again-${Date.now()}-${test.info().project.name}@example.com`;
-  await page.goto("/signup");
-  await page.getByLabel("Email").fill(email);
-  const before = await mailCount(email);
-  await page.getByRole("button", { name: "Email me a code" }).click();
-  await page.getByLabel("Digit 1").fill(await readCode(email, before));
-  await expect(page).toHaveURL(/\/onboarding/);
-  await page.request.post("/auth/signout");
-  await context.clearCookies();
-
+test("an existing account signs in at /login with a code and lands on next", async ({ page }) => {
+  const email = `again-${randomUUID().slice(0, 8)}@example.com`;
+  await createUser(email);
   await page.goto("/login?next=/discover");
-  const code = await requestCode(page, email);
-  await page.getByLabel("Digit 1").fill(code);
+  await page.getByLabel("Digit 1").fill(await requestCode(page, email));
   // Setup was not finished, so the first-sign-in rule still applies and keeps next.
   await expect(page).toHaveURL(/\/onboarding\?next=%2Fdiscover/);
 });
 
 test("Resend sends a new code after the 30 second wait", async ({ page }) => {
   await page.clock.install();
-  const email = `resend-${Date.now()}-${test.info().project.name}@example.com`;
+  const email = `resend-${randomUUID().slice(0, 8)}@example.com`;
   await page.goto("/login");
   await requestCode(page, email);
   const before = await mailCount(email);
