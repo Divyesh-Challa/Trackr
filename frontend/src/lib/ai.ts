@@ -67,8 +67,10 @@ const DAILY_BUDGET_USD = Number(process.env.AI_DAILY_BUDGET_USD ?? 5);
 
 // Gemini is opt-in (AI_PROVIDER=gemini). On its free tier Google may use prompts to improve
 // its products; set AI_FREE_TIER=1 alongside it so users are told before they send anything.
+// The value is compared case-insensitively: a hosting dashboard value of GEMINI otherwise falls
+// through to the Anthropic branch and, with no Anthropic key, switches every AI tool off.
 function provider(): Provider | null {
-  if (process.env.AI_PROVIDER === "gemini") return process.env.GEMINI_API_KEY ? "gemini" : null;
+  if (process.env.AI_PROVIDER?.trim().toLowerCase() === "gemini") return process.env.GEMINI_API_KEY ? "gemini" : null;
   return process.env.ANTHROPIC_API_KEY ? "anthropic" : null;
 }
 
