@@ -10,7 +10,7 @@ test("privacy policy discloses paid Gemini tier, Law 25 contact, backup retentio
   expect(response?.status()).toBe(200);
 
   await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
-  await expect(page.getByText("Last updated December 17, 2026")).toBeVisible();
+  await expect(page.getByText("Last updated December 26, 2026")).toBeVisible();
 
   await expect(page.getByText(/Quebec['’]s Act respecting the protection of personal information in the private sector \(Law 25\)/)).toBeVisible();
   const personInCharge = page.locator("article p", {
@@ -26,8 +26,14 @@ test("privacy policy discloses paid Gemini tier, Law 25 contact, backup retentio
   await expect(page.getByText(/does not use your prompts or outputs to train or improve its models/)).toBeVisible();
 
   await expect(page.getByText(/Nightly encrypted database dumps are kept for 14 days in private Cloudflare R2 storage/)).toBeVisible();
-  await expect(page.getByText(/Cloudflare \(R2 storage\):/)).toBeVisible();
+  await expect(page.getByText(/private R2 bucket/)).toBeVisible();
   await expect(page.getByText(/GitHub \(Actions\):/)).toBeVisible();
+
+  // TRL-98: hosting and analytics moved from Vercel to Cloudflare, so the policy must name Cloudflare for both.
+  const cloudflare = page.locator("article li", { hasText: /^Cloudflare:/ });
+  await expect(cloudflare).toContainText("hosts Trackr");
+  await expect(cloudflare).toContainText("cookieless, anonymous web analytics");
+  await expect(page.locator("article")).not.toContainText("Vercel");
 
   await expect(page.getByRole("link", { name: "Office of the Privacy Commissioner of Canada" })).toHaveAttribute(
     "href",
