@@ -40,7 +40,7 @@ and lets you track each application from wishlist to offer.
 | Data & auth | Supabase (Postgres, RLS, Auth); migrations in `supabase/migrations`, pgTAP tests in `supabase/tests` |
 | Jobs pipeline | TypeScript on Supabase Edge Functions (`supabase/functions`), called by pg_cron: new postings every 5 minutes, Workday every 30 seconds, and the hourly full pass in steps that each fit one call. The Python twin (`ingest/`) discovers boards and runs a daily fallback in GitHub Actions as a restricted `trackr_ingest` DB role |
 | Billing & AI | Stripe Checkout + customer portal; Google Gemini on a billed key for the AI tools (the Anthropic API, Claude Sonnet 5.5, is also supported), with quotas in Postgres |
-| Ops | Vercel, Sentry, nightly encrypted `pg_dump` backups, CI with Playwright end-to-end tests |
+| Ops | Cloudflare Workers via OpenNext, deployed from main by Workers Builds; Sentry, nightly encrypted `pg_dump` backups, CI with Playwright end-to-end tests |
 
 ## Run it locally
 
@@ -73,6 +73,12 @@ Other checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` (in
 - **Sentry:** set `NEXT_PUBLIC_SENTRY_DSN`.
 
 Each one stays off, with a clear message in the UI, until its key is set.
+
+## Deploys
+
+trackrjobs.ca is the `trackr-frontend` Cloudflare Worker. Every push to `main` builds and deploys it through Cloudflare Workers Builds, set up in the Worker's **Settings > Build** in the Cloudflare dashboard: root directory `frontend`, a build command that stops unless both Supabase build variables are set and then runs `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`, and no builds for other branches.
+
+Next.js bakes `NEXT_PUBLIC_*` values into the browser bundle at build time, so `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, once Google sign-in has its own client) are build variables there. Server secrets such as `SUPABASE_SERVICE_ROLE_KEY` are Worker secrets, set with `npx wrangler secret put`. To deploy by hand, run `npm run deploy:cf` in `frontend/` with the same build variables set.
 
 ## Project structure
 
