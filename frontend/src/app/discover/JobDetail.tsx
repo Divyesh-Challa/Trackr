@@ -31,6 +31,13 @@ import { eligibilityFlags, postedAgo } from "./JobCard";
 import { COMPANY_SIZE, PROGRAM_LABELS, AUTOFILL_SOURCES, SOURCE_LABELS } from "./labels";
 import { ReportDialog } from "./ReportDialog";
 
+const TRACK_PARAM = "track";
+
+/** Where a visitor lands after signing in: the job's own page, which saves it to their board on arrival. */
+export function signInToTrackPath(jobId: string): string {
+  return `/discover/${jobId}?${TRACK_PARAM}=wishlist`;
+}
+
 /** A single job on its own page (/discover/[id]), with the same track buttons as the feed. */
 export function JobPage({ job, signedIn, initiallyTracked }: { job: DiscoveredJob; signedIn: boolean; initiallyTracked: boolean }) {
   const [tracked, setTracked] = useState(initiallyTracked);
@@ -44,6 +51,19 @@ export function JobPage({ job, signedIn, initiallyTracked }: { job: DiscoveredJo
       if (err.message.includes("duplicate key")) setTracked(true);
     },
   });
+  // A visitor who pressed "Sign in to track this" comes back here with ?track=wishlist once sign-in and setup end.
+  // The ref keeps a re-render from saving twice; a duplicate row is already treated as tracked.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current || !signedIn) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get(TRACK_PARAM) !== "wishlist") return;
+    resumed.current = true;
+    url.searchParams.delete(TRACK_PARAM);
+    window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+    if (!initiallyTracked) track.mutate("WISHLIST");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedIn]);
   return (
     <JobDetail
       job={job}
@@ -184,7 +204,7 @@ export function JobDetail({
             </>
           ) : (
             <Link
-              href={`/signup?next=${encodeURIComponent(pathname)}`}
+              href={`/signup?next=${encodeURIComponent(signInToTrackPath(job.id))}`}
               className="rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
             >
               Sign in to track this

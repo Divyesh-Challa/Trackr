@@ -22,32 +22,12 @@ import {
 import { getDigestOptIn, setDigestOptIn } from "@/lib/data/digest";
 import { applicationIdForJob } from "@/lib/data/first-win";
 import { trackInput } from "@/lib/track-input";
-import { CheckStep, HeardStep, ResumeStep, WantsStep, WorkStep, type Read } from "./SetupSteps";
+import { CheckStep, CsvImport, HeardStep, ResumeStep, WantsStep, WorkStep, type Read } from "./SetupSteps";
+import { TITLES, WHY } from "./setup-copy";
+import { useCsvImport } from "./use-csv-import";
 import { MatchesStep, TailorStep, TrialStep, type SavedRole } from "./SetupResults";
 
 const MAX_PDF_BYTES = 4_000_000;
-
-const TITLES: Record<SetupStep, string> = {
-  Resume: "Start with your resume",
-  "How you heard about Trackr": "How did you hear about Trackr?",
-  "Check what we read": "Check what we read",
-  "What you want": "What you want",
-  "Where you can work": "Where you can work",
-  Matches: "Your top matches",
-  Tailor: "Tailor one bullet",
-  "Trial card": "Try Pro free",
-};
-
-const WHY: Record<SetupStep, string> = {
-  Resume: "Your resume drives job matches, tailoring and the apply kit. We read it once and you can edit everything after.",
-  "How you heard about Trackr": "Optional. It tells us which channels are worth our time. Nothing else uses it.",
-  "Check what we read": "Fix anything we got wrong. These three fields drive which roles fit your graduation date.",
-  "What you want": "Your feed opens on these, and the morning email lists new roles in these provinces, fields and terms.",
-  "Where you can work": "Some postings are only open to citizens or permanent residents. We can leave those out of your feed.",
-  Matches: "Open roles from your feed that fit best. Save one to your board and it's tracked from here.",
-  Tailor: "One bullet from your resume, rewritten for the role you saved. It only rephrases what you wrote and never adds anything.",
-  "Trial card": "Everything here works without paying. Pro adds more AI tools and unlimited tracking.",
-};
 
 const ghost = "whitespace-nowrap px-2 py-2.5 text-sm text-slate-500 underline-offset-2 hover:underline disabled:opacity-50";
 
@@ -73,6 +53,7 @@ export default function SetupFlow({ next }: { next: string }) {
   const readToken = useRef(0);
   const resumeStored = useRef(false);
 
+  const [csv, importFile] = useCsvImport();
   const [heard, setHeard] = useState("");
   const [check, setCheck] = useState({ full_name: "", school: "", grad_term: "" });
   const [wants, setWants] = useState({ terms: [] as string[], disciplines: [] as string[], provinces: [] as string[], digest: false });
@@ -361,7 +342,12 @@ export default function SetupFlow({ next }: { next: string }) {
               <p className="max-w-xl text-sm leading-relaxed text-slate-600">{WHY[name]}</p>
             </div>
 
-            {name === "Resume" && <ResumeStep unavailable={resumeUnavailable} file={file} read={read} readError={readError} freeTier={ai?.freeTier} onPick={(f) => void startReading(f)} />}
+            {name === "Resume" && (
+              <>
+                <ResumeStep unavailable={resumeUnavailable} file={file} read={read} readError={readError} freeTier={ai?.freeTier} onPick={(f) => void startReading(f)} />
+                <CsvImport state={csv} onPick={(f) => void importFile(f)} />
+              </>
+            )}
             {name === "How you heard about Trackr" && <HeardStep reading={reading} heard={heard} onPick={setHeard} />}
             {name === "Check what we read" && <CheckStep reading={reading} parsed={parsed} check={check} onChange={setCheck} />}
             {name === "What you want" && <WantsStep wants={wants} onChange={setWants} />}

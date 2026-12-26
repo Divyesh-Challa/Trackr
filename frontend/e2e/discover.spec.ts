@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { serviceGet, servicePost, signIn, userIdFor } from "./helpers";
+import { requestCode, serviceGet, servicePost, signIn, userIdFor } from "./helpers";
 
 const results = (page: import("@playwright/test").Page) => page.getByRole("list", { name: "Job results" });
 
@@ -141,4 +141,30 @@ test("visitors open on Software and Data & ML with an All fields chip; all=1 sho
   await page.goto("/");
   await page.getByRole("link", { name: /^Browse/ }).first().click();
   await expect(page.getByRole("button", { name: "Remove filter Software" })).toBeVisible();
+});
+
+// TRL-98: the role a visitor tried to save with "Sign in to track this" is on their board once sign-in and setup end.
+test("Sign in to track this saves the role after sign-in and setup", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  const stamp = Date.now();
+  const [job] = await servicePost("jobs", {
+    source: "greenhouse", source_id: `resume-track-${stamp}`, company_name: "Fixture Resume Track", title: `Resume Track Intern ${stamp}`,
+    job_url: `https://boards.greenhouse.io/fixtureresumetrack/jobs/${stamp}`, job_url_canonical: `greenhouse:resume-track-${stamp}`,
+    posted_at: new Date().toISOString(), is_active: false,
+  });
+  const email = `track-after-setup-${stamp}@test.local`;
+  await page.goto("/discover");
+  await page.goto(`/discover/${job.id}`);
+  await page.getByRole("link", { name: "Sign in to track this" }).first().click();
+  await expect(page).toHaveURL(/\/signup/);
+  const code = await requestCode(page, email);
+  await page.getByLabel("Digit 1").fill(code);
+  await expect(page).toHaveURL(/\/onboarding/);
+  await page.getByRole("button", { name: "Skip setup for now" }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/discover/${job.id}$`));
+  await expect(page.getByText("In your tracker")).toBeVisible();
+  const userId = await userIdFor(email);
+  const rows = (await serviceGet(`applications?select=status,company_name&user_id=eq.${userId}`)) as { status: string; company_name: string }[];
+  expect(rows).toEqual([{ status: "wishlist", company_name: "Fixture Resume Track" }]);
 });
