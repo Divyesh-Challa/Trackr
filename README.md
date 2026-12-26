@@ -80,6 +80,8 @@ trackrjobs.ca is the `trackr-frontend` Cloudflare Worker. Every push to `main` b
 
 Next.js bakes `NEXT_PUBLIC_*` values into the browser bundle at build time, so `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, once Google sign-in has its own client) are build variables there. Server secrets such as `SUPABASE_SERVICE_ROLE_KEY` are Worker secrets, set with `npx wrangler secret put`. To deploy by hand, run `npm run deploy:cf` in `frontend/` with the same build variables set.
 
+The build prerenders public pages such as `/`, `/login` and `/sitemap.xml` from Supabase. If Supabase does not answer, each read gives up after 10 seconds and the pages are built without their live numbers and job lists, so a database outage does not stop a deploy. They fill in at their next revalidation once Supabase answers again.
+
 ## Project structure
 
 ```
