@@ -89,10 +89,10 @@ export const isAppRoute = (pathname: string) => APP_PREFIXES.some((p) => pathnam
  */
 export const publicPath = (pathname: string) => (pathname === "/index" ? "/" : pathname);
 
-/** "own" pages (the landing and the sign-in split) draw their own header and footer; "site" pages get the marketing ones. */
+/** "own" pages (the landing, the sign-in split and first-run setup) draw their own frame; "site" pages get the marketing header and footer. */
 export type Frame = "app" | "own" | "site";
 export const frameFor = (pathname: string): Frame =>
-  isAppRoute(pathname) ? "app" : pathname === "/" || pathname === "/login" || pathname === "/signup" ? "own" : "site";
+  isAppRoute(pathname) ? "app" : pathname === "/" || pathname === "/login" || pathname === "/signup" || pathname === "/onboarding" ? "own" : "site";
 
 export const isActive = (pathname: string, href: string) => {
   const path = href.split(/[?#]/)[0];

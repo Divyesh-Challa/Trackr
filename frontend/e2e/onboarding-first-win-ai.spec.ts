@@ -4,13 +4,13 @@ import { serviceGet, servicePost, signIn, userIdFor } from "./helpers";
 const BULLET = "Built an internal billing tool used by the finance team";
 const SKILLS = "Python, Docker, SQL";
 
-// Intent: with AI on and a read resume, first-win onboarding shows scored matches and tailors one bullet for the saved role.
+// Intent: with AI on and a read resume, resume-first setup shows scored matches and tailors one bullet for the saved role.
 // This path calls the real model, so it only runs when the dev server has an AI key and E2E_AI_ON=1; CI leaves it skipped.
-test("first-win onboarding with AI on: scored matches, then one tailored bullet beside its source", async ({ page }, info) => {
+test("resume-first setup with AI on: scored matches, then one tailored bullet beside its source", async ({ page }, info) => {
   test.skip(process.env.E2E_AI_ON !== "1" || info.project.name !== "desktop", "needs a live AI key");
   test.setTimeout(180_000);
   const email = `first-win-ai-${Date.now()}@test.local`;
-  await signIn(page, email, { stayOnOnboarding: true, tour: true, variant: "first_win" });
+  await signIn(page, email, { stayOnOnboarding: true });
   const user_id = await userIdFor(email);
 
   // Fixture jobs lack a description of 80+ characters, which tailoring needs; this job's required skills match the resume's skills line, which gives the % match.
@@ -35,8 +35,9 @@ test("first-win onboarding with AI on: scored matches, then one tailored bullet 
   ]);
   await page.reload();
 
-  await expect(page.getByText("Step 1 of 5")).toBeVisible();
-  await page.getByRole("button", { name: "Continue" }).click();
+  // A saved resume with bullets makes Tailor part of the setup: eight steps.
+  await expect(page.getByText("Step 1 of 8")).toBeVisible();
+  for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Skip", exact: true }).click();
 
   const list = page.getByRole("list", { name: "Top matches" });
   await expect(list.getByRole("listitem")).toHaveCount(3);
@@ -45,7 +46,7 @@ test("first-win onboarding with AI on: scored matches, then one tailored bullet 
   await expect(list.getByText("Saved")).toHaveCount(1);
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expect(page.getByRole("heading", { name: "Tailor", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tailor one bullet", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Tailor one bullet" }).click();
   const source = page.getByTestId("tailor-source");
   // The model may pick the skills line, which is also sent as a bullet.

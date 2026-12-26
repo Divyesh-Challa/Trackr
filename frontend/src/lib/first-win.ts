@@ -1,14 +1,38 @@
-export const FIRST_WIN_FLAG = "onboarding_first_win";
+import { feedSearchParams, parseFeedParams, type FeedFilters } from "./feed";
 
-/** Variant names as recorded on onboarding events. */
-export type OnboardingVariant = "first_win" | "control";
+/** Variant name recorded on onboarding events for the resume-first setup that every new student sees. */
+export const ONBOARDING_VARIANT = "resume_first";
 
-export const FIRST_WIN_STEPS = ["Resume", "Matches", "Tailor", "Alerts", "Trial card"] as const;
-export type FirstWinStep = (typeof FIRST_WIN_STEPS)[number];
+export const SETUP_STEPS = ["Resume", "How you heard about Trackr", "Check what we read", "What you want", "Where you can work", "Matches", "Tailor", "Trial card"] as const;
+export type SetupStep = (typeof SETUP_STEPS)[number];
 
 /** Tailor needs a read resume and AI on; without either the step is left out rather than shown empty. */
-export function firstWinSteps(canTailor: boolean): FirstWinStep[] {
-  return FIRST_WIN_STEPS.filter((s) => canTailor || s !== "Tailor");
+export function setupSteps(canTailor: boolean): SetupStep[] {
+  return SETUP_STEPS.filter((s) => canTailor || s !== "Tailor");
+}
+
+/** How a student's work-permit answer maps to the feed's eligible-only filter: permit holders are hidden from citizen-only roles by default. */
+export const WORK_BASES = ["Citizen", "Permanent resident", "Study permit", "Work permit (PGWP, open)", "Other"] as const;
+export type WorkBasis = (typeof WORK_BASES)[number];
+export const hidesCitizenOnlyByDefault = (basis: string): boolean => basis === "Study permit" || basis === "Work permit (PGWP, open)";
+
+/** Changes some filters of the saved feed defaults and keeps every other one (Where you can work must not drop the provinces What you want saved). */
+export function mergeFeedDefaults(current: string | null, patch: Partial<Pick<FeedFilters, "provinces" | "disciplines" | "terms" | "eligibleOnly">>): string | null {
+  const filters = parseFeedParams(Object.fromEntries(new URLSearchParams(current ?? "")));
+  return feedSearchParams({ ...filters, ...patch }).toString() || null;
+}
+
+/**
+ * The co-op term a graduation date falls in, as the profile stores it (W2027 = Winter 2027).
+ * Resumes print dates like "May 2027", "Expected Apr. 2027" or "2027"; with no month the year alone gives nothing to choose from.
+ */
+export function gradTermFromDate(text: string): string | null {
+  const year = /\b(20\d{2})\b/.exec(text)?.[1];
+  if (!year) return null;
+  const month = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.exec(text)?.[1].toLowerCase();
+  if (!month) return null;
+  const m = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(month);
+  return `${m < 4 ? "W" : m < 8 ? "S" : "F"}${year}`;
 }
 
 export const TRIAL_PRICE_LINE = "$29 for a 4-month co-op term.";

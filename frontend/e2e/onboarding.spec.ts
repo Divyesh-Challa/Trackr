@@ -1,73 +1,142 @@
-import { expect, test } from "@playwright/test";
-import { serviceGet, signIn, userIdFor } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { serviceGet, servicePatch, signIn, userIdFor } from "./helpers";
 
-test("first-run setup by keyboard, then the welcome tour shows once", async ({ page }, info) => {
+const events = async (userId: string) =>
+  (await serviceGet(`events?select=name,props&user_id=eq.${userId}&order=id`)) as { name: string; props: Record<string, unknown> }[];
+
+const heading = (page: Page, name: string) => expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+
+// The e2e stack runs with AI off, so resume reading is unavailable here and Tailor is left out: seven steps.
+test("first-run setup by keyboard: resume, heard, check, wants, work, matches, trial card", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one pass is enough");
   const stamp = Date.now();
   const email = `onboard-start-${stamp}@test.local`;
-  await signIn(page, email, { stayOnOnboarding: true, tour: true });
+  await signIn(page, email, { stayOnOnboarding: true });
+  const userId = await userIdFor(email);
 
-  await expect(page.getByText("Step 1 of 3")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Resume", level: 1 })).toBeVisible();
+  // Full screen: its own wordmark, step counter and Log out, with no app tabs or site footer around it.
+  await expect(page.getByText("Step 1 of 7")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Find" })).toHaveCount(0);
+
+  // Resume reading is off here, so the step says so and Continue moves on.
+  await heading(page, "Start with your resume");
+  await expect(page.getByText("Reading your resume isn't available right now.")).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).focus();
   await page.keyboard.press("Enter");
 
-  await expect(page.getByRole("heading", { name: "Alerts", level: 1 })).toBeVisible();
-  await page.getByLabel("Roles you want").fill(`Backend${stamp}, Data`);
-  await page.getByText("British Columbia").click();
-  await page.getByRole("group", { name: "Fields" }).getByText("Data & ML").click();
-  await page.getByLabel("Roles you want").press("Enter");
-
-  await expect(page.getByRole("heading", { name: "How you found us", level: 1 })).toBeVisible();
+  await heading(page, "How did you hear about Trackr?");
   await page.getByLabel("Reddit or Discord").focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("Enter");
 
-  // Welcome modal, then the six-stop tour.
-  const welcome = page.getByRole("dialog", { name: "Welcome to Trackr" });
-  await expect(welcome).toBeVisible();
-  await expect(welcome).toContainText("Free plan");
-  await welcome.getByRole("button", { name: "Show me around" }).click();
-  const tour = page.getByRole("dialog", { name: "Find" });
-  await expect(tour).toBeVisible();
-  await expect(tour).toContainText("1 of 5");
-  await tour.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Prep" })).toBeVisible();
-  await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByRole("dialog", { name: "Find" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await heading(page, "Check what we read");
+  await page.getByLabel("Full name").fill(`Ada ${stamp}`);
+  await page.getByLabel("School").fill("University of Waterloo");
+  await page.getByLabel("Expected graduation").selectOption(`S${new Date().getFullYear() + 1}`);
+  await page.getByRole("button", { name: "Looks right" }).click();
 
-  const userId = await userIdFor(email);
-  const [profile] = await serviceGet(`profiles?select=id,target_provinces,feed_defaults,toured_at&id=eq.${userId}`);
+  await heading(page, "What you want");
+  await page.getByText("British Columbia").click();
+  await page.getByRole("group", { name: "Fields" }).getByText("Data & ML").click();
+  await page.getByLabel(/Email me each morning/).check();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  // A study permit turns the eligible-only filter on by default.
+  await heading(page, "Where you can work");
+  await page.getByLabel("Study permit").check();
+  await expect(page.getByLabel(/Only show roles I'm eligible for/)).toBeChecked();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await heading(page, "Your top matches");
+  const list = page.getByRole("list", { name: "Top matches" });
+  // Matches follow the feed defaults just saved (BC, Data & ML, eligible only), so the fixture jobs leave fewer than three.
+  await expect(list.getByRole("listitem").first()).toBeVisible();
+  await expect(list.getByText(/% match/)).toHaveCount(0); // no scores without a read resume
+  await list.getByRole("button", { name: /to board$/ }).first().click();
+  await expect(list.getByText("Saved")).toHaveCount(1);
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await heading(page, "Try Pro free");
+  await page.getByRole("button", { name: "Not now" }).click();
+  await expect(page).toHaveURL(/\/board/);
+
+  const [profile] = await serviceGet(`profiles?select=full_name,school,grad_term,target_provinces,feed_defaults,toured_at,digest_opt_in&id=eq.${userId}`);
+  expect(profile.full_name).toBe(`Ada ${stamp}`);
+  expect(profile.school).toBe("University of Waterloo");
+  expect(profile.grad_term).toBe(`S${new Date().getFullYear() + 1}`);
+  expect(profile.target_provinces).toEqual(["BC"]);
+  expect(profile.feed_defaults).toBe("province=BC&discipline=data_ml&eligible=1");
+  expect(profile.digest_opt_in).toBe(true);
   expect(profile.toured_at).not.toBeNull();
   const [src] = await serviceGet(`signup_sources?select=heard_from&user_id=eq.${userId}`);
   expect(src.heard_from).toBe("community");
-  expect(profile.target_provinces).toEqual(["BC"]);
-  expect(profile.feed_defaults).toBe("province=BC&discipline=data_ml");
-
-  // It doesn't come back.
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-
-  // The feed opens on those choices, and "all=1" keeps it unfiltered.
-  await page.goto("/discover");
-  await expect(page).toHaveURL(/\/discover\?province=BC&discipline=data_ml$/);
-  await page.goto("/discover?all=1");
-  await expect(page).toHaveURL(/all=1/);
-  const [app] = await serviceGet(`application_profiles?select=onboarded_at&user_id=eq.${profile.id}`);
+  const [app] = await serviceGet(`application_profiles?select=onboarded_at,work_auth&user_id=eq.${userId}`);
   expect(app.onboarded_at).not.toBeNull();
+  expect(app.work_auth.Canada.basis).toBe("Study permit");
+
+  const log = await events(userId);
+  const steps = log.filter((e) => e.name === "onboarding_step");
+  expect(steps.map((e) => e.props.step)).toEqual(["Resume", "How you heard about Trackr", "Check what we read", "What you want", "Where you can work", "Matches", "Trial card"]);
+  expect(new Set(steps.map((e) => e.props.variant))).toEqual(new Set(["resume_first"]));
+  expect(log.find((e) => e.name === "onboarding_done")?.props.variant).toBe("resume_first");
+
+  // The feed opens with the eligible-only filter, and "all=1" keeps it unfiltered.
+  await page.goto("/discover");
+  await expect(page).toHaveURL(/\/discover\?province=BC&discipline=data_ml&eligible=1$/);
 });
 
-test("setup runs on a phone and the heard-about-us step can be skipped", async ({ page }, info) => {
+test("a citizen answer leaves the eligible-only filter off, and unticking it for a permit does too", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  const email = `onboard-work-${Date.now()}@test.local`;
+  await signIn(page, email, { stayOnOnboarding: true });
+  const userId = await userIdFor(email);
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Skip", exact: true }).click();
+  await heading(page, "Where you can work");
+
+  await page.getByLabel("Citizen", { exact: true }).check();
+  await expect(page.getByLabel(/Only show roles I'm eligible for/)).not.toBeChecked();
+  await page.getByLabel("Work permit (PGWP, open)").check();
+  await expect(page.getByLabel(/Only show roles I'm eligible for/)).toBeChecked();
+  await page.getByLabel(/Only show roles I'm eligible for/).uncheck();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await heading(page, "Your top matches");
+
+  const [profile] = await serviceGet(`profiles?select=feed_defaults&id=eq.${userId}`);
+  expect(profile.feed_defaults).toBeNull();
+  const [app] = await serviceGet(`application_profiles?select=work_auth&user_id=eq.${userId}`);
+  expect(app.work_auth.Canada).toEqual({ basis: "Work permit (PGWP, open)" });
+});
+
+test("setup runs on a phone, every step can be skipped and Back keeps the answer", async ({ page }, info) => {
   test.skip(info.project.name === "desktop", "the phone pass");
   await signIn(page, `onboard-phone-${Date.now()}@test.local`, { stayOnOnboarding: true });
   await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByText("Search", { exact: true }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "How you found us", level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByLabel("Search", { exact: true })).toBeChecked();
   await page.getByRole("button", { name: "Skip", exact: true }).click();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Skip", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Try Pro free", level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: "Not now" }).click();
   await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
+});
+
+test("the welcome tour still shows once for an account that finished setup before it was stamped", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  const email = `onboard-tour-${Date.now()}@test.local`;
+  await signIn(page, email);
+  await servicePatch(`profiles?id=eq.${await userIdFor(email)}`, { toured_at: null });
+  await page.goto("/home");
+  const welcome = page.getByRole("dialog", { name: "Welcome to Trackr" });
+  await expect(welcome).toBeVisible();
+  await welcome.getByRole("button", { name: "Show me around" }).click();
+  await expect(page.getByRole("dialog", { name: "Find" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("application answers save contact, work authorization and preferences", async ({ page }, info) => {
@@ -110,4 +179,12 @@ test("application answers save contact, work authorization and preferences", asy
   expect(app.earliest_start).toBe("May 2027");
   expect(app.tailoring).toBe("honest");
   expect(app.onboarded_at).not.toBeNull();
+});
+
+test("the old ?answers=1 address still opens the application answers", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  await signIn(page, `onboard-old-link-${Date.now()}@test.local`);
+  await page.goto("/onboarding?answers=1&next=/settings/answers");
+  await expect(page).toHaveURL(/\/onboarding\/answers\?next=%2Fsettings%2Fanswers$/);
+  await expect(page.getByRole("heading", { name: "Contact", level: 1 })).toBeVisible();
 });

@@ -1,14 +1,46 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_WIN_STEPS, firstWinSteps } from "../first-win";
+import { SETUP_STEPS, gradTermFromDate, hidesCitizenOnlyByDefault, mergeFeedDefaults, setupSteps } from "../first-win";
 
-// Intent: the first-run steps are Resume, Matches, Tailor, Alerts, Trial card, and Tailor is skipped
-// when AI is off or the resume is not read.
-describe("first-win step order", () => {
-  it("runs Resume, Matches, Tailor, Alerts, Trial card when tailoring is possible", () => {
-    expect(firstWinSteps(true)).toEqual(["Resume", "Matches", "Tailor", "Alerts", "Trial card"]);
-    expect(FIRST_WIN_STEPS).toEqual(["Resume", "Matches", "Tailor", "Alerts", "Trial card"]);
+// Intent (TRL-94 setup_steps answer): setup runs Resume, How you heard, Check what we read, What you want,
+// Where you can work, Matches, Tailor, Trial card, and Tailor is left out when AI is off or no resume was read.
+describe("setup step order", () => {
+  it("runs the approved eight steps when tailoring is possible", () => {
+    const order = ["Resume", "How you heard about Trackr", "Check what we read", "What you want", "Where you can work", "Matches", "Tailor", "Trial card"];
+    expect(setupSteps(true)).toEqual(order);
+    expect([...SETUP_STEPS]).toEqual(order);
   });
   it("skips only Tailor when AI is off or the resume was not read", () => {
-    expect(firstWinSteps(false)).toEqual(["Resume", "Matches", "Alerts", "Trial card"]);
+    expect(setupSteps(false)).toEqual(["Resume", "How you heard about Trackr", "Check what we read", "What you want", "Where you can work", "Matches", "Trial card"]);
+  });
+});
+
+// Intent: a study or work permit answer turns the feed's eligible-only filter on by default.
+describe("work permit answers", () => {
+  it("hides citizen-only roles by default for permits and not for citizens or residents", () => {
+    expect(hidesCitizenOnlyByDefault("Study permit")).toBe(true);
+    expect(hidesCitizenOnlyByDefault("Work permit (PGWP, open)")).toBe(true);
+    expect(hidesCitizenOnlyByDefault("Citizen")).toBe(false);
+    expect(hidesCitizenOnlyByDefault("Permanent resident")).toBe(false);
+    expect(hidesCitizenOnlyByDefault("Other")).toBe(false);
+  });
+  it("adds eligible=1 to saved feed defaults without dropping the provinces and fields already saved", () => {
+    expect(mergeFeedDefaults("province=BC&discipline=data_ml", { eligibleOnly: true })).toBe("province=BC&discipline=data_ml&eligible=1");
+    expect(mergeFeedDefaults("province=BC&eligible=1", { eligibleOnly: false })).toBe("province=BC");
+    expect(mergeFeedDefaults(null, { eligibleOnly: false })).toBeNull();
+  });
+});
+
+// Intent: Check what we read prefills graduation from the resume's education dates (W Jan-Apr, S May-Aug, F Sep-Dec).
+describe("graduation term from a resume date", () => {
+  it.each([
+    ["May 2027", "S2027"],
+    ["Expected Apr. 2027", "W2027"],
+    ["December 2026", "F2026"],
+    ["Expected graduation: Aug 2028", "S2028"],
+  ])("reads %s as %s", (text, term) => expect(gradTermFromDate(text)).toBe(term));
+  it("gives nothing for a bare year or text with no date", () => {
+    expect(gradTermFromDate("2027")).toBeNull();
+    expect(gradTermFromDate("Present")).toBeNull();
+    expect(gradTermFromDate("")).toBeNull();
   });
 });
