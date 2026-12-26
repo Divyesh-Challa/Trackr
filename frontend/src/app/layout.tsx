@@ -3,8 +3,6 @@ import { Zilla_Slab, Geist, Geist_Mono, Bricolage_Grotesque } from "next/font/go
 import "./globals.css";
 import Providers from "./providers";
 import Shell from "../components/shell/Shell";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_URL } from "@/lib/site";
 
 const zilla = Zilla_Slab({
@@ -65,13 +63,6 @@ export default function RootLayout({
         <Providers>
           <Shell>{children}</Shell>
         </Providers>
-        {/* Vercel-only; they 404 on other hosts. */}
-        {process.env.VERCEL && (
-          <>
-            <Analytics />
-            <SpeedInsights />
-          </>
-        )}
       </body>
     </html>
   );

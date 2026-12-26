@@ -7,7 +7,7 @@ const CONTACT = "divyeshchallavgr@gmail.com";
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="December 17, 2026">
+    <LegalPage title="Privacy policy" updated="December 26, 2026">
       <p>
         Trackr is run by Divyesh Challa, an individual based in Canada. This policy explains what personal
         information Trackr collects, why, and the choices you have. It is written to meet Canada&apos;s
@@ -54,12 +54,14 @@ export default function PrivacyPage() {
       <p>Trackr relies on these service providers, each bound by its own privacy and security commitments:</p>
       <ul>
         <li><strong>Supabase:</strong> database and sign-in. Data is stored in the United States (AWS us-east-1).</li>
-        <li><strong>Cloudflare (R2 storage):</strong> keeps our encrypted nightly database backups in a private bucket.</li>
+        <li>
+          <strong>Cloudflare:</strong> hosts Trackr, provides cookieless, anonymous web analytics (page views
+          without cookies or a profile of you), and keeps our encrypted nightly database backups in a private R2 bucket.
+        </li>
         <li>
           <strong>GitHub (Actions):</strong> runs the nightly backup, which encrypts the database dump on
           GitHub&apos;s runner before it is stored, and a monthly test that restores the latest backup to check it.
         </li>
-        <li><strong>Vercel:</strong> hosting, plus cookieless, anonymous web analytics.</li>
         <li><strong>Sentry:</strong> error reports with technical details about what broke and the page you were on. They don&apos;t include your name, email, cookies or what you typed.</li>
         <li><strong>Stripe:</strong> payments, if you subscribe.</li>
         <li>
