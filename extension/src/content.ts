@@ -1,19 +1,19 @@
-// Runs on Greenhouse, Lever and Ashby forms. "Fill with Trackr" fills what the profile and the
+// Runs on Greenhouse, Lever, Ashby and Workday forms. "Fill with Trackr" fills what the profile and the
 // apply kit know and attaches the résumé. It never submits: when the user presses Submit
 // themselves, it records what the form said as a receipt in Trackr.
 import { answerField } from "../../frontend/src/lib/autofill";
 import { pickOption, type KitQuestion } from "../../frontend/src/lib/apply-kit";
+import { clean, visible, wait } from "./dom";
 import { send, type FilledField, type KitPayload, type Settings } from "./shared";
+import { chosen, fillListbox, isNextButton, onWorkday, workdayStep } from "./workday";
 
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-type Field = { el: Control; group?: HTMLInputElement[]; question: KitQuestion };
+type Field = { el: Control | HTMLButtonElement; group?: HTMLInputElement[]; question: KitQuestion };
 
 const FILLED = "2px solid #2563eb";
-const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
-const visible = (el: Element) => (el as HTMLElement).offsetParent !== null || el.getClientRects().length > 0;
 
 /** The question a control answers: its <label>, ARIA name, fieldset legend, or a nearby label-ish element. */
-function labelOf(el: Control): string {
+function labelOf(el: Control | HTMLButtonElement): string {
   const own = el.labels?.[0] ? clean(el.labels[0].innerText) : "";
   // Radio, checkbox and file labels name the choice or the button ("Attach"), not the question.
   if (own && !(el instanceof HTMLInputElement && /^(radio|checkbox|file)$/.test(el.type))) return own;
@@ -33,15 +33,28 @@ function labelOf(el: Control): string {
   return own || clean(el.getAttribute("placeholder") || el.getAttribute("name"));
 }
 
+// Workday's fieldset legends are the questions themselves, so its sections are the steps.
 const sectionOf = (el: Element) =>
+  (onWorkday && workdayStep()) ||
   clean(el.closest("fieldset")?.querySelector("legend")?.textContent) || (/eeo|demographic|self.?ident|voluntary/i.test(el.closest("section, [class*='section' i]")?.textContent?.slice(0, 200) ?? "") ? "Self-identification" : "Application");
+
+// Hidden inputs that only bots fill, such as Workday's "Enter website. This input is for robots only".
+const robotTrap = (el: Element, label: string) => el.getAttribute("data-automation-id") === "beecatcher" || /for robots only|if you.?re human/i.test(label);
 
 /** Every answerable control on the page, radios grouped by name. */
 function scan(): Field[] {
   const fields: Field[] = [];
   const groups = new Map<string, HTMLInputElement[]>();
-  for (const el of document.querySelectorAll<Control>("input, textarea, select")) {
-    if (el.closest("#trackr-autofill")) continue;
+  const selector = onWorkday ? "input, textarea, select, button[aria-haspopup='listbox']" : "input, textarea, select";
+  for (const el of document.querySelectorAll<Control | HTMLButtonElement>(selector)) {
+    if (el.closest("#trackr-autofill") || robotTrap(el, labelOf(el))) continue;
+    // Date parts (Workday's Month, Day and Year spin buttons) take numbers no profile answer fits.
+    if (el.getAttribute("role") === "spinbutton") continue;
+    if (el instanceof HTMLButtonElement) {
+      if (!visible(el) || el.closest("header, [role='banner']")) continue;
+      fields.push({ el, question: { section: sectionOf(el), label: labelOf(el), required: el.getAttribute("aria-required") === "true", kind: "select" } });
+      continue;
+    }
     if (el instanceof HTMLInputElement) {
       if (/^(hidden|submit|button|reset|image|password|search)$/.test(el.type)) continue;
       if (el.type === "radio") {
@@ -63,6 +76,8 @@ function scan(): Field[] {
   }
   for (const f of fields) {
     if (f.group) f.question.options = f.group.map((r) => clean(r.labels?.[0]?.innerText || r.value));
+    // Workday and Greenhouse end a required question's label with "*".
+    if (f.question.label.endsWith("*")) Object.assign(f.question, { label: f.question.label.replace(/\s*\*$/, ""), required: true });
   }
   return fields.filter((f) => f.question.label);
 }
@@ -77,8 +92,6 @@ function setValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
   el.dispatchEvent(new Event("blur", { bubbles: true }));
 }
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 // Only this combobox's own listbox: pages keep other option lists (phone country codes) in the DOM.
 const optionsOf = (el: HTMLInputElement) => [
   ...(document.getElementById(el.getAttribute("aria-controls") ?? "")?.querySelectorAll<HTMLElement>("[role='option']") ?? []),
@@ -86,7 +99,7 @@ const optionsOf = (el: HTMLInputElement) => [
 
 /** Some comboboxes (Greenhouse's react-select) only open for real clicks, so say what to pick. */
 function suggest(el: HTMLElement, value: string) {
-  const anchor = el.closest("[class*='control' i]") ?? el;
+  const anchor = el.closest("[class*='control' i], [data-automation-id^='formField']") ?? el;
   if (anchor.nextElementSibling?.classList.contains("trackr-hint")) return;
   const hint = document.createElement("p");
   hint.className = "trackr-hint";
@@ -136,7 +149,14 @@ async function fill(kit: KitPayload): Promise<{ filled: number; left: number }> 
   let left = 0;
   for (const { el, group, question } of scan()) {
     let done = false;
-    if (question.kind === "file") {
+    if (el instanceof HTMLButtonElement) {
+      if (chosen(el)) continue; // the user (or the board) already answered it
+      if (answerField(question, kit)) {
+        const res = await fillListbox(el, (options) => answerField(options ? { ...question, options } : question, kit));
+        done = res.done;
+        if (!done && res.value) suggest(el, res.value);
+      }
+    } else if (question.kind === "file") {
       const names = `${question.label} ${el.id} ${el.name}`;
       if (/resume|résumé|\bcv\b/i.test(names) && !/cover/i.test(names) && !(el as HTMLInputElement).files?.length) done = await attachResume(el as HTMLInputElement, resume);
       else if ((el as HTMLInputElement).files?.length) continue;
@@ -173,6 +193,8 @@ function snapshot(): FilledField[] {
   return scan().map(({ el, group, question }) => {
     const value = group
       ? clean(group.find((r) => r.checked)?.labels?.[0]?.innerText ?? "")
+      : el instanceof HTMLButtonElement
+        ? chosen(el)
       : el instanceof HTMLInputElement && el.type === "file"
         ? [...(el.files ?? [])].map((f) => f.name).join(", ")
         : el instanceof HTMLSelectElement
@@ -184,27 +206,41 @@ function snapshot(): FilledField[] {
   });
 }
 
+// Workday moves between postings and steps without reloading, so receipt state is per posting.
+const posting = () => location.pathname.replace(/\/apply(\/.*)?$/i, "");
 let kitCache: KitPayload | null = null;
 let armed = false;
-let recorded = false;
+let filledFor = "";
+let recordedFor = "";
+
+// Workday shows only a summary before Submit, so each step's answers are kept as the user leaves it.
+const steps = { posting: "", answers: new Map<string, FilledField>() };
+function keepStep() {
+  if (steps.posting !== posting()) Object.assign(steps, { posting: posting(), answers: new Map() });
+  for (const f of snapshot()) steps.answers.set(`${f.section}\n${f.label}`, f);
+}
+if (onWorkday) document.addEventListener("click", (e) => isNextButton(e.target as Element) && keepStep(), true);
 
 /** After a fill, the next Submit press saves a receipt. Nothing is recorded if Trackr didn't fill. */
 function armReceipt() {
+  filledFor = posting();
   if (armed) return;
   armed = true;
   const record = () => {
-    if (recorded) return;
-    recorded = true;
-    const letter = snapshot().find((f) => /cover letter/i.test(f.label) && f.value.length > 40)?.value;
+    if (filledFor !== posting() || recordedFor === posting()) return;
+    recordedFor = posting();
+    const answers = onWorkday ? (keepStep(), [...steps.answers.values()]) : snapshot();
+    const letter = answers.find((f) => /cover letter/i.test(f.label) && f.value.length > 40)?.value;
+    const title = onWorkday ? document.querySelector("meta[property='og:title']")?.getAttribute("content") : document.querySelector("h1, h2")?.textContent;
     void send({
       type: "receipt",
       body: {
         job_url: location.href,
-        answers: snapshot(),
+        answers,
         today: new Date().toLocaleDateString("en-CA"), // the user's local date for "applied on"
         ...(letter ? { cover_letter: letter } : {}),
         company: kitCache?.application?.company ?? clean(document.querySelector("meta[property='og:site_name']")?.getAttribute("content")),
-        role: kitCache?.application?.role ?? clean(document.querySelector("h1, h2")?.textContent).slice(0, 200),
+        role: kitCache?.application?.role ?? clean(title).slice(0, 200),
       },
     });
   };
@@ -251,18 +287,20 @@ function mount() {
     kitCache = res.data;
     const { filled, left } = await fill(res.data);
     armReceipt();
-    status.textContent = `Filled ${filled} field${filled === 1 ? "" : "s"}${left ? `, ${left} required left for you` : ""}. Check everything, then press Submit yourself.`;
+    const next = onWorkday ? "Check this step, then press Fill with Trackr again on the next one. You press Submit at the end." : "Check everything, then press Submit yourself.";
+    status.textContent = `Filled ${filled} field${filled === 1 ? "" : "s"}${left ? `, ${left} required left for you` : ""}. ${next}`;
     button.disabled = false;
   });
   document.body.append(host);
 }
 
-// Forms render late on single-page boards (Ashby), so keep looking for a few seconds.
+// Forms render late on single-page boards (Ashby), so keep looking for a few seconds. Workday opens
+// its form from the posting page without a reload, whenever the user gets there, so it keeps looking.
 let tries = 0;
 const timer = setInterval(() => {
   const inputs = [...document.querySelectorAll("input:not([type='hidden']), textarea")].filter(visible);
   if (inputs.length >= 3) {
     mount();
     clearInterval(timer);
-  } else if (++tries > 20) clearInterval(timer);
+  } else if (++tries > 20 && !onWorkday) clearInterval(timer);
 }, 750);

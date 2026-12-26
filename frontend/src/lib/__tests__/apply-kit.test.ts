@@ -29,6 +29,26 @@ describe("profileAnswer", () => {
     expect(profileAnswer(q("Race", ["Decline To Self Identify", "Two or More Races"]), facts)).toBe("Decline To Self Identify");
     expect(profileAnswer(q("VeteranStatus", ["I don't wish to answer", "I am not a protected veteran"]), facts)).toBe("I don't wish to answer");
   });
+  it("fills Workday's split address and phone fields one part each", () => {
+    expect(profileAnswer(q("Address Line 1"), facts)).toBe("1 Main St");
+    expect(profileAnswer(q("Address Line 2"), facts)).toBe("");
+    expect(profileAnswer(q("City"), facts)).toBe("Edmonton");
+    expect(profileAnswer(q("Postal Code"), facts)).toBe("T5J 0N3");
+    expect(profileAnswer(q("Phone Number"), facts)).toBe("555-0100");
+    expect(profileAnswer(q("Phone Extension"), facts)).toBe("");
+    expect(profileAnswer(q("Phone Device Type", ["Home", "Mobile", "Work"]), facts)).toBe("");
+    expect(profileAnswer(q("Country Phone Code"), facts)).toBe("");
+  });
+  it("picks a Workday province by name when the profile holds its code", () => {
+    const provinces = ["Alberta", "British Columbia", "New Brunswick", "Nova Scotia", "Ontario", "Québec"];
+    expect(profileAnswer(q("Province or Territory", provinces), facts)).toBe("Alberta");
+    expect(profileAnswer(q("Province or Territory", provinces), { ...facts, region: "NS" })).toBe("Nova Scotia");
+    expect(profileAnswer(q("Province or Territory", provinces), { ...facts, region: "qc" })).toBe("Québec");
+    expect(profileAnswer(q("Province"), facts)).toBe("AB");
+  });
+  it("declines self-identification in Workday's wording", () => {
+    expect(profileAnswer(q("Gender", ["Female", "Male", "I do not wish to answer."]), facts)).toBe("I do not wish to answer.");
+  });
   it("doesn't read a remote-work preference as in-person", () => {
     expect(profileAnswer(q("If this role offers remote work, do you intend to work remotely or from an office location?", ["Yes, I intend to work remotely.", "No"]), { ...facts, in_person_ok: true })).toBe("");
   });
