@@ -76,7 +76,7 @@ Each one stays off, with a clear message in the UI, until its key is set.
 
 ## Deploys
 
-trackrjobs.ca is the `trackr-frontend` Cloudflare Worker. Every push to `main` builds and deploys it through Cloudflare Workers Builds, set up in the Worker's **Settings > Build** in the Cloudflare dashboard: root directory `frontend`, a build command that stops unless both Supabase build variables are set and then runs `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`, and no builds for other branches.
+trackrjobs.ca is the `trackr-frontend` Cloudflare Worker. Every push to `main` builds and deploys it through Cloudflare Workers Builds, set up in the Worker's **Settings > Builds** in the Cloudflare dashboard: root directory `frontend`, a build command that stops unless both Supabase build variables are set and then runs `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`, and no builds for other branches.
 
 Next.js bakes `NEXT_PUBLIC_*` values into the browser bundle at build time, so `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, once Google sign-in has its own client) are build variables there. Server secrets such as `SUPABASE_SERVICE_ROLE_KEY` are Worker secrets, set with `npx wrangler secret put`. To deploy by hand, run `npm run deploy:cf` in `frontend/` with the same build variables set.
 
