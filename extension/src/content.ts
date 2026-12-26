@@ -5,7 +5,7 @@ import { answerField } from "../../frontend/src/lib/autofill";
 import { pickOption, type KitQuestion } from "../../frontend/src/lib/apply-kit";
 import { clean, visible, wait } from "./dom";
 import { send, type FilledField, type KitPayload, type Settings } from "./shared";
-import { chosen, fillListbox, isNextButton, onWorkday, workdayStep } from "./workday";
+import { chosen, fillListbox, isNextButton, onWorkday, pills, uploaded, workdayStep } from "./workday";
 
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 type Field = { el: Control | HTMLButtonElement; group?: HTMLInputElement[]; question: KitQuestion };
@@ -17,7 +17,8 @@ function labelOf(el: Control | HTMLButtonElement): string {
   const own = el.labels?.[0] ? clean(el.labels[0].innerText) : "";
   // Radio, checkbox and file labels name the choice or the button ("Attach"), not the question.
   if (own && !(el instanceof HTMLInputElement && /^(radio|checkbox|file)$/.test(el.type))) return own;
-  const by = el.getAttribute("aria-labelledby");
+  // Workday's file input sits unlabeled inside an upload area that names it ("Upload a file (5MB max)").
+  const by = el.getAttribute("aria-labelledby") ?? (onWorkday && el.type === "file" ? el.closest("[aria-labelledby]")?.getAttribute("aria-labelledby") : null);
   if (by) {
     const text = clean(by.split(/\s+/).map((id) => document.getElementById(id)?.innerText ?? "").join(" "));
     if (text) return text;
@@ -90,6 +91,8 @@ function setValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
   el.dispatchEvent(new Event("input", { bubbles: true }));
   el.dispatchEvent(new Event("change", { bubbles: true }));
   el.dispatchEvent(new Event("blur", { bubbles: true }));
+  // React runs onBlur on focusout, and some Workday fields (free-text answers) read their value only then.
+  el.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
 }
 
 // Only this combobox's own listbox: pages keep other option lists (phone country codes) in the DOM.
@@ -147,43 +150,62 @@ async function fill(kit: KitPayload): Promise<{ filled: number; left: number }> 
   const { resume } = (await chrome.storage.local.get("resume")) as Settings;
   let filled = 0;
   let left = 0;
-  for (const { el, group, question } of scan()) {
-    let done = false;
-    if (el instanceof HTMLButtonElement) {
-      if (chosen(el)) continue; // the user (or the board) already answered it
-      if (answerField(question, kit)) {
-        const res = await fillListbox(el, (options) => answerField(options ? { ...question, options } : question, kit));
-        done = res.done;
-        if (!done && res.value) suggest(el, res.value);
+  // An answer can reveal a follow-up question (Workday asks about sponsorship once eligibility is Yes),
+  // so after each pass the fields that appeared get a pass of their own. Workday re-renders a field it
+  // just set, so fields are told apart by question, not element.
+  const seen = new Set<string>();
+  const key = (q: KitQuestion) => `${q.section}\n${q.label}`;
+  let fields = scan();
+  for (let pass = 0; fields.length && pass < 3; pass++) {
+    for (const { el, group, question } of fields) {
+      seen.add(key(question));
+      // Workday swaps in a new input once a value lands, so the mark goes on the box around it, found first.
+      // A multiselect's search box sits in a zero-height box of its own; its container is the visible one.
+      const wrapper = onWorkday ? (el.closest("[data-automation-id='multiSelectContainer']") ?? el.parentElement) : null;
+      let done = false;
+      if (el instanceof HTMLButtonElement) {
+        if (chosen(el)) continue; // the user (or the board) already answered it
+        if (answerField(question, kit)) {
+          const res = await fillListbox(el, (options) => answerField(options ? { ...question, options } : question, kit), () => chosen(el) !== "");
+          done = res.done;
+          if (!done && res.value) suggest(el, res.value);
+        }
+      } else if (question.kind === "file") {
+        // Workday names the upload only in its wrapper's data-fkit-id, "resumeAttachments--attachments".
+        const names = `${question.label} ${el.id} ${el.name} ${el.closest("[data-fkit-id]")?.getAttribute("data-fkit-id") ?? ""}`;
+        const attached = (el as HTMLInputElement).files?.length || uploaded(el);
+        if (/resume|résumé|\bcv\b/i.test(names) && !/cover/i.test(names) && !attached) done = await attachResume(el as HTMLInputElement, resume);
+        else if (attached) continue;
+      } else if (group ? group.some((r) => r.checked) : el.value || pills(el)) {
+        continue; // the user (or the board) already answered it
+      } else {
+        const value = answerField(question, kit);
+        if (value && group) {
+          const radio = group.find((r) => clean(r.labels?.[0]?.innerText || r.value) === value);
+          if (radio && !radio.checked) radio.click();
+          done = Boolean(radio);
+        } else if (value && el instanceof HTMLSelectElement) {
+          const option = [...el.options].find((o) => clean(o.text) === value);
+          if (option) setValue(el, option.value);
+          done = Boolean(option);
+        } else if (value && el.getAttribute("data-uxi-widget-type") === "selectinput") {
+          // Workday's multiselects (Disability, Skills) take a pick from their list, never typed text.
+          done = (await fillListbox(el, (options) => answerField(options ? { ...question, options } : question, kit), () => pills(el) !== "")).done;
+        } else if (value && el.getAttribute("role") === "combobox") {
+          done = await fillCombobox(el as HTMLInputElement, value);
+          if (!done) suggest(el, value);
+        } else if (value) {
+          setValue(el, value);
+          done = true;
+        }
       }
-    } else if (question.kind === "file") {
-      const names = `${question.label} ${el.id} ${el.name}`;
-      if (/resume|résumé|\bcv\b/i.test(names) && !/cover/i.test(names) && !(el as HTMLInputElement).files?.length) done = await attachResume(el as HTMLInputElement, resume);
-      else if ((el as HTMLInputElement).files?.length) continue;
-    } else if (el.value && !group) {
-      continue; // the user (or the board) already answered it
-    } else {
-      const value = answerField(question, kit);
-      if (value && group) {
-        const radio = group.find((r) => clean(r.labels?.[0]?.innerText || r.value) === value);
-        if (radio && !radio.checked) radio.click();
-        done = Boolean(radio);
-      } else if (value && el instanceof HTMLSelectElement) {
-        const option = [...el.options].find((o) => clean(o.text) === value);
-        if (option) setValue(el, option.value);
-        done = Boolean(option);
-      } else if (value && el.getAttribute("role") === "combobox") {
-        done = await fillCombobox(el as HTMLInputElement, value);
-        if (!done) suggest(el, value);
-      } else if (value) {
-        setValue(el, value);
-        done = true;
-      }
+      if (done) {
+        filled++;
+        ((group?.[0]?.closest("fieldset") ?? wrapper ?? el) as HTMLElement).style.outline = FILLED;
+      } else if (question.required) left++;
     }
-    if (done) {
-      filled++;
-      (group?.[0]?.closest("fieldset") as HTMLElement | null ?? el).style.outline = FILLED;
-    } else if (question.required) left++;
+    await wait(300);
+    fields = scan().filter((f) => !seen.has(key(f.question)));
   }
   return { filled, left };
 }
@@ -196,12 +218,12 @@ function snapshot(): FilledField[] {
       : el instanceof HTMLButtonElement
         ? chosen(el)
       : el instanceof HTMLInputElement && el.type === "file"
-        ? [...(el.files ?? [])].map((f) => f.name).join(", ")
+        ? [...(el.files ?? [])].map((f) => f.name).join(", ") || uploaded(el)
         : el instanceof HTMLSelectElement
           ? clean(el.selectedOptions[0]?.text)
           : el.getAttribute("role") === "combobox"
             ? clean(el.closest("[class*='container' i], [class*='select' i]")?.textContent) || el.value
-            : el.value;
+            : el.value || pills(el);
     return { section: question.section, label: question.label, value, ...(question.options ? { options: question.options } : {}) };
   });
 }
