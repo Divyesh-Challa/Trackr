@@ -57,3 +57,31 @@ test("resume-first setup with AI on: scored matches, then one tailored bullet be
   const [app] = await serviceGet(`applications?select=status&user_id=eq.${user_id}`);
   expect(app.status).toBe("wishlist");
 });
+
+// Intent: dropping a resume starts reading at once with no button, the heard question can be answered while it reads,
+// and Check what we read shows what was read, with the resume already saved. Calls the real model like the test above.
+test("dropping a resume reads it at once and Check what we read shows the name, school and graduation", async ({ page }, info) => {
+  test.skip(process.env.E2E_AI_ON !== "1" || info.project.name !== "desktop", "needs a live AI key");
+  test.setTimeout(180_000);
+  const email = `first-win-drop-${Date.now()}@test.local`;
+  await signIn(page, email, { stayOnOnboarding: true });
+  const user_id = await userIdFor(email);
+
+  await page.locator("#resume-file").setInputFiles("e2e/fixtures/resume-sample.pdf");
+  await expect(page.getByText("Reading your resume.")).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "How did you hear about Trackr?", level: 1 })).toBeVisible();
+  await page.getByText("A friend").click();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await expect(page.getByRole("heading", { name: "Check what we read", level: 1 })).toBeVisible();
+  await expect(page.getByLabel("Full name")).toHaveValue("Ada Lovelace", { timeout: 120_000 });
+  await expect(page.getByLabel("School")).toHaveValue(/University of Alberta/);
+  await expect(page.getByLabel("Expected graduation")).toHaveValue("S2027");
+  // The read resume is saved before Looks right is pressed.
+  await expect.poll(async () => (await serviceGet(`resume_entries?select=id&user_id=eq.${user_id}`)).length).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Looks right" }).click();
+  await expect(page.getByRole("heading", { name: "What you want", level: 1 })).toBeVisible();
+  const [profile] = await serviceGet(`profiles?select=full_name,school,grad_term&id=eq.${user_id}`);
+  expect(profile).toMatchObject({ full_name: "Ada Lovelace", grad_term: "S2027" });
+});
