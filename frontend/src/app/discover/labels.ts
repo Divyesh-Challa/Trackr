@@ -11,7 +11,7 @@ export const PROGRAM_LABELS: Record<NonNullable<DiscoveredJob["job_type"]>, stri
 };
 
 /** Boards the Trackr extension can fill. */
-export const AUTOFILL_SOURCES = new Set(["greenhouse", "lever", "ashby"]);
+export const AUTOFILL_SOURCES = new Set(["greenhouse", "lever", "ashby", "workday"]);
 
 export const SOURCE_LABELS: Record<string, string> = {
   greenhouse: "the company's Greenhouse board",

@@ -20,7 +20,7 @@ import { Walkthrough } from "@/components/landing/Walkthrough";
 const FAQ = [
   {
     q: "How is Trackr different from csjobs.ca or Simplify?",
-    a: "Every role on Trackr is free to see and gets a match score, with no sample-only tier. Trackr measures how long a role took to reach it after posting, and the AI never adds a number you didn't write. You always press Submit yourself. Their autofill covers more application systems today; Trackr's extension covers Greenhouse, Lever and Ashby.",
+    a: "Every role on Trackr is free to see and gets a match score, with no sample-only tier. Trackr measures how long a role took to reach it after posting, and the AI never adds a number you didn't write. You always press Submit yourself. Their autofill covers more application systems today; Trackr's extension covers Greenhouse, Lever, Ashby and Workday.",
   },
   {
     q: "Where do the jobs come from?",
@@ -61,7 +61,7 @@ function ValueLine() {
 const COMPARE: [string, string, string, string][] = [
   ["Whole feed free", "Yes, every role", "Often a sample on the free tier", "Free to start, with limits"],
   ["Company boards checked", "Every 5 minutes for companies hiring", "Daily to hourly", "Varies"],
-  ["Application autofill", "Greenhouse, Lever and Ashby", "Some cover more systems than Trackr", "Fills and sends for you"],
+  ["Application autofill", "Greenhouse, Lever, Ashby and Workday", "Some cover more systems than Trackr", "Fills and sends for you"],
   ["Who presses Submit", "You", "You", "The agent"],
   ["Paid plan", "$7.99 a month or $29 a term", "About $8 a month", "Varies"],
 ];
