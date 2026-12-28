@@ -17,7 +17,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "/resume": "Build a résumé and download it as a PDF. Import an existing PDF to start.",
   "/apply": "Your wishlist, soonest deadline first, with an apply kit for each role.",
   "/board": "Kanban and list views with deadlines, follow-ups, contacts and notes.",
-  [AUTOFILL.href]: "Fills Greenhouse, Lever and Ashby forms from your profile. You press Submit.",
+  [AUTOFILL.href]: "Fills Greenhouse, Lever, Ashby and Workday forms from your profile. You press Submit.",
   [MCP.href]: "Search jobs and update your tracker from Claude and other AI assistants.",
 };
 

@@ -3,12 +3,12 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Autofill extension | Trackr",
-  description: "Trackr's Chrome extension fills Greenhouse, Lever and Ashby applications from your profile. You press Submit.",
+  description: "Trackr's Chrome extension fills Greenhouse, Lever, Ashby and Workday applications from your profile. You press Submit.",
   alternates: { canonical: "/extension" },
 };
 
 const label = "font-mono text-xs uppercase tracking-[0.08em] text-slate-500";
-const BOARDS = ["Greenhouse", "Lever", "Ashby"];
+const BOARDS = ["Greenhouse", "Lever", "Ashby", "Workday"];
 const STEPS = [
   "Create an API token in your profile.",
   "Install the extension and paste the token.",

@@ -14,7 +14,7 @@ test("features page lists every stage and the footer links both pages", async ({
 
 test("extension page names the boards and says you press Submit", async ({ page }) => {
   await page.goto("/extension");
-  for (const b of ["Greenhouse", "Lever", "Ashby"]) await expect(page.getByText(b, { exact: true }).first()).toBeVisible();
+  for (const b of ["Greenhouse", "Lever", "Ashby", "Workday"]) await expect(page.getByText(b, { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/press Submit/).first()).toBeVisible();
   await expect(page.getByText("Coming to the Chrome Web Store")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

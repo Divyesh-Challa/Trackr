@@ -52,7 +52,7 @@ export default async function ApplyPage() {
           <Puzzle className="mt-0.5 h-[18px] w-[18px] shrink-0 text-slate-500" aria-hidden />
           <span>
             <span className="block text-sm font-medium text-slate-900">Autofill extension</span>
-            <span className="block text-sm text-slate-600">Fills Greenhouse, Lever and Ashby forms from your kit.</span>
+            <span className="block text-sm text-slate-600">Fills Greenhouse, Lever, Ashby and Workday forms from your kit.</span>
           </span>
         </Link>
         <Link href="/mcp" className="lift flex gap-3 rounded-xl bg-surface p-4 shadow-sm">

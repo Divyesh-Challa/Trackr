@@ -52,7 +52,7 @@ export function nextMoves(s: MoveState, limit = 3): Move[] {
   if (!s.alertsOn)
     moves.push({ id: "alerts", title: "Turn on instant alerts", why: "Get a push when a matching role posts.", href: "/settings/alerts#alerts-heading", cta: "Turn on" });
   if (!s.hasToken)
-    moves.push({ id: "autofill", title: "Set up autofill", why: "Fill Greenhouse, Lever and Ashby forms from your kit.", href: "/settings/extension#api-tokens-heading", cta: "Set up" });
+    moves.push({ id: "autofill", title: "Set up autofill", why: "Fill Greenhouse, Lever, Ashby and Workday forms from your kit.", href: "/settings/extension#api-tokens-heading", cta: "Set up" });
 
   return moves.slice(0, limit);
 }
