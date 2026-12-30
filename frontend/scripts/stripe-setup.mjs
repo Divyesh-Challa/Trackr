@@ -80,7 +80,7 @@ export async function setupStripe({ stripe, site, writeWebhookSecret, log = cons
     if (hook.secret) writeWebhookSecret?.(hook.secret);
     log(`Created webhook for ${url}; STRIPE_WEBHOOK_SECRET saved to frontend/.env.local.`);
   }
-  log("Done. Add STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY and DIGEST_FROM to Vercel (Production).");
+  log("Done. Add STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, and SUPABASE_SERVICE_ROLE_KEY to the Worker (Production).");
 }
 
 const isMain = Boolean(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));

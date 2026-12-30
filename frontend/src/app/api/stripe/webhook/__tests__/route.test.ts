@@ -4,7 +4,8 @@ import type { NextRequest } from "next/server";
 
 vi.mock("server-only", () => ({}));
 
-const { mockSentryCapture, mockGetStripe, mockCreateAdminClient } = vi.hoisted(() => ({
+const { mockSentryCapture, mockGetStripe, mockCreateAdminClient, mockEmailSend } = vi.hoisted(() => ({
+  mockEmailSend: vi.fn(),
   mockSentryCapture: vi.fn(),
   mockGetStripe: vi.fn(),
   mockCreateAdminClient: vi.fn(),
@@ -13,6 +14,7 @@ const { mockSentryCapture, mockGetStripe, mockCreateAdminClient } = vi.hoisted((
 vi.mock("@sentry/nextjs", () => ({ captureException: mockSentryCapture }));
 vi.mock("@/lib/stripe", () => ({ getStripe: mockGetStripe, TRIAL_DAYS: 7 }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mockCreateAdminClient }));
+vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => ({ env: { EMAIL: { send: mockEmailSend } } }) }));
 
 import { POST } from "../route";
 
@@ -66,15 +68,13 @@ function makeTrialWillEndEvent(overrides?: Partial<Record<string, unknown>>) {
 
 describe("POST /api/stripe/webhook trial_will_end", () => {
   const origEnv = { ...process.env };
-  let fetchMock: ReturnType<typeof vi.fn>;
   let monitorInsert: ReturnType<typeof vi.fn>;
   let customerRetrieve: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
-    process.env.RESEND_API_KEY = "re_test_key";
-    process.env.DIGEST_FROM = "Trackr <digest@trackr.example>";
+    process.env.EMAIL_FROM = "Trackr <hello@trackr.example>";
 
     customerRetrieve = vi.fn().mockResolvedValue({ id: "cus_123", email: "student@uwaterloo.ca" });
     monitorInsert = vi.fn().mockResolvedValue({ error: null });
@@ -105,33 +105,23 @@ describe("POST /api/stripe/webhook trial_will_end", () => {
       }),
     });
 
-    fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "email_1" }), { status: 200 }));
-    vi.stubGlobal("fetch", fetchMock);
+    mockEmailSend.mockResolvedValue({ messageId: "msg_1" });
   });
 
   afterEach(() => {
     process.env = { ...origEnv };
-    vi.unstubAllGlobals();
   });
 
-  it("sends a plain reminder email with user-timezone date and /pricing link via Resend", async () => {
+  it("sends a plain reminder email with user-timezone date and /pricing link through the EMAIL binding", async () => {
     const res = await POST(makeSignedRequest(makeTrialWillEndEvent()));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ received: true });
 
     expect(customerRetrieve).toHaveBeenCalledWith("cus_123");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://api.resend.com/emails");
-    expect(init.method).toBe("POST");
-    expect(init.headers).toMatchObject({
-      Authorization: "Bearer re_test_key",
-      "Content-Type": "application/json",
-      "Idempotency-Key": `trial-will-end-sub_trial_123-${TRIAL_END_UNIX}`,
-    });
-    const body = JSON.parse(init.body as string);
-    expect(body.from).toBe("Trackr <digest@trackr.example>");
-    expect(body.to).toEqual(["student@uwaterloo.ca"]);
+    expect(mockEmailSend).toHaveBeenCalledTimes(1);
+    const body = mockEmailSend.mock.calls[0][0];
+    expect(body.from).toBe("Trackr <hello@trackr.example>");
+    expect(body.to).toBe("student@uwaterloo.ca");
     expect(body.subject).toBe("Your Trackr Pro trial ends on December 17, 2026");
     expect(body.text).toMatch(/December 17, 2026.+8:30 PM CST/);
     expect(body.text).toContain("$29 CAD / 4 months");
@@ -153,24 +143,23 @@ describe("POST /api/stripe/webhook trial_will_end", () => {
     })));
 
     expect(res.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
-    expect(body.text).toContain("$80 CAD / year");
+    expect(mockEmailSend).toHaveBeenCalledTimes(1);
+    expect(mockEmailSend.mock.calls[0][0].text).toContain("$80 CAD / year");
   });
 
   it("skips sending email when the subscription is already set to cancel at period end", async () => {
     const res = await POST(makeSignedRequest(makeTrialWillEndEvent({ cancel_at_period_end: true })));
     expect(res.status).toBe(200);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mockEmailSend).not.toHaveBeenCalled();
     expect(customerRetrieve).not.toHaveBeenCalled();
   });
 
-  it("returns 500 and records monitor_errors when RESEND_API_KEY or DIGEST_FROM is unset", async () => {
-    delete process.env.RESEND_API_KEY;
+  it("returns 500 and records monitor_errors when EMAIL_FROM is unset", async () => {
+    delete process.env.EMAIL_FROM;
 
     const res = await POST(makeSignedRequest(makeTrialWillEndEvent()));
     expect(res.status).toBe(500);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mockEmailSend).not.toHaveBeenCalled();
     expect(mockSentryCapture).toHaveBeenCalledTimes(1);
     expect(monitorInsert).toHaveBeenCalledWith({
       source: "stripe_webhook",
@@ -181,18 +170,18 @@ describe("POST /api/stripe/webhook trial_will_end", () => {
   it("rejects an invalid Stripe signature with 400 and sends no email", async () => {
     const res = await POST(makeSignedRequest(makeTrialWillEndEvent(), "t=123,v1=bad"));
     expect(res.status).toBe(400);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mockEmailSend).not.toHaveBeenCalled();
   });
 
-  it("records monitor_errors and returns 500 when Resend fails so Stripe retries", async () => {
-    fetchMock.mockResolvedValueOnce(new Response("rate limited", { status: 502 }));
+  it("records monitor_errors and returns 500 when Cloudflare refuses the send so Stripe retries", async () => {
+    mockEmailSend.mockRejectedValueOnce(new Error("E_RATE_LIMIT_EXCEEDED: daily sending limit reached"));
 
     const res = await POST(makeSignedRequest(makeTrialWillEndEvent()));
     expect(res.status).toBe(500);
     expect(mockSentryCapture).toHaveBeenCalledTimes(1);
     expect(monitorInsert).toHaveBeenCalledWith({
       source: "stripe_webhook",
-      message: expect.stringContaining("customer.subscription.trial_will_end: Resend 502"),
+      message: expect.stringContaining("customer.subscription.trial_will_end: E_RATE_LIMIT_EXCEEDED"),
     });
   });
 });
