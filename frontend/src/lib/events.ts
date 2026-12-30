@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/client";
+import { captureEvent } from "@/lib/analytics";
 
 export type InviteMoment = "offer" | "first_applied" | "upgraded" | "more_menu";
 
@@ -30,8 +31,9 @@ export type EventProps = {
 };
 export type EventName = keyof EventProps;
 
-/** Records an event for the signed-in user. Never throws; failures are only logged. */
+/** Records an event for the signed-in user, and sends the same typed event to PostHog without any user id. Never throws; failures are only logged. */
 export async function logEvent<N extends EventName>(db: SupabaseClient<Database>, name: N, props: EventProps[N]): Promise<void> {
+  captureEvent(name, props);
   try {
     const { data } = await db.auth.getSession();
     const userId = data.session?.user.id;

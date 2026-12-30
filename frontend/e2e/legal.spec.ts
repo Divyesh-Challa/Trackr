@@ -35,6 +35,10 @@ test("privacy policy discloses paid Gemini tier, Law 25 contact, backup retentio
   await expect(cloudflare).toContainText("cookieless, anonymous web analytics");
   await expect(page.locator("article")).not.toContainText("Vercel");
 
+  // PostHog analytics: named as a processor, and the Cookies section says its analytics are cookieless.
+  await expect(page.locator("article li", { hasText: /^PostHog/ })).toContainText("without cookies or browser storage");
+  await expect(page.getByText(/analytics, from Cloudflare and PostHog, are cookieless/)).toBeVisible();
+
   await expect(page.getByRole("link", { name: "Office of the Privacy Commissioner of Canada" })).toHaveAttribute(
     "href",
     "https://www.priv.gc.ca/",
