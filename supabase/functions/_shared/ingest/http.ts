@@ -48,7 +48,7 @@ export interface GetOptions {
 /** Options for a JSON POST; same retry and pacing rules as a GET. */
 export type PostOptions = Pick<GetOptions, "attempts">;
 
-/** What the sources and enrichment need from an HTTP client; tests and the parity harness supply fakes. */
+/** What the sources and enrichment need from an HTTP client; tests supply fakes. */
 export interface HttpClient {
   // deno-lint-ignore no-explicit-any
   getJson(url: string, opts?: GetOptions): Promise<any>;

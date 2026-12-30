@@ -1,5 +1,5 @@
-// Port of the locations, classification and requirements cases in ingest/tests/test_parsing.py,
-// plus French samples for the places Python's Unicode-aware \b and JS's ASCII \b differ.
+// Includes French samples for the places Python's Unicode-aware \b (which pyre.ts reproduces) and JS's
+// ASCII \b differ.
 
 import { assert, assertEquals, assertFalse } from "jsr:@std/assert@1";
 import {

@@ -127,7 +127,7 @@ export async function enrich(
 
   // A rate-limited site retries with backoff; the budget keeps that from stalling the run.
   // Records are filled in place, so whatever finished in time is kept, and a task that
-  // finishes after the budget is ignored (the Python version cancels it).
+  // finishes after the budget is ignored.
   let expired = false;
   const results: (string | undefined)[] = new Array(todo.length);
   const tasks = todo.map(async ([record, api], i) => {

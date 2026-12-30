@@ -3,8 +3,7 @@
 //   deno run --allow-net --allow-read --allow-write scripts/ingest-parity/record-workday.ts
 //
 // One file per tenant in fixtures/workday/: { board, recorded_at, responses }. A POST is keyed by
-// `postKey(url, body)`, a GET by `fixtureKey(url)`. The Python ingest has no Workday source, so
-// these live outside fixtures/ats/ and only the Deno tests read them.
+// `postKey(url, body)`, a GET by `fixtureKey(url)`.
 
 import {
   type GetOptions, type HttpClient, detailApiUrl, loadWorkdayTenants, PoliteClient, type PostOptions, toRecord, todayUtc,

@@ -38,13 +38,13 @@ and lets you track each application from wishlist to offer.
 |---|---|
 | App | Next.js 15 (App Router), React 19, Tailwind, TanStack Query, dnd-kit, framer-motion + GSAP |
 | Data & auth | Supabase (Postgres, RLS, Auth); migrations in `supabase/migrations`, pgTAP tests in `supabase/tests` |
-| Jobs pipeline | TypeScript on Supabase Edge Functions (`supabase/functions`), called by pg_cron: new postings every 5 minutes, Workday every 30 seconds, and the hourly full pass in steps that each fit one call. The Python twin (`ingest/`) discovers boards and runs a daily fallback in GitHub Actions as a restricted `trackr_ingest` DB role |
+| Jobs pipeline | TypeScript on Supabase Edge Functions (`supabase/functions`), called by pg_cron: new postings every 5 minutes, Workday every 30 seconds, and the hourly full pass in steps that each fit one call. A weekly Python job (`ingest/`) discovers new company boards |
 | Billing & AI | Stripe Checkout + customer portal; Google Gemini on a billed key for the AI tools (the Anthropic API, Claude Sonnet 5.5, is also supported), with quotas in Postgres |
 | Ops | Cloudflare Workers via OpenNext, deployed from main by Workers Builds; Sentry, nightly encrypted `pg_dump` backups, CI with Playwright end-to-end tests |
 
 ## Run it locally
 
-Prerequisites: Node 20+, Python 3.12, Docker, and the [Supabase CLI](https://supabase.com/docs/guides/local-development).
+Prerequisites: Node 20+, [Deno](https://deno.com/) 2, Python 3.12, Docker, and the [Supabase CLI](https://supabase.com/docs/guides/local-development).
 
 ```bash
 make db-start        # local Postgres + Auth; applies migrations, prints keys
@@ -53,12 +53,12 @@ make db-test         # database tests (RLS isolation, ingestion, billing, AI quo
 cp frontend/.env.example frontend/.env.local   # set the publishable key printed above
 cd frontend && npm install && npm run dev      # http://localhost:3000
 
-make ingest          # fill the local feed from live sources (~1–2 min)
+make ingest          # fill the local feed from live sources (about 6 min)
 ```
 
 Sign in with Google, GitHub, or a 6-digit emailed code. Local emails go to Mailpit at http://127.0.0.1:54324; the code is in the message. After changing `supabase/templates`, run `supabase stop && make db-start`; hosted projects get the same templates from `node scripts/set-auth-email-templates.mjs <project-ref>`.
 
-Other checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` (in `frontend/`), and `make ingest-test`.
+Other checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` (in `frontend/`), and `make ingest-test` (board discovery).
 
 ### Where jobs come from
 
@@ -86,10 +86,10 @@ The build prerenders public pages such as `/`, `/login` and `/sitemap.xml` from 
 
 ```
 frontend/          Next.js app (src/app routes, src/components, src/lib, e2e/)
-ingest/            Python jobs pipeline, board discovery, tests
+ingest/            board and seed lists, Python board discovery, tests
 supabase/          migrations, Edge Functions (ingest lanes, monitors), pgTAP tests, local config
 scripts/           one-time secret and role-password setup
-.github/workflows  CI, ingest (daily fallback), backups (nightly), board discovery (weekly)
+.github/workflows  CI, backups (nightly), board discovery (weekly)
 ```
 
 ## Contact

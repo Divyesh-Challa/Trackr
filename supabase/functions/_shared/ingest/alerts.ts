@@ -1,5 +1,5 @@
 // Instant alerts: grouping claimed postings into notifications and sending Web Push via _shared/webpush.ts.
-// Matches ingest/alerts.py: without VAPID keys nothing is claimed or sent.
+// Without VAPID keys nothing is claimed or sent.
 
 import { sendPush, type VapidKeys } from "../webpush.ts";
 import type { AlertRow, RunStats } from "./store.ts";

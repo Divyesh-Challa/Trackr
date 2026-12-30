@@ -114,17 +114,3 @@ def parse_locations(raw_locations: list[str], country_hint: str | None = None) -
             if loc and loc not in found:
                 found.append(loc)
     return found
-
-
-def work_model(locs: list[Location], hint: str | None = None) -> str | None:
-    if hint in ("remote", "hybrid", "onsite"):
-        return hint
-    if not locs:
-        return None
-    if all(l.remote for l in locs):
-        return "remote"
-    if any(l.hybrid for l in locs):
-        return "hybrid"
-    if any(l.city for l in locs) and not any(l.remote for l in locs):
-        return "onsite"
-    return None

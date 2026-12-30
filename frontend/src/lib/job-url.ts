@@ -1,5 +1,5 @@
-// Recognizes postings on the ATS platforms whose public APIs we can read. Mirrors
-// ingest/normalize.py canonical_key so a pasted link matches a row in the jobs feed.
+// Recognizes postings on the ATS platforms whose public APIs we can read. Mirrors canonicalKey in
+// supabase/functions/_shared/ingest/normalize.ts so a pasted link matches a row in the jobs feed.
 
 export type AtsRef =
   | { ats: "greenhouse"; slug: string | null; id: string; canonical: string }

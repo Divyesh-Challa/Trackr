@@ -1,5 +1,5 @@
 // Writes to Postgres through the ingest_* SQL functions (all security definer), so the service
-// that runs the ingest never needs table access. Same calls as ingest/store.py.
+// that runs the ingest never needs table access.
 
 import type { DiscordRole, DiscordStore } from "./discord.ts";
 import type { FullQueue, FullStep, StagedGroup } from "./full.ts";
@@ -115,7 +115,6 @@ export interface RpcClient {
   rpc(fn: string, args?: Record<string, any>): PromiseLike<RpcResult>;
 }
 
-/** Calls the same SQL RPCs as ingest/store.py. */
 export class SupabaseStore implements IngestStore, WorkdayQueue, DiscordStore, FullQueue {
   constructor(private db: RpcClient) {}
 
