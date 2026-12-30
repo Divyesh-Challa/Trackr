@@ -33,6 +33,7 @@ test("privacy policy discloses paid Gemini tier, Law 25 contact, backup retentio
   const cloudflare = page.locator("article li", { hasText: /^Cloudflare:/ });
   await expect(cloudflare).toContainText("hosts Trackr");
   await expect(cloudflare).toContainText("cookieless, anonymous web analytics");
+  await expect(cloudflare).toContainText("trial-ending reminder and the daily digest");
   await expect(page.locator("article")).not.toContainText("Vercel");
 
   // PostHog analytics: named as a processor, and the Cookies section says its analytics are cookieless.
