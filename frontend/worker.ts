@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/nextjs/cloudflare";
 import openNextWorker from "./.open-next/worker.js";
+import { isRelayRequest, relayToPostHog } from "./src/lib/posthog-relay";
 
 export { BucketCachePurge, DOQueueHandler, DOShardedTagCache } from "./.open-next/worker.js";
 
@@ -7,6 +8,14 @@ interface WorkerEnv {
   NEXT_PUBLIC_SENTRY_DSN?: string;
   [key: string]: unknown;
 }
+
+const app = {
+  ...openNextWorker,
+  fetch(request: Request, env: Record<string, unknown>, ctx: unknown): Promise<Response> {
+    if (isRelayRequest(new URL(request.url))) return relayToPostHog(request);
+    return openNextWorker.fetch(request, env, ctx);
+  },
+};
 
 export default Sentry.withSentry<WorkerEnv>(
   (env) => ({
@@ -17,5 +26,5 @@ export default Sentry.withSentry<WorkerEnv>(
     dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [] },
     tracesSampleRate: 0.1,
   }),
-  openNextWorker,
+  app,
 );

@@ -62,6 +62,11 @@ export default function PrivacyPage() {
           <strong>GitHub (Actions):</strong> runs the nightly backup, which encrypts the database dump on
           GitHub&apos;s runner before it is stored, and a monthly test that restores the latest backup to check it.
         </li>
+        <li>
+          <strong>PostHog (US region):</strong> product analytics: page views and a few actions, such as opening an
+          apply link or starting checkout. It runs without cookies or browser storage, builds no profile of you, records
+          no sessions, and receives no name, email or account id. Reports travel through Trackr&apos;s own domain.
+        </li>
         <li><strong>Sentry:</strong> error reports with technical details about what broke and the page you were on. They don&apos;t include your name, email, cookies or what you typed.</li>
         <li><strong>Stripe:</strong> payments, if you subscribe.</li>
         <li>
@@ -114,7 +119,7 @@ export default function PrivacyPage() {
       <p>
         Trackr sets only its own cookies, never advertising or third-party ones: to keep you signed in, to remember
         an invite code or the link that brought you here until you sign up, and to record at most one active day per
-        day. Page-view analytics are cookieless.
+        day. Page-view and product analytics, from Cloudflare and PostHog, are cookieless.
       </p>
 
       <h2>Security</h2>
