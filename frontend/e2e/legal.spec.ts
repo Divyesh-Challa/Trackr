@@ -10,7 +10,7 @@ test("privacy policy discloses paid Gemini tier, Law 25 contact, backup retentio
   expect(response?.status()).toBe(200);
 
   await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
-  await expect(page.getByText("Last updated December 26, 2026")).toBeVisible();
+  await expect(page.getByText("Last updated December 29, 2026")).toBeVisible();
 
   await expect(page.getByText(/Quebec['’]s Act respecting the protection of personal information in the private sector \(Law 25\)/)).toBeVisible();
   const personInCharge = page.locator("article p", {
@@ -33,6 +33,7 @@ test("privacy policy discloses paid Gemini tier, Law 25 contact, backup retentio
   const cloudflare = page.locator("article li", { hasText: /^Cloudflare:/ });
   await expect(cloudflare).toContainText("hosts Trackr");
   await expect(cloudflare).toContainText("cookieless, anonymous web analytics");
+  await expect(cloudflare).toContainText("trial-ending reminder and the daily digest");
   await expect(page.locator("article")).not.toContainText("Vercel");
 
   // PostHog analytics: named as a processor, and the Cookies section says its analytics are cookieless.

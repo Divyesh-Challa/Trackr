@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
+import { emailConfigured, sendEmail } from "@/lib/email";
 import { SITE_URL } from "@/lib/site";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -21,8 +22,7 @@ async function resolveCustomerEmail(stripe: StripeClient, customerId: string): P
 // Stripe's built-in 7-day reminder fires on day 0 of a 7-day trial, so we email on trial_will_end (3 days before charge).
 async function sendTrialEndingReminder(stripe: StripeClient, admin: AdminClient, sub: Stripe.Subscription) {
   if (sub.cancel_at_period_end || !sub.trial_end) return;
-  const { RESEND_API_KEY, DIGEST_FROM } = process.env;
-  if (!RESEND_API_KEY || !DIGEST_FROM) throw new Error("email not configured");
+  if (!emailConfigured()) throw new Error("email not configured");
 
   const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   const email = await resolveCustomerEmail(stripe, customerId);
@@ -51,23 +51,7 @@ async function sendTrialEndingReminder(stripe: StripeClient, admin: AdminClient,
     pricingUrl: `${SITE_URL}/pricing`,
   });
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": `trial-will-end-${sub.id}-${sub.trial_end}`,
-    },
-    body: JSON.stringify({
-      from: DIGEST_FROM,
-      to: [email],
-      subject,
-      text,
-    }),
-  });
-  if (!res.ok) {
-    throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  }
+  await sendEmail({ to: email, subject, text });
 }
 
 // The only writer of public.subscriptions. Every event is signature-verified.

@@ -7,7 +7,7 @@ const CONTACT = "divyeshchallavgr@gmail.com";
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="December 26, 2026">
+    <LegalPage title="Privacy policy" updated="December 29, 2026">
       <p>
         Trackr is run by Divyesh Challa, an individual based in Canada. This policy explains what personal
         information Trackr collects, why, and the choices you have. It is written to meet Canada&apos;s
@@ -56,7 +56,8 @@ export default function PrivacyPage() {
         <li><strong>Supabase:</strong> database and sign-in. Data is stored in the United States (AWS us-east-1).</li>
         <li>
           <strong>Cloudflare:</strong> hosts Trackr, provides cookieless, anonymous web analytics (page views
-          without cookies or a profile of you), and keeps our encrypted nightly database backups in a private R2 bucket.
+          without cookies or a profile of you), keeps our encrypted nightly database backups in a private R2 bucket, and sends the email Trackr sends you, such as the
+          trial-ending reminder and the daily digest with the postings in it. Turn the digest off in your profile or with the link in any digest.
         </li>
         <li>
           <strong>GitHub (Actions):</strong> runs the nightly backup, which encrypts the database dump on
@@ -76,7 +77,6 @@ export default function PrivacyPage() {
           Trackr works without the AI tools.
         </li>
         <li><strong>Google and GitHub:</strong> only if you choose to sign in with them.</li>
-        <li><strong>Resend:</strong> sends the daily digest email to your address, with the postings in it. Turn the digest off in your profile or with the link in any digest.</li>
         <li><strong>Your browser&apos;s push service</strong> (for example Google, Apple or Mozilla): only if you turn on instant alerts. Each alert carries a posting&apos;s company, title and city, encrypted so the push service can&apos;t read it.</li>
       </ul>
       <p>
