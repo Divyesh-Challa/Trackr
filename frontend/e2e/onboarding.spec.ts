@@ -6,6 +6,11 @@ const events = async (userId: string) =>
 
 const heading = (page: Page, name: string) => expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
 
+/** Open roles passing a PostgREST filter, read straight from the jobs table: what the live count on setup should say. */
+const openRoles = async (filter: string) => ((await serviceGet(`jobs?select=id&is_active=eq.true&${filter}`)) as unknown[]).length;
+const countLine = (page: Page) => page.getByRole("status", { name: "Matching roles" });
+const picksMatch = (n: number) => new RegExp(`^${n} open roles? match(es)? your picks\\.$`);
+
 // The e2e stack runs with AI off, so resume reading is unavailable here and Tailor is left out: seven steps.
 test("first-run setup by keyboard: resume, heard, check, wants, work, matches, trial card", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one pass is enough");
@@ -38,27 +43,37 @@ test("first-run setup by keyboard: resume, heard, check, wants, work, matches, t
   await page.getByLabel("Expected graduation").selectOption(`S${new Date().getFullYear() + 1}`);
   await page.getByRole("button", { name: "Looks right" }).click();
 
+  // Each pick shows how many open roles it leaves: Data & ML roles in British Columbia or remote in Canada.
   await heading(page, "What you want");
   await page.getByText("British Columbia").click();
   await page.getByRole("group", { name: "Fields" }).getByText("Data & ML").click();
-  await page.getByLabel(/Email me each morning/).check();
+  const bcData = "disciplines=ov.{data_ml}&or=(province.in.(BC),and(province.is.null,work_model.eq.remote))";
+  await expect(countLine(page)).toHaveText(picksMatch(await openRoles(bcData)));
   await page.getByRole("button", { name: "Continue" }).click();
 
-  // A study permit turns the eligible-only filter on by default.
+  // A study permit turns the eligible-only filter on by default, and the count drops roles that need citizenship or clearance.
   await heading(page, "Where you can work");
   await page.getByLabel("Study permit").check();
   await expect(page.getByLabel(/Only show roles I'm eligible for/)).toBeChecked();
+  await expect(countLine(page)).toHaveText(picksMatch(await openRoles(`${bcData}&citizenship_required=eq.false&clearance_required=eq.false`)));
   // Enter with nothing focused continues too.
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press("Enter");
 
-  await heading(page, "Your top matches");
+  // Matches greets the student by the name they checked and names the answers that picked its roles.
+  await heading(page, "Ada, your top matches");
+  await expect(page.getByRole("list", { name: "Your answers" }).getByRole("listitem")).toHaveText(["Data & ML", "British Columbia", "Roles you're eligible for"]);
   const list = page.getByRole("list", { name: "Top matches" });
   // Matches follow the feed defaults just saved (BC, Data & ML, eligible only), so the fixture jobs leave fewer than three.
   await expect(list.getByRole("listitem").first()).toBeVisible();
   await expect(list.getByText(/% match/)).toHaveCount(0); // no scores without a read resume
   await list.getByRole("button", { name: /to board$/ }).first().click();
   await expect(list.getByText("Saved")).toHaveCount(1);
+  // The morning email is asked here, under the roles it would send, and not on What you want. A new profile starts
+  // opted in, so the box starts ticked; turning it off here is the choice the profile and onboarding_done must keep.
+  const morningEmail = page.getByLabel(/Email me new roles like these each morning/);
+  await expect(morningEmail).toBeChecked();
+  await morningEmail.uncheck();
   await page.getByRole("button", { name: "Continue" }).click();
 
   await heading(page, "Try Pro free");
@@ -83,7 +98,7 @@ test("first-run setup by keyboard: resume, heard, check, wants, work, matches, t
   expect(profile.grad_term).toBe(`S${new Date().getFullYear() + 1}`);
   expect(profile.target_provinces).toEqual(["BC"]);
   expect(profile.feed_defaults).toBe("province=BC&discipline=data_ml&eligible=1");
-  expect(profile.digest_opt_in).toBe(true);
+  expect(profile.digest_opt_in).toBe(false);
   expect(profile.toured_at).not.toBeNull();
   const [src] = await serviceGet(`signup_sources?select=heard_from&user_id=eq.${userId}`);
   expect(src.heard_from).toBe("community");
@@ -95,11 +110,32 @@ test("first-run setup by keyboard: resume, heard, check, wants, work, matches, t
   const steps = log.filter((e) => e.name === "onboarding_step");
   expect(steps.map((e) => e.props.step)).toEqual(["Resume", "How you heard about Trackr", "Check what we read", "What you want", "Where you can work", "Matches", "Trial card"]);
   expect(new Set(steps.map((e) => e.props.variant))).toEqual(new Set(["resume_first"]));
-  expect(log.find((e) => e.name === "onboarding_done")?.props.variant).toBe("resume_first");
+  // Finishing records what the student got out of setup, not only that they finished it.
+  expect(log.find((e) => e.name === "onboarding_done")?.props).toEqual({ variant: "resume_first", roles_saved: 1, tailored: false, resume: false, digest: false });
 
   // The feed opens with the eligible-only filter, and "all=1" keeps it unfiltered.
   await page.goto("/discover");
   await expect(page).toHaveURL(/\/discover\?province=BC&discipline=data_ml&eligible=1$/);
+});
+
+// Intent: the onboarding study video "I Analyzed 1,240 App Onboarding Flows" ("Make personalization visible", at 3:00): every answer visibly changes the roles setup will show.
+test("the count of matching roles follows each answer, eligible-only included", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one pass is enough");
+  await signIn(page, `onboard-count-${Date.now()}@test.local`, { stayOnOnboarding: true });
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Skip", exact: true }).click();
+
+  await heading(page, "What you want");
+  await page.getByRole("group", { name: "Fields" }).getByText("Hardware").click();
+  const hardware = await openRoles("disciplines=ov.{hardware}");
+  await expect(countLine(page)).toHaveText(picksMatch(hardware));
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await heading(page, "Where you can work");
+  await expect(countLine(page)).toHaveText(picksMatch(hardware));
+  await page.getByLabel(/Only show roles I'm eligible for/).check();
+  const eligible = await openRoles("disciplines=ov.{hardware}&citizenship_required=eq.false&clearance_required=eq.false");
+  expect(eligible).toBeLessThan(hardware); // the fixture's defence role needs citizenship, so the tick must change the count
+  await expect(countLine(page)).toHaveText(picksMatch(eligible));
 });
 
 test("ticking eligible-only without picking an authorization still saves it", async ({ page }, info) => {

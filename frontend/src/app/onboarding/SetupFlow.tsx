@@ -8,7 +8,7 @@ import { tailorOneBullet } from "@/app/actions/ai";
 import { parseResumePdf, saveParsedResume, type ParsedResume } from "@/app/actions/resume-import";
 import { useAiStatus } from "@/lib/use-ai-status";
 import { createApplication, fetchApplicationProfile, fetchProfile, saveApplicationProfile, setHeardFrom, updateProfile } from "@/lib/api";
-import { parseFeedParams, queryFeed } from "@/lib/feed";
+import { parseFeedParams } from "@/lib/feed";
 import { createClient } from "@/lib/supabase/client";
 import { logEvent } from "@/lib/events";
 import {
@@ -22,10 +22,11 @@ import {
 import { getDigestOptIn, setDigestOptIn } from "@/lib/data/digest";
 import { applicationIdForJob } from "@/lib/data/first-win";
 import { trackInput } from "@/lib/track-input";
-import { CheckStep, CsvImport, HeardStep, ResumeStep, WantsStep, WorkStep, type Read } from "./SetupSteps";
+import { CheckStep, CsvImport, HeardStep, MatchCount, ResumeStep, WantsStep, WorkStep, type Read } from "./SetupSteps";
 import { TITLES, WHY } from "./setup-copy";
 import { useCsvImport } from "./use-csv-import";
-import { MatchesStep, TailorStep, TrialStep, type SavedRole } from "./SetupResults";
+import { useMatchCount, useSetupMatches } from "./setup-queries";
+import { DigestChoice, MatchesStep, TailorStep, TrialStep, type SavedRole } from "./SetupResults";
 
 const MAX_PDF_BYTES = 4_000_000;
 
@@ -56,7 +57,10 @@ export default function SetupFlow({ next }: { next: string }) {
   const [csv, importFile] = useCsvImport();
   const [heard, setHeard] = useState("");
   const [check, setCheck] = useState({ full_name: "", school: "", grad_term: "" });
-  const [wants, setWants] = useState({ terms: [] as string[], disciplines: [] as string[], provinces: [] as string[], digest: false });
+  const [wants, setWants] = useState({ terms: [] as string[], disciplines: [] as string[], provinces: [] as string[] });
+  const [digest, setDigest] = useState(false);
+  // What the profile holds, which onboarding_done reports; the checkbox alone may be ticked and then skipped.
+  const digestSaved = useRef(false);
   const [basis, setBasis] = useState("");
   const [eligibleOnly, setEligibleOnly] = useState(false);
   // The saved feed defaults, kept here so each step merges into what the last one wrote instead of a stale query result.
@@ -81,7 +85,10 @@ export default function SetupFlow({ next }: { next: string }) {
   useEffect(() => {
     if (hydrated.current.digest) return;
     hydrated.current.digest = true;
-    void getDigestOptIn().then(({ data }) => setWants((w) => ({ ...w, digest: Boolean(data?.digest_opt_in) })));
+    void getDigestOptIn().then(({ data }) => {
+      digestSaved.current = Boolean(data?.digest_opt_in);
+      setDigest(digestSaved.current);
+    });
   }, []);
 
   // Tailor needs AI on and a saved resume with bullets. A read still in flight counts so Step n of N doesn't change under the student; a failed read drops it.
@@ -138,21 +145,12 @@ export default function SetupFlow({ next }: { next: string }) {
     }
   }
 
+  // What you want and Where you can work show how many open roles the answers so far leave, as each one changes.
+  const matchCount = useMatchCount(feedDefaults.current, wants, eligibleOnly, (name === "What you want" || name === "Where you can work") && Boolean(profile));
+
   const [saved, setSaved] = useState<SavedRole[]>([]);
   const [tailored, setTailored] = useState<Awaited<ReturnType<typeof tailorOneBullet>> | null>(null);
-  const matches = useQuery({
-    queryKey: ["setup-matches", scored, feedDefaults.current ?? "", profile?.feed_defaults ?? ""],
-    enabled: name === "Matches" && Boolean(profile),
-    queryFn: async () => {
-      const filters = parseFeedParams(Object.fromEntries(new URLSearchParams(feedDefaults.current ?? "")));
-      const sort = scored ? "match" : "recommended";
-      const { jobs } = await queryFeed(createClient(), { ...filters, page: 1, hidden: false, sort });
-      if (jobs.length) return { jobs: jobs.slice(0, 3), widened: false };
-      // Narrow picks can match nothing; a saved role is the point of this step, so fall back to the whole feed and say so.
-      const all = await queryFeed(createClient(), { ...parseFeedParams({}), page: 1, hidden: false, sort });
-      return { jobs: all.jobs.slice(0, 3), widened: all.jobs.length > 0 };
-    },
-  });
+  const matches = useSetupMatches(feedDefaults.current, profile?.feed_defaults ?? null, scored, name === "Matches" && Boolean(profile));
   const saveRole = useMutation({
     mutationFn: async (job: NonNullable<typeof matches.data>["jobs"][number]) => {
       let applicationId: string;
@@ -204,8 +202,6 @@ export default function SetupFlow({ next }: { next: string }) {
     if (which === "What you want") {
       feedDefaults.current = mergeFeedDefaults(feedDefaults.current, { provinces: wants.provinces, disciplines: wants.disciplines, terms: wants.terms });
       await updateProfile({ target_provinces: wants.provinces, feed_defaults: feedDefaults.current });
-      const { error: digestError } = await setDigestOptIn(wants.digest);
-      if (digestError) throw new Error("Couldn't save the morning email choice. Try again.");
     }
     if (which === "Where you can work") {
       if (basis) {
@@ -218,10 +214,18 @@ export default function SetupFlow({ next }: { next: string }) {
       }
       feedDefaults.current = mergeFeedDefaults(feedDefaults.current, { eligibleOnly }); await updateProfile({ feed_defaults: feedDefaults.current });
     }
+    if (which === "Matches") {
+      const { error: digestError } = await setDigestOptIn(digest);
+      if (digestError) throw new Error("Couldn't save the morning email choice. Try again.");
+      digestSaved.current = digest;
+    }
     if (which === "How you heard about Trackr" || which === "Check what we read" || which === "What you want" || which === "Where you can work") {
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
     }
   }
+
+  // onboarding_done's activation facts: what the student leaves setup with, judged after it instead of by completion alone.
+  const activation = () => ({ variant: ONBOARDING_VARIANT, roles_saved: saved.length, tailored: Boolean(tailored?.ok), resume: resumeSaved || read === "done", digest: digestSaved.current });
 
   async function leave() {
     const now = new Date().toISOString();
@@ -239,7 +243,7 @@ export default function SetupFlow({ next }: { next: string }) {
       if (by === 1 && save) await persist(name);
       if (by === 1 && last) {
         await leave();
-        await logEvent(createClient(), "onboarding_done", { variant: ONBOARDING_VARIANT });
+        await logEvent(createClient(), "onboarding_done", activation());
         router.push(next);
         router.refresh();
         return;
@@ -260,7 +264,7 @@ export default function SetupFlow({ next }: { next: string }) {
     try {
       await leave();
       await logEvent(createClient(), "trial_card_step", { step: "start_trial" });
-      await logEvent(createClient(), "onboarding_done", { variant: ONBOARDING_VARIANT });
+      await logEvent(createClient(), "onboarding_done", activation());
       trialForm.current?.submit();
     } catch (e) {
       setError((e as Error).message);
@@ -305,6 +309,8 @@ export default function SetupFlow({ next }: { next: string }) {
 
   const reading = read === "reading";
   const checkBlocked = name === "Check what we read" && reading;
+  const firstName = check.full_name.trim().split(/\s+/)[0];
+  const title = name === "Matches" && firstName ? `${firstName}, your top matches` : TITLES[name];
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -338,7 +344,7 @@ export default function SetupFlow({ next }: { next: string }) {
         >
           <div key={name} className="flex-1 space-y-6 py-8 rise-in">
             <div className="space-y-2">
-              <h1 id="step-title" className="font-display text-title text-slate-900">{TITLES[name]}</h1>
+              <h1 id="step-title" className="font-display text-title text-slate-900">{title}</h1>
               <p className="max-w-xl text-sm leading-relaxed text-slate-600">{WHY[name]}</p>
             </div>
 
@@ -350,6 +356,9 @@ export default function SetupFlow({ next }: { next: string }) {
             )}
             {name === "How you heard about Trackr" && <HeardStep reading={reading} heard={heard} onPick={setHeard} />}
             {name === "Check what we read" && <CheckStep reading={reading} parsed={parsed} check={check} onChange={setCheck} />}
+            {(name === "What you want" || name === "Where you can work") && (
+              <MatchCount count={matchCount.data?.count} picked={matchCount.data?.picked ?? false} />
+            )}
             {name === "What you want" && <WantsStep wants={wants} onChange={setWants} />}
             {name === "Where you can work" && (
               <WorkStep
@@ -366,6 +375,7 @@ export default function SetupFlow({ next }: { next: string }) {
               <MatchesStep
                 jobs={matches.data?.jobs}
                 widened={matches.data?.widened ?? false}
+                picks={matches.data?.picks ?? []}
                 loading={matches.isLoading || !profile}
                 failed={matches.isError}
                 scored={scored}
@@ -375,6 +385,7 @@ export default function SetupFlow({ next }: { next: string }) {
                 onSave={(job) => saveRole.mutate(job)}
               />
             )}
+            {name === "Matches" && !matches.isLoading && <DigestChoice checked={digest} likeThese={Boolean(matches.data?.jobs.length)} onChange={setDigest} />}
             {name === "Tailor" && (
               <TailorStep target={tailorTarget} tailored={tailored} pending={tailor.isPending} failed={tailor.isError} freeTier={ai?.freeTier} onTailor={(id) => tailor.mutate(id)} />
             )}

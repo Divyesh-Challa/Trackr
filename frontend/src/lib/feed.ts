@@ -257,18 +257,17 @@ export async function companyJobs(supabase: SupabaseClient<Database>, names: str
   return ((data ?? []) as FeedJobRow[]).map(toDiscoveredJob);
 }
 
-export async function queryFeed(
-  supabase: SupabaseClient<Database>,
-  f: FeedFilters,
-  /** Saved/Applied tabs: only these job ids, open or closed. */
-  only?: string[]
-): Promise<{ jobs: DiscoveredJob[]; total: number }> {
-  if (only && !only.length) return { jobs: [], total: 0 };
-  let query = supabase
-    .from("job_feed")
-    .select(`${JOB_COLUMNS}, trackers_week, match_percent, match_have`, { count: "exact" });
-  query = only ? query.in("id", only) : query.eq("is_active", true).eq("hidden", f.hidden);
+/** The filter methods withFeedFilters calls, so one block narrows both the page of rows and the count-only query. */
+interface FeedFilterable<Q> {
+  eq(column: string, value: string | boolean): Q;
+  in(column: string, values: readonly string[]): Q;
+  or(filters: string): Q;
+  overlaps(column: string, value: string[]): Q;
+  textSearch(column: string, query: string, options: { type: "websearch"; config: string }): Q;
+}
 
+function withFeedFilters<Q extends FeedFilterable<Q>>(start: Q, f: FeedFilters): Q {
+  let query = start;
   if (f.q) query = query.textSearch("search", f.q, { type: "websearch", config: "english" });
   if (f.provinces.length) {
     // Remote-in-Canada postings have no province; keep them unless the user filters to onsite.
@@ -288,6 +287,20 @@ export async function queryFeed(
     const since = new Date(Date.now() - f.postedWithin * 86_400_000).toISOString();
     query = query.or(`posted_at.gte.${since},and(posted_at.is.null,first_seen_at.gte.${since})`);
   }
+  return query;
+}
+
+export async function queryFeed(
+  supabase: SupabaseClient<Database>,
+  f: FeedFilters,
+  /** Saved/Applied tabs: only these job ids, open or closed. */
+  only?: string[]
+): Promise<{ jobs: DiscoveredJob[]; total: number }> {
+  if (only && !only.length) return { jobs: [], total: 0 };
+  const base = supabase
+    .from("job_feed")
+    .select(`${JOB_COLUMNS}, trackers_week, match_percent, match_have`, { count: "exact" });
+  let query = withFeedFilters(only ? base.in("id", only) : base.eq("is_active", true).eq("hidden", f.hidden), f);
 
   if (f.sort === "recommended") query = query.order("rank_score", { ascending: false });
   if (f.sort === "trending") query = query.order("trackers_week", { ascending: false });
@@ -305,6 +318,17 @@ export async function queryFeed(
     jobs: ((data ?? []) as FeedJobRow[]).map(toDiscoveredJob),
     total: count ?? 0,
   };
+}
+
+/**
+ * How many open roles in the viewer's feed pass these filters, the total queryFeed would report, without loading rows.
+ * A head request for the id alone: the count needs no row data, and the view's match and tracker columns are per-row work.
+ */
+export async function countFeed(supabase: SupabaseClient<Database>, f: FeedFilters): Promise<number> {
+  const base = supabase.from("job_feed").select("id", { count: "exact", head: true });
+  const { count, error } = await withFeedFilters(base.eq("is_active", true).eq("hidden", false), f);
+  if (error) throw new Error(`Failed to count jobs: ${error.message}`);
+  return count ?? 0;
 }
 
 /** Job ids the viewer tracks: wishlist for Saved, every later stage for Applied. */

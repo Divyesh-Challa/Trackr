@@ -4,11 +4,20 @@ import type { ParsedResume } from "@/app/actions/resume-import";
 import { AiFreeTierNotice } from "@/components/AiFreeTierNotice";
 import { inputClass } from "@/components/resume/fields";
 import { DISCIPLINES, PROVINCES, termLabel, upcomingTerms } from "@/lib/feed";
-import { HEARD_FROM_OPTIONS, WORK_BASES } from "@/lib/first-win";
+import { HEARD_FROM_OPTIONS, WORK_BASES, matchCountLine } from "@/lib/first-win";
 
 export type Read = "idle" | "reading" | "done" | "failed";
 export type Check = { full_name: string; school: string; grad_term: string };
-export type Wants = { terms: string[]; disciplines: string[]; provinces: string[]; digest: boolean };
+export type Wants = { terms: string[]; disciplines: string[]; provinces: string[] };
+
+/** The open roles the answers so far leave, updated as each one changes, so a student sees every answer do something. */
+export function MatchCount({ count, picked }: { count: number | undefined; picked: boolean }) {
+  return (
+    <p role="status" aria-label="Matching roles" className="min-h-5 text-sm font-medium text-slate-800">
+      {count === undefined ? "" : matchCountLine(count, picked)}
+    </p>
+  );
+}
 
 const HEARD_ICONS: Record<(typeof HEARD_FROM_OPTIONS)[number]["v"], LucideIcon> = {
   friend: Users,
@@ -183,10 +192,6 @@ export function WantsStep({ wants, onChange }: { wants: Wants; onChange: (w: Wan
       <Chips legend="Terms" options={upcomingTerms().map((t) => ({ v: t, label: termLabel(t) }))} picked={wants.terms} onChange={(terms) => onChange({ ...wants, terms })} />
       <Chips legend="Fields" options={DISCIPLINES.map((d) => ({ v: d.code, label: d.label }))} picked={wants.disciplines} onChange={(disciplines) => onChange({ ...wants, disciplines })} />
       <Chips legend="Where" options={PROVINCES.map((p) => ({ v: p.code, label: p.label }))} picked={wants.provinces} onChange={(provinces) => onChange({ ...wants, provinces })} />
-      <label className="flex items-start gap-3 text-sm text-slate-700">
-        <input type="checkbox" className="mt-0.5 h-4 w-4" checked={wants.digest} onChange={(e) => onChange({ ...wants, digest: e.target.checked })} />
-        <span>Email me each morning with up to 5 new postings that match. Nothing is sent on days with no new matches.</span>
-      </label>
     </div>
   );
 }
