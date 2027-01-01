@@ -1,4 +1,4 @@
-import { feedSearchParams, parseFeedParams, type FeedFilters } from "./feed";
+import { DISCIPLINES, PROVINCES, feedSearchParams, parseFeedParams, termLabel, type FeedFilters } from "./feed";
 
 /** Variant name recorded on onboarding events for the resume-first setup that every new student sees. */
 export const ONBOARDING_VARIANT = "resume_first";
@@ -20,6 +20,27 @@ export const hidesCitizenOnlyByDefault = (basis: string): boolean => basis === "
 export function mergeFeedDefaults(current: string | null, patch: Partial<Pick<FeedFilters, "provinces" | "disciplines" | "terms" | "eligibleOnly">>): string | null {
   const filters = parseFeedParams(Object.fromEntries(new URLSearchParams(current ?? "")));
   return feedSearchParams({ ...filters, ...patch }).toString() || null;
+}
+
+type Picks = Pick<FeedFilters, "terms" | "disciplines" | "provinces" | "eligibleOnly">;
+
+/** The setup answers that chose the Matches roles, in the words the earlier steps showed, so Matches can say what it did with them. */
+export function picksShown(f: Picks): string[] {
+  const label = (list: readonly { code: string; label: string }[], code: string) => list.find((o) => o.code === code)?.label ?? code;
+  return [
+    ...f.terms.map(termLabel),
+    ...f.disciplines.map((d) => label(DISCIPLINES, d)),
+    ...f.provinces.map((p) => label(PROVINCES, p)),
+    ...(f.eligibleOnly ? ["Roles you're eligible for"] : []),
+  ];
+}
+
+/** The live line under What you want and Where you can work: how many open roles the answers so far leave. */
+export function matchCountLine(count: number, picked: boolean): string {
+  const n = count.toLocaleString("en-CA");
+  if (!picked) return `${n} open ${count === 1 ? "role" : "roles"} right now. Each pick narrows them.`;
+  if (count === 0) return "No open roles match all of these yet. Your top matches will come from the whole feed.";
+  return `${n} open ${count === 1 ? "role matches" : "roles match"} your picks.`;
 }
 
 /**

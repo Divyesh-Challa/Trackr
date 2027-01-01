@@ -13,7 +13,8 @@ export type EventProps = {
   trial_card_abandoned: { step?: string };
   watch_set: { company?: string };
   onboarding_step: { step: string; variant: string };
-  onboarding_done: { variant: string };
+  /** What the student got out of setup, so a setup can be judged by what happens after it and not only by whether it was finished. */
+  onboarding_done: { variant: string; roles_saved: number; tailored: boolean; resume: boolean; digest: boolean };
   first_save: { source: string };
   pricing_view: { from: string };
   checkout_start: { plan: string };

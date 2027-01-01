@@ -10,17 +10,30 @@ import { TRIAL_PRICE_LINE, TRIAL_VALUE_LINE, WATERLOO_EARNINGS_URL } from "@/lib
 type Job = Awaited<ReturnType<typeof queryFeed>>["jobs"][number];
 export type SavedRole = { jobId: string; applicationId: string; title: string; company: string };
 
-export function MatchesStep({ jobs, widened, loading, failed, scored, saved, saving, saveError, onSave }: {
-  jobs: Job[] | undefined; widened: boolean; loading: boolean; failed: boolean; scored: boolean; saved: SavedRole[]; saving: boolean; saveError: string | null; onSave: (job: Job) => void;
+export function MatchesStep({ jobs, widened, picks, loading, failed, scored, saved, saving, saveError, onSave }: {
+  jobs: Job[] | undefined; widened: boolean; picks: string[]; loading: boolean; failed: boolean; scored: boolean; saved: SavedRole[]; saving: boolean; saveError: string | null; onSave: (job: Job) => void;
 }) {
   if (loading) return <p className="flex items-center gap-2 text-sm text-slate-600"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Finding roles…</p>;
   if (failed) return <p role="alert" className="text-sm text-red-700">Couldn&apos;t load roles. Continue and find them in the feed.</p>;
   if (!jobs?.length) return <p className="text-sm text-slate-600">No open roles right now. Your feed will fill as new ones arrive.</p>;
   return (
     <div className="space-y-3">
-      {widened && <p className="text-sm text-slate-700">No open roles match every choice you made yet, so these are the top roles from the whole feed.</p>}
+      {widened ? (
+        <p className="text-sm text-slate-700">No open roles match every choice you made yet, so these are the top roles from the whole feed.</p>
+      ) : picks.length === 0 ? (
+        <p className="text-sm text-slate-700">No picks yet, so these are the top roles from the whole feed.</p>
+      ) : (
+        <div className="space-y-2">
+          <p className="text-sm text-slate-700">Picked from your answers:</p>
+          <ul aria-label="Your answers" className="flex flex-wrap gap-1.5">
+            {picks.map((p) => (
+              <li key={p} className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">{p}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p className="text-sm text-slate-700">
-        {scored ? "The open roles that fit your resume best:" : "Open roles from your feed. Match scores appear once your resume is read:"}
+        {scored ? "Ranked by how well each fits your resume:" : "Match scores appear once your resume is read:"}
       </p>
       <ul className="divide-y divide-slate-100 rounded-xl bg-surface shadow-sm" aria-label="Top matches">
         {jobs.map((job) => {
@@ -52,6 +65,19 @@ export function MatchesStep({ jobs, widened, loading, failed, scored, saved, sav
       {saveError && <p role="alert" className="text-sm text-red-700">{saveError}</p>}
       <p className="text-sm text-slate-600">Saved roles land in your board&apos;s wishlist.</p>
     </div>
+  );
+}
+
+/** Asked under the roles the email would send, where a student can see what it holds, not before any role was shown. */
+export function DigestChoice({ checked, likeThese, onChange }: { checked: boolean; likeThese: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 text-sm text-slate-700">
+      <input type="checkbox" className="mt-0.5 h-4 w-4" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span>
+        <span className="font-medium text-slate-900">Email me new roles {likeThese ? "like these" : "that match my picks"} each morning.</span>{" "}
+        Up to 5 a day, and nothing on days with no new matches.
+      </span>
+    </label>
   );
 }
 
