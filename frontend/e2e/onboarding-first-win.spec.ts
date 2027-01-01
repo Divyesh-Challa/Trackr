@@ -34,7 +34,8 @@ test("setup ends on the trial card: Start posts plan=term and the funnel events 
 
   const log = await events(userId);
   expect(log.filter((e) => e.name === "onboarding_step").at(-1)?.props).toEqual({ step: "Trial card", variant: "resume_first" });
-  expect(log.find((e) => e.name === "onboarding_done")?.props.variant).toBe("resume_first");
+  // Leaving through checkout records what setup gave the student too: the one role saved above.
+  expect(log.find((e) => e.name === "onboarding_done")?.props).toEqual({ variant: "resume_first", roles_saved: 1, tailored: false, resume: false, digest: false });
   expect(log.filter((e) => e.name === "first_save")).toHaveLength(1);
   expect(log.some((e) => e.name === "trial_card_step" && e.props.step === "viewed")).toBe(true);
   expect(log.some((e) => e.name === "trial_card_step" && e.props.step === "start_trial")).toBe(true);
