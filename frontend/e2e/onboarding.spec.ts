@@ -69,8 +69,11 @@ test("first-run setup by keyboard: resume, heard, check, wants, work, matches, t
   await expect(list.getByText(/% match/)).toHaveCount(0); // no scores without a read resume
   await list.getByRole("button", { name: /to board$/ }).first().click();
   await expect(list.getByText("Saved")).toHaveCount(1);
-  // The morning email is asked here, under the roles it would send, and not on What you want.
-  await page.getByLabel(/Email me new roles like these each morning/).check();
+  // The morning email is asked here, under the roles it would send, and not on What you want. A new profile starts
+  // opted in, so the box starts ticked; turning it off here is the choice the profile and onboarding_done must keep.
+  const morningEmail = page.getByLabel(/Email me new roles like these each morning/);
+  await expect(morningEmail).toBeChecked();
+  await morningEmail.uncheck();
   await page.getByRole("button", { name: "Continue" }).click();
 
   await heading(page, "Try Pro free");
@@ -95,7 +98,7 @@ test("first-run setup by keyboard: resume, heard, check, wants, work, matches, t
   expect(profile.grad_term).toBe(`S${new Date().getFullYear() + 1}`);
   expect(profile.target_provinces).toEqual(["BC"]);
   expect(profile.feed_defaults).toBe("province=BC&discipline=data_ml&eligible=1");
-  expect(profile.digest_opt_in).toBe(true);
+  expect(profile.digest_opt_in).toBe(false);
   expect(profile.toured_at).not.toBeNull();
   const [src] = await serviceGet(`signup_sources?select=heard_from&user_id=eq.${userId}`);
   expect(src.heard_from).toBe("community");
@@ -108,7 +111,7 @@ test("first-run setup by keyboard: resume, heard, check, wants, work, matches, t
   expect(steps.map((e) => e.props.step)).toEqual(["Resume", "How you heard about Trackr", "Check what we read", "What you want", "Where you can work", "Matches", "Trial card"]);
   expect(new Set(steps.map((e) => e.props.variant))).toEqual(new Set(["resume_first"]));
   // Finishing records what the student got out of setup, not only that they finished it.
-  expect(log.find((e) => e.name === "onboarding_done")?.props).toEqual({ variant: "resume_first", roles_saved: 1, tailored: false, resume: false, digest: true });
+  expect(log.find((e) => e.name === "onboarding_done")?.props).toEqual({ variant: "resume_first", roles_saved: 1, tailored: false, resume: false, digest: false });
 
   // The feed opens with the eligible-only filter, and "all=1" keeps it unfiltered.
   await page.goto("/discover");
