@@ -66,10 +66,42 @@ function makeTrialWillEndEvent(overrides?: Partial<Record<string, unknown>>) {
   };
 }
 
-describe("POST /api/stripe/webhook trial_will_end", () => {
+// A trial cancelled in the customer portal under flexible billing mode, with the fields Stripe's
+// sandbox set on such a cancel: cancel_at is the trial end and cancel_at_period_end stays false.
+function makePortalCancelEvent() {
+  return {
+    id: "evt_portal_cancel_1",
+    object: "event",
+    type: "customer.subscription.updated",
+    data: {
+      object: {
+        id: "sub_trial_123",
+        object: "subscription",
+        billing_mode: { type: "flexible" },
+        customer: "cus_123",
+        status: "trialing",
+        cancel_at: TRIAL_END_UNIX,
+        cancel_at_period_end: false,
+        canceled_at: TRIAL_END_UNIX - 4 * 86_400,
+        trial_end: TRIAL_END_UNIX,
+        metadata: { user_id: "user_1" },
+        items: {
+          data: [{
+            current_period_end: TRIAL_END_UNIX,
+            price: { lookup_key: "trackr_pro_term", unit_amount: 2900, currency: "cad", recurring: { interval: "month", interval_count: 4 } },
+          }],
+        },
+      },
+      previous_attributes: { cancel_at: null, canceled_at: null },
+    },
+  };
+}
+
+describe("POST /api/stripe/webhook", () => {
   const origEnv = { ...process.env };
   let monitorInsert: ReturnType<typeof vi.fn>;
   let customerRetrieve: ReturnType<typeof vi.fn>;
+  let subscriptionsUpsert: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -78,6 +110,7 @@ describe("POST /api/stripe/webhook trial_will_end", () => {
 
     customerRetrieve = vi.fn().mockResolvedValue({ id: "cus_123", email: "student@uwaterloo.ca" });
     monitorInsert = vi.fn().mockResolvedValue({ error: null });
+    subscriptionsUpsert = vi.fn().mockResolvedValue({ error: null });
 
     mockGetStripe.mockReturnValue({
       webhooks: realStripe.webhooks,
@@ -101,6 +134,7 @@ describe("POST /api/stripe/webhook trial_will_end", () => {
               maybeSingle: vi.fn().mockResolvedValue({ data: { user_id: "user_1" } }),
             }),
           }),
+          upsert: subscriptionsUpsert,
         };
       }),
     });
@@ -152,6 +186,34 @@ describe("POST /api/stripe/webhook trial_will_end", () => {
     expect(res.status).toBe(200);
     expect(mockEmailSend).not.toHaveBeenCalled();
     expect(customerRetrieve).not.toHaveBeenCalled();
+  });
+
+  it("skips the reminder for a trial cancelled in the portal, which sets only cancel_at under flexible billing", async () => {
+    const res = await POST(makeSignedRequest(makeTrialWillEndEvent({ cancel_at: TRIAL_END_UNIX, billing_mode: { type: "flexible" } })));
+    expect(res.status).toBe(200);
+    expect(mockEmailSend).not.toHaveBeenCalled();
+    expect(customerRetrieve).not.toHaveBeenCalled();
+  });
+
+  it("still sends the reminder when the subscription ends later than the trial, since the trial end charges first", async () => {
+    const res = await POST(makeSignedRequest(makeTrialWillEndEvent({ cancel_at: TRIAL_END_UNIX + 30 * 86_400 })));
+    expect(res.status).toBe(200);
+    expect(mockEmailSend).toHaveBeenCalledTimes(1);
+    expect(mockEmailSend.mock.calls[0][0].subject).toBe("Your Trackr Pro trial ends on December 17, 2026");
+  });
+
+  it("saves a trial cancelled in the portal under flexible billing as ending at its period end", async () => {
+    const res = await POST(makeSignedRequest(makePortalCancelEvent()));
+    expect(res.status).toBe(200);
+    expect(subscriptionsUpsert).toHaveBeenCalledWith({
+      user_id: "user_1",
+      stripe_customer_id: "cus_123",
+      stripe_subscription_id: "sub_trial_123",
+      status: "trialing",
+      price_lookup_key: "trackr_pro_term",
+      current_period_end: "2026-12-18T02:30:00.000Z",
+      cancel_at_period_end: true,
+    });
   });
 
   it("returns 500 and records monitor_errors when EMAIL_FROM is unset", async () => {

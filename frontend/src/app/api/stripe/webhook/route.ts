@@ -6,6 +6,7 @@ import { SITE_URL } from "@/lib/site";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { billingEventsFor } from "@/lib/billing-events";
+import { endsBy } from "@/lib/subscription-end";
 import { planPriceLabel, renderTrialEndingEmail } from "@/lib/trial-reminder";
 
 export const runtime = "nodejs";
@@ -21,7 +22,7 @@ async function resolveCustomerEmail(stripe: StripeClient, customerId: string): P
 
 // Stripe's built-in 7-day reminder fires on day 0 of a 7-day trial, so we email on trial_will_end (3 days before charge).
 async function sendTrialEndingReminder(stripe: StripeClient, admin: AdminClient, sub: Stripe.Subscription) {
-  if (sub.cancel_at_period_end || !sub.trial_end) return;
+  if (!sub.trial_end || endsBy(sub, sub.trial_end)) return;
   if (!emailConfigured()) throw new Error("email not configured");
 
   const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
@@ -84,7 +85,9 @@ export async function POST(request: NextRequest) {
       status: sub.status,
       price_lookup_key: item?.price.lookup_key ?? null,
       current_period_end: item?.current_period_end ? new Date(item.current_period_end * 1000).toISOString() : null,
-      cancel_at_period_end: sub.cancel_at_period_end,
+      // The column means "ends at current_period_end instead of renewing", which /pricing and the
+      // board's trial notice read; a flexible-mode portal cancel says so only through cancel_at.
+      cancel_at_period_end: endsBy(sub, item?.current_period_end),
     });
     if (error) throw new Error(error.message);
     return userId;

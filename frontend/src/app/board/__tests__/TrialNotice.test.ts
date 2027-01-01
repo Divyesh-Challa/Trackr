@@ -36,4 +36,19 @@ describe("TrialNotice", () => {
     const html = renderToStaticMarkup(element);
     expect(html).toContain("$80 CAD / year");
   });
+
+  it("warns of no charge once the trial is set to end, even inside the notice window", async () => {
+    mockCreateClient.mockResolvedValue({});
+    mockGetSubscription.mockResolvedValue({
+      data: {
+        status: "trialing",
+        cancel_at_period_end: true,
+        price_lookup_key: "trackr_pro_term",
+        current_period_end: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      },
+    });
+    mockProfileTimezone.mockResolvedValue({ data: { timezone: "America/Toronto" } });
+
+    expect(await TrialNotice()).toBeNull();
+  });
 });
