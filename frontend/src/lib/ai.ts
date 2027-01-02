@@ -16,6 +16,14 @@ const MODELS: Record<Provider, { model: string; price: { input: number; output: 
   gemini: { model: process.env.GEMINI_MODEL ?? "gemini-3.6-flash", price: { input: 0.5, output: 3 } },
 };
 
+// A second stable Gemini model for when the first answers 503 (overload is per model). If the
+// configured model is already this one, the previous stable Flash takes its place.
+const GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
+const GEMINI_FALLBACK_ALTERNATE = "gemini-3.6-flash";
+function geminiFallbackModel(): string {
+  return MODELS.gemini.model === GEMINI_FALLBACK_MODEL ? GEMINI_FALLBACK_ALTERNATE : GEMINI_FALLBACK_MODEL;
+}
+
 export type AiFeature =
   | "tailor" | "cover_letter" | "interview_question" | "interview_feedback" | "job_match" | "job_question" | "assistant"
   | "resume_parse" | "screener_answers" | "practice_feedback";
@@ -101,7 +109,11 @@ type ModelReply<T> = {
   outcome: { kind: "ok"; data: T } | { kind: "refusal" } | { kind: "cut_off" } | { kind: "bad_shape" };
 };
 
-class BusyError extends Error {}
+class BusyError extends Error {
+  constructor(readonly httpStatus = 429) {
+    super("AI busy");
+  }
+}
 class ServiceError extends Error {
   constructor(readonly status: number) {
     super(`AI service error ${status}`);
@@ -152,7 +164,26 @@ const GEMINI_BLOCKED = new Set<string>([
   FinishReason.SPII,
 ]);
 
+/** Google's error status word (such as UNAVAILABLE) from an ApiError, whose message is the response body. */
+function geminiErrorStatus(err: ApiError): string | undefined {
+  try {
+    const status = (JSON.parse(err.message) as { error?: { status?: unknown } }).error?.status;
+    return typeof status === "string" ? status : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function callGemini<S extends z.ZodType>(o: CallOptions<S>): Promise<ModelReply<z.infer<S>>> {
+  try {
+    return await callGeminiModel(MODELS.gemini.model, o);
+  } catch (err) {
+    if (!(err instanceof BusyError) || err.httpStatus !== 503) throw err;
+    return await callGeminiModel(geminiFallbackModel(), o);
+  }
+}
+
+async function callGeminiModel<S extends z.ZodType>(model: string, o: CallOptions<S>): Promise<ModelReply<z.infer<S>>> {
   // The SDK's default is five retries with up to 60s waits, which outlasts a server action.
   gemini ??= new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
@@ -160,7 +191,7 @@ async function callGemini<S extends z.ZodType>(o: CallOptions<S>): Promise<Model
   });
   try {
     const response = await gemini.models.generateContent({
-      model: MODELS.gemini.model,
+      model,
       contents: [{ role: "user", parts: [...o.files.map((f) => ({ inlineData: f })), { text: o.prompt }] }],
       config: {
         systemInstruction: o.system,
@@ -172,7 +203,7 @@ async function callGemini<S extends z.ZodType>(o: CallOptions<S>): Promise<Model
     });
     const usage = response.usageMetadata;
     const reply = {
-      model: response.modelVersion ?? MODELS.gemini.model,
+      model: response.modelVersion ?? model,
       inputTokens: usage?.promptTokenCount ?? 0,
       // Thinking tokens are billed as output.
       outputTokens: (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0),
@@ -190,8 +221,12 @@ async function callGemini<S extends z.ZodType>(o: CallOptions<S>): Promise<Model
     const parsed = o.schema.safeParse(json);
     return { ...reply, outcome: parsed.success ? { kind: "ok", data: parsed.data } : { kind: "bad_shape" } };
   } catch (err) {
-    if (err instanceof ApiError && (err.status === 429 || err.status === 503)) throw new BusyError();
-    if (err instanceof ApiError) throw new ServiceError(err.status);
+    if (err instanceof ApiError) {
+      // Status codes only: the body can echo the request, so it is never logged.
+      console.error("Gemini call failed", { model, httpStatus: err.status, errorStatus: geminiErrorStatus(err) });
+      if (err.status === 429 || err.status === 503) throw new BusyError(err.status);
+      throw new ServiceError(err.status);
+    }
     throw err;
   }
 }
