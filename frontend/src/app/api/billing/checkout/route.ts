@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { captureServerEvent, visitorFrom } from "@/lib/analytics-server";
 import { PLANS, TRIAL_DAYS, getStripe, parsePlan, type Plan } from "@/lib/stripe";
 
 export async function POST(request: NextRequest) {
@@ -17,9 +18,12 @@ export async function POST(request: NextRequest) {
   const form = await request.formData();
   const plan: Plan = parsePlan(form.get("plan"));
   // Service role: the funnel counts this server-side step, and a failed log must not block checkout.
-  await admin.from("events").insert({ user_id: auth.user.id, name: "checkout_start", props: { plan } }).then(({ error }) => {
-    if (error) console.error("checkout_start log failed", error.message);
-  });
+  await Promise.all([
+    admin.from("events").insert({ user_id: auth.user.id, name: "checkout_start", props: { plan } }).then(({ error }) => {
+      if (error) console.error("checkout_start log failed", error.message);
+    }),
+    captureServerEvent("checkout_start", { plan }, visitorFrom(request.headers)),
+  ]);
   try {
     return NextResponse.redirect(await createCheckout(stripe, admin, auth.user, plan, origin), 303);
   } catch (err) {

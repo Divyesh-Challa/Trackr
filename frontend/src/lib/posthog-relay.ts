@@ -1,7 +1,7 @@
 /** First-party path the browser sends PostHog traffic to; the Worker forwards it. Keep the name unremarkable so blockers don't match it. */
 export const POSTHOG_RELAY_PATH = "/rx";
 
-const API_HOST = "us.i.posthog.com";
+export const POSTHOG_API_HOST = "us.i.posthog.com";
 const ASSET_HOST = "us-assets.i.posthog.com";
 
 export function isRelayRequest(url: URL): boolean {
@@ -12,7 +12,7 @@ export function isRelayRequest(url: URL): boolean {
 export async function relayToPostHog(request: Request, fetcher: typeof fetch = fetch): Promise<Response> {
   const url = new URL(request.url);
   const rest = url.pathname.slice(POSTHOG_RELAY_PATH.length) || "/";
-  const host = rest.startsWith("/static/") ? ASSET_HOST : API_HOST;
+  const host = rest.startsWith("/static/") ? ASSET_HOST : POSTHOG_API_HOST;
   const headers = new Headers(request.headers);
   headers.delete("cookie");
   headers.set("host", host);
