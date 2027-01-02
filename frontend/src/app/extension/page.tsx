@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { ExternalLink } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Autofill extension | Trackr",
@@ -8,10 +10,16 @@ export const metadata: Metadata = {
 };
 
 const label = "font-mono text-xs uppercase tracking-[0.08em] text-slate-500";
+const STORE_URL = "https://chromewebstore.google.com/detail/trackr-autofill/nligknjmdapclobboolchjhgcomhedjc";
 const BOARDS = ["Greenhouse", "Lever", "Ashby", "Workday"];
-const STEPS = [
+const STEPS: ReactNode[] = [
   "Create an API token in your profile.",
-  "Install the extension and paste the token.",
+  <>
+    <a href={STORE_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-slate-950 underline underline-offset-2">
+      Install the extension
+    </a>{" "}
+    and paste the token.
+  </>,
   "Open an application and click Fill with Trackr.",
   "Check the answers, then press Submit yourself.",
 ];
@@ -25,9 +33,14 @@ export default function ExtensionPage() {
         <p className="mt-4 text-lg text-slate-600">
           The extension fills application forms from your profile and apply kit, including your résumé file. It never submits for you.
         </p>
-        <p className="mt-4 inline-block rounded-lg shadow-sm px-3 py-1.5 font-mono text-xs text-slate-700">
-          Coming to the Chrome Web Store
-        </p>
+        <a
+          href={STORE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-flex items-center gap-1.5 rounded-lg shadow-sm bg-surface px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+        >
+          Get it on the Chrome Web Store <ExternalLink className="h-4 w-4" aria-hidden />
+        </a>
       </header>
 
       <div className="mt-14 grid gap-10 border-t border-slate-200 pt-10 md:grid-cols-2">
@@ -50,9 +63,9 @@ export default function ExtensionPage() {
           <h2 id="setup" className="text-lg font-medium text-slate-900">Set up</h2>
           <ol className="mt-4 space-y-3 text-sm text-slate-700">
             {STEPS.map((s, i) => (
-              <li key={s} className="flex gap-3">
+              <li key={i} className="flex gap-3">
                 <span className="font-mono text-slate-500">0{i + 1}</span>
-                {s}
+                <span>{s}</span>
               </li>
             ))}
           </ol>
