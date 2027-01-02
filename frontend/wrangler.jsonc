@@ -28,6 +28,7 @@
       }
     ]
   },
+  "observability": { "enabled": true },
   "send_email": [{ "name": "EMAIL" }],
   "vars": { "EMAIL_FROM": "Trackr <hello@trackrjobs.ca>" },
   "migrations": [

@@ -149,7 +149,7 @@ const GRAD_OPTIONS = Array.from({ length: 6 }, (_, i) => year - 1 + i).flatMap((
   (["W", "S", "F"] as const).map((t) => ({ v: `${t}${y}`, label: `${{ W: "Winter", S: "Summer", F: "Fall" }[t]} ${y}` }))
 );
 
-export function CheckStep({ reading, parsed, check, onChange }: { reading: boolean; parsed: ParsedResume | null; check: Check; onChange: (c: Check) => void }) {
+export function CheckStep({ reading, parsed, readError, onRetry, check, onChange }: { reading: boolean; parsed: ParsedResume | null; readError: string | null; onRetry: (() => void) | null; check: Check; onChange: (c: Check) => void }) {
   const education = parsed?.entries.find((e) => e.section === "education");
   return (
     <div className="space-y-4">
@@ -162,6 +162,11 @@ export function CheckStep({ reading, parsed, check, onChange }: { reading: boole
           We read {parsed.entries.length} {parsed.entries.length === 1 ? "entry" : "entries"}
           {education ? ` including ${education.title}${education.organization ? ` at ${education.organization}` : ""}` : ""}. The rest is saved to your Resume page.
         </p>
+      ) : readError ? (
+        <div role="alert" className="space-y-2 text-sm text-slate-700">
+          <p>{readError} You can fill these in yourself.</p>
+          {onRetry && <button type="button" onClick={onRetry} className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-900 hover:bg-slate-50">Try again</button>}
+        </div>
       ) : (
         <p className="text-sm text-slate-700">We didn&apos;t read a resume, so fill these in yourself.</p>
       )}

@@ -355,7 +355,7 @@ export default function SetupFlow({ next }: { next: string }) {
               </>
             )}
             {name === "How you heard about Trackr" && <HeardStep reading={reading} heard={heard} onPick={setHeard} />}
-            {name === "Check what we read" && <CheckStep reading={reading} parsed={parsed} check={check} onChange={setCheck} />}
+            {name === "Check what we read" && <CheckStep reading={reading} parsed={parsed} readError={read === "failed" ? readError : null} onRetry={file ? () => void startReading(file) : null} check={check} onChange={setCheck} />}
             {(name === "What you want" || name === "Where you can work") && (
               <MatchCount count={matchCount.data?.count} picked={matchCount.data?.picked ?? false} />
             )}

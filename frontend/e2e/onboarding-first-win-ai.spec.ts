@@ -100,3 +100,32 @@ test("a resume that fails to read says so and setup carries on to the matches", 
     await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
   }
 });
+
+// Intent: when Gemini answers busy, Check what we read says what failed and offers Try again, which reads the same file again.
+// The read is stubbed with the server action's busy answer, so it costs nothing.
+test("a busy answer on the resume read shows on Check what we read with a Try again that reads again", async ({ page }, info) => {
+  test.skip(process.env.E2E_AI_ON !== "1" || info.project.name !== "desktop", "drop zone needs AI on");
+  const email = `first-win-busy-${Date.now()}@test.local`;
+  await signIn(page, email, { stayOnOnboarding: true });
+  let reads = 0;
+  // parseResumePdf is the only multipart server action on this page.
+  await page.route("**/onboarding**", async (route) => {
+    const req = route.request();
+    if (req.method() !== "POST" || !req.headers()["next-action"] || !(req.headers()["content-type"] ?? "").startsWith("multipart/form-data")) return route.continue();
+    reads += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: "text/x-component",
+      body: `0:{"a":"$@1","f":"","b":"stub"}\n1:{"ok":false,"error":"AI tools are busy. Try again in a minute."}\n`,
+    });
+  });
+  await page.locator("#resume-file").setInputFiles("e2e/fixtures/resume-sample.pdf");
+  await expect(page.getByText(/AI tools are busy/)).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: /^(Continue|Looks right)$/ }).click();
+  await expect(page.getByRole("heading", { name: "Check what we read", level: 1 })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "AI tools are busy" })).toBeVisible();
+  await expect(page.getByText("We didn't read a resume")).toHaveCount(0);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect.poll(() => reads).toBe(2);
+});
