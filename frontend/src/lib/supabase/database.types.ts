@@ -293,40 +293,6 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"ingest_shadow_keys": {
-                  Row: {
-                    "company_name": string,"first_run_id": string | null,"first_seen_at": string,"hash": string,"hash_changed_at": string | null,"key": string,"last_seen_at": string,"new_when_seen": boolean,"source": string,"title": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "company_name": string,"first_run_id"?: string | null,"first_seen_at"?: string,"hash": string,"hash_changed_at"?: string | null,"key": string,"last_seen_at"?: string,"new_when_seen": boolean,"source": string,"title": string
-                  }
-                  Update: {
-                    "company_name"?: string,"first_run_id"?: string | null,"first_seen_at"?: string,"hash"?: string,"hash_changed_at"?: string | null,"key"?: string,"last_seen_at"?: string,"new_when_seen"?: boolean,"source"?: string,"title"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "ingest_shadow_keys_first_run_id_fkey"
-      columns: ["first_run_id"]
-isOneToOne: false
-      referencedRelation: "ingest_shadow_runs"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"ingest_shadow_runs": {
-                  Row: {
-                    "finished_at": string | null,"id": string,"lane": string,"new_keys": number | null,"period_min": number,"seen": number | null,"shard": number,"shards": number,"started_at": string,"stats": NonNullable<Json>,"status": string,"wall_ms": number | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "finished_at"?: string | null,"id"?: string,"lane"?: string,"new_keys"?: number | null,"period_min"?: number,"seen"?: number | null,"shard"?: number,"shards"?: number,"started_at"?: string,"stats"?: NonNullable<Json>,"status"?: string,"wall_ms"?: number | null
-                  }
-                  Update: {
-                    "finished_at"?: string | null,"id"?: string,"lane"?: string,"new_keys"?: number | null,"period_min"?: number,"seen"?: number | null,"shard"?: number,"shards"?: number,"started_at"?: string,"stats"?: NonNullable<Json>,"status"?: string,"wall_ms"?: number | null
-                  }
-                  Relationships: [
-                    
-                  ]
                 },"ingest_workday_lease": {
                   Row: {
                     "held_until": string,"id": boolean
@@ -716,23 +682,7 @@ isOneToOne: false
                 }
           }
           Views: {
-            "ingest_shadow_diff": {
-                  Row: {
-                    "company_name": string | null,"edge_lead_s": number | null,"edge_seen_at": string | null,"found_by": string | null,"key": string | null,"python_seen_at": string | null,"source": string | null,"title": string | null
-                  }
-                  ComputedFields: never
-                  Relationships: [
-                    
-                  ]
-                },"ingest_shadow_health": {
-                  Row: {
-                    "day": string | null,"failed": number | null,"finished": number | null,"killed": number | null,"lane": string,"max_wall_ms": number | null,"missed_slots": number | null,"p95_wall_ms": number | null,"partial": number | null,"runs": number | null,"slots": number | null
-                  }
-                  ComputedFields: never
-                  Relationships: [
-                    
-                  ]
-                },"ingest_workday_tiers": {
+            "ingest_workday_tiers": {
                   Row: {
                     "day": string | null,"late": number | null,"max_gap_min": number | null,"median_gap_min": number | null,"p95_gap_min": number | null,"period_min": number | null,"sweeps": number | null,"tier": string
                   }
@@ -859,19 +809,6 @@ isOneToOne: false
                            },
 "ingest_mark_missing":
 { Args: { "p_run_started": string,"p_skip_companies"?: (string)[],"p_sources": (string)[] }; Returns: number
-                           },
-"ingest_shadow_finish":
-{ Args: { "p_id": string,"p_keys": Json,"p_stats": Json,"p_status": string }; Returns: undefined
-                           },
-"ingest_shadow_known_keys":
-{ Args: { "p_after"?: string,"p_limit"?: number }; Returns: {
-              "key": string
-            }[]
-                           },
-"ingest_shadow_start":
-{ Args: { "p_lane"?: string,"p_period_min"?: number,"p_shard"?: number,"p_shards"?: number }; Returns: {
-              "id": string,"started_at": string
-            }[]
                            },
 "ingest_start_run":
 { Args: Record<PropertyKey, never>; Returns: {
