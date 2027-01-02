@@ -6,6 +6,7 @@ import { SITE_URL } from "@/lib/site";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { billingEventsFor } from "@/lib/billing-events";
+import { captureServerEvent } from "@/lib/analytics-server";
 import { endsBy } from "@/lib/subscription-end";
 import { planPriceLabel, renderTrialEndingEmail } from "@/lib/trial-reminder";
 
@@ -105,6 +106,9 @@ export async function POST(request: NextRequest) {
       if (count) continue;
       const { error } = await admin.from("events").insert({ user_id: userId, name, props: { subscription_id: sub.id } });
       if (error) throw new Error(error.message);
+      // The request is Stripe's, so there is no visitor to count it under. The subscription id stays in Postgres:
+      // it would link one person's events across days, which cookieless analytics rules out.
+      await captureServerEvent(name, {}, null);
     }
   };
 

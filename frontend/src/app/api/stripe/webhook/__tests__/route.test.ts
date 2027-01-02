@@ -4,17 +4,19 @@ import type { NextRequest } from "next/server";
 
 vi.mock("server-only", () => ({}));
 
-const { mockSentryCapture, mockGetStripe, mockCreateAdminClient, mockEmailSend } = vi.hoisted(() => ({
+const { mockSentryCapture, mockGetStripe, mockCreateAdminClient, mockEmailSend, mockCaptureServerEvent } = vi.hoisted(() => ({
   mockEmailSend: vi.fn(),
   mockSentryCapture: vi.fn(),
   mockGetStripe: vi.fn(),
   mockCreateAdminClient: vi.fn(),
+  mockCaptureServerEvent: vi.fn(),
 }));
 
 vi.mock("@sentry/nextjs", () => ({ captureException: mockSentryCapture }));
 vi.mock("@/lib/stripe", () => ({ getStripe: mockGetStripe, TRIAL_DAYS: 7 }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mockCreateAdminClient }));
 vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => ({ env: { EMAIL: { send: mockEmailSend } } }) }));
+vi.mock("@/lib/analytics-server", () => ({ captureServerEvent: mockCaptureServerEvent }));
 
 import { POST } from "../route";
 
@@ -97,11 +99,39 @@ function makePortalCancelEvent() {
   };
 }
 
+// A trial started from Checkout, as Stripe sends it when the subscription is created.
+function makeTrialCreatedEvent() {
+  return {
+    id: "evt_trial_created_1",
+    object: "event",
+    type: "customer.subscription.created",
+    data: {
+      object: {
+        id: "sub_trial_123",
+        object: "subscription",
+        customer: "cus_123",
+        status: "trialing",
+        cancel_at_period_end: false,
+        trial_end: TRIAL_END_UNIX,
+        metadata: { user_id: "user_1" },
+        items: {
+          data: [{
+            current_period_end: TRIAL_END_UNIX,
+            price: { lookup_key: "trackr_pro_term", unit_amount: 2900, currency: "cad", recurring: { interval: "month", interval_count: 4 } },
+          }],
+        },
+      },
+    },
+  };
+}
+
 describe("POST /api/stripe/webhook", () => {
   const origEnv = { ...process.env };
   let monitorInsert: ReturnType<typeof vi.fn>;
   let customerRetrieve: ReturnType<typeof vi.fn>;
   let subscriptionsUpsert: ReturnType<typeof vi.fn>;
+  let eventsInsert: ReturnType<typeof vi.fn>;
+  let recordedEvents: number;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -111,6 +141,8 @@ describe("POST /api/stripe/webhook", () => {
     customerRetrieve = vi.fn().mockResolvedValue({ id: "cus_123", email: "student@uwaterloo.ca" });
     monitorInsert = vi.fn().mockResolvedValue({ error: null });
     subscriptionsUpsert = vi.fn().mockResolvedValue({ error: null });
+    eventsInsert = vi.fn().mockResolvedValue({ error: null });
+    recordedEvents = 0;
 
     mockGetStripe.mockReturnValue({
       webhooks: realStripe.webhooks,
@@ -119,6 +151,16 @@ describe("POST /api/stripe/webhook", () => {
     mockCreateAdminClient.mockReturnValue({
       from: vi.fn((table: string) => {
         if (table === "monitor_errors") return { insert: monitorInsert };
+        if (table === "events") {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                eq: vi.fn().mockReturnValue({ contains: vi.fn(async () => ({ count: recordedEvents })) }),
+              }),
+            }),
+            insert: eventsInsert,
+          };
+        }
         if (table === "profiles") {
           return {
             select: vi.fn().mockReturnValue({
@@ -214,6 +256,26 @@ describe("POST /api/stripe/webhook", () => {
       current_period_end: "2026-12-18T02:30:00.000Z",
       cancel_at_period_end: true,
     });
+  });
+
+  // Intent (server events to PostHog): the webhook's trial events reach PostHog like the browser's events, with no user id.
+  it("sends trial_started to PostHog with no subscription id or visitor when it first records the trial", async () => {
+    const res = await POST(makeSignedRequest(makeTrialCreatedEvent()));
+
+    expect(res.status).toBe(200);
+    expect(eventsInsert).toHaveBeenCalledWith({ user_id: "user_1", name: "trial_started", props: { subscription_id: "sub_trial_123" } });
+    expect(mockCaptureServerEvent).toHaveBeenCalledTimes(1);
+    expect(mockCaptureServerEvent).toHaveBeenCalledWith("trial_started", {}, null);
+  });
+
+  it("sends nothing to PostHog again when Stripe redelivers a trial it already recorded", async () => {
+    recordedEvents = 1;
+
+    const res = await POST(makeSignedRequest(makeTrialCreatedEvent()));
+
+    expect(res.status).toBe(200);
+    expect(eventsInsert).not.toHaveBeenCalled();
+    expect(mockCaptureServerEvent).not.toHaveBeenCalled();
   });
 
   it("returns 500 and records monitor_errors when EMAIL_FROM is unset", async () => {

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { visitorFrom } from "@/lib/analytics-server";
 import { getSubscription, logPricingView } from "@/lib/data/billing";
 import { profileTimezone } from "@/lib/data/profiles";
 import { formatDateIn } from "@/lib/application-lifecycle";
@@ -25,7 +27,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
     : null;
   const enabled = billingConfigured();
   if (auth.user) {
-    const { error } = await logPricingView(supabase, auth.user.id, params.from ?? "direct");
+    const { error } = await logPricingView(supabase, auth.user.id, params.from ?? "direct", visitorFrom(await headers()));
     if (error) console.error("pricing_view log failed", error.message);
   }
 

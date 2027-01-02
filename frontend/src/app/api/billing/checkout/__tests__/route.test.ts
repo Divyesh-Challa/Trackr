@@ -3,10 +3,11 @@ import type { NextRequest } from "next/server";
 
 vi.mock("server-only", () => ({}));
 
-const { mockGetStripe, mockCreateClient, mockCreateAdminClient } = vi.hoisted(() => ({
+const { mockGetStripe, mockCreateClient, mockCreateAdminClient, mockCaptureServerEvent } = vi.hoisted(() => ({
   mockGetStripe: vi.fn(),
   mockCreateClient: vi.fn(),
   mockCreateAdminClient: vi.fn(),
+  mockCaptureServerEvent: vi.fn(),
 }));
 
 vi.mock("@/lib/stripe", async () => {
@@ -15,15 +16,23 @@ vi.mock("@/lib/stripe", async () => {
 });
 vi.mock("@/lib/supabase/server", () => ({ createClient: mockCreateClient }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mockCreateAdminClient }));
+vi.mock("@/lib/analytics-server", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/analytics-server")>("@/lib/analytics-server");
+  return { ...actual, captureServerEvent: mockCaptureServerEvent };
+});
 
 import { POST } from "../route";
 
-function makeCheckoutRequest(plan?: string): NextRequest {
+const CHROME_MAC =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
+
+function makeCheckoutRequest(plan?: string, headers?: Record<string, string>): NextRequest {
   const form = new FormData();
   if (plan !== undefined) form.set("plan", plan);
   const req = new Request("https://trackr.example/api/billing/checkout", {
     method: "POST",
     body: form,
+    headers,
   });
   return Object.assign(req, { nextUrl: new URL("https://trackr.example/api/billing/checkout") }) as unknown as NextRequest;
 }
@@ -91,6 +100,18 @@ describe("POST /api/billing/checkout plan validation", () => {
       line_items: [{ price: "price_for_trackr_pro_year", quantity: 1 }],
       subscription_data: { metadata: { user_id: "user_1" }, trial_period_days: 7 },
     }));
+  });
+
+  // Intent (server events to PostHog): checkout_start reaches PostHog cookieless like the browser's events, with no user id.
+  it("sends checkout_start to PostHog with the plan and the visitor's request, and no user id", async () => {
+    await POST(makeCheckoutRequest("year", { "cf-connecting-ip": "203.0.113.9", "user-agent": CHROME_MAC, host: "trackrjobs.ca" }));
+
+    expect(mockCaptureServerEvent).toHaveBeenCalledTimes(1);
+    expect(mockCaptureServerEvent).toHaveBeenCalledWith(
+      "checkout_start",
+      { plan: "year" },
+      { ip: "203.0.113.9", userAgent: CHROME_MAC, host: "trackrjobs.ca" },
+    );
   });
 
   it("accepts plan=term and looks up trackr_pro_term", async () => {
