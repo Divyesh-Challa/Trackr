@@ -16,6 +16,13 @@ test("extension page names the boards and says you press Submit", async ({ page 
   await page.goto("/extension");
   for (const b of ["Greenhouse", "Lever", "Ashby", "Workday"]) await expect(page.getByText(b, { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/press Submit/).first()).toBeVisible();
-  await expect(page.getByText("Coming to the Chrome Web Store")).toBeVisible();
+  const store = "https://chromewebstore.google.com/detail/trackr-autofill/nligknjmdapclobboolchjhgcomhedjc";
+  for (const name of ["Get it on the Chrome Web Store", "Install the extension"]) {
+    const link = page.getByRole("link", { name });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", store);
+    await expect(link).toHaveAttribute("target", "_blank");
+  }
+  await expect(page.getByText("Coming to the Chrome Web Store")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
